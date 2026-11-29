@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795947516"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795947612"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1326,7 +1326,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .cn-tbl .cn-n{width:34px;text-align:center;color:var(--muted);font-size:12px;padding:0}
 .cn-tbl .cn-ph{width:40px;text-align:center}.cn-tbl .cn-ph img{width:32px;height:32px;border-radius:6px;object-fit:cover;display:block;margin:auto}
 .cn-tbl .cn-code{width:96px;padding:0 8px;font-family:var(--mono,monospace);font-size:12px;white-space:nowrap}
-.cn-tbl .cn-nm{padding:2px 8px;line-height:1.3}
+.cn-tbl .cn-nm{padding:2px 4px 2px 8px;line-height:1.3}.cn-nmw{display:flex;align-items:center;gap:6px}.cn-nmw>span{flex:1 1 auto;min-width:0}.cn-tbl .cn-ied{flex:none;width:30px;height:30px;min-height:0}
 .cn-tbl .cn-pc{width:130px}.cn-tbl .cn-qc{width:92px}.cn-tbl .cn-uc{width:100px}.cn-tbl .cn-x{width:40px;text-align:center}
 .cn-tbl td input,.cn-tbl td select{width:100%;height:40px;min-height:0;margin:0;border:0;border-radius:0;background:transparent;box-sizing:border-box;padding:0 8px;font:inherit;color:var(--ink)}
 .cn-tbl td .cn-q{text-align:right;font-variant-numeric:tabular-nums}
@@ -8114,7 +8114,7 @@ function invCntHtml(){const c=invCntEd;
     <select id="cnLoc" aria-label="Location"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.loc?"selected":""}>📍 ${esc(l)}</option>`).join("")}</select>
     <select id="cnBy" aria-label="စစ်သူ">${opts.map(([v,n])=>`<option value="${esc(v)}" ${sameId(v,c.by)?"selected":""}>👤 ${esc(n)}</option>`).join("")}</select></div>
     <div class="cn-tblw"><table class="cn-tbl"><thead><tr><th class="cn-n">#</th><th class="cn-ph"></th><th class="cn-code">Short code</th><th>Raw material</th><th class="cn-pc">အစိတ်အပိုင်း</th><th class="cn-qc">Qty</th><th class="cn-uc">Unit</th><th class="cn-x"></th></tr></thead><tbody>${c.lines.map((l,k)=>{const x=items.find(y=>y.id===l.iid),P=invOwnParts(x),us=invUnitsOf(x);if(l.unit&&!us.some(u=>uSame(u,l.unit)))us.push(l.unit);
-      return`<tr class="cn-tr" data-k="${k}"><td class="cn-n">${k+1}</td><td class="cn-ph">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span>📦</span>`}</td><td class="cn-code">${esc(x?.code||"")}</td><td class="cn-nm">${esc(x?.name||l.name||"?")}</td>
+      return`<tr class="cn-tr" data-k="${k}"><td class="cn-n">${k+1}</td><td class="cn-ph">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span>📦</span>`}</td><td class="cn-code">${esc(x?.code||"")}</td><td class="cn-nm"><span class="cn-nmw"><span>${esc(x?.name||l.name||"?")}</span>${x&&can("items.edit")?`<button type="button" class="o-ic cn-ied" data-cn-ied="${esc(x.id)}" aria-label="Raw material ပြင်ရန်" title="Raw material ပြင်ရန်">${PAY_ED_IC}</button>`:""}</span></td>
         <td class="cn-pc">${P.length?`<select class="cn-part" aria-label="အစိတ်အပိုင်း">${P.map(p=>`<option ${p.n===l.part?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:`<span class="cn-dash">–</span>`}</td>
         <td class="cn-qc"><input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" aria-label="Qty"></td>
         <td class="cn-uc">${P.length?`<span class="cn-dash">–</span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}</td>
@@ -8143,6 +8143,8 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   const o=e.target.closest("[data-cn]");if(o){const x=invCounts.find(y=>y.id===o.dataset.cn);if(!x)return;invCntEd=JSON.parse(JSON.stringify({...x,lines:x.lines||[]}));renderInv();return}
   if(!invCntEd)return;
   {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
+  /* the raw material itself (units, parts …) opens over the sheet; the sheet redraws with its changes */
+  {const b=e.target.closest("[data-cn-ied]");if(b){const x=items.find(y=>y.id===b.dataset.cnIed);if(x&&can("items.edit")){openItForm(x);itAfterSave=()=>{if(invMode==="count"&&invCntEd)renderInv()}}return}}
   if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".cn-tr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
   if(e.target.closest("[data-cn-cancel]")){invCntEd=null;renderInv();return}
   if(e.target.closest("[data-cn-save]")){invCntSave();return}
