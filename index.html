@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795947144"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795947347"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1318,7 +1318,23 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-cnr .inv-tx{width:36px;height:36px}
 .inv-cnsum{font-size:12.5px;color:var(--muted);margin:0}.inv-cnsum b{color:var(--ink)}
 .it-lisug.cn-sug{margin:-4px 0 0}
-.cn-btns{display:flex;gap:8px;justify-content:flex-end}
+.cn-tblw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.cn-tbl{width:100%;min-width:640px;border-collapse:collapse;font-size:13.5px}
+.cn-tbl th,.cn-tbl td{border:1px solid var(--line);padding:0;height:40px;vertical-align:middle}
+.cn-tbl tr>:first-child{border-left:0}.cn-tbl tr>:last-child{border-right:0}.cn-tbl thead th{border-top:0}.cn-tbl tbody tr:last-child td{border-bottom:0}
+.cn-tbl th{background:var(--sunk);font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:0 8px;height:32px;white-space:nowrap}
+.cn-tbl .cn-n{width:34px;text-align:center;color:var(--muted);font-size:12px;padding:0}
+.cn-tbl .cn-ph{width:40px;text-align:center}.cn-tbl .cn-ph img{width:32px;height:32px;border-radius:6px;object-fit:cover;display:block;margin:auto}
+.cn-tbl .cn-code{width:96px;padding:0 8px;font-family:var(--mono,monospace);font-size:12px;white-space:nowrap}
+.cn-tbl .cn-nm{padding:2px 8px;line-height:1.3}
+.cn-tbl .cn-pc{width:130px}.cn-tbl .cn-qc{width:92px}.cn-tbl .cn-uc{width:100px}.cn-tbl .cn-x{width:40px;text-align:center}
+.cn-tbl td input,.cn-tbl td select{width:100%;height:40px;min-height:0;margin:0;border:0;border-radius:0;background:transparent;box-sizing:border-box;padding:0 8px;font:inherit;color:var(--ink)}
+.cn-tbl td .cn-q{text-align:right;font-variant-numeric:tabular-nums}
+.cn-tbl td input:focus,.cn-tbl td select:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--surface)}
+.cn-tbl .cn-dash{display:block;text-align:center;color:var(--muted)}
+.cn-tbl .inv-tx{width:32px;height:32px;margin:auto}
+.cn-tbl .cn-addr td{background:var(--surface)}
+.cn-btns{display:flex;gap:8px;justify-content:flex-end}.cn-btns .btn{flex:none;width:auto;min-width:120px}
 @media (max-width:640px){.inv-cnh{grid-template-columns:1fr 1fr}.inv-cnh>b,.inv-cnh>#cnBy{grid-column:1/-1}.inv-cnr{grid-template-columns:40px minmax(0,1fr) 110px 36px;grid-template-areas:"p n n x" "pt pt pt pt" "q q u u"}.inv-cnr>img,.inv-cnr>.so-ph{grid-area:p}.inv-cnr>.inv-nm{grid-area:n}.inv-cnr>.inv-tx{grid-area:x}.inv-cnr>.cn-part{grid-area:pt}.inv-cnr>span.cn-part{display:none}.inv-cnr>.cn-q{grid-area:q}.inv-cnr>.cn-u{grid-area:u}.inv-cni{grid-template-columns:80px minmax(0,1fr) auto}}
 .inv-mvf{display:grid;gap:8px;background:var(--sunk);border-radius:12px;padding:10px 12px;margin-bottom:10px}.inv-mvt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}.inv-mvt .chip{flex:none}.inv-mvt input{flex:0 1 180px;min-width:140px;width:auto;margin:0 0 0 auto}
 .inv-mvf input,.inv-mvf select{height:44px;min-height:0;box-sizing:border-box;margin:0}
@@ -8097,13 +8113,14 @@ function invCntHtml(){const c=invCntEd;
   return`<div class="inv-mvf inv-cnf"><div class="inv-cnh"><b>📋 ${esc(c.no)}</b><input type="date" id="cnDate" value="${esc(c.date||"")}" aria-label="Date">
     <select id="cnLoc" aria-label="Location"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.loc?"selected":""}>📍 ${esc(l)}</option>`).join("")}</select>
     <select id="cnBy" aria-label="စစ်သူ">${opts.map(([v,n])=>`<option value="${esc(v)}" ${sameId(v,c.by)?"selected":""}>👤 ${esc(n)}</option>`).join("")}</select></div>
-    <div class="inv-cnls">${c.lines.map((l,k)=>{const x=items.find(y=>y.id===l.iid),P=invOwnParts(x),us=invUnitsOf(x);if(l.unit&&!us.some(u=>uSame(u,l.unit)))us.push(l.unit);
-      return`<div class="inv-cnr" data-k="${k}">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="so-ph">📦</span>`}<span class="inv-nm"><b>${esc(x?.name||l.name||"?")}</b><small>${esc(x?.code||"")}</small></span>
-        ${P.length?`<select class="cn-part" aria-label="အစိတ်အပိုင်း">${P.map(p=>`<option ${p.n===l.part?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:`<span class="cn-part"></span>`}
-        <input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" placeholder="Qty" aria-label="Qty">
-        ${P.length?`<span class="cn-u"></span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}
-        <button type="button" class="inv-tx" data-cn-rm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">✕</button></div>`}).join("")}</div>
-    <input id="cnAdd" autocomplete="off" placeholder="+ Raw material ရှာပြီး ထည့်ပါ (နာမည် / Short code)" aria-label="Add raw material"><div id="cnSug" class="it-lisug cn-sug" role="listbox" hidden></div>
+    <div class="cn-tblw"><table class="cn-tbl"><thead><tr><th class="cn-n">#</th><th class="cn-ph"></th><th class="cn-code">Short code</th><th>Raw material</th><th class="cn-pc">အစိတ်အပိုင်း</th><th class="cn-qc">Qty</th><th class="cn-uc">Unit</th><th class="cn-x"></th></tr></thead><tbody>${c.lines.map((l,k)=>{const x=items.find(y=>y.id===l.iid),P=invOwnParts(x),us=invUnitsOf(x);if(l.unit&&!us.some(u=>uSame(u,l.unit)))us.push(l.unit);
+      return`<tr class="cn-tr" data-k="${k}"><td class="cn-n">${k+1}</td><td class="cn-ph">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span>📦</span>`}</td><td class="cn-code">${esc(x?.code||"")}</td><td class="cn-nm">${esc(x?.name||l.name||"?")}</td>
+        <td class="cn-pc">${P.length?`<select class="cn-part" aria-label="အစိတ်အပိုင်း">${P.map(p=>`<option ${p.n===l.part?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:`<span class="cn-dash">–</span>`}</td>
+        <td class="cn-qc"><input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" aria-label="Qty"></td>
+        <td class="cn-uc">${P.length?`<span class="cn-dash">–</span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}</td>
+        <td class="cn-x"><button type="button" class="inv-tx" data-cn-rm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">✕</button></td></tr>`}).join("")}
+      <tr class="cn-addr"><td class="cn-n">${c.lines.length+1}</td><td colspan="7"><input id="cnAdd" autocomplete="off" placeholder="+ Short code / နာမည် ရိုက်ပြီး ထည့်ပါ" aria-label="Add raw material"></td></tr></tbody></table></div>
+    <div id="cnSug" class="it-lisug cn-sug" role="listbox" hidden></div>
     <div id="cnSum">${invCntSumHtml()}</div>
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div>`}
@@ -8120,21 +8137,24 @@ async function invCntSave(){const c=invCntEd;if(!c)return;
     /* a line taken off an edited sheet: the stock it had set goes too */
     if(old)for(const r of invs.filter(r=>r.cnt===id&&!keep.has(r.id)))await removeInv(r.id);
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast("သိမ်းမရပါ")}}
-function invCntRow(e){const r=e.target.closest(".inv-cnr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
+function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
 $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),date:todayISO(),loc:invLocCur||"",by:me.id||null,lines:[],note:""};renderInv();$("cnAdd")?.focus();return}
   const o=e.target.closest("[data-cn]");if(o){const x=invCounts.find(y=>y.id===o.dataset.cn);if(!x)return;invCntEd=JSON.parse(JSON.stringify({...x,lines:x.lines||[]}));renderInv();return}
   if(!invCntEd)return;
   {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
-  if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".inv-cnr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
+  if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".cn-tr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
   if(e.target.closest("[data-cn-cancel]")){invCntEd=null;renderInv();return}
   if(e.target.closest("[data-cn-save]")){invCntSave();return}
   if(e.target.closest("[data-cn-del]")){const c=invCntEd;if(!c.id||!can("admin"))return;
     if(!await askConfirm(`${c.no} ကို ဖျက်မလား?`,"ဒီစစ်ချက်နဲ့ ထည့်ထားတဲ့ stock ဂဏန်းတွေလည်း ပျက်ပါမယ်။"))return;
     try{for(const r of invs.filter(r=>r.cnt===c.id))await removeInv(r.id);await removeInvCount(c.id);invCntEd=null;toast("Deleted");renderInv()}catch(x){toast("ဖျက်မရပါ")}}});
-$("invList").addEventListener("keydown",e=>{if(invMode!=="count"||e.key!=="Enter")return;const o=e.target.closest("[data-cn]");if(o){o.click();return}
-  if(e.target.matches(".cn-q")){e.preventDefault();$("cnAdd")?.focus();return}
-  if(e.target.id==="cnAdd"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden)invCntAdd(f.dataset.cnPick)}});
+$("invList").addEventListener("keydown",e=>{if(invMode!=="count"||!["Enter","ArrowDown","ArrowUp"].includes(e.key))return;if(e.key!=="Enter"&&!e.target.closest(".cn-tbl"))return;const o=e.target.closest("[data-cn]");if(o){o.click();return}
+  /* like a spreadsheet: Enter / ↓ go to the same column one row down (past the last row: the add box), ↑ one row up */
+  {const td=e.target.closest(".cn-tr td");if(td&&(e.key==="Enter"||e.target.matches("input"))){const tr=td.parentElement,col=[...tr.children].indexOf(td),rows=[...tr.parentElement.querySelectorAll(".cn-tr")],j=rows.indexOf(tr)+(e.key==="ArrowUp"?-1:1);
+    e.preventDefault();if(j>=rows.length){$("cnAdd")?.focus();return}if(j<0)return;const t=rows[j].children[col]?.querySelector("input,select");t?.focus();t?.select?.();return}}
+  if(e.target.id==="cnAdd"&&e.key==="ArrowUp"){const qs=$("invList").querySelectorAll(".cn-q");if(qs.length){e.preventDefault();qs[qs.length-1].focus();qs[qs.length-1].select()}return}
+  if(e.target.id==="cnAdd"&&e.key==="Enter"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden)invCntAdd(f.dataset.cnPick)}});
 $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches(".cn-q")){l.qty=e.target.value;$("cnSum").innerHTML=invCntSumHtml();return}
   if(e.target.id==="cnNote")invCntEd.note=e.target.value;
