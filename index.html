@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795931671"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795934250"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10160,7 +10160,7 @@ function openItForm(i){if(!can("items.edit"))return;itEditing=i||null;itAfterSav
   $("itUnitList").innerHTML=uList().map(v=>`<option value="${esc(v)}">`).join("");   /* Settings → Units */
   /* a new item starts in the category being looked at */
   for(const[id,k,t]of IT_F){if(k==="cat"||k==="sub")continue;const el=$(id);if(t==="b")el.checked=!!i?.[k];else if(el.tagName==="SELECT"){el.innerHTML="";el.dataset.v=i?.[k]??""}else el.value=i?.[k]??""}
-  $("itStockList").value=(i?.stockUnits?.length?i.stockUnits:[i?.stockUnit].filter(Boolean)).join("|");   /* every unit stock is counted in */
+  $("itStockList").value=(i?.stockUnits?.length?i.stockUnits:[i?.stockUnit].filter(Boolean)).join("|");$("itUnit").dataset.prev=String(i?.unit||"").trim();   /* every unit stock is counted in */
   itRefName();$("itRefHits").hidden=true;itCodeSync();
   itUnitsFill(i);
   $("itParts").innerHTML=(i?.parts||[]).map(itPartRow).join("");
@@ -10184,7 +10184,7 @@ function openItDesign(b){if(!b||!can("items.edit"))return;const main=itMainOf(b)
   $("itDlgT").textContent=`New design · ${b.name}`;
   itFillCats(b.cat);itFillSubs(b.sub||"");
   for(const[id,k]of IT_F){if(!["unit","stockUnit","uom"].includes(k))continue;const el=$(id);if(el.tagName==="SELECT")el.dataset.v=b[k]??"";else el.value=b[k]??""}
-  $("itStockList").value=(b.stockUnits?.length?b.stockUnits:[b.stockUnit].filter(Boolean)).join("|");
+  $("itStockList").value=(b.stockUnits?.length?b.stockUnits:[b.stockUnit].filter(Boolean)).join("|");$("itUnit").dataset.prev=String(b.unit||"").trim();
   itUnitsFill(b);
   $("itCode").value=itDesignCode(main);$("itRef").value=main;itRefName();itCodeSync();
   {const mi=items.find(x=>pdNorm(x.code)===pdNorm(main))||b,nm=$("itName");nm.value=(mi.name||"").trim()+" ";nm.placeholder="";nm.focus();const L=nm.value.length;nm.setSelectionRange(L,L)}   /* the main name is there: only the design is typed after it */}
@@ -10331,7 +10331,10 @@ $("itUnits").addEventListener("pointerdown",e=>{const h=e.target.closest(".it-dr
   const up=ev=>{if(ev.pointerId!==id)return;if(ev.type==="pointerup")move(ev);row.classList.remove("it-dragging");
     window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);itUnitsCalc()};
   window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
-$("itUnits").addEventListener("input",itUnitsCalc);$("itUnits").addEventListener("change",itUnitsCalc);$("itUnit").addEventListener("input",itUnitsCalc);
+$("itUnits").addEventListener("input",itUnitsCalc);$("itUnits").addEventListener("change",itUnitsCalc);$("itUnit").addEventListener("input",e=>{const nw=e.target.value.trim(),pv=e.target.dataset.prev||"";
+  if(nw&&pv&&!uSame(nw,pv)){const L=$("itStockList"),sl=L.value.split("|").filter(Boolean);const k=sl.findIndex(x=>uSame(x,pv));
+    if(k>=0&&!sl.some(x=>uSame(x,nw))){sl[k]=nw;L.value=sl.join("|");const sel=$("itStockUnit");if(k===0){sel.dataset.v=nw;sel.value=""}}}
+  if(nw)e.target.dataset.prev=nw;itUnitsCalc()});
 /* JS (Ks) worked out from Quantity × the price of its unit (1 ct = 12 pk, pk 40,500 → 486,000); the price of that unit is its own
    row's JS price, else worked out through the base unit from any row that has a price. It fills an empty box (or one it filled
    itself), selected so typing replaces it; a price typed by hand is never changed. */
@@ -10469,7 +10472,7 @@ $("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEdi
   for(const k in v){if(v[k]===""||v[k]==null||v[k]===false)delete d[k];else d[k]=v[k]}
   /* Stock count units: the first is stockUnit (as before); two or more are kept as stockUnits */
   {const names=[d.unit,...[...$("itUnits").querySelectorAll("input[list=itUnitList],.it-un")].map(x=>x.value)].map(x=>String(x||"").trim()).filter(Boolean),sp=x=>names.find(n=>n.toLowerCase()===x.toLowerCase())||x;
-   const sl=[...new Set($("itStockList").value.split("|").map(x=>sp(x.trim())).filter(Boolean))];if(sl[0])d.stockUnit=sl[0];else delete d.stockUnit;if(sl.length>1)d.stockUnits=sl;else delete d.stockUnits}
+   const sl=[...new Set($("itStockList").value.split("|").map(x=>sp(x.trim())).filter(x=>x&&names.some(n=>n.toLowerCase()===x.toLowerCase())))];if(sl[0])d.stockUnit=sl[0];else delete d.stockUnit;if(sl.length>1)d.stockUnits=sl;else delete d.stockUnits}
   if(price>0)d.price=price;else delete d.price;if(mbPrice>0)d.mbPrice=mbPrice;else delete d.mbPrice;if(whPrice>0)d.whPrice=whPrice;else delete d.whPrice;
   if(itPhoto?.id)d.photo=itPhoto.id;else delete d.photo;
   {const seen=new Set(),P=[];for(const r of $("itParts").querySelectorAll(".it-prow")){const q=Math.max(1,Math.round(Number(r.querySelector(".it-pq").value)||1));
