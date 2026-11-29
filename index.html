@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946298"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946523"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2093,7 +2093,7 @@ span.star-ic{cursor:default}
   <!-- INVENTORY: the opening stock of each raw material at each location (Admins) -->
   <section id="viewInv" hidden>
     <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
-      <input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"></div>
+      <input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
     <div class="chips pd-cats" id="invTabs"></div>
     <div class="chips pd-cats inv-cats" id="invCats"></div>
     <p class="inv-meta" id="invMeta"></p>
@@ -7994,7 +7994,7 @@ $("viewInv").addEventListener("click",async e=>{const b=e.target.closest("[data-
 $("invTasks").addEventListener("click",async e=>{const b=e.target.closest("[data-invt-del]");if(!b||!can("admin"))return;const t=invTasks.find(x=>x.id===b.dataset.invtDel);if(!t)return;
   if(!await askConfirm("ဒီ assign ကို ဖျက်မလား?",`${invAsgNames(t)} · ${t.loc} · ${(t.iids||[]).length} ခု\nထည့်ပြီးသား Opening ဂဏန်းတွေကတော့ မပျက်ပါ။`))return;
   try{await removeInvTask(t.id)}catch(x){toast("ဖျက်မရပါ")}});
-function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="open";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
+function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="open";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
   $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["open","Opening ထည့်ရန်"],["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"]].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
   $("invLocW").hidden=(invMode!=="open"&&invMode!=="move"&&invMode!=="count")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count";
@@ -8231,6 +8231,24 @@ $("rdForm").addEventListener("click",async e=>{const b=e.target.closest("[data-r
   try{await saveRd(r);toast(`✓ ${product} သိမ်းပြီး`);closeRd()}catch(x){toast("သိမ်းမရပါ")}});
 
 $("goInv").addEventListener("click",()=>go("inv"));
+$("invExport").addEventListener("click",async()=>{if(!can("admin"))return;if(!invs.length&&!invMoves.length&&!invCounts.length){toast("ထုတ်စရာ မရှိပါ");return}
+  toast("Excel ပြင်ဆင်နေသည်…",8000);
+  try{await loadLib("lib/xlsx-0.18.5.full.min.js");
+    const itOf=id=>items.find(x=>x.id===id),when=at=>at?rcvWhen(at):"";
+    const S=[["Location","Short Code","Name","Category","Part","Opening / Count Qty","Unit","+ သွင်း","− ထုတ်","လက်ကျန်","Count sheet","Last entered by","Last entered"]];
+    invs.slice().sort((a,b)=>String(a.loc).localeCompare(String(b.loc))||String(a.name).localeCompare(String(b.name))||String(a.part||"").localeCompare(String(b.part||""))).forEach(r=>{
+      const it=itOf(r.iid),b=r.part?null:invBalOf(r,it),h=invHistOf(r),last=h[h.length-1]||{};
+      S.push([r.loc||"",it?.code||r.code||"",it?.name||r.name||"",it?.cat||"",r.part||"",Number(r.qty)||0,r.part?"":(r.unit||invUnitOf(it)),b?b.inn:"",b?b.out:"",b?b.bal:"",r.cntNo||"",nameOf(last.by),when(last.at)])});
+    const wb=XLSX.utils.book_new(),add=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
+    add(S,"Stock",[24,12,34,14,12,12,10,9,9,10,11,18,18]);
+    if(invMoves.length)add([["Date","Location","Short Code","Name","သွင်း / ထုတ်","Qty","Unit","Transfer","By","Note"],...invMoves.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).map(m=>{const it=itOf(m.iid);
+      return[m.date||"",m.loc||"",it?.code||"",it?.name||m.name||"",m.type==="in"?"သွင်း":"ထုတ်",Number(m.qty)||0,m.unit||"",m.xfer?(m.type==="in"?"from "+(m.from||""):"to "+(m.to||"")):"",nameOf(m.by),m.note||""]})],"Moves",[12,24,12,34,10,9,10,20,18,24]);
+    if(invCounts.length){const C=[["No","Date","Location","Counted by","Short Code","Name","Part","Qty","Unit","Note"]];
+      invCounts.slice().sort((a,b)=>String(a.no||"").localeCompare(String(b.no||""))).forEach(c=>(c.lines||[]).forEach(l=>{const it=itOf(l.iid);C.push([c.no||"",c.date||"",c.loc||"",nameOf(c.by),it?.code||"",it?.name||l.name||"",l.part||"",Number(l.qty)||0,l.unit||"",c.note||""])}));
+      add(C,"Count sheets",[10,12,24,18,12,34,12,9,10,24])}
+    const blob=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    await saveFile(blob,`inventory-${todayISO()}.xlsx`,"Excel",false)}
+  catch(x){if(x?.code==="declined")return;toast("Excel မထုတ်နိုင်ပါ — ပြန်စမ်းကြည့်ပါ",4000)}});
 /* a quantity is saved when the box is left (or Enter, which moves to the next one); an emptied box removes it */
 $("invList").addEventListener("change",async e=>{if(e.target.matches(".inv-us")){const row=e.target.closest("[data-iid]"),iid=row.dataset.iid,u=e.target.value;invUnitPick[iid]=u;
     const rec=invs.find(r=>r.iid===iid&&r.loc===invLocCur);if(rec&&rec.unit!==u&&(can("admin")||isMyInvTask(invTaskNow()))){try{await saveInv({...rec,unit:u,updatedAt:new Date().toISOString(),updatedBy:me.id||null})}catch(x){toast("သိမ်းမရပါ")}}return}
