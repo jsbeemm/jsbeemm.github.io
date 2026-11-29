@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795937713"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795938429"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1329,8 +1329,8 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-row img,.inv-row .so-ph{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--sunk);display:grid;place-items:center;font-size:20px}
 .inv-row.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .inv-nm{display:grid;gap:2px;min-width:0}.inv-nm b{overflow-wrap:anywhere;font-weight:600}.inv-ied.o-ic{width:28px;height:26px;border-radius:8px;margin-left:6px;vertical-align:-6px;border-width:1px;color:var(--muted)}.inv-ied.o-ic:hover{color:var(--accent);border-color:var(--accent)}.inv-ied svg{width:15px;height:15px}.inv-nm small{color:var(--muted);font-size:12px}
-#invList.inv-fold .inv-row[data-iid]{cursor:pointer}
-#invList.inv-fold .inv-row[data-iid]:not(.inv-x) .inv-nm>:not(b):not(.inv-sell){display:none}.inv-nm code{font-size:11.5px}
+#invList.inv-fold .inv-row[data-iid],#invList.inv-fold .inv-row[data-sid],#invList.inv-fold .inv-mvi[data-fk]{cursor:pointer}
+#invList.inv-fold .inv-row[data-iid]:not(.inv-x) .inv-nm>:not(b):not(.inv-sell),#invList.inv-fold .inv-row[data-sid]:not(.inv-x) .inv-nm>:not(b),#invList.inv-fold .inv-mvi[data-fk]:not(.inv-x) .inv-nm>:not(b){display:none}.inv-nm code{font-size:11.5px}
 .inv-qw{display:flex;align-items:center;gap:6px}.inv-q{width:96px;height:38px;text-align:right;box-sizing:border-box}.inv-us{width:76px;height:38px;min-height:0;padding:0 6px;font-size:13px;box-sizing:border-box}.inv-u{width:40px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inv-locs{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.inv-locs b{color:var(--ink)}
 .inv-tot{text-align:right;white-space:nowrap}.inv-tot b{font-size:16px}.inv-tot small{color:var(--muted)}
@@ -7989,7 +7989,7 @@ function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=
   const list=inQ.filter(i=>(!invCat||(i.cat||"Other")===invCat)&&(!T||(T.iids||[]).includes(i.id))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const pic=i=>i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="so-ph">📦</span>`;
   invMetaSync();invShownIds=list.slice(0,500).map(i=>i.id);invAsgSync(T,admin);
-  if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
+  if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();invFoldSync();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
   if(invMode==="open"){
     if(!invLocCur){$("invList").innerHTML=`<div class="prq-empty">Location ရွေးပါ — မရှိသေးရင် "+ Add location…" နဲ့ ထည့်ပါ</div>`;return}
     $("invList").innerHTML=list.length?list.slice(0,500).map(i=>{const r=invs.find(x=>x.iid===i.id&&x.loc===invLocCur),u=invUnitFix(i,r?.unit||invUnitPick[i.id]||invUnitOf(i)),us=invUnitsOf(i);if(u&&!us.includes(u))us.push(u);
@@ -8011,7 +8011,7 @@ function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=
         <span class="inv-tot">${one?`<b>${fmtQ(tot)}</b> <small>${esc(uOf(rs[0]))}</small>`:(()=>{const by={};rs.forEach(r=>{const k=uOf(r);by[k]=(by[k]||0)+bq(r)});return Object.entries(by).map(([k,q])=>`<b>${fmtQ(q)}</b> <small>${esc(k)}</small>`).join("<br>")})()}</span></div>`}).join("")
       :`<div class="prq-empty">${q||invCat?"No match.":"Opening မထည့်ရသေးပါ"}</div>`}
   $("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
-  $("invList").classList.toggle("inv-fold",invMode==="open");$("invList").querySelectorAll(".inv-row[data-iid]").forEach(r=>r.classList.toggle("inv-x",invOpenRows.has(r.dataset.iid)));
+  invFoldSync();
   const sel=invMode==="open"&&admin&&!T&&!!invLocCur;$("invList").classList.toggle("inv-selm",sel);
   if(sel)$("invList").querySelectorAll(".inv-row[data-iid]").forEach(r=>r.insertAdjacentHTML("afterbegin",`<input type="checkbox" class="inv-ck" ${invSel.has(r.dataset.iid)?"checked":""} aria-label="ရွေးရန်">`));
   const tsel=!sel&&admin&&!!T&&!invTaskCur&&!T.done;if(tsel){if(invTSelFor!==T.id){invTSel.clear();invTSelFor=T.id}$("invList").classList.add("inv-selm");$("invList").querySelectorAll(".inv-row[data-iid]").forEach(r=>r.insertAdjacentHTML("afterbegin",`<input type="checkbox" class="inv-tck" ${invTSel.has(r.dataset.iid)?"checked":""} aria-label="Done အတွက် ရွေးရန်">`))}
@@ -8057,15 +8057,17 @@ function invMoveHtml(){if(!invLocCur)return`<div class="prq-empty">Location ရ�
     <input id="invMvItem" list="invMvList" autocomplete="off" placeholder="Raw material (Opening ထည့်ပြီးသားထဲက)" aria-label="Raw material"><datalist id="invMvList">${pickable.map(i=>`<option value="${esc(invMvLabel(i))}"></option>`).join("")}</datalist>
     <select id="invMvTo" aria-label="To location"${invMvType==="xfer"?"":" hidden"}><option value="">${esc(locShow(invLocCur))} → ဘယ် Location ကို ပို့မလဲ</option>${lstItems("loc").filter(c=>c!==invLocCur).map(c=>`<option value="${esc(c)}">→ ${esc(locShow(c))}</option>`).join("")}</select>
     <div class="inv-mvr"><input id="invMvQty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Qty"><select id="invMvUnit" aria-label="Unit"><option value="">Unit</option></select><input id="invMvNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note"><button type="button" class="btn" id="invMvSave">သိမ်းမည်</button></div></div>
-    ${ms.length?`<div class="inv-mvl">${ms.map(m=>`<div class="inv-mvi ${m.type==="in"?"in":"out"}"><span class="inv-mvq">${m.type==="in"?"+":"−"}${fmtQ(m.qty)} <small>${esc(m.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc(m.name||"")}"></b><small>${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||""))} က ဝင်`:`${esc(locShow(m.to||""))} ကို ပို့`}</b> · `:""}${esc(soDate(m.date))} · ${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span><button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button></div>`).join("")}</div>`
+    ${ms.length?`<div class="inv-mvl">${ms.map(m=>`<div class="inv-mvi ${m.type==="in"?"in":"out"}" data-fk="${esc(m.id)}"><span class="inv-mvq">${m.type==="in"?"+":"−"}${fmtQ(m.qty)} <small>${esc(m.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc(m.name||"")}"></b><small>${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||""))} က ဝင်`:`${esc(locShow(m.to||""))} ကို ပို့`}</b> · `:""}${esc(soDate(m.date))} · ${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span><button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button></div>`).join("")}</div>`
       :`<div class="prq-empty">${esc(invLocCur)} မှာ သွင်း/ထုတ် မရှိသေးပါ</div>`}`}
 const invMvItemOf=()=>{const v=$("invMvItem")?.value.trim()||"";return items.find(i=>invMvLabel(i)===v)||items.find(i=>String(i.name||"").toLowerCase()===v.toLowerCase())||null};
 function invMvUnits(){const it=invMvItemOf(),S=$("invMvUnit");if(!S)return;const us=it?[...new Set(invs.filter(r=>r.iid===it.id&&r.loc===invLocCur&&!r.part).map(r=>invUnitFix(it,r.unit||invUnitOf(it))))]:[];
   S.innerHTML=us.length?us.map(u=>`<option>${esc(u)}</option>`).join(""):`<option value="">Unit</option>`}
 $("invList").addEventListener("input",e=>{if(e.target.id==="invMvItem")invMvUnits()});
 var invOpenRows=new Set();
+var INV_FOLD=".inv-row[data-iid],.inv-row[data-sid],.inv-mvi[data-fk]",invFoldKey=r=>r.dataset.iid?"o:"+r.dataset.iid:r.dataset.sid?"s:"+r.dataset.sid:"m:"+r.dataset.fk;
+function invFoldSync(){$("invList").classList.add("inv-fold");$("invList").querySelectorAll(INV_FOLD).forEach(r=>r.classList.toggle("inv-x",invOpenRows.has(invFoldKey(r))))}
 $("invList").addEventListener("click",e=>{if(!$("invList").classList.contains("inv-fold")||e.target.closest("input,select,button,label,a,img,textarea"))return;
-  const r=e.target.closest(".inv-row[data-iid]");if(!r)return;const id=r.dataset.iid;if(invOpenRows.has(id))invOpenRows.delete(id);else invOpenRows.add(id);r.classList.toggle("inv-x",invOpenRows.has(id))});
+  const r=e.target.closest(INV_FOLD);if(!r)return;const id=invFoldKey(r);if(invOpenRows.has(id))invOpenRows.delete(id);else invOpenRows.add(id);r.classList.toggle("inv-x",invOpenRows.has(id))});
 $("invList").addEventListener("click",async e=>{
   const t=e.target.closest("[data-mvt]");if(t){invMvType=t.dataset.mvt;$("invList").querySelectorAll("[data-mvt]").forEach(b=>b.setAttribute("aria-pressed",b===t));if($("invMvTo"))$("invMvTo").hidden=invMvType!=="xfer";return}
   const d=e.target.closest("[data-mv-del]");if(d){if(!can("admin"))return;const m=invMoves.find(x=>x.id===d.dataset.mvDel);if(!m)return;
