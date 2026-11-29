@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795948015"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795949384"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1512,6 +1512,10 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .pt-chk:hover{border-color:var(--accent);color:var(--accent)}.pt-chk.on{border-style:solid;border-color:color-mix(in srgb,var(--mint) 55%,var(--line));background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--ink)}
 .pt-chk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pt-addrok{margin-top:8px}
+.pt-locbar,.pt-locl{grid-column:1/-1}.pt-locbar{display:flex;justify-content:flex-end;margin-bottom:2px}.pt-locbar .btn{width:auto;flex:none}
+.pt-locl{display:grid;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.pt-loc{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600}.pt-loc:last-child{border-bottom:0}
+.pt-loc small{margin-left:auto;color:var(--muted);font-weight:400}.pt-loc.d1{padding-left:38px;font-weight:400}.pt-loc.d2{padding-left:62px;font-weight:400}
 .pt-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:17px}
 .pt-body{display:grid;gap:3px;min-width:0}.pt-name{font-size:15px;overflow-wrap:anywhere}.pt-other{font-size:12.5px;color:var(--muted)}
 .pt-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.pt-tag{font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--sunk);color:var(--ink)}
@@ -7929,7 +7933,7 @@ function invRefresh(){if(view==="items"&&items.some(i=>(i.parts||[]).length))ren
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
-  $("invMeta").textContent=invMode==="count"?(invCntEd?"":`${invLocCur?invLocCur+" · ":""}စစ်ချက် ${invCounts.filter(c=>!invLocCur||c.loc===invLocCur||locUnder(c.loc,invLocCur)).length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
+  $("invMeta").textContent=invMode==="count"?(invCntEd?"":`စစ်ချက် ${invCounts.length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
 /* the history of an opening line (older lines without one: who added it and who last changed it) */
 function invHistOf(r){if(!r)return[];if(Array.isArray(r.hist)&&r.hist.length)return r.hist;const H=[];if(r.at)H.push({q:r.updatedAt?null:r.qty,by:r.by,at:r.at});if(r.updatedAt)H.push({q:r.qty,by:r.updatedBy,at:r.updatedAt});return H}
 function invWhoHtml(rs,showLoc){const E=[];rs.forEach(r=>invHistOf(r).forEach(h=>E.push({...h,loc:r.loc,part:r.part,unit:r.unit})));if(!E.length)return"";
@@ -8011,10 +8015,10 @@ $("viewInv").addEventListener("click",async e=>{const b=e.target.closest("[data-
 $("invTasks").addEventListener("click",async e=>{const b=e.target.closest("[data-invt-del]");if(!b||!can("admin"))return;const t=invTasks.find(x=>x.id===b.dataset.invtDel);if(!t)return;
   if(!await askConfirm("ဒီ assign ကို ဖျက်မလား?",`${invAsgNames(t)} · ${t.loc} · ${(t.iids||[]).length} ခု\nထည့်ပြီးသား Opening ဂဏန်းတွေကတော့ မပျက်ပါ။`))return;
   try{await removeInvTask(t.id)}catch(x){toast("ဖျက်မရပါ")}});
-function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="open";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
+function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
-  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["open","Opening ထည့်ရန်"],["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"]].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
-  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move"&&invMode!=="count")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count";
+  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"]].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
+  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count";
   const q=pdNorm(invQ),inQ=items.filter(i=>(!T||(T.iids||[]).includes(i.id))&&(!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q)));
   const cats=[...new Set(inQ.map(i=>i.cat||"Other"))].sort();if(invCat&&!cats.includes(invCat))invCat="";
   $("invCats").innerHTML=`<button type="button" class="chip" data-invcat="" aria-pressed="${!invCat}">All</button>`+cats.map(c=>`<button type="button" class="chip" data-invcat="${esc(c)}" aria-pressed="${invCat===c}">${esc(c)}</button>`).join("");
@@ -8106,12 +8110,12 @@ function invCntGroups(c){const G=new Map();let err="";
 function invCntSumHtml(){const{G,err}=invCntGroups(invCntEd);const D=G.filter(g=>g.qs.length>1);
   return err?`<p class="inv-cnsum" style="color:var(--accent)">⚠ ${esc(err)}</p>`:D.length?`<p class="inv-cnsum">ပေါင်း: ${D.map(g=>`<b>${esc(g.x.name)}${g.part?` (${esc(g.part)})`:""}</b> ${esc(g.qs.join(" + "))} = <b>${fmtQ(g.qty)}</b> ${esc(g.part?"":g.unit)}`).join(" · ")}</p>`:""}
 function invCntHtml(){const c=invCntEd;
-  if(!c){const L=invCounts.filter(x=>!invLocCur||x.loc===invLocCur||locUnder(x.loc,invLocCur)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
+  if(!c){const L=invCounts.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
     return`<div class="inv-cnbar"><button type="button" class="btn" data-cn-new>+ စစ်ချက်အသစ်</button></div>`+(L.length?`<div class="inv-cnl">${L.map(x=>`<div class="inv-cni" data-cn="${esc(x.id)}" role="button" tabindex="0"><span class="inv-cnno"><b>${esc(x.no||"")}</b><small>${esc(soDate(x.date))}</small></span><span class="inv-nm"><b>${esc(x.loc)}</b><small>👤 ${esc(nameOf(x.by))} စစ်${x.note?` · ${esc(x.note)}`:""}</small></span><span class="inv-cnq">${new Set((x.lines||[]).map(l=>l.iid)).size} မျိုး · ${(x.lines||[]).length} ကြောင်း</span></div>`).join("")}</div>`:`<div class="prq-empty">စစ်ချက် မရှိသေးပါ — "+ စစ်ချက်အသစ်" နဲ့ ရေးပါ</div>`)}
   const opts=Object.entries(accounts||{}).filter(([u,a])=>a&&a.status!=="disabled"&&a.name).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([u,a])=>["acct:"+u,a.name]);
   if(!opts.some(o=>sameId(o[0],c.by)))opts.unshift([c.by||"",nameOf(c.by)]);const locs=lstItems("loc");if(c.loc&&!locs.includes(c.loc))locs.push(c.loc);
   return`<div class="inv-mvf inv-cnf"><div class="inv-cnh"><b>📋 ${esc(c.no)}</b><input type="date" id="cnDate" value="${esc(c.date||"")}" aria-label="Date">
-    <select id="cnLoc" aria-label="Location"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.loc?"selected":""}>📍 ${esc(l)}</option>`).join("")}</select>
+    <select id="cnLoc" aria-label="Location"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.loc?"selected":""}>📍 ${esc(l)}</option>`).join("")}${can("admin")?`<option value="__mng">+ Add / edit location…</option>`:""}</select>
     <select id="cnBy" aria-label="စစ်သူ">${opts.map(([v,n])=>`<option value="${esc(v)}" ${sameId(v,c.by)?"selected":""}>👤 ${esc(n)}</option>`).join("")}</select></div>
     <div class="cn-tblw"><table class="cn-tbl"><thead><tr><th class="cn-n">#</th><th class="cn-ph"></th><th class="cn-code">Short code</th><th>Raw material</th><th class="cn-pc">အစိတ်အပိုင်း</th><th class="cn-qc">Qty</th><th class="cn-uc">Unit</th><th class="cn-x"></th></tr></thead><tbody>${c.lines.map((l,k)=>{const x=items.find(y=>y.id===l.iid),P=invOwnParts(x),us=invUnitsOf(x);if(l.unit&&!us.some(u=>uSame(u,l.unit)))us.push(l.unit);
       return`<tr class="cn-tr" data-k="${k}"><td class="cn-n">${k+1}</td><td class="cn-ph">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span>📦</span>`}</td><td class="cn-code">${esc(x?.code||"")}</td><td class="cn-nm"><span class="cn-nmw"><span>${esc(x?.name||l.name||"?")}</span>${x&&can("items.edit")?`<button type="button" class="o-ic cn-ied" data-cn-ied="${esc(x.id)}" aria-label="Raw material ပြင်ရန်" title="Raw material ပြင်ရန်">${PAY_ED_IC}</button>`:""}</span></td>
@@ -8139,7 +8143,7 @@ async function invCntSave(){const c=invCntEd;if(!c)return;
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast("သိမ်းမရပါ")}}
 function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
 $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
-  if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),date:todayISO(),loc:invLocCur||"",by:me.id||null,lines:[],note:""};renderInv();$("cnAdd")?.focus();return}
+  if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),date:todayISO(),loc:"",by:me.id||null,lines:[],note:""};renderInv();$("cnAdd")?.focus();return}
   const o=e.target.closest("[data-cn]");if(o){const x=invCounts.find(y=>y.id===o.dataset.cn);if(!x)return;invCntEd=JSON.parse(JSON.stringify({...x,lines:x.lines||[]}));renderInv();return}
   if(!invCntEd)return;
   {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
@@ -8174,7 +8178,7 @@ $("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-cn-pick
 $("invList").addEventListener("focusout",e=>{if(e.target.id==="cnAdd")setTimeout(()=>{if(document.activeElement?.id!=="cnAdd"&&$("cnSug"))$("cnSug").hidden=true},150)});
 $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches("select.cn-u"))l.unit=e.target.value;if(l&&e.target.matches(".cn-part"))l.part=e.target.value;
-  if(e.target.id==="cnDate")invCntEd.date=e.target.value;if(e.target.id==="cnLoc")invCntEd.loc=e.target.value;if(e.target.id==="cnBy")invCntEd.by=e.target.value;
+  if(e.target.id==="cnDate")invCntEd.date=e.target.value;if(e.target.id==="cnLoc"){if(e.target.value==="__mng"){e.target.value=invCntEd.loc||"";openLst("loc",true);return}invCntEd.loc=e.target.value}if(e.target.id==="cnBy")invCntEd.by=e.target.value;
   if($("cnSum"))$("cnSum").innerHTML=invCntSumHtml()});
 
 /* the form and this location's moves */
@@ -8930,8 +8934,12 @@ function renderPt(){
   /* suppliers are shown to Admins only */
   if(!admin&&ptType==="supplier")ptType="customer";
   const q=pdNorm(ptQ),hit=p=>!q||["name","otherName","phone","short","account","channel","address","address2"].some(k=>pdNorm(p[k]).includes(q))||ptAddrsOf(p).some(a=>pdNorm(a).includes(q))||ptPhonesOf(p).some(n=>pdNorm(n).includes(q));
-  $("ptTabs").innerHTML=PT_TYPES.filter(([k])=>admin||k!=="supplier").map(([k,n])=>`<button type="button" class="chip" data-pttype="${k}" aria-pressed="${ptType===k}">${n} <small>${pts.filter(p=>p.type===k&&hit(p)).length}</small></button>`).join("");
-  $("ptNewBtn").textContent="+ Add "+PT_TYPES.find(t=>t[0]===ptType)[2];
+  if(!admin&&ptType==="loc")ptType="customer";
+  $("ptTabs").innerHTML=PT_TYPES.filter(([k])=>admin||k!=="supplier").map(([k,n])=>`<button type="button" class="chip" data-pttype="${k}" aria-pressed="${ptType===k}">${n} <small>${pts.filter(p=>p.type===k&&hit(p)).length}</small></button>`).join("")
+    +(admin?`<button type="button" class="chip" data-pttype="loc" aria-pressed="${ptType==="loc"}">📍 Location <small>${lstItems("loc").length}</small></button>`:"");
+  if(ptType==="loc"){$("ptNewBtn").hidden=true;$("ptAddrF").hidden=true;const L=lstItems("loc");
+    $("ptList").innerHTML=`<div class="pt-locbar"><button type="button" class="btn" data-pt-locmng>+ Add / edit location</button></div>`+(L.length?`<div class="pt-locl">${L.map(c=>`<div class="pt-loc d${locDepth(c)}"><span>📍 ${esc(locSub(c)?locLeaf(c):c)}</span><small>${invs.filter(r=>r.loc===c).length?`${new Set(invs.filter(r=>r.loc===c).map(r=>r.iid)).size} ခု`:""}</small></div>`).join("")}</div>`:`<div class="prq-empty">Location မရှိသေးပါ</div>`);return}
+  $("ptNewBtn").textContent="+ Add "+(PT_TYPES.find(t=>t[0]===ptType)||PT_TYPES[0])[2];
   const inType=pts.filter(p=>p.type===ptType&&hit(p)),nOk=inType.filter(p=>p.addrOk).length;
   $("ptAddrF").innerHTML=ed?[["","All",inType.length],["todo","📍 လိပ်စာ စစ်ရန်",inType.length-nOk],["ok","✓ စစ်ပြီး",nOk]].map(([k,n,c])=>`<button type="button" class="chip" data-ptaf="${k}" aria-pressed="${ptAddrF===k}">${n} <small>${c}</small></button>`).join(""):"";
   const chk=false;   /* the address check (📍 စစ်ရန် / ✓ စစ်ပြီး) is retired; saved ticks are kept */$("ptAddrF").hidden=!chk;if(!chk)$("ptAddrF").innerHTML="";   /* addresses are checked for JS customers only */
@@ -8952,6 +8960,7 @@ function renderPt(){
     :`<div class="prq-empty">Nothing here${q?" matches the search":" yet"}.</div>`;
   $("ptList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
 }
+$("ptList").addEventListener("click",e=>{if(e.target.closest("[data-pt-locmng]")&&can("admin"))openLst("loc",false)});
 $("ptTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pttype]");if(!b)return;ptType=b.dataset.pttype;renderPt()});
 var ptAddrF="";
 $("ptAddrF").addEventListener("click",e=>{const b=e.target.closest("[data-ptaf]");if(!b)return;ptAddrF=b.dataset.ptaf;renderPt()});
@@ -9259,7 +9268,7 @@ function renderLst(){const L=lstOf(lstKey);
   /* while a name is being edited, "+ Add" and Done wait until it is saved (✓) or cancelled (✕) */
   const ed=lstEdit!=null;$("cityAddBtn").disabled=$("cityNew").disabled=ed;$("cityDlg").querySelector(".cfm-btns [data-close-dlg]").disabled=ed;
   $("cityRows").querySelector(".city-name")?.focus()}
-function lstDone(){const s=$(lstOf(lstKey).sel),cur=s.value;rcvFillList(lstKey,cur==="__new"?"":cur);if(lstKey==="loc"){invPickLoc($("invLoc").value);return}if(!$("rcvDet").hidden)renderRcvDet();renderRcv()}
+function lstDone(){const s=$(lstOf(lstKey).sel),cur=s.value;rcvFillList(lstKey,cur==="__new"?"":cur);if(lstKey==="loc"){if(view==="pt")renderPt();invPickLoc($("invLoc").value);return}if(!$("rcvDet").hidden)renderRcvDet();renderRcv()}
 async function lstRename(i){const L=lstOf(lstKey),old=lstItems(lstKey)[i],inp=$("cityRows").querySelector(".city-name");if(old==null||!inp)return;
   let n=lstNorm(inp.value).split(LOC_SEP).join(" ");if(!n){toast(`${L.col} နာမည် ထည့်ပါ`);return}if(lstKey==="loc"&&locSub(old))n=locParent(old)+LOC_SEP+n;
   if(n===old){lstEdit=null;renderLst();return}
@@ -9287,7 +9296,7 @@ async function lstAddFromDlg(){const L=lstOf(lstKey);let n=lstNorm($("cityNew").
   if(lstHas(lstKey,n)){toast(`"${n}" ရှိပြီးသားပါ`);return}
   try{await lstSave(lstKey,[...lstItems(lstKey),n]);$("cityNew").value="";renderLst();lstDone();
     /* opened from "+ Add …": the new name is picked and the form closes */
-    if(lstPick){lstPick=false;rcvFillList(lstKey,n);$("cityDlg").hidden=true;if(lstKey==="loc")invPickLoc(n)}toast(`${n} added`)}catch(x){toast("သိမ်းမရပါ")}}
+    if(lstPick){lstPick=false;rcvFillList(lstKey,n);$("cityDlg").hidden=true;if(lstKey==="loc"){if(invCntEd&&invMode==="count")invCntEd.loc=n;invPickLoc(n)}}toast(`${n} added`)}catch(x){toast("သိမ်းမရပါ")}}
 $("cityAddBtn").addEventListener("click",lstAddFromDlg);
 $("cityParent").addEventListener("change",()=>{const p=$("cityParent").value;$("cityNew").placeholder=p?`${p}'s Sublocation name`:"Main location နာမည်";$("cityNew").focus()});
 $("cityNew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lstAddFromDlg()}});
