@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795951432"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795952013"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1306,6 +1306,10 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-asgto{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}.inv-asgp{cursor:pointer;display:inline-flex;align-items:center;gap:6px}.inv-asgp input{width:auto;margin:0}
 .inv-row.inv-trow{grid-template-columns:44px minmax(0,1fr) auto 32px}.inv-selm .inv-row.inv-trow{grid-template-columns:20px 44px minmax(0,1fr) auto 32px}.inv-trm{width:32px;height:32px;min-height:0;padding:0;margin:0;border:0;border-radius:999px;background:none;display:grid;place-items:center;font:inherit;font-size:16px;line-height:1;color:var(--muted);cursor:pointer}.inv-trm:hover{background:var(--sunk);color:var(--accent)}
 .inv-bal{color:var(--ink)!important}.inv-bal b{font-weight:700}.inv-bal span{color:var(--muted)}
+.inv-repf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.inv-repf label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.inv-repf input,.inv-repf select{height:40px;min-height:0;margin:0;box-sizing:border-box;width:auto}.inv-repf .btn{width:auto;flex:none;height:40px;min-height:0;margin:0 0 0 auto}.inv-repn{font-size:12.5px;color:var(--muted)}
+.inv-rept{min-width:1500px}.cn-tbl.inv-rept td{padding:4px 8px;white-space:nowrap;font-size:13px}.inv-rept td.c4,.inv-rept td.c14{white-space:normal;min-width:160px}
+.inv-rept td.c8,.inv-rept td.c9,.inv-rept td.c10,.inv-rept td.c11{text-align:right;font-variant-numeric:tabular-nums}.inv-rept td.c9{color:var(--mint)}.inv-rept td.c10{color:var(--accent)}.inv-rept td.c11{font-weight:600}
 .inv-cnbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .inv-cnl{display:grid;gap:8px}
 .inv-cni{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
@@ -7933,7 +7937,7 @@ function invRefresh(){if(view==="items"&&items.some(i=>(i.parts||[]).length))ren
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
-  $("invMeta").textContent=invMode==="count"?(invCntEd?"":`စစ်ချက် ${invCounts.length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
+  $("invMeta").textContent=invMode==="rep"?"":invMode==="count"?(invCntEd?"":`စစ်ချက် ${invCounts.length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
 /* the history of an opening line (older lines without one: who added it and who last changed it) */
 function invHistOf(r){if(!r)return[];if(Array.isArray(r.hist)&&r.hist.length)return r.hist;const H=[];if(r.at)H.push({q:r.updatedAt?null:r.qty,by:r.by,at:r.at});if(r.updatedAt)H.push({q:r.qty,by:r.updatedBy,at:r.updatedAt});return H}
 function invWhoHtml(rs,showLoc){const E=[];rs.forEach(r=>invHistOf(r).forEach(h=>E.push({...h,loc:r.loc,part:r.part,unit:r.unit})));if(!E.length)return"";
@@ -8015,10 +8019,10 @@ $("viewInv").addEventListener("click",async e=>{const b=e.target.closest("[data-
 $("invTasks").addEventListener("click",async e=>{const b=e.target.closest("[data-invt-del]");if(!b||!can("admin"))return;const t=invTasks.find(x=>x.id===b.dataset.invtDel);if(!t)return;
   if(!await askConfirm("ဒီ assign ကို ဖျက်မလား?",`${invAsgNames(t)} · ${t.loc} · ${(t.iids||[]).length} ခု\nထည့်ပြီးသား Opening ဂဏန်းတွေကတော့ မပျက်ပါ။`))return;
   try{await removeInvTask(t.id)}catch(x){toast("ဖျက်မရပါ")}});
-function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
+function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
-  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"]].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
-  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count";
+  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"],...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
+  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
   const q=pdNorm(invQ),inQ=items.filter(i=>(!T||(T.iids||[]).includes(i.id))&&(!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q)));
   const cats=[...new Set(inQ.map(i=>i.cat||"Other"))].sort();if(invCat&&!cats.includes(invCat))invCat="";
   $("invCats").innerHTML=`<button type="button" class="chip" data-invcat="" aria-pressed="${!invCat}">All</button>`+cats.map(c=>`<button type="button" class="chip" data-invcat="${esc(c)}" aria-pressed="${invCat===c}">${esc(c)}</button>`).join("");
@@ -8026,6 +8030,7 @@ function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=
   const pic=i=>i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="so-ph">📦</span>`;
   invMetaSync();invShownIds=list.slice(0,500).map(i=>i.id);invAsgSync(T,admin);
   if(invMode==="count"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invCntHtml();return}
+  if(invMode==="rep"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invRepHtml();return}
   if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();invFoldSync();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
   if(invMode==="open"){
     if(!invLocCur){$("invList").innerHTML=`<div class="prq-empty">Location ရွေးပါ — မရှိသေးရင် "+ Add location…" နဲ့ ထည့်ပါ</div>`;return}
@@ -8086,6 +8091,39 @@ function invBalOf(r,it){const u=String(r.unit||invUnitOf(it)||"").toLowerCase(),
   return{open,inn,out,bal:open+inn-out,ms}}
 const invBalLine=b=>b.ms.length?`<small class="inv-bal">လက်ကျန် <b>${fmtQ(b.bal)}</b> <span>(Opening ${fmtQ(b.open)}${b.inn?` · +${fmtQ(b.inn)}`:""}${b.out?` · −${fmtQ(b.out)}`:""})</span></small>`:"";
 const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
+/* ---------- Stock movement report (stock ledger): every opening, count sheet and move in date order, with the balance before and after.
+   A count sheet / opening sets the balance (shown as a Stock Adjustment / Opening); moves add or take. ---------- */
+var invRepF={from:"",to:"",loc:""};
+function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id),uOf=(it,u)=>String(u||invUnitOf(it)||"");
+  for(const r of invs){if(r.cnt)continue;const it=itOf(r.iid),h=invHistOf(r),f=h[h.length-1]||{};
+    E.push({set:1,date:invOpenDay(r)||"",at:f.at||r.at||"",ord:0,tx:"OP-"+String(r.id).slice(-6).toUpperCase(),ref:"",iid:r.iid,part:r.part||"",loc:r.loc,unit:uOf(it,r.part?"":r.unit),qty:Number(r.qty)||0,kind:"Opening",by:f.by||r.by,note:""})}
+  for(const c of invCounts){const{G}=invCntGroups(c);G.forEach((g,k)=>E.push({set:1,date:c.date||"",at:c.at||"",ord:0,tx:`${c.no}-${k+1}`,ref:c.no||"",iid:g.iid,part:g.part||"",loc:c.loc,unit:g.unit,qty:g.qty,kind:"Stock Adjustment (စစ်ချက်)",by:c.by,note:c.note||""}))}
+  for(const m of invMoves){E.push({date:m.date||"",at:m.at||"",ord:1,tx:"MV-"+String(m.id).slice(-8).toUpperCase(),ref:m.ref||"",iid:m.iid,part:"",loc:m.loc,unit:m.unit||"",qty:Number(m.qty)||0,dir:m.type==="in"?1:-1,kind:invMvKindName(m),
+    from:m.xfer?(m.type==="in"?m.from:m.loc):(m.type==="in"?"":m.loc),to:m.xfer?(m.type==="in"?m.loc:m.to):(m.type==="in"?m.loc:""),by:m.by,appr:m.approvedBy||null,note:m.note||""})}
+  E.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.ord-b.ord||String(a.at).localeCompare(String(b.at)));
+  const bal=new Map();return E.map(e=>{const k=`${e.iid}|${e.part}|${e.loc}|${String(e.unit).toLowerCase()}`,op=bal.get(k)||0;let cl,inn=0,out=0;
+    if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
+    bal.set(k,Math.round(cl*1000)/1000);const it=itOf(e.iid);
+    return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??(e.set?"":""),to:e.to??e.loc,op:Math.round(op*1000)/1000,inn:Math.round(inn*1000)/1000,out:Math.round(out*1000)/1000,cl:Math.round(cl*1000)/1000}})}
+function invRepRows(){const q=pdNorm(invQ),f=invRepF;return invLedger().filter(r=>(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.loc||r.loc===f.loc||locUnder(r.loc,f.loc))&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q)))}
+const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock IN / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
+const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn?`${fmtQ(r.inn)} ${r.unit}`:"",r.out?`${fmtQ(r.out)} ${r.unit}`:"",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
+function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("loc");
+  return`<div class="inv-repf"><label>From <input type="date" id="repFrom" value="${esc(f.from)}"></label><label>To <input type="date" id="repTo" value="${esc(f.to)}"></label>
+    <select id="repLoc" aria-label="Location"><option value="">📍 Location အားလုံး</option>${locs.map(l=>`<option value="${esc(l)}" ${l===f.loc?"selected":""}>${esc(l)}</option>`).join("")}</select>
+    <span class="inv-repn">${R.length} ကြောင်း</span><button type="button" class="btn ghost" data-rep-xl>📤 Excel</button></div>`
+   +(R.length?`<div class="cn-tblw"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>{const v=invRepVals(r);
+      return`<tr>${v.map((x,i)=>`<td class="c${i}">${i===8?esc(`${fmtQ(x)} ${r.unit}`):esc(String(x))}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
+   :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
+$("invList").addEventListener("change",e=>{if(invMode!=="rep")return;if(e.target.id==="repFrom")invRepF.from=e.target.value;else if(e.target.id==="repTo")invRepF.to=e.target.value;else if(e.target.id==="repLoc")invRepF.loc=e.target.value;else return;renderInv()});
+$("invList").addEventListener("click",async e=>{if(invMode!=="rep"||!e.target.closest("[data-rep-xl]"))return;const R=invRepRows();if(!R.length){toast("ထုတ်စရာ မရှိပါ");return}
+  toast("Excel ပြင်ဆင်နေသည်…",8000);
+  try{await loadLib("lib/xlsx-0.18.5.full.min.js");
+    /* numbers stay numbers in Excel; the unit has its own column */
+    const H=[...INV_REP_H.slice(0,9),"Stock IN","Stock OUT","Closing Balance","Unit",...INV_REP_H.slice(12)],X=[H,...R.map(r=>[r.date,r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn||"",r.out||"",r.cl,r.unit,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""])];
+    const ws=XLSX.utils.aoa_to_sheet(X);ws["!cols"]=[12,16,16,12,34,22,22,22,10,10,10,10,8,18,18,24].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Stock movements");
+    await saveFile(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`stock-movements-${todayISO()}.xlsx`,"Excel",false)}
+  catch(x){if(x?.code==="declined")return;toast("Excel မထုတ်နိုင်ပါ — ပြန်စမ်းကြည့်ပါ",4000)}});
 /* ---------- Inventory count sheets (စစ်ချက်), written like a voucher: the day, the location, who counted, and lines of
    raw material · part · qty · unit. A raw material can be on a sheet more than once (found on two shelves): saving adds the lines up
    (in its Stock Count Unit when the units convert) and sets that location's stock from the count.
@@ -8183,14 +8221,19 @@ $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)retur
   if($("cnSum"))$("cnSum").innerHTML=invCntSumHtml()});
 
 /* the form and this location's moves */
+/* movement types: what is saved as type (in / out) for the stock maths, and the kind for reports */
+const INV_MK={in:["➕","Stock IN","in","ကုန်ပစ္စည်းအဝင်"],out:["➖","Stock OUT","out","ကုန်ပစ္စည်းအထွက်"],xfer:["⇄","Stock Transfer","","ဂိုဒေါင်၊ ဆိုင်ခွဲနှင့် သိုလှောင်နေရာများအကြား ရွှေ့ပြောင်းခြင်း"],
+  sret:["↩","Sales Return","in","ဖောက်သည်ထံမှ ပစ္စည်းပြန်လည်လက်ခံခြင်း"],pret:["↪","Purchase Return","out","Supplier ထံ ပစ္စည်းပြန်ပို့ခြင်း"],dmg:["✖","Damaged Stock","out","ပျက်စီးသွားသော ကုန်ပစ္စည်း"],
+  adjp:["±","Adjustment +","in","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အပို)"],adjm:["±","Adjustment −","out","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အလျော့)"]};
+const invMvKindName=m=>m.xfer?"Stock Transfer":/^adj/.test(m.kind||"")?"Stock Adjustment":INV_MK[m.kind]?.[1]||(m.type==="in"?"Stock IN":"Stock OUT");
 function invMoveHtml(){if(!invLocCur)return`<div class="prq-empty">Location ရွေးပါ</div>`;
   const pickable=items.filter(i=>!(i.parts||[]).some(p=>!p.iid)&&invs.some(r=>r.iid===i.id&&r.loc===invLocCur&&!r.part)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const ms=invMoves.filter(m=>m.loc===invLocCur).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
-  return`<div class="inv-mvf"><div class="chips inv-mvt"><button type="button" class="chip" data-mvt="in" aria-pressed="${invMvType==="in"}">➕ သွင်း</button><button type="button" class="chip" data-mvt="out" aria-pressed="${invMvType==="out"}">➖ ထုတ်</button><button type="button" class="chip" data-mvt="xfer" aria-pressed="${invMvType==="xfer"}">⇄ Transfer</button><input type="date" id="invMvDate" value="${todayISO()}" aria-label="Date"></div>
+  return`<div class="inv-mvf"><div class="chips inv-mvt">${Object.entries(INV_MK).map(([k,[ic,n]])=>`<button type="button" class="chip" data-mvt="${k}" aria-pressed="${invMvType===k}" title="${esc(INV_MK[k][3]||"")}">${ic} ${n}</button>`).join("")}<input type="date" id="invMvDate" value="${todayISO()}" aria-label="Date"></div>
     <input id="invMvItem" list="invMvList" autocomplete="off" placeholder="Raw material (Opening ထည့်ပြီးသားထဲက)" aria-label="Raw material"><datalist id="invMvList">${pickable.map(i=>`<option value="${esc(invMvLabel(i))}"></option>`).join("")}</datalist>
     <select id="invMvTo" aria-label="To location"${invMvType==="xfer"?"":" hidden"}><option value="">${esc(locShow(invLocCur))} → ဘယ် Location ကို ပို့မလဲ</option>${lstItems("loc").filter(c=>c!==invLocCur).map(c=>`<option value="${esc(c)}">→ ${esc(locShow(c))}</option>`).join("")}</select>
-    <div class="inv-mvr"><input id="invMvQty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Qty"><select id="invMvUnit" aria-label="Unit"><option value="">Unit</option></select><input id="invMvNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note"><button type="button" class="btn" id="invMvSave">သိမ်းမည်</button></div></div>
-    ${ms.length?`<div class="inv-mvl">${ms.map(m=>`<div class="inv-mvi ${m.type==="in"?"in":"out"}" data-fk="${esc(m.id)}"><span class="inv-mvq">${m.type==="in"?"+":"−"}${fmtQ(m.qty)} <small>${esc(m.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc(m.name||"")}"></b><small>${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||""))} က ဝင်`:`${esc(locShow(m.to||""))} ကို ပို့`}</b> · `:""}${esc(soDate(m.date))} · ${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span><button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button></div>`).join("")}</div>`
+    <div class="inv-mvr"><input id="invMvRef" autocomplete="off" placeholder="Ref / Voucher No." aria-label="Reference / Voucher No."><input id="invMvQty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Qty"><select id="invMvUnit" aria-label="Unit"><option value="">Unit</option></select><input id="invMvNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note"><button type="button" class="btn" id="invMvSave">သိမ်းမည်</button></div></div>
+    ${ms.length?`<div class="inv-mvl">${ms.map(m=>`<div class="inv-mvi ${m.type==="in"?"in":"out"}" data-fk="${esc(m.id)}"><span class="inv-mvq">${m.type==="in"?"+":"−"}${fmtQ(m.qty)} <small>${esc(m.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc(m.name||"")}"></b><small>${!m.xfer&&m.kind&&m.kind!=="in"&&m.kind!=="out"?`<b>${esc(invMvKindName(m))}</b> · `:""}${m.ref?`${esc(m.ref)} · `:""}${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||""))} က ဝင်`:`${esc(locShow(m.to||""))} ကို ပို့`}</b> · `:""}${esc(soDate(m.date))} · ${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span><button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button></div>`).join("")}</div>`
       :`<div class="prq-empty">${esc(invLocCur)} မှာ သွင်း/ထုတ် မရှိသေးပါ</div>`}`}
 const invMvItemOf=()=>{const v=$("invMvItem")?.value.trim()||"";return items.find(i=>invMvLabel(i)===v)||items.find(i=>String(i.name||"").toLowerCase()===v.toLowerCase())||null};
 function invMvUnits(){const it=invMvItemOf(),S=$("invMvUnit");if(!S)return;const us=it?[...new Set(invs.filter(r=>r.iid===it.id&&r.loc===invLocCur&&!r.part).map(r=>invUnitFix(it,r.unit||invUnitOf(it))))]:[];
@@ -8215,10 +8258,10 @@ ${locShow(m.type==="in"?m.from:m.loc)} → ${locShow(m.type==="in"?m.loc:m.to)} 
   if(invMvType==="xfer"){const to=$("invMvTo").value;if(!to){toast("ပို့မယ့် Location ရွေးပါ");$("invMvTo").focus();return}
     const tr=invs.find(r=>r.iid===it.id&&r.loc===to&&!r.part&&String(r.unit||invUnitOf(it)).toLowerCase()===unit.toLowerCase());
     if(!tr){toast(`${locShow(to)} မှာ ${unit} နဲ့ Opening အရင်ထည့်ပါ (0 ဖြစ်လည်းရ)`);return}
-    const xid="xf"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),note=$("invMvNote").value.trim()||null,base={iid:it.id,code:it.code||"",name:it.name||"",qty:q,unit,date,note,by:me.id||null,at:now,xfer:xid,from:invLocCur,to};
+    const xid="xf"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),note=$("invMvNote").value.trim()||null,base={iid:it.id,code:it.code||"",name:it.name||"",qty:q,unit,date,note,by:me.id||null,at:now,xfer:xid,from:invLocCur,to,kind:"xfer",ref:$("invMvRef").value.trim()||null};
     try{await saveInvMove({...base,id:xid+"o",loc:invLocCur,type:"out"});await saveInvMove({...base,id:xid+"i",loc:to,type:"in"});toast(`✓ ${fmtQ(q)} ${unit} → ${locShow(to)}`);renderInv()}catch(x){toast("သိမ်းမရပါ")}return}
-  const m={id:"mv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),iid:it.id,code:it.code||"",name:it.name||"",loc:invLocCur,type:invMvType,qty:q,unit,date,note:$("invMvNote").value.trim()||null,by:me.id||null,at:now};
-  try{await saveInvMove(m);toast(`✓ ${m.type==="in"?"သွင်း":"ထုတ်"} ${fmtQ(q)} ${unit}`);renderInv()}catch(x){toast("သိမ်းမရပါ")}});
+  const m={id:"mv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),iid:it.id,code:it.code||"",name:it.name||"",loc:invLocCur,type:INV_MK[invMvType]?.[2]||"in",kind:invMvType,ref:$("invMvRef").value.trim()||null,qty:q,unit,date,note:$("invMvNote").value.trim()||null,by:me.id||null,at:now};
+  try{await saveInvMove(m);toast(`✓ ${invMvKindName(m)} ${m.type==="in"?"+":"−"}${fmtQ(q)} ${unit}`);renderInv()}catch(x){toast("သိမ်းမရပါ")}});
 
 $("invCats").addEventListener("click",e=>{const b=e.target.closest("[data-invcat]");if(b){invCat=b.dataset.invcat;renderInv()}});
 $("invQ").addEventListener("input",e=>{invQ=e.target.value;renderInv()});
