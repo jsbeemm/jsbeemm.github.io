@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925335"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925483"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2859,7 +2859,7 @@ span.star-ic{cursor:default}
     </form>
   </div>
       </div>
-<div class="editor" id="leaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="leaveT" style="z-index:50"><div class="cfm-box"><h3 id="leaveT">ပြင်ဆင်ချက်တွေ သိမ်းမလား?</h3><p>ပြင်ထားတာတွေ မသိမ်းရသေးပါ။</p><div class="cfm-btns leave-btns"><button type="button" class="btn ghost" id="leaveStay">ဆက်ပြင်မည်</button><button type="button" class="btn ghost danger-t" id="leaveDrop">မသိမ်းပါ</button><button type="button" class="btn" id="leaveSave">သိမ်းမည်</button></div></div></div>
+<div class="editor" id="leaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="leaveT" style="z-index:50"><div class="cfm-box"><h3 id="leaveT">Do you want to save the changes?</h3><p hidden></p><div class="cfm-btns leave-btns"><button type="button" class="btn ghost" id="leaveStay" hidden>ဆက်ပြင်မည်</button><button type="button" class="btn ghost danger-t" id="leaveDrop">No</button><button type="button" class="btn" id="leaveSave">Yes</button></div></div></div>
 <div class="editor" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsT" style="z-index:50"><div class="cfm-box"><h3 id="bsT">Preview ပုံများ Share</h3><p id="bsMsg"></p><div class="bs-thumbs" id="bsThumbs"></div><div class="cfm-btns"><button type="button" class="btn ghost" id="bsNo">Cancel</button><button type="button" class="btn" id="bsGo" disabled>Share</button></div></div></div>
 <div class="editor" id="ereqDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ereqT" style="z-index:60"><div class="cfm-box"><h3 id="ereqT">Order ပြင်ခွင့် တောင်းနေပါတယ်</h3><p id="ereqMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="ereqNo">ခွင့်မပြုပါ</button><button type="button" class="btn" id="ereqYes">ခွင့်ပြုမည်</button></div></div></div>
 <div class="editor" id="cfmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle" style="z-index:50"><div class="cfm-box"><h3 id="cfmTitle"></h3><p id="cfmMsg"></p><div class="cfm-more" id="cfmMore" hidden></div><div class="cfm-btns"><button type="button" class="btn ghost" id="cfmNo">Cancel</button><button type="button" class="btn danger" id="cfmYes">Delete</button></div></div></div>
@@ -5924,9 +5924,9 @@ function guardLeave(cont){
   const fresh=!editingId;
   if(fresh){if(!canWriteOrders()||formEmpty(readForm()))return false;const sg=formSig();if(draftId?draftSnap!==null&&sg===draftSnap:blankSig!==null&&sg===blankSig)return false}
   else if(editSnap===null||formSig()===editSnap)return false;
-  $("leaveT").textContent=fresh?"Order ကို သိမ်းမလား?":"ပြင်ဆင်ချက်တွေ သိမ်းမလား?";
-  $("leaveDlg").querySelector("p").textContent=fresh?"ရေးထားတဲ့ Order ကို မသိမ်းရသေးပါ။ Draft အဖြစ် သိမ်းထားနိုင်ပါတယ်။":"ပြင်ထားတာတွေ မသိမ်းရသေးပါ။";
-  $("leaveSave").textContent=fresh?"Draft သိမ်းမည်":"သိမ်းမည်";
+  // Same simple Yes / No question for a new order and for an edited one
+  $("leaveT").textContent="Do you want to save the changes?";
+  $("leaveSave").textContent="Yes";$("leaveDrop").textContent="No";
   afterSave=null;$("leaveDlg").hidden=false;$("leaveSave").focus();
   const done=()=>{$("leaveDlg").hidden=true;$("leaveSave").onclick=$("leaveDrop").onclick=$("leaveStay").onclick=$("leaveDlg").onclick=null};
   $("leaveSave").onclick=fresh?async()=>{done();try{await autoDraft()}catch(e){}cont()}:()=>{done();afterSave={cont,at:Date.now()};$("form").requestSubmit()};
@@ -6087,7 +6087,10 @@ function tr(s){
 const I18N_ATTRS=["placeholder","aria-label","title","alt"];
 /* each node remembers its Burmese original, so switching back restores it exactly */
 function translateTree(root){
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode?.nodeName;return p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode?.nodeName;if(p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA")return NodeFilter.FILTER_REJECT;
+    /* never translate what the user is typing (contenteditable boxes) or user-written text marked translate="no" */
+    if(n.parentElement?.closest('[contenteditable="true"],[contenteditable=""],[translate="no"]'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT}});
   for(let n;(n=w.nextNode());){
     if(n.__last!==n.nodeValue)n.__src=n.nodeValue;          /* the app wrote new text: that is the new original */
     const want=LANG==="en"?tr(n.__src):n.__src;
@@ -8941,7 +8944,7 @@ function renderTd(){
     done=tds.filter(t=>t.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   const row=t=>`<div class="td-item ${t.done?"done":""} ${dueCls(t.due,t.done)}" data-td="${esc(t.id)}">
       <label class="td-chk"><input type="checkbox" ${t.done?"checked":""} aria-label="Done"></label>
-      <div class="td-main"><span class="td-text" data-t="${esc(t.text)}"></span>
+      <div class="td-main"><span class="td-text" translate="no" data-t="${esc(t.text)}"></span>
         <span class="td-dates">${t.at?`<small class="td-due">Added ${localDay(t.at)===t0?"Today":fmtDate(localDay(t.at))}</small>`:""}${t.due?`<small class="td-due ${!t.done&&t.due<t0?"late":!t.done&&t.due===t0?"today":""}">📅 Due ${t.due===t0?"Today":fmtDate(t.due)}</small>`:""}${t.assignTo&&tdIsOwner(t)?`<small class="td-due">👤 ${esc(nameOf(t.assignTo))}</small>`:""}${tdMine(t)?`<small class="td-due">📨 From ${esc(nameOf(t.owner))}</small>`:""}${t.owner===ADMIN_TD?`<small class="td-due">👥 Admin</small>`:""}</span>${t.assignTo?cmtBlock("td",t):""}</div>
       ${tdIsOwner(t)?`<span class="ex-btns"><button type="button" class="o-ic" data-tdedit aria-label="Edit" title="Edit">${PENCIL}</button><button type="button" class="o-ic danger" data-tddel aria-label="Delete" title="Delete">${TRASH_IC}</button></span>`:""}</div>`;
   $("tdList").innerHTML=(open.length?open.map(row).join(""):`<div class="prq-empty">Nothing to do. Tap “+ New task”.</div>`)
