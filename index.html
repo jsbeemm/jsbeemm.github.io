@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946190"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946298"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8881,7 +8881,7 @@ function renderPt(){
   $("ptNewBtn").textContent="+ Add "+PT_TYPES.find(t=>t[0]===ptType)[2];
   const inType=pts.filter(p=>p.type===ptType&&hit(p)),nOk=inType.filter(p=>p.addrOk).length;
   $("ptAddrF").innerHTML=ed?[["","All",inType.length],["todo","📍 လိပ်စာ စစ်ရန်",inType.length-nOk],["ok","✓ စစ်ပြီး",nOk]].map(([k,n,c])=>`<button type="button" class="chip" data-ptaf="${k}" aria-pressed="${ptAddrF===k}">${n} <small>${c}</small></button>`).join(""):"";
-  const chk=ed&&ptType==="js";$("ptAddrF").hidden=!chk;if(!chk)$("ptAddrF").innerHTML="";   /* addresses are checked for JS customers only */
+  const chk=false;   /* the address check (📍 စစ်ရန် / ✓ စစ်ပြီး) is retired; saved ticks are kept */$("ptAddrF").hidden=!chk;if(!chk)$("ptAddrF").innerHTML="";   /* addresses are checked for JS customers only */
   const list=inType.filter(p=>!chk||!ptAddrF||(ptAddrF==="ok")===!!p.addrOk).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   $("ptList").innerHTML=list.length?list.map(p=>{const sup=p.type==="supplier";
     const tags=[p.short&&`<span class="pt-tag code">${esc(p.short)}</span>`,(p.type==="customer"?`<span class="pt-tag">${esc(custChannel(p))}</span>`:p.channel&&`<span class="pt-tag">${esc(p.channel)}</span>`),
@@ -8966,10 +8966,10 @@ function openPtForm(p){
   $("ptCur").innerHTML=`<option value="">—</option>`+CURRENCIES.map(c=>`<option ${c===(p?.currency||(p?"":"MMK"))?"selected":""}>${c}</option>`).join("");
   $("ptPhones").innerHTML="";const phs=ptPhonesOf(p);(phs.length?phs:[""]).forEach(v=>ptPhoneRow(v));
   $("ptAddrs").innerHTML="";const ads=ptAddrsOf(p),di=ptDefOf(p),rcs=ptRecvOf(p);(ads.length?ads:[""]).forEach((v,i)=>ptAddrRow(v,i===di,rcs[i]));
-  $("ptAddrOk").checked=!!p?.addrOk;$("ptAddrOk").closest("label").hidden=(p?.type||ptType)!=="js";
+  $("ptAddrOk").checked=!!p?.addrOk;$("ptAddrOk").closest("label").hidden=true;
   ptSyncType();$("ptDel").hidden=!p||!can("admin");$("ptDlg").hidden=false;$("ptName").focus();
 }
-$("ptTypeSel").addEventListener("change",()=>{ptSyncType();$("ptAddrOk").closest("label").hidden=$("ptTypeSel").value!=="js"});
+$("ptTypeSel").addEventListener("change",()=>{ptSyncType();$("ptAddrOk").closest("label").hidden=true});
 $("ptForm").addEventListener("submit",async e=>{
   e.preventDefault();const v=id=>$(id).value.trim().replace(/[ \t]+/g," ")||null,type=$("ptTypeSel").value,name=v("ptName");
   if(!(can("admin")||((can("pt.edit")||(!ptEditing&&canAddCust()))&&type!=="supplier")))return;
