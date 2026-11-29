@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925900"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925987"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6154,7 +6154,7 @@ const ROLES=[{k:"admin",n:"Admin"},{k:"staff",n:"Sale"},{k:"baking",n:"Productio
    accounts are written only by the artifact's Owner/Editors (db rule), so nobody can approve themselves.
    Passwords are never stored — only a salted PBKDF2 hash; the signed-in user is remembered on this device. */
 const PERMS=[["orders.add","Add & edit orders"],["orders.pay","Record payments"],["orders.status","Change order status"],["orders.delete","Delete / cancel orders"],
-  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["pt.edit","Customers & Suppliers ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
+  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["pt.edit","Customers ထည့် / ပြင် (Supplier မပါ၊ ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
 const ROLE_PERMS={admin:PERMS.map(p=>p[0]),staff:["orders.add","orders.pay","orders.status","orders.print","orders.printed","orders.report","sales.report","excel","pr.request","customers.add","po.add"],
   baking:["orders.print","pr.request"],decoration:["orders.add","orders.print","orders.decorate","pr.request"],viewer:["orders.print"]};
 const permsFor=r=>Object.fromEntries(PERMS.map(([k])=>[k,(ROLE_PERMS[r]||[]).includes(k)]));
@@ -8770,20 +8770,20 @@ async function removePt(id){if(ptCol){await ptCol.doc(id).delete();return}pts=pt
 const ptTel=s=>String(s||"").split(/,\s*/).filter(Boolean).map(n=>`<a href="tel:${esc(n.replace(/[^\d+]/g,""))}">${esc(n)}</a>`).join(", ");
 function renderPt(){
   if(!$("viewPt")||$("viewPt").hidden)return;
-  const admin=can("pt.edit");$("ptNewBtn").hidden=!(admin||(canAddCust()&&ptType!=="supplier"));
+  const admin=can("admin"),ed=can("pt.edit");$("ptNewBtn").hidden=!(admin||((ed||canAddCust())&&ptType!=="supplier"));
   /* suppliers are shown to Admins only */
   if(!admin&&ptType==="supplier")ptType="customer";
   const q=pdNorm(ptQ),hit=p=>!q||["name","otherName","phone","short","account","channel","address","address2"].some(k=>pdNorm(p[k]).includes(q))||ptAddrsOf(p).some(a=>pdNorm(a).includes(q))||ptPhonesOf(p).some(n=>pdNorm(n).includes(q));
   $("ptTabs").innerHTML=PT_TYPES.filter(([k])=>admin||k!=="supplier").map(([k,n])=>`<button type="button" class="chip" data-pttype="${k}" aria-pressed="${ptType===k}">${n} <small>${pts.filter(p=>p.type===k&&hit(p)).length}</small></button>`).join("");
   $("ptNewBtn").textContent="+ Add "+PT_TYPES.find(t=>t[0]===ptType)[2];
   const inType=pts.filter(p=>p.type===ptType&&hit(p)),nOk=inType.filter(p=>p.addrOk).length;
-  $("ptAddrF").innerHTML=admin?[["","All",inType.length],["todo","📍 လိပ်စာ စစ်ရန်",inType.length-nOk],["ok","✓ စစ်ပြီး",nOk]].map(([k,n,c])=>`<button type="button" class="chip" data-ptaf="${k}" aria-pressed="${ptAddrF===k}">${n} <small>${c}</small></button>`).join(""):"";
-  const chk=admin&&ptType==="js";$("ptAddrF").hidden=!chk;if(!chk)$("ptAddrF").innerHTML="";   /* addresses are checked for JS customers only */
+  $("ptAddrF").innerHTML=ed?[["","All",inType.length],["todo","📍 လိပ်စာ စစ်ရန်",inType.length-nOk],["ok","✓ စစ်ပြီး",nOk]].map(([k,n,c])=>`<button type="button" class="chip" data-ptaf="${k}" aria-pressed="${ptAddrF===k}">${n} <small>${c}</small></button>`).join(""):"";
+  const chk=ed&&ptType==="js";$("ptAddrF").hidden=!chk;if(!chk)$("ptAddrF").innerHTML="";   /* addresses are checked for JS customers only */
   const list=inType.filter(p=>!chk||!ptAddrF||(ptAddrF==="ok")===!!p.addrOk).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   $("ptList").innerHTML=list.length?list.map(p=>{const sup=p.type==="supplier";
     const tags=[p.short&&`<span class="pt-tag code">${esc(p.short)}</span>`,(p.type==="customer"?`<span class="pt-tag">${esc(custChannel(p))}</span>`:p.channel&&`<span class="pt-tag">${esc(p.channel)}</span>`),
       sup&&(p.country||p.currency)&&`<span class="pt-tag sky">${esc([p.country,p.currency].filter(Boolean).join(" · "))}</span>`].filter(Boolean).join("");
-    return`<article class="pt-card" data-pt="${esc(p.id)}" ${admin?'tabindex="0" role="button"':""}>
+    return`<article class="pt-card" data-pt="${esc(p.id)}" ${ed&&(admin||p.type!=="supplier")?'tabindex="0" role="button"':""}>
       <span class="pt-av" aria-hidden="true">${esc([...String(p.name||"?")][0].toUpperCase())}</span>
       <div class="pt-body"><b class="pt-name" data-t="${esc(p.name)}"></b>${p.otherName?`<small class="pt-other" data-t="${esc(p.otherName)}"></small>`:""}
         ${tags?`<div class="pt-tags">${tags}</div>`:""}
@@ -8800,7 +8800,7 @@ $("ptTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pttype]
 var ptAddrF="";
 $("ptAddrF").addEventListener("click",e=>{const b=e.target.closest("[data-ptaf]");if(!b)return;ptAddrF=b.dataset.ptaf;renderPt()});
 $("ptQ").addEventListener("input",e=>{ptQ=e.target.value;renderPt()});
-$("ptList").addEventListener("click",async e=>{if(e.target.closest("a"))return;if(!can("pt.edit"))return;const c=e.target.closest("[data-pt]");if(!c)return;const p=pts.find(x=>x.id===c.dataset.pt);if(!p)return;
+$("ptList").addEventListener("click",async e=>{if(e.target.closest("a"))return;if(!can("pt.edit"))return;const c=e.target.closest("[data-pt]");if(!c)return;const p=pts.find(x=>x.id===c.dataset.pt);if(!p||(p.type==="supplier"&&!can("admin")))return;
   /* the mark on the card: checked ↔ to check, without opening the customer */
   if(e.target.closest("[data-ptchk]")){const n={...p};if(p.addrOk)delete n.addrOk;else n.addrOk={by:me.id||null,at:new Date().toISOString()};
     try{await savePt(n);if(!db){renderPt()}toast(n.addrOk?`✓ ${p.name} — လိပ်စာ စစ်ပြီး`:`${p.name} — စစ်ရန် ပြန်ထားပြီး`,2500)}catch(x){toast("သိမ်းမရပါ")}return}
@@ -8855,9 +8855,9 @@ $("ptAddrAdd").addEventListener("click",()=>{const r=ptAddrRow("",!$("ptAddrs").
   /* the default address goes: the first one left becomes the default */
   if(wasDef){const r=$("ptAddrs").querySelector("input[name=ptDef]");if(r)r.checked=true}}));
 function openPtForm(p){
-  if(!(can("pt.edit")||(!p&&canAddCust()&&ptType!=="supplier")))return;ptEditing=p||null;const t=p?.type||ptType;
+  if(!(can("admin")||((can("pt.edit")||(!p&&canAddCust()))&&(p?.type||ptType)!=="supplier")))return;ptEditing=p||null;const t=p?.type||ptType;
   $("ptFormTitle").textContent=(p?"Edit ":"Add ")+PT_TYPES.find(x=>x[0]===t)[2];
-  $("ptTypeSel").innerHTML=PT_TYPES.filter(([k])=>can("pt.edit")||k!=="supplier").map(([k,,n])=>`<option value="${k}" ${k===t?"selected":""}>${n}</option>`).join("");
+  $("ptTypeSel").innerHTML=PT_TYPES.filter(([k])=>can("admin")||k!=="supplier").map(([k,,n])=>`<option value="${k}" ${k===t?"selected":""}>${n}</option>`).join("");
   for(const [id,k] of [["ptName","name"],["ptOther","otherName"],["ptAcct","account"],["ptShort","short"],["ptCountry","country"]])$(id).value=p?.[k]||"";
   ptSyncCh(t,t==="customer"&&p?custChannel(p):(p?.channel||""));
   $("ptCur").innerHTML=`<option value="">—</option>`+CURRENCIES.map(c=>`<option ${c===(p?.currency||(p?"":"MMK"))?"selected":""}>${c}</option>`).join("");
@@ -8869,7 +8869,7 @@ function openPtForm(p){
 $("ptTypeSel").addEventListener("change",()=>{ptSyncType();$("ptAddrOk").closest("label").hidden=$("ptTypeSel").value!=="js"});
 $("ptForm").addEventListener("submit",async e=>{
   e.preventDefault();const v=id=>$(id).value.trim().replace(/[ \t]+/g," ")||null,type=$("ptTypeSel").value,name=v("ptName");
-  if(!(can("pt.edit")||(!ptEditing&&canAddCust()&&type!=="supplier")))return;
+  if(!(can("admin")||((can("pt.edit")||(!ptEditing&&canAddCust()))&&type!=="supplier")))return;
   if(!name){toast("Name ထည့်ပါ");$("ptName").focus();return}
   const others=pts.filter(p=>p.id!==ptEditing?.id&&p.type===type);
   if(others.some(p=>pdNorm(p.name)===pdNorm(name))){toast(`"${name}" ရှိပြီးသားပါ`);$("ptName").focus();return}
