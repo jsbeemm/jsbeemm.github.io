@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795949384"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795949518"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8170,9 +8170,11 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
   box.hidden=!m.length;box.innerHTML=m.map(x=>`<button type="button" class="it-lis" role="option" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join("")}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
 function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
-  if(P.length){P.forEach(p=>invCntEd.lines.push({iid:x.id,name:x.name||"",part:p.n,qty:"",unit:null}));
-    (x.parts||[]).filter(p=>p.iid).forEach(p=>{const y=items.find(i=>i.id===p.iid);if(y)invCntEd.lines.push({iid:y.id,name:y.name||"",qty:"",unit:invUnitOf(y)})})}
-  else invCntEd.lines.push({iid:x.id,name:x.name||"",qty:"",unit:invUnitOf(x)});
+  /* a linked raw material can have parts and links of its own: they come too (each raw material once) */
+  const seen=new Set(),put=(y,d)=>{if(!y||seen.has(y.id)||d>5)return;seen.add(y.id);const Q=invOwnParts(y),K=(y.parts||[]).filter(p=>p.iid);
+    if(Q.length)Q.forEach(p=>invCntEd.lines.push({iid:y.id,name:y.name||"",part:p.n,qty:"",unit:null}));else if(!K.length)invCntEd.lines.push({iid:y.id,name:y.name||"",qty:"",unit:invUnitOf(y)});
+    K.forEach(p=>put(items.find(i=>i.id===p.iid),d+1))};
+  if(P.length||(x.parts||[]).length)put(x,0);else invCntEd.lines.push({iid:x.id,name:x.name||"",qty:"",unit:invUnitOf(x)});
   renderInv();const qs=$("invList").querySelectorAll(".cn-q");qs[n0]?.focus()}
 $("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-cn-pick]"))e.preventDefault()});   /* the search box keeps focus while a photo is picked */
 $("invList").addEventListener("focusout",e=>{if(e.target.id==="cnAdd")setTimeout(()=>{if(document.activeElement?.id!=="cnAdd"&&$("cnSug"))$("cnSug").hidden=true},150)});
