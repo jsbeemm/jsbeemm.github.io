@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925987"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795927022"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1574,7 +1574,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .ex-thumbs{display:flex;gap:6px;margin-top:6px}.ex-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .bs-thumbs{display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto}.bs-thumbs:empty{display:none}
 .bs-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.cfm-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}.cfm-btns .btn{width:auto;margin:0;min-width:96px}
+.cfm-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}.cfm-btns .btn{width:auto;margin:0;min-width:96px}#itDlg .cfm-btns{flex-wrap:wrap}@media (max-width:480px){#itDlg .cfm-btns .btn{min-width:0;flex:1 1 auto}}
 .cfm-btns .btn.danger{background:#B3261E;color:#fff}
 .cmt{margin-top:8px;display:grid;gap:6px}
 .cmt-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;background:var(--sunk);border-radius:10px;padding:6px 10px;font-size:13px}
@@ -2724,7 +2724,7 @@ span.star-ic{cursor:default}
       </div>
       <p class="side-help">JS ရောင်းဈေး ထည့်ထားရင် JS Bakery Supply မှာ ရောင်းပါမယ်။</p>
       <datalist id="itUnitList"></datalist>
-      <div class="cfm-btns"><button type="button" class="btn ghost danger-t" id="itDel" hidden>Delete</button><button type="button" class="btn ghost" id="itMerge" hidden title="ဒီ item ကို တခြား item ရဲ့ Unit ထဲ ပေါင်းပြီး ဖျက်ရန်">🔀 ပေါင်းမည်</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
+      <div class="cfm-btns"><button type="button" class="btn ghost danger-t" id="itDel" hidden>Delete</button><button type="button" class="btn ghost" id="itDesign" hidden title="ဒီ Raw Material ရဲ့ Design အသစ် ထည့်ရန် (Code / Ref / Unit အလိုလို)">+ Design</button><button type="button" class="btn ghost" id="itMerge" hidden title="ဒီ item ကို တခြား item ရဲ့ Unit ထဲ ပေါင်းပြီး ဖျက်ရန်">🔀 ပေါင်းမည်</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
     </form>
   </div>
 </div>
@@ -10156,7 +10156,7 @@ var itAfterSave=null;
 function openItForm(i){if(!can("items.edit"))return;itEditing=i||null;itAfterSave=null;$("itDlgT").textContent=i?i.name:"New raw material";
   itPhoto=i?.photo?{id:i.photo,url:photoUrl(i.photo)}:null;itRenderPhoto();
   const uniq=f=>[...new Set(items.map(f).filter(Boolean))].sort();
-  itFillCats(i?i.cat:itCat);itFillSubs(i?.sub||"");$("itDel").hidden=!i||!can("admin");$("itMerge").hidden=!i||!can("admin");
+  itFillCats(i?i.cat:itCat);itFillSubs(i?.sub||"");$("itDel").hidden=!i||!can("admin");$("itMerge").hidden=!i||!can("admin");$("itDesign").hidden=!i;
   $("itUnitList").innerHTML=uList().map(v=>`<option value="${esc(v)}">`).join("");   /* Settings → Units */
   /* a new item starts in the category being looked at */
   for(const[id,k,t]of IT_F){if(k==="cat"||k==="sub")continue;const el=$(id);if(t==="b")el.checked=!!i?.[k];else if(el.tagName==="SELECT"){el.innerHTML="";el.dataset.v=i?.[k]??""}else el.value=i?.[k]??""}
@@ -10175,6 +10175,20 @@ function openItForm(i){if(!can("items.edit"))return;itEditing=i||null;itAfterSav
   $("itPrice").value=hold&&i.price>0?i.price:"";$("itMbPrice").value=hold&&i.mbPrice>0?i.mbPrice:"";$("itWhPrice").value=hold&&i.whPrice>0?i.whPrice:"";itUnitsCalc();
   $("itDlg").hidden=false;(i?$("itName"):$("itCat")).focus()}
 $("itNewBtn").addEventListener("click",()=>openItForm(null));
+/* the main code of a design family: a design's Ref when that is a raw material's code, else its own code */
+const itMainOf=b=>{const r=String(b?.ref||"").trim();return r&&items.some(x=>pdNorm(x.code)===pdNorm(r))?r:String(b?.code||"").trim()};
+function itDesignCode(main){const pre=String(main||"").replace(/\s+/g,"");if(!pre)return"";const re=new RegExp("^"+pre.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\d{3,})$","i");
+  let n=0;for(const it of items){const x=re.exec(String(it.code||"").replace(/\s+/g,""));if(x)n=Math.max(n,Number(x[1]))}
+  const used=new Set(items.map(i=>pdNorm(i.code).replace(/\s+/g,"")));let out;do{n++;out=pre+String(n).padStart(3,"0")}while(used.has(pdNorm(out)));return out}
+function openItDesign(b){if(!b||!can("items.edit"))return;const main=itMainOf(b);openItForm(null);
+  $("itDlgT").textContent=`New design · ${b.name}`;
+  itFillCats(b.cat);itFillSubs(b.sub||"");
+  for(const[id,k]of IT_F){if(!["unit","stockUnit","uom"].includes(k))continue;const el=$(id);if(el.tagName==="SELECT")el.dataset.v=b[k]??"";else el.value=b[k]??""}
+  $("itStockList").value=(b.stockUnits?.length?b.stockUnits:[b.stockUnit].filter(Boolean)).join("|");
+  itUnitsFill(b);
+  $("itCode").value=itDesignCode(main);$("itRef").value=main;itRefName();itCodeSync();
+  $("itName").value="";$("itName").placeholder=`${b.name} နဲ့ မတူတဲ့ နာမည် (ဥပမာ Design ပါ)`;$("itName").focus()}
+$("itDesign").addEventListener("click",()=>{const b=itEditing;if(b)openItDesign(b)});
 /* unit rows: a name to sell / buy by (24pk), 1 unit (ct) = quantity (24) of a unit (pc), its size in the base unit worked out
    from the other rows (pc = 1000 g → 24 pc = 24,000 g), and its retail / wholesale selling prices */
 /* the Unit name box shows only a name that was typed (an old copy of the 1 Unit in it shows as empty) */
