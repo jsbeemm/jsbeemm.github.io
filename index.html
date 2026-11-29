@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946098"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946190"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -950,6 +950,8 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .it-row .it-nm{grid-area:nm;align-self:end;font-weight:600;overflow-wrap:anywhere}
 .it-row .it-meta{grid-area:meta;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;color:var(--muted)}
 .it-row .it-meta code{flex:none;font-size:12px;color:var(--muted)}.it-row .it-meta small{color:var(--muted);overflow-wrap:anywhere}
+.it-row.it-hasav{grid-template-columns:44px minmax(0,1fr) auto 96px;grid-template-areas:"pic nm pr av" "pic meta pr av"}
+.it-av{grid-area:av;display:grid;justify-items:center;align-content:center;gap:1px;padding:6px 4px;border-radius:10px;background:var(--sunk);text-align:center;align-self:stretch}.it-av small{font-size:11px;color:var(--muted);line-height:1.2}.it-av b{font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
 .it-row .it-pr{grid-area:pr;font-family:var(--mono,monospace);white-space:nowrap;text-align:right}
 .itc-list{display:grid;gap:10px;margin-bottom:12px}
 .itc-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
@@ -1122,7 +1124,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .it-th{width:36px;height:36px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;background:var(--sunk)}
 .it-row[data-it]{cursor:pointer}.it-row[data-it]:hover{border-color:var(--accent)}.it-pl{font-family:inherit;font-size:10px;font-weight:700;color:var(--muted)}
 .it-js{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#7a4a12;background:#f6e3c7;border-radius:999px;padding:1px 8px;vertical-align:middle}
-@media (max-width:560px){.it-row{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"pic nm" "pic meta" "pic pr";gap:2px 10px;padding:10px 12px}.it-row .it-pic{align-self:start}.it-row .it-pr{text-align:left;margin-top:2px}.it-row .it-pr .it-pl{display:inline-block;min-width:68px}.it-row .it-pr:empty{display:none}}
+@media (max-width:560px){.it-row{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"pic nm" "pic meta" "pic pr";gap:2px 10px;padding:10px 12px}.it-row.it-hasav{grid-template-columns:44px minmax(0,1fr) 84px;grid-template-areas:"pic nm av" "pic meta av" "pic pr av"}.it-row .it-pic{align-self:start}.it-row .it-pr{text-align:left;margin-top:2px}.it-row .it-pr .it-pl{display:inline-block;min-width:68px}.it-row .it-pr:empty{display:none}}
 .home-tile{display:grid;justify-items:start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;padding:22px 20px;cursor:pointer;box-shadow:var(--shadow)}
 .home-tile:hover{border-color:var(--accent)}
 .home-tile .ht-ic{font-size:34px;line-height:1}
@@ -10207,10 +10209,11 @@ function renderItems(){
     `${list.length} item${list.length===1?"":"s"}${list.length>MAX?` · showing the first ${MAX} — search or pick a category to narrow`:""}`;
   $("itList").innerHTML=shown.map(i=>{const r=i.ref?byCode.get(pdNorm(i.ref)):null;
     /* picture on the left; the name, and under it the Short Code with the category and details beside it; prices on the right */
-    return`<div class="it-row"${can("items.edit")?` data-it="${esc(i.id)}" role="button" tabindex="0" title="ဈေး ပြင်ရန်"`:""}><span class="it-pic">${i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="it-noph"></span>`}</span>
+    const avst=itPartStock(i),av=avst&&avst.sell!=null?Math.max(0,avst.sell):null;
+    return`<div class="it-row${av!=null?" it-hasav":""}"${can("items.edit")?` data-it="${esc(i.id)}" role="button" tabindex="0" title="ဈေး ပြင်ရန်"`:""}><span class="it-pic">${i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="it-noph"></span>`}</span>
       <span class="it-nm"><span data-t="${esc(i.name)}"></span>${i.price>0?`<span class="it-js" title="Sold at JS Bakery Supply">JS</span>`:""}${i.unitOk?`<span class="it-okb" title="Unit နဲ့ ဈေး စစ်ပြီး">✓</span>`:""}</span>
-      <span class="it-pr">${[[i.price,i.whPrice>0||i.mbPrice>0?"JS":""],[i.whPrice,"Wholesale"],[i.mbPrice,"Mr.Bee"]].filter(([p])=>p>0).map(([p,l])=>`${l?`<small class="it-pl">${l}</small> `:""}${fmt(p)}`).join("<br>")}</span>
-      <span class="it-meta"><code>${esc(i.code||"")}</code><small>${esc([i.cat,i.sub].filter(Boolean).join(" › "))}${i.ref?` · Ref: ${esc(i.ref)}${r&&r.code!==i.ref?"":r?` (<span data-t="${esc(r.name)}"></span>)`:""}`:""}${i.note?` · ${esc(i.note)}`:""}</small>${(i.parts||[]).length?`<small class="it-partl">📦 ${itPartLine(i)}</small>`:""}${itStockLine(i)}${itShareLine(i)}${ls?(x=>x?`<small class="it-last">🕒 ${esc(soDate(x.date))} · ${esc(x.no)}</small>`:`<small class="it-last">🕒 JS voucher မှာ မရောင်းရသေး</small>`)(ls.get(i.id)):""}</span></div>`}).join("");
+      ${av!=null?`<span class="it-av"><small>Available stock</small><b>${fmtQ(av)}</b><small>${esc(invUnitOf(i))}</small></span>`:""}<span class="it-pr">${[[i.price,i.whPrice>0||i.mbPrice>0?"JS":""],[i.whPrice,"Wholesale"],[i.mbPrice,"Mr.Bee"]].filter(([p])=>p>0).map(([p,l])=>`${l?`<small class="it-pl">${l}</small> `:""}${fmt(p)}`).join("<br>")}</span>
+      <span class="it-meta"><code>${esc(i.code||"")}</code><small>${esc([i.cat,i.sub].filter(Boolean).join(" › "))}${i.ref?` · Ref: ${esc(i.ref)}${r&&r.code!==i.ref?"":r?` (<span data-t="${esc(r.name)}"></span>)`:""}`:""}${i.note?` · ${esc(i.note)}`:""}</small>${(i.parts||[]).length?`<small class="it-partl">📦 ${itPartLine(i,true)}</small>`:""}${itStockLine(i)}${itShareLine(i)}${ls?(x=>x?`<small class="it-last">🕒 ${esc(soDate(x.date))} · ${esc(x.no)}</small>`:`<small class="it-last">🕒 JS voucher မှာ မရောင်းရသေး</small>`)(ls.get(i.id)):""}</span></div>`}).join("");
   $("itList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
 }
 /* tapping an item (Admin) opens its photo and prices */
@@ -10417,9 +10420,9 @@ function itLinkUsers(id){if(itLinkSrc!==items||itLinkIdx?.n!==items.length){itLi
 function itShareShort(sid){const users=itLinkUsers(sid);if(!users.length)return null;let need=0;
   for(const u of users){const st=itPartStock(u);if(st?.sets==null)continue;need+=Math.max(0,st.sets)*(Number(u.parts.find(p=>p.iid===sid)?.q)||1)}
   const have=invHaveOf(sid);return{users,need,have,short:need>have}}
-const itPartLine=i=>{const st=itPartStock(i);if(!st)return"";const nm=p=>(p.link?"🔗 ":"")+esc(p.n);
+const itPartLine=(i,noSell)=>{const st=itPartStock(i);if(!st)return"";const nm=p=>(p.link?"🔗 ":"")+esc(p.n);
   if(st.sell==null)return st.P.map(p=>nm(p)+(p.q>1?" ×"+p.q:"")).join(" + ");
-  return(st.P.some(p=>!p.link)?"":`ဒီ design ${fmtQ(st.sets)} · `)+st.P.map(p=>`${nm(p)} ${p.have==null?"–":fmtQ(p.have)}`).join(" · ")+` → <b>Available stock ${fmtQ(Math.max(0,st.sell))}${invUnitOf(i)?" "+esc(invUnitOf(i)):""}</b>`
+  return(st.P.some(p=>!p.link)?"":`ဒီ design ${fmtQ(st.sets)} · `)+st.P.map(p=>`${nm(p)} ${p.have==null?"–":fmtQ(p.have)}`).join(" · ")+(noSell?"":` → <b>Available stock ${fmtQ(Math.max(0,st.sell))}${invUnitOf(i)?" "+esc(invUnitOf(i)):""}</b>`)
     +st.P.filter(p=>p.link).map(p=>{const s=itShareShort(p.iid);return s?.short?` <span class="it-warn">⚠ Design အားလုံးအတွက် ${fmtQ(s.need)} လိုပေမဲ့ ${esc(p.n)} ${fmtQ(s.have)} ပဲ ရှိ</span>`:""}).join("")};
 const itShareLine=i=>{const s=itShareShort(i.id);if(!s)return"";return`<small class="it-partl">🔗 Design ${s.users.length} ခု အတူသုံး · လို ${fmtQ(s.need)} / ရှိ ${fmtQ(s.have)}${s.short?` <span class="it-warn">⚠ ${fmtQ(s.need-s.have)} မလောက်</span>`:""}</small>`};
 $("itUnitAdd").addEventListener("click",()=>{$("itUnits").insertAdjacentHTML("beforeend",itUnitRow({}));$("itUnits").lastElementChild.querySelector(".it-un").focus();itUnitsCalc()});
