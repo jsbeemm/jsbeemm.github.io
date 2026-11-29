@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795946733"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795947144"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1297,7 +1297,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .deco-rem-b small{font-size:13px;color:var(--muted)}.deco-rem-b .dr-go{font-size:24px;color:var(--accent);line-height:1}
 .deco-rem-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Inventory */
-.prq-bar.inv-bar{flex-wrap:wrap;row-gap:8px}.inv-locw{flex:0 1 340px;min-width:0;align-items:center}.inv-locw select{flex:1;min-width:0}.inv-bar #invQ{flex:1 1 220px;min-width:0}
+.prq-bar.inv-bar{flex-wrap:wrap;row-gap:8px}.inv-locw{flex:0 1 340px;min-width:0;align-items:center}.inv-locw select{flex:1;min-width:0}.inv-bar #invQ{flex:1 1 220px;min-width:0}.inv-bar #invExport{flex:none;width:auto;height:44px;min-height:0;margin:0 0 0 auto}
 .inv-bar .inv-locw select,.inv-bar #invQ{height:44px;box-sizing:border-box;margin:0}.inv-bar .inv-locw .o-ic{height:44px;width:44px;flex:none}
 .inv-meta{margin:6px 2px 8px;font-size:13px;color:var(--muted)}
 .inv-list{display:grid;gap:6px}
@@ -1317,6 +1317,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-cnr input,.inv-cnr select{height:38px;min-height:0;margin:0;box-sizing:border-box;width:100%;min-width:0}
 .inv-cnr .inv-tx{width:36px;height:36px}
 .inv-cnsum{font-size:12.5px;color:var(--muted);margin:0}.inv-cnsum b{color:var(--ink)}
+.it-lisug.cn-sug{margin:-4px 0 0}
 .cn-btns{display:flex;gap:8px;justify-content:flex-end}
 @media (max-width:640px){.inv-cnh{grid-template-columns:1fr 1fr}.inv-cnh>b,.inv-cnh>#cnBy{grid-column:1/-1}.inv-cnr{grid-template-columns:40px minmax(0,1fr) 110px 36px;grid-template-areas:"p n n x" "pt pt pt pt" "q q u u"}.inv-cnr>img,.inv-cnr>.so-ph{grid-area:p}.inv-cnr>.inv-nm{grid-area:n}.inv-cnr>.inv-tx{grid-area:x}.inv-cnr>.cn-part{grid-area:pt}.inv-cnr>span.cn-part{display:none}.inv-cnr>.cn-q{grid-area:q}.inv-cnr>.cn-u{grid-area:u}.inv-cni{grid-template-columns:80px minmax(0,1fr) auto}}
 .inv-mvf{display:grid;gap:8px;background:var(--sunk);border-radius:12px;padding:10px 12px;margin-bottom:10px}.inv-mvt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}.inv-mvt .chip{flex:none}.inv-mvt input{flex:0 1 180px;min-width:140px;width:auto;margin:0 0 0 auto}
@@ -8102,7 +8103,7 @@ function invCntHtml(){const c=invCntEd;
         <input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" placeholder="Qty" aria-label="Qty">
         ${P.length?`<span class="cn-u"></span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}
         <button type="button" class="inv-tx" data-cn-rm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">✕</button></div>`}).join("")}</div>
-    <input id="cnAdd" list="cnList" autocomplete="off" placeholder="+ Raw material ရှာပြီး ထည့်ပါ (နာမည် / Short code)" aria-label="Add raw material"><datalist id="cnList">${items.map(i=>`<option value="${esc(invMvLabel(i))}"></option>`).join("")}</datalist>
+    <input id="cnAdd" autocomplete="off" placeholder="+ Raw material ရှာပြီး ထည့်ပါ (နာမည် / Short code)" aria-label="Add raw material"><div id="cnSug" class="it-lisug cn-sug" role="listbox" hidden></div>
     <div id="cnSum">${invCntSumHtml()}</div>
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div>`}
@@ -8124,6 +8125,7 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),date:todayISO(),loc:invLocCur||"",by:me.id||null,lines:[],note:""};renderInv();$("cnAdd")?.focus();return}
   const o=e.target.closest("[data-cn]");if(o){const x=invCounts.find(y=>y.id===o.dataset.cn);if(!x)return;invCntEd=JSON.parse(JSON.stringify({...x,lines:x.lines||[]}));renderInv();return}
   if(!invCntEd)return;
+  {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
   if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".inv-cnr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
   if(e.target.closest("[data-cn-cancel]")){invCntEd=null;renderInv();return}
   if(e.target.closest("[data-cn-save]")){invCntSave();return}
@@ -8131,12 +8133,19 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
     if(!await askConfirm(`${c.no} ကို ဖျက်မလား?`,"ဒီစစ်ချက်နဲ့ ထည့်ထားတဲ့ stock ဂဏန်းတွေလည်း ပျက်ပါမယ်။"))return;
     try{for(const r of invs.filter(r=>r.cnt===c.id))await removeInv(r.id);await removeInvCount(c.id);invCntEd=null;toast("Deleted");renderInv()}catch(x){toast("ဖျက်မရပါ")}}});
 $("invList").addEventListener("keydown",e=>{if(invMode!=="count"||e.key!=="Enter")return;const o=e.target.closest("[data-cn]");if(o){o.click();return}
-  if(e.target.matches(".cn-q")){e.preventDefault();$("cnAdd")?.focus()}});
+  if(e.target.matches(".cn-q")){e.preventDefault();$("cnAdd")?.focus();return}
+  if(e.target.id==="cnAdd"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden)invCntAdd(f.dataset.cnPick)}});
 $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches(".cn-q")){l.qty=e.target.value;$("cnSum").innerHTML=invCntSumHtml();return}
   if(e.target.id==="cnNote")invCntEd.note=e.target.value;
-  if(e.target.id==="cnAdd"){const v=e.target.value.trim(),x=items.find(i=>invMvLabel(i)===v);if(!x)return;const P=invOwnParts(x);
-    invCntEd.lines.push({iid:x.id,name:x.name||"",...(P.length?{part:P[0].n}:{}),qty:"",unit:P.length?null:invUnitOf(x)});renderInv();const qs=$("invList").querySelectorAll(".cn-q");qs[qs.length-1]?.focus()}});
+  if(e.target.id==="cnAdd")invCntSug()});
+function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
+  const m=q?items.filter(x=>pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30):[];
+  box.hidden=!m.length;box.innerHTML=m.map(x=>`<button type="button" class="it-lis" role="option" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join("")}
+function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x);
+  invCntEd.lines.push({iid:x.id,name:x.name||"",...(P.length?{part:P[0].n}:{}),qty:"",unit:P.length?null:invUnitOf(x)});renderInv();const qs=$("invList").querySelectorAll(".cn-q");qs[qs.length-1]?.focus()}
+$("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-cn-pick]"))e.preventDefault()});   /* the search box keeps focus while a photo is picked */
+$("invList").addEventListener("focusout",e=>{if(e.target.id==="cnAdd")setTimeout(()=>{if(document.activeElement?.id!=="cnAdd"&&$("cnSug"))$("cnSug").hidden=true},150)});
 $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches("select.cn-u"))l.unit=e.target.value;if(l&&e.target.matches(".cn-part"))l.part=e.target.value;
   if(e.target.id==="cnDate")invCntEd.date=e.target.value;if(e.target.id==="cnLoc")invCntEd.loc=e.target.value;if(e.target.id==="cnBy")invCntEd.by=e.target.value;
