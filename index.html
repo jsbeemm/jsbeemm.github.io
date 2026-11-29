@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795927022"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795927694"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10187,7 +10187,7 @@ function openItDesign(b){if(!b||!can("items.edit"))return;const main=itMainOf(b)
   $("itStockList").value=(b.stockUnits?.length?b.stockUnits:[b.stockUnit].filter(Boolean)).join("|");
   itUnitsFill(b);
   $("itCode").value=itDesignCode(main);$("itRef").value=main;itRefName();itCodeSync();
-  $("itName").value="";$("itName").placeholder=`${b.name} နဲ့ မတူတဲ့ နာမည် (ဥပမာ Design ပါ)`;$("itName").focus()}
+  {const mi=items.find(x=>pdNorm(x.code)===pdNorm(main))||b,nm=$("itName");nm.value=(mi.name||"").trim()+" ";nm.placeholder="";nm.focus();const L=nm.value.length;nm.setSelectionRange(L,L)}   /* the main name is there: only the design is typed after it */}
 $("itDesign").addEventListener("click",()=>{const b=itEditing;if(b)openItDesign(b)});
 /* unit rows: a name to sell / buy by (24pk), 1 unit (ct) = quantity (24) of a unit (pc), its size in the base unit worked out
    from the other rows (pc = 1000 g → 24 pc = 24,000 g), and its retail / wholesale selling prices */
