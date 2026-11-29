@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925483"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1795925680"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6154,7 +6154,7 @@ const ROLES=[{k:"admin",n:"Admin"},{k:"staff",n:"Sale"},{k:"baking",n:"Productio
    accounts are written only by the artifact's Owner/Editors (db rule), so nobody can approve themselves.
    Passwords are never stored — only a salted PBKDF2 hash; the signed-in user is remembered on this device. */
 const PERMS=[["orders.add","Add & edit orders"],["orders.pay","Record payments"],["orders.status","Change order status"],["orders.delete","Delete / cancel orders"],
-  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
+  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["pt.edit","Customers & Suppliers ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
 const ROLE_PERMS={admin:PERMS.map(p=>p[0]),staff:["orders.add","orders.pay","orders.status","orders.print","orders.printed","orders.report","sales.report","excel","pr.request","customers.add","po.add"],
   baking:["orders.print","pr.request"],decoration:["orders.add","orders.print","orders.decorate","pr.request"],viewer:["orders.print"]};
 const permsFor=r=>Object.fromEntries(PERMS.map(([k])=>[k,(ROLE_PERMS[r]||[]).includes(k)]));
@@ -6165,7 +6165,8 @@ const roleList=()=>(rolesDoc||ROLES_DEF).map(r=>{const perms=(r.perms||[]).slice
   if((r.v||1)<2&&r.k==="staff"&&!perms.includes("customers.add"))perms.push("customers.add");
   /* roles saved before "Tick Print ပြီး" existed (below v:3) give it to Sale only */
   if((r.v||1)<3&&r.k==="staff"&&!perms.includes("orders.printed"))perms.push("orders.printed");
-  if((r.v||1)<4&&/data\s*entry|account|စာရင်း/i.test(r.n||"")&&!perms.includes("items.edit"))perms.push("items.edit");return{...r,perms}});
+  if((r.v||1)<4&&/data\s*entry|account|စာရင်း/i.test(r.n||"")&&!perms.includes("items.edit"))perms.push("items.edit");
+  if((r.v||1)<5&&/data\s*entry/i.test(r.n||"")&&!perms.includes("pt.edit"))perms.push("pt.edit");return{...r,perms}});
 /* the saved list replaces the roles and their usual permissions in place (Admin always has everything) */
 function applyRoles(list){rolesDoc=list&&list.length?list:null;const L=roleList();
   ROLES.length=0;ROLES.push({k:"admin",n:"Admin"},...L.map(r=>({k:r.k,n:r.n})));
@@ -6177,7 +6178,7 @@ let roleFromSel=false;
 function acRoleFill(keep){const S=$("acNewRole");if(!S)return;const v=keep||S.dataset.prev||S.value||"staff",k=ROLES.some(x=>x.k===v)?v:"staff";
   S.innerHTML=ROLES.map(x=>`<option value="${x.k}" ${x.k===k?"selected":""}>${esc(x.n)}</option>`).join("");S.value=k;S.dataset.prev=k}
 async function saveRoles(list){
-  list=list.map(r=>({...r,v:4}));
+  list=list.map(r=>({...r,v:5}));
   if(db)await db.doc("meta/roles").set({list,updatedAt:new Date().toISOString(),updatedBy:me.id||null});
   else{try{localStorage.setItem("cakeRoles",JSON.stringify(list))}catch(x){}}
   applyRoles(list)}
@@ -8769,7 +8770,7 @@ async function removePt(id){if(ptCol){await ptCol.doc(id).delete();return}pts=pt
 const ptTel=s=>String(s||"").split(/,\s*/).filter(Boolean).map(n=>`<a href="tel:${esc(n.replace(/[^\d+]/g,""))}">${esc(n)}</a>`).join(", ");
 function renderPt(){
   if(!$("viewPt")||$("viewPt").hidden)return;
-  const admin=can("admin");$("ptNewBtn").hidden=!(admin||(canAddCust()&&ptType!=="supplier"));
+  const admin=can("pt.edit");$("ptNewBtn").hidden=!(admin||(canAddCust()&&ptType!=="supplier"));
   /* suppliers are shown to Admins only */
   if(!admin&&ptType==="supplier")ptType="customer";
   const q=pdNorm(ptQ),hit=p=>!q||["name","otherName","phone","short","account","channel","address","address2"].some(k=>pdNorm(p[k]).includes(q))||ptAddrsOf(p).some(a=>pdNorm(a).includes(q))||ptPhonesOf(p).some(n=>pdNorm(n).includes(q));
@@ -8799,7 +8800,7 @@ $("ptTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pttype]
 var ptAddrF="";
 $("ptAddrF").addEventListener("click",e=>{const b=e.target.closest("[data-ptaf]");if(!b)return;ptAddrF=b.dataset.ptaf;renderPt()});
 $("ptQ").addEventListener("input",e=>{ptQ=e.target.value;renderPt()});
-$("ptList").addEventListener("click",async e=>{if(e.target.closest("a"))return;if(!can("admin"))return;const c=e.target.closest("[data-pt]");if(!c)return;const p=pts.find(x=>x.id===c.dataset.pt);if(!p)return;
+$("ptList").addEventListener("click",async e=>{if(e.target.closest("a"))return;if(!can("pt.edit"))return;const c=e.target.closest("[data-pt]");if(!c)return;const p=pts.find(x=>x.id===c.dataset.pt);if(!p)return;
   /* the mark on the card: checked ↔ to check, without opening the customer */
   if(e.target.closest("[data-ptchk]")){const n={...p};if(p.addrOk)delete n.addrOk;else n.addrOk={by:me.id||null,at:new Date().toISOString()};
     try{await savePt(n);if(!db){renderPt()}toast(n.addrOk?`✓ ${p.name} — လိပ်စာ စစ်ပြီး`:`${p.name} — စစ်ရန် ပြန်ထားပြီး`,2500)}catch(x){toast("သိမ်းမရပါ")}return}
@@ -8854,21 +8855,21 @@ $("ptAddrAdd").addEventListener("click",()=>{const r=ptAddrRow("",!$("ptAddrs").
   /* the default address goes: the first one left becomes the default */
   if(wasDef){const r=$("ptAddrs").querySelector("input[name=ptDef]");if(r)r.checked=true}}));
 function openPtForm(p){
-  if(!(can("admin")||(!p&&canAddCust()&&ptType!=="supplier")))return;ptEditing=p||null;const t=p?.type||ptType;
+  if(!(can("pt.edit")||(!p&&canAddCust()&&ptType!=="supplier")))return;ptEditing=p||null;const t=p?.type||ptType;
   $("ptFormTitle").textContent=(p?"Edit ":"Add ")+PT_TYPES.find(x=>x[0]===t)[2];
-  $("ptTypeSel").innerHTML=PT_TYPES.filter(([k])=>can("admin")||k!=="supplier").map(([k,,n])=>`<option value="${k}" ${k===t?"selected":""}>${n}</option>`).join("");
+  $("ptTypeSel").innerHTML=PT_TYPES.filter(([k])=>can("pt.edit")||k!=="supplier").map(([k,,n])=>`<option value="${k}" ${k===t?"selected":""}>${n}</option>`).join("");
   for(const [id,k] of [["ptName","name"],["ptOther","otherName"],["ptAcct","account"],["ptShort","short"],["ptCountry","country"]])$(id).value=p?.[k]||"";
   ptSyncCh(t,t==="customer"&&p?custChannel(p):(p?.channel||""));
   $("ptCur").innerHTML=`<option value="">—</option>`+CURRENCIES.map(c=>`<option ${c===(p?.currency||(p?"":"MMK"))?"selected":""}>${c}</option>`).join("");
   $("ptPhones").innerHTML="";const phs=ptPhonesOf(p);(phs.length?phs:[""]).forEach(v=>ptPhoneRow(v));
   $("ptAddrs").innerHTML="";const ads=ptAddrsOf(p),di=ptDefOf(p),rcs=ptRecvOf(p);(ads.length?ads:[""]).forEach((v,i)=>ptAddrRow(v,i===di,rcs[i]));
   $("ptAddrOk").checked=!!p?.addrOk;$("ptAddrOk").closest("label").hidden=(p?.type||ptType)!=="js";
-  ptSyncType();$("ptDel").hidden=!p;$("ptDlg").hidden=false;$("ptName").focus();
+  ptSyncType();$("ptDel").hidden=!p||!can("admin");$("ptDlg").hidden=false;$("ptName").focus();
 }
 $("ptTypeSel").addEventListener("change",()=>{ptSyncType();$("ptAddrOk").closest("label").hidden=$("ptTypeSel").value!=="js"});
 $("ptForm").addEventListener("submit",async e=>{
   e.preventDefault();const v=id=>$(id).value.trim().replace(/[ \t]+/g," ")||null,type=$("ptTypeSel").value,name=v("ptName");
-  if(!(can("admin")||(!ptEditing&&canAddCust()&&type!=="supplier")))return;
+  if(!(can("pt.edit")||(!ptEditing&&canAddCust()&&type!=="supplier")))return;
   if(!name){toast("Name ထည့်ပါ");$("ptName").focus();return}
   const others=pts.filter(p=>p.id!==ptEditing?.id&&p.type===type);
   if(others.some(p=>pdNorm(p.name)===pdNorm(name))){toast(`"${name}" ရှိပြီးသားပါ`);$("ptName").focus();return}
