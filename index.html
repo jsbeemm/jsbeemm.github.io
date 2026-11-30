@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037378"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037509"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1387,7 +1387,8 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .trn-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.trn-tools input{flex:1 1 240px;max-width:420px;min-width:0;height:44px;min-height:0;margin:0;box-sizing:border-box}
 .trn-card{padding:4px 14px}.trn-tbl{width:100%}.trn-tbl th{text-align:left;font-size:13px;color:var(--muted);padding:10px 12px 10px 0;vertical-align:bottom}.ex-tbl.trn-tbl td{vertical-align:middle;padding:8px 14px 8px 0}.trn-tbl .trn-no{width:1%;white-space:nowrap;font-weight:600}
 .trn-tbl .trn-msg{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.ex-tbl.trn-tbl .trn-c{width:130px;padding-right:0;text-align:center}.trn-c label{display:grid;place-items:center;width:44px;height:44px;margin:0 auto;cursor:pointer}.trn-c input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--mint)}.trn-c input:disabled{opacity:1}.trn-c label:has(:disabled){cursor:default}
-.trn-tbl tr.trn-done .trn-msg,.trn-tbl tr.trn-done .trn-no{color:var(--mint)}.trn-none{padding:20px 0!important;text-align:center;color:var(--muted)}.trn-has{opacity:.55;cursor:default}
+.trn-o{display:block;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.trn-o:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
+.trn-tbl tr.trn-done .trn-msg,.trn-tbl tr.trn-done .trn-no,.trn-tbl tr.trn-done .trn-o{color:var(--mint)}.trn-none{padding:20px 0!important;text-align:center;color:var(--muted)}.trn-has{opacity:.55;cursor:default}
 @media (max-width:700px){.trn-tools input{max-width:none;flex-basis:100%}.ex-tbl.trn-tbl .trn-c{width:76px}.trn-tbl th,.ex-tbl.trn-tbl td:not(.trn-c){padding-right:10px}.trn-tbl .trn-no{font-size:13px}.trn-card{padding:4px 12px}}
 .rd-form{display:grid;gap:10px;margin-bottom:12px}.rd-form .prf{margin:0}
 .rd-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rd-dates input{min-width:0}
@@ -8691,7 +8692,7 @@ function renderTrnDet(t){const admin=can("admin"),more=admin?trnMore(t).length:0
   trnDraw(t);const q=pdNorm(trnQ),ok=trnOks(t),live=new Map(orders.map(o=>[o.id,o.no]));
   const L=(t.items||[]).map(x=>({...x,no:live.get(x.oid)||x.no})).filter(x=>(trnF==="all"||trnKeep.has(x.oid)||(trnF==="ok")===!!ok[x.oid])&&(!q||pdNorm(x.no).includes(q)||pdNorm(x.msg).includes(q)));
   const fk=document.activeElement?.dataset?.trnOk;
-  $("trnRows").innerHTML=L.map(x=>{const a=ok[x.oid];return`<tr class="${a?"trn-done":""}"><td class="trn-no" translate="no">${esc(x.no||"—")}</td><td class="trn-msg" translate="no" data-t="${esc(x.msg)}"></td><td class="trn-c"><label title="${a?esc(`${nameOf(a.by)} · ${rcvWhen(a.at)}`):""}"><input type="checkbox" data-trn-ok="${esc(x.oid)}" ${a?"checked":""} ${admin?"":"disabled"} aria-label="Approved by Admin · ${esc(x.no||"")}"></label></td></tr>`}).join("")
+  $("trnRows").innerHTML=L.map(x=>{const a=ok[x.oid];return`<tr class="${a?"trn-done":""}"><td class="trn-no" translate="no"><button type="button" class="trn-o" data-trn-o="${esc(x.oid)}" title="Order preview">${esc(x.no||"—")}</button></td><td class="trn-msg" translate="no" data-t="${esc(x.msg)}"></td><td class="trn-c"><label title="${a?esc(`${nameOf(a.by)} · ${rcvWhen(a.at)}`):""}"><input type="checkbox" data-trn-ok="${esc(x.oid)}" ${a?"checked":""} ${admin?"":"disabled"} aria-label="Approved by Admin · ${esc(x.no||"")}"></label></td></tr>`}).join("")
     ||`<tr><td colspan="3" class="trn-none">${q?"No match.":trnF==="ok"?"Approve လုပ်ထားတာ မရှိသေးပါ":trnF==="left"?"အားလုံး approve လုပ်ပြီးပါပြီ":"Message မရှိပါ"}</td></tr>`;
   $("trnRows").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
   if(fk!=null)[...$("trnRows").querySelectorAll("[data-trn-ok]")].find(x=>x.dataset.trnOk===fk)?.focus({preventScroll:true})}
@@ -8724,6 +8725,9 @@ $("trnHead").addEventListener("click",async e=>{const t=trns.find(x=>x.id===trnO
     try{await trnQueue;await removeTrn(t.id);delete trnPend[t.id];trnSet(null);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}return}
   const b=e.target.closest("[data-trn-more]");if(!b)return;const add=trnMore(t);if(!add.length)return;b.disabled=true;
   try{await trnChange(t.id,d=>{const has=new Set((d.items||[]).map(x=>x.oid));return{...d,items:[...(d.items||[]),...add.filter(x=>!has.has(x.oid))]}});toast(`✓ Order ${add.length} ခု ထည့်ပြီး`);renderTrn()}catch(x){b.disabled=false;toast("သိမ်းမရပါ")}});
+/* the order number opens the order's picture, with the usual limits on who can do what there */
+$("trnRows").addEventListener("click",e=>{const b=e.target.closest("[data-trn-o]");if(!b)return;const o=orders.find(x=>x.id===b.dataset.trnO);
+  if(o)openPreview(o);else toast(orders.length?"ဒီ order ကို ဖျက်ထားပါတယ်":"Order တွေ ဖွင့်နေဆဲပါ — ခဏစောင့်ပါ")});
 $("trnRows").addEventListener("change",async e=>{const oid=e.target.dataset?.trnOk,t=trns.find(x=>x.id===trnOpen);if(oid==null||!t)return;
   if(!can("admin")){renderTrn();return}
   const id=t.id,v=e.target.checked?{by:me.id||null,at:new Date().toISOString()}:null,P=trnPend[id]??={};P[oid]=v;trnKeep.add(oid);e.target.closest("tr").classList.toggle("trn-done",!!v);trnDraw(t);
