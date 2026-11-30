@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038052"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038150"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1479,7 +1479,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .pur-sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:6px 10px 0;margin-bottom:14px;font-size:14px}.pur-sum b{text-align:right;white-space:nowrap}
 .pur-sum .gt{font-size:16px;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
 .pur-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--surface)}
-#purChkDlg .side-panel{width:min(100%,560px)}.pck-no{margin:0}.pck-list{gap:0!important}.pck-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}.pck-top .prq-all{gap:12px;padding:0;border:0}.pck-top small{white-space:nowrap}
+#purChkDlg .side-panel{width:min(100%,560px)}.pck-no{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}.pck-no b{min-width:0;overflow-wrap:anywhere}.pck-no .chip{flex:none;margin:0;min-height:36px;color:var(--accent);border-color:var(--accent);font-weight:600}.pck-no .chip:disabled{color:var(--muted);border-color:var(--line);opacity:.6;cursor:default}.pck-list{gap:0!important}.pck-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}.pck-top .prq-all{gap:12px;padding:0;border:0}.pck-top small{white-space:nowrap}
 .pck-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink);font-size:14px}
 .pck-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;min-height:44px;margin:0;cursor:pointer;font-size:14px;font-weight:400;color:var(--ink)}.pck-l.pck-ph{grid-template-columns:auto 44px minmax(0,1fr)}
 .pck-list input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}.pck-nm{display:grid;gap:2px;overflow-wrap:anywhere}.pck-l .so-ph img{width:44px;height:44px;border-radius:8px;object-fit:cover;display:block}
@@ -8020,7 +8020,7 @@ function openPurChk(id){const p=purs.find(x=>x.id===id);if(!p)return;if(!purCanC
 function renderPurChk(){if($("purChkDlg").hidden)return;const p=purs.find(x=>x.id===pck.id);if(!p||(!purChkBusy&&!purCanChk(p))){$("purChkDlg").hidden=true;return}
   const L=purChkLines(p),ph=L.some(x=>purLinePhoto(x.l)),act=document.activeElement,fk=act?.dataset?.pck,fq=act?.dataset?.pckQ,fa=!!act?.matches?.("[data-pck-all]");let sel=null;if(fq!=null)try{sel=[act.selectionStart,act.selectionEnd]}catch(x){}
   const held=x=>{const w=x.held.filter(h=>rcvTodo(h.r)).reduce((t,h)=>t+h.amt,0),d=x.held.filter(h=>!rcvTodo(h.r)).reduce((t,h)=>t+h.amt,0);return[w?`🔎 ပို့ထား ${poNum(invR3(w))}`:"",d?`✓ စစ်ပြီး ${poNum(invR3(d))}`:""].filter(Boolean)};
-  $("purChkBody").innerHTML=`<p class="pck-no"><b>${esc(p.no||"")}</b></p>
+  $("purChkBody").innerHTML=`<div class="pck-no"><b>${esc(p.no||"")}</b><button type="button" class="chip" data-pck-reset>↺ Reset qty to check</button></div>
     <div class="pur-grp pck-list"><div class="pck-top"><label class="so-pmr prq-all"><input type="checkbox" data-pck-all> <b>All items</b> <small data-pck-n></small></label><small>Qty to check</small></div>
       ${L.map(x=>{const on=x.free>0,u=x.l.unit||"";return`<div class="pck-row${on?"":" pck-off"}"><label class="pck-l${ph?" pck-ph":""}"><input type="checkbox" data-pck="${esc(x.k)}" ${on&&!pck.off.has(x.k)?"checked":""} ${on?"":"disabled"}>${ph?`<span class="so-ph">${purLinePhoto(x.l)?`<img src="${esc(photoUrl(purLinePhoto(x.l)))}" alt="" loading="lazy">`:"📦"}</span>`:""}<span class="pck-nm"><span data-t="${esc(x.l.name||"")}"></span><small>${[`မရောက်သေး ${esc(poNum(x.left))}`,...held(x).map(esc)].join(" · ")}</small></span></label>
         <span class="pck-q">${on?`<input type="number" inputmode="decimal" min="0" step="any" data-pck-q="${esc(x.k)}" value="${esc(pckQ(x))}" aria-label="Qty to check · ${esc(x.l.name||"")}">`:`<b>–</b>`}<small>${esc(u)}</small></span></div>`}).join("")}</div>
@@ -8034,10 +8034,13 @@ function pckSync(p){const L=purChkLines(p),F=L.filter(x=>x.free>0),S=pckSel(p),n
   all.checked=n===F.length;all.indeterminate=n>0&&n<F.length;B.querySelector("[data-pck-n]").textContent=`(${n} / ${F.length})`;
   B.querySelectorAll("[data-pck]").forEach(c=>{if(!c.disabled)c.checked=!pck.off.has(c.dataset.pck)});
   B.querySelectorAll("[data-pck-q]").forEach(q=>{const x=F.find(y=>y.k===q.dataset.pckQ),on=!pck.off.has(q.dataset.pckQ);q.classList.toggle("bad",!!x&&on&&!!pckBad(x));q.closest(".pck-row").classList.toggle("pck-un",!on)});
+  B.querySelector("[data-pck-reset]").disabled=purChkBusy||!F.some(x=>pckQ(x)===""||Number(pckQ(x))!==x.free);
   const g=B.querySelector("[data-pck-go]");g.textContent=`🔎 ပို့မည် (${n})`;g.disabled=!n||purChkBusy}
 $("purChkBody").addEventListener("change",e=>{const p=purs.find(x=>x.id===pck.id),t=e.target;if(!p)return;
   if(t.matches("[data-pck-all]")){pck.off=new Set(t.checked?[]:purChkLines(p).filter(x=>x.free>0).map(x=>x.k))}
   else if(t.matches("[data-pck]")){if(t.checked)pck.off.delete(t.dataset.pck);else pck.off.add(t.dataset.pck)}else return;pckSync(p)});
+/* back to the quantities filled in to start with (the ticks stay as they are) */
+$("purChkBody").addEventListener("click",e=>{if(!e.target.closest("[data-pck-reset]")||purChkBusy)return;pck.q={};renderPurChk()});
 /* typing a quantity also ticks its item */
 $("purChkBody").addEventListener("input",e=>{const k=e.target.dataset?.pckQ,p=purs.find(x=>x.id===pck.id);if(k==null||!p)return;pck.q[k]=e.target.value;if(Number(e.target.value)>0)pck.off.delete(k);pckSync(p)});
 $("purChkBody").addEventListener("click",async e=>{if(!e.target.closest("[data-pck-go]")||purChkBusy)return;const p=purs.find(x=>x.id===pck.id);if(!p)return;
