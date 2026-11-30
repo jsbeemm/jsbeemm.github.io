@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796021157"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796021454"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -983,7 +983,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 #soRetBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}#soRetBox:empty{display:none}#soRetBox .so-rform{flex:1 1 100%;margin:0}#soRetBox .side-help{margin:0}.so-rton{width:auto;flex:none;margin:0 0 0 auto}.so-crgo{margin:0}
 .so-rform{display:grid;gap:8px;margin-top:10px}.so-rform .prf{margin:0}.so-rsum{margin:2px 0;display:flex;justify-content:space-between;font-size:15px}.so-rbtns{display:flex;gap:8px}.so-rbtns .btn{flex:1}
 .so-rcr{margin-top:14px;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;background:var(--accent-soft)}.so-rcr>p{margin:0 0 8px}.so-rcr>p small{color:var(--muted);font-weight:400}.so-rcr-b{display:flex;gap:8px;flex-wrap:wrap}.so-rcr-b .btn{flex:1;min-width:150px}.so-rcr .so-pmr{display:flex;gap:6px;align-items:center}   /* JS: the status line is not shown */
-#soVBody[data-vtab="pay"] #soPayForm{margin-top:10px}.so-pfrow td{padding:6px 0}#soPFormCell #soPayForm{margin:0;background:var(--accent-soft);border-radius:12px;padding:10px 12px}.so-vtabs{align-items:center}
+#soVBody[data-vtab="pay"] #soPayForm{margin-top:10px}.so-payform .so-pover{grid-column:1/-1;order:1;margin:0;font-size:13px;font-weight:600;color:var(--accent)}.so-payform .so-pover[hidden]{display:none}.so-pfrow td{padding:6px 0}#soPFormCell #soPayForm{margin:0;background:var(--accent-soft);border-radius:12px;padding:10px 12px}.so-vtabs{align-items:center}
 @media (min-width:1000px){
   body:has(#viewSo:not([hidden])) .wrap{max-width:none}
   body:has(#viewSo:not([hidden])) #viewSo{width:calc(33.333vw - 32px)}
@@ -1106,7 +1106,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 #soShot{position:fixed;left:-99999px;top:0;background:#fff;padding:0}
 /* an item picked from Raw Material shows its name as plain text; only free lines (Delivery, Other) are typed */
 .so-ldt{display:block;padding:6px 2px;line-height:1.35;word-break:break-word}
-@media (max-width:560px){.so-lh{display:none}.so-line{grid-template-columns:1fr 1fr 1fr 34px}.so-line .so-ld{grid-column:1/-1}.so-payform{grid-template-columns:1fr 1fr}.so-payform .prf{grid-column:1/-1}}
+@media (max-width:560px){.so-lh{display:none}.so-line{grid-template-columns:1fr 1fr 1fr 34px}.so-line .so-ld{grid-column:1/-1}.so-payform{grid-template-columns:1fr 1fr}.so-payform .prf{grid-column:1/-1}.so-payform #soPOver{order:0}}
 .it-units{margin:6px 0 8px}.it-uact{display:flex;align-items:center;justify-content:flex-end;gap:2px}
 .it-sc{display:inline-flex;align-items:center;gap:4px;margin-right:auto;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}.it-sc input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .it-sc:has(input:checked){color:var(--accent)}
@@ -2909,6 +2909,7 @@ span.star-ic{cursor:default}
         <div class="prf"><span>Date</span><div id="soPDate"></div></div>
         <label class="prf"><span>Method</span><select id="soPMethod"></select></label>
         <label class="prf"><span>Amount (Ks)</span><input id="soPAmt" type="number" min="0" step="1"></label>
+        <p class="so-pover" id="soPOver" role="status" hidden></p>
         <button type="button" class="btn" id="soPSave">Save payment</button><button type="button" class="btn ghost" id="soPCancel">Cancel</button></div>
       <div class="so-pays" id="soPays"></div>
       <div class="so-dellist" id="soDelList"></div>
@@ -11678,7 +11679,7 @@ const soNetOf=ls=>ls.reduce((s,l)=>s+Math.round(Number(l.qty||0)*Number(l.price|
    it off them (soCrApply), so the balance shown is the one saved. Mr.Bee's, orders and the old Excel's do not use it. */
 const soFormCrs=()=>soB==="mb"||soMode==="po"||soEditing?.xl?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
 function soSyncTot(){const m=n=>Number(n).toLocaleString("en-US"),e=soMode==="po"?null:soEditing,net=soNetOf(soLines),L=soFormCrs(),used=soCrIn(e),cr=used+L.reduce((a,x)=>a+soCredit(x),0),ret=e?soRetAmt(e):0;
-  const paid=e?soPaid(e)-used:Math.max(0,Number($("soPaid").value)||0);let bal=net-cr-paid-ret;if(!e)bal=Math.max(bal,-cr);
+  const paid=e?soPaid(e)-used:Math.max(0,Number($("soPaid").value)||0);let bal=net-cr-paid-ret;if(!e&&soB==="mb")bal=Math.max(bal,0);
   $("soNet").textContent=m(net);$("soPaidRo").hidden=!soEditing;$("soPaidRo").textContent=paid?m(paid):"-";
   $("soFormCr").hidden=!cr;$("soFormCrAmt").textContent="-"+m(cr);
   $("soFormCrNo").textContent=[...new Set([...(used?(e.payments||[]).filter(p=>p.credit&&p.amt>0).map(p=>String(p.note||"").replace(/^ပိုငွေ ← /,"")):[]),...L.map(x=>x.no)])].join(", ");
@@ -11828,7 +11829,7 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEd
     try{await savePo(p);if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});soClose();toast(`✓ ${p.no} သိမ်းပြီး`);openPoView(p)}catch(x){toast("သိမ်းမရပါ")}finally{$("soSave").disabled=false}
     return}
   const date=readDate($("soDate").querySelector(".dp"))||todayISO(),now=new Date().toISOString(),net=soNetOf(lines);
-  const paid=v0?0:Math.max(0,Math.round(Number($("soPaid").value)||0));if(paid>net){toast("ပေးငွေက Net Amount ထက် များနေပါတယ်");return}
+  const paid=v0?0:Math.max(0,Math.round(Number($("soPaid").value)||0));if(paid>net&&soB==="mb"){toast("ပေးငွေက Net Amount ထက် များနေပါတယ်");return}
   const v={...(v0||{id:"so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:soNo(date,soB),at:now,by:me.id||null,byName:me.name||"",payments:[],...(soB==="mb"?{brand:"mb"}:{})}),
     date,custId:$("soCust").value||null,customer:name,phone:$("soPhone").value.trim()||null,channel:$("soChannel").textContent.trim()||null,
     deliv:(soDlOn()?$("soDeliv").value.trim():"")||null,note:$("soNote").value.trim()||null,lines,net,...(v0?{updatedAt:now,updatedBy:me.id||null}:{}),...(dMove?{deliveries:dMove}:{}),...(rMove?{returns:rMove}:{})};
@@ -12172,8 +12173,14 @@ function soPayMultiHtml(v){const ms=soPayMates(v);if(ms.length<2||ms.every(x=>x.
     <table class="ex-tbl"><tbody>${ms.map(x=>`<tr><td><label class="so-pmr"><input type="checkbox" data-so-pmv="${esc(x.id)}" ${soPayMulti.has(x.id)?"checked":""}> <b>${esc(x.no)}</b> · ${esc(soDate(x.date))}${x.id===v.id?" <small>(ယခု voucher)</small>":""}</label></td><td class="ex-r">${fmt(soBal(x))}</td></tr>`).join("")}
     <tr><td><b>ရွေးထားတာ စုစုပေါင်း</b></td><td class="ex-r"><b>${fmt(soPayMultiSum())}</b></td></tr></tbody></table>
     <p class="side-help">ပေးငွေကို ရက်စွဲ အစောဆုံး voucher ကနေ စပြီး ခွဲထည့်ပါမယ်။</p></div>`}
+/* JS: more than what is owed is taken and kept as the customer's credit (Mr.Bee's has no credit to use, so it is not taken).
+   What the payment being entered can cover: the ticked vouchers, or this one (with the payment being changed put back) */
+const soPayRoom=v=>soPayMulti&&soPEdit==null?soPayMultiSum():soDue(v)-soPaid(v)+(soPEdit!=null?Number(v.payments?.[soPEdit]?.amt||0):0);
+function soPayOverSync(){const v=vos.find(x=>x.id===soOpen),el=$("soPOver"),room=v?Math.max(0,soPayRoom(v)):0,over=v&&vBrand(v)!=="mb"?Math.round(Number($("soPAmt").value)||0)-room:0;
+  el.hidden=!(over>0);el.textContent=over>0?`💰 ${fmt(over)} ကို ပိုငွေအဖြစ် သိမ်းပါမယ်`:""}
+$("soPAmt").addEventListener("input",soPayOverSync);
 function soPayOpen(v,focus){const fresh=$("soPayForm").hidden||soPEdit!=null;soPayFormSet(null);
-  const amt=soPayMulti?soPayMultiSum():soBal(v);if(amt<=0){$("soPayForm").hidden=true;return}$("soPAmt").value=amt;
+  const amt=soPayMulti?soPayMultiSum():soBal(v);if(amt<=0){$("soPayForm").hidden=true;return}$("soPAmt").value=amt;soPayOverSync();
   if(fresh||!$("soPMethod").options.length){$("soPMethod").innerHTML=`<option value="">— Method ရွေးပါ —</option>`+pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");$("soPMethod").value="";
     $("soPDate").innerHTML=dateSelect("",todayISO(),"Date","",false,todayISO())}
   $("soPayForm").hidden=false;if(focus)$("soPMethod").focus()}
@@ -12181,26 +12188,29 @@ function soPayOpen(v,focus){const fresh=$("soPayForm").hidden||soPEdit!=null;soP
 function soPayClose(v){soPayFormSet(null);$("soPayForm").hidden=true;if(soPayMulti){soPayMulti=null;if(v)renderSoView(v)}}
 $("soPCancel").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v&&vBrand(v)!=="mb")soPayClose(v);else{$("soPayForm").hidden=true;soPayFormSet(null)}});
 $("soPayBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;soPayOpen(v,true)});
-$("soPSave").addEventListener("click",async()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;const amt=Math.round(Number($("soPAmt").value)||0);
+$("soPSave").addEventListener("click",async()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;const amt=Math.round(Number($("soPAmt").value)||0),js=vBrand(v)!=="mb",over=Math.max(0,amt-Math.max(0,soPayRoom(v))),kept=over?` · 💰 ပိုငွေ ${fmt(over)} သိမ်းပြီး`:"";
   if(!(amt>0)){toast("ပေးငွေ ထည့်ပါ");return}
   if(!$("soPMethod").value){toast("Method ရွေးပါ");$("soPMethod").focus();return}
   if(soPayMulti&&soPEdit==null){const list=vos.filter(x=>soPayMulti.has(x.id)&&soBal(x)>0).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.no).localeCompare(String(b.no)));
-    const tot=list.reduce((a,x)=>a+soBal(x),0);if(!list.length){toast("Voucher ရွေးပါ");return}if(amt>tot){toast(`ရွေးထားတဲ့ ကျန်ငွေ ${fmt(tot)} ထက် များနေပါတယ်`);return}
+    const tot=list.reduce((a,x)=>a+soBal(x),0);if(!list.length){toast("Voucher ရွေးပါ");return}if(amt>tot&&!js){toast(`ရွေးထားတဲ့ ကျန်ငွေ ${fmt(tot)} ထက် များနေပါတယ်`);return}
     const now=new Date().toISOString(),method=$("soPMethod").value||"Cash",date=readDate($("soPDate").querySelector(".dp"))||todayISO(),grp="pg"+Date.now().toString(36),nos=list.map(x=>x.no).join(", ");
-    let left=amt,done=0;$("soPSave").disabled=true;
-    try{for(const x of list){if(left<=0)break;const give=Math.min(left,soBal(x));left-=give;
-        await saveSo({...x,payments:[...(x.payments||[]),{amt:give,method,date,at:now,by:me.id||null,grp,note:`ပေါင်းရှင်း · ${nos}`}],updatedAt:now});done++}
-      soPayMulti=null;const n=vos.find(x=>x.id===v.id)||v;$("soPayForm").hidden=true;await renderSoView(n);toast(`✓ Voucher ${done} စောင် ပေါင်းရှင်းပြီး · ${fmt(amt)}`,5000)}
+    let left=amt;const out=[];$("soPSave").disabled=true;
+    /* the oldest first; anything over stays on the last (newest) one as credit */
+    list.forEach((x,k)=>{if(left<=0)return;const give=k===list.length-1?left:Math.min(left,soBal(x));left-=give;
+      out.push({...x,payments:[...(x.payments||[]),{amt:give,method,date,at:now,by:me.id||null,grp,note:`ပေါင်းရှင်း · ${nos}`}],updatedAt:now})});
+    const done=out.length;
+    try{await saveSos(out);
+      soPayMulti=null;const n=vos.find(x=>x.id===v.id)||v;$("soPayForm").hidden=true;await renderSoView(n);toast(`✓ Voucher ${done} စောင် ပေါင်းရှင်းပြီး · ${fmt(amt)}${kept}`,5000)}
     catch(x){toast("သိမ်းမရပါ")}finally{$("soPSave").disabled=false}return}
   /* editing one payment: it keeps when / by whom it was taken; a changed method or amount has to be checked again */
   if(soPEdit!=null){const i=soPEdit,old=(v.payments||[])[i];if(!old||!soPayEditable(v,old))return;const room=soBal(v)+Number(old.amt||0);
-    if(amt>room){toast(`ကျန်ငွေ ${fmt(room)} ထက် များနေပါတယ်`);return}
+    if(amt>room&&!js){toast(`ကျန်ငွေ ${fmt(room)} ထက် များနေပါတယ်`);return}
     const nw={...old,amt,method:$("soPMethod").value||"Cash",date:readDate($("soPDate").querySelector(".dp"))||old.date||todayISO()};
     if(nw.method!==old.method||nw.amt!==Number(old.amt)){delete nw.conf;delete nw.sconf}
     const now=new Date().toISOString(),n={...v,payments:v.payments.map((p,k)=>k===i?nw:p),updatedAt:now,updatedBy:me.id||null};
-    try{await saveSo(n);soPayFormSet(null);$("soPayForm").hidden=true;await renderSoView(n);toast("✓ Payment ပြင်ပြီး")}catch(x){toast("သိမ်းမရပါ")}return}if(amt>soBal(v)){toast(`ကျန်ငွေ ${fmt(soBal(v))} ထက် များနေပါတယ်`);return}
+    try{await saveSo(n);soPayFormSet(null);$("soPayForm").hidden=true;await renderSoView(n);toast(`✓ Payment ပြင်ပြီး${kept}`,kept?4000:undefined)}catch(x){toast("သိမ်းမရပါ")}return}if(amt>soBal(v)&&!js){toast(`ကျန်ငွေ ${fmt(soBal(v))} ထက် များနေပါတယ်`);return}
   const now=new Date().toISOString(),n={...v,payments:[...(v.payments||[]),{amt,method:$("soPMethod").value||"Cash",date:readDate($("soPDate").querySelector(".dp"))||todayISO(),at:now,by:me.id||null}],updatedAt:now};
-  try{await saveSo(n);$("soPayForm").hidden=true;await renderSoView(n);toast("✓ Payment သိမ်းပြီး")}catch(x){toast("သိမ်းမရပါ")}});
+  try{await saveSo(n);$("soPayForm").hidden=true;await renderSoView(n);toast(`✓ Payment သိမ်းပြီး${kept}`,kept?4000:undefined)}catch(x){toast("သိမ်းမရပါ")}});
 /* turning "pay together" on / off, ticking vouchers: the amount follows what is ticked */
 $("soPayList").addEventListener("click",e=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;
   if(e.target.closest("[data-so-pmulti]")){soPayMulti=new Set(soPayMates(v).map(x=>x.id));renderSoView(v).then(()=>soPayOpen(v,true));return}
@@ -12213,7 +12223,7 @@ $("soPayList").addEventListener("change",e=>{const c=e.target.closest("[data-so-
 $("soPayList").addEventListener("click",e=>{const b=e.target.closest("[data-so-ped]");if(!b)return;const v=vos.find(x=>x.id===soOpen);if(!v)return;
   const i=Number(b.dataset.soPed),p=(v.payments||[])[i];if(!p||!soPayEditable(v,p))return;soPayFormSet(i);
   const ms=pmFor("sale");if(p.method&&!ms.includes(p.method))ms.push(p.method);
-  $("soPAmt").value=Number(p.amt)||0;$("soPMethod").innerHTML=ms.map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");$("soPMethod").value=p.method||"Cash";
+  $("soPAmt").value=Number(p.amt)||0;soPayOverSync();$("soPMethod").innerHTML=ms.map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");$("soPMethod").value=p.method||"Cash";
   $("soPDate").innerHTML=dateSelect("",p.date||todayISO(),"Date","",false,todayISO());$("soDelForm").hidden=true;$("soPayForm").hidden=false;$("soPayForm").scrollIntoView({block:"nearest"});$("soPAmt").focus()});
 $("soPayList").addEventListener("click",async e=>{const b=e.target.closest("[data-so-prm]");if(!b||!can("admin"))return;const v=vos.find(x=>x.id===soOpen);if(!v)return;
   const p=(v.payments||[])[Number(b.dataset.soPrm)];if(!p||!await askConfirm("Remove this payment?",`${soDate(p.date)} · ${fmt(p.amt)}`))return;
