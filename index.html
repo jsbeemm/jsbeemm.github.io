@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038150"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038331"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5296,7 +5296,7 @@ function watchPeek(id){const el=$(id),img=$(id==="preview"?"pvImg":"lightImg");n
      another decorator looking at it still gets the 10-second view */
   const order0=id==="preview"?pvOrder:lbOrder,order=order0&&(orders.find(x=>x.id===order0.id)||order0);
   const decorating=(!!order?.deco?.startAt&&!order.deco.endAt&&!order.deco.handedAt&&sameId(order.deco.by,me.id))||!!(order&&myHelp(order));   /* handed over: back to the 10-second view */
-  if(!el.hidden&&db&&myRole()==="decoration"&&!decorating&&!(id==="preview"&&pvFormMode)){
+  if(!el.hidden&&db&&myRole()==="decoration"&&!decorating&&!(id==="preview"&&(pvFormMode||el.classList.contains("pv-only")))){   /* pv-only: opened from Training, no time limit */
     /* the 10 seconds start only once the picture is on screen, not while it is still being prepared */
     const p=peek[id]={};
     p.go=()=>{if(peek[id]!==p||p.end||!img.getAttribute("src"))return;img.removeEventListener("load",p.go);
@@ -8763,7 +8763,7 @@ $("trnHead").addEventListener("click",async e=>{const t=trns.find(x=>x.id===trnO
     try{await trnQueue;await removeTrn(t.id);delete trnPend[t.id];trnSet(null);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}return}
   const b=e.target.closest("[data-trn-more]");if(!b)return;const add=trnMore(t);if(!add.length)return;b.disabled=true;
   try{await trnChange(t.id,d=>{const has=new Set((d.items||[]).map(x=>x.oid));return{...d,items:[...(d.items||[]),...add.filter(x=>!has.has(x.oid))]}});toast(`✓ Order ${add.length} ခု ထည့်ပြီး`);renderTrn()}catch(x){b.disabled=false;toast("သိမ်းမရပါ")}});
-/* the order number opens the order's picture, without the preview's other buttons (a decorator still has the 10 seconds) */
+/* the order number opens the order's picture, without the preview's other buttons and without a decorator's 10-second limit */
 $("trnRows").addEventListener("click",e=>{const b=e.target.closest("[data-trn-o]");if(!b)return;const o=orders.find(x=>x.id===b.dataset.trnO);
   if(o)openPreview(o,false,true);else toast(orders.length?"ဒီ order ကို ဖျက်ထားပါတယ်":"Order တွေ ဖွင့်နေဆဲပါ — ခဏစောင့်ပါ")});
 $("trnRows").addEventListener("change",async e=>{const oid=e.target.dataset?.trnOk,t=trns.find(x=>x.id===trnOpen);if(oid==null||!t)return;
