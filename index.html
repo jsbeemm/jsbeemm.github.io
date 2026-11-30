@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796014928"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796015586"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1309,6 +1309,14 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-bal{color:var(--ink)!important}.inv-bal b{font-weight:700}.inv-bal span{color:var(--muted)}
 .inv-repf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.inv-repf label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .inv-repf input,.inv-repf select{height:40px;min-height:0;margin:0;box-sizing:border-box;width:auto}.inv-repf .btn{width:auto;flex:none;height:40px;min-height:0;margin:0 0 0 auto}.inv-repn{font-size:12.5px;color:var(--muted)}
+.rep-th{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rep-f{flex:none;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 -4px 0 0;padding:0;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}.rep-f svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rep-f:hover,.rep-f[aria-expanded="true"]{background:var(--surface);color:var(--accent)}.rep-f.rep-on{background:var(--accent);color:var(--accent-ink)}.rep-f.rep-on svg{fill:currentColor}
+.rep-pop{position:fixed;z-index:40;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;display:grid;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(60,20,40,.18)}.rep-pop[hidden]{display:none}
+.rep-t{font-size:14px}.rep-pop .rep-q{height:40px;min-height:0;margin:0;box-sizing:border-box}.rep-pop .rep-q[hidden]{display:none}
+.rep-list{max-height:min(280px,40vh);overflow-y:auto;overscroll-behavior:contain}.rep-v{display:flex;align-items:center;gap:10px;min-height:38px;margin:0;padding:4px 6px;border-radius:8px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer;box-sizing:border-box}.rep-v:hover{background:var(--sunk)}
+.rep-v input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--accent)}.rep-v span{flex:1;min-width:0;overflow-wrap:anywhere}.rep-v small{flex:none;color:var(--muted)}
+.rep-b{display:flex;gap:8px}.rep-b .btn{flex:1;width:auto;height:40px;min-height:0;margin:0;padding:0 12px}.inv-repf .rep-off{flex:none;margin:0;color:var(--accent)}.cn-tbl.inv-rept td.rep-none{padding:20px 12px;color:var(--muted)}
 .inv-rept{min-width:1500px}.cn-tbl.inv-rept td{padding:4px 8px;white-space:nowrap;font-size:13px}.inv-rept td.c4,.inv-rept td.c14{white-space:normal;min-width:160px}
 .inv-rept td.c8,.inv-rept td.c9,.inv-rept td.c10,.inv-rept td.c11{text-align:right;font-variant-numeric:tabular-nums}.inv-rept td.c9{color:var(--mint)}.inv-rept td.c10{color:var(--accent)}.inv-rept td.c11{font-weight:600}
 select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:none}
@@ -8117,7 +8125,8 @@ function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),ad
   const pic=i=>i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="so-ph">📦</span>`;
   invMetaSync();invShownIds=list.slice(0,500).map(i=>i.id);invAsgSync(T,admin);
   if(invMode==="count"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invCntHtml();return}
-  if(invMode==="rep"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invRepHtml();return}
+  if(invMode==="rep"){const x=$("invList").querySelector(".inv-rept")?.parentElement.scrollLeft||0;$("invList").classList.remove("inv-selm");$("invList").innerHTML=invRepHtml();if(x){const w=$("invList").querySelector(".inv-rept")?.parentElement;if(w)w.scrollLeft=x}return}
+  repPopClose();
   if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();invFoldSync();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
   if(invMode==="open"){
     if(!invLocCur){$("invList").innerHTML=`<div class="prq-empty">Location ရွေးပါ — မရှိသေးရင် "+ Add location…" နဲ့ ထည့်ပါ</div>`;return}
@@ -8203,7 +8212,7 @@ const invBalLine=b=>b.ms.length?`<small class="inv-bal">လက်ကျန် <b
 const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
 /* ---------- Stock movement report (stock ledger): every opening, count sheet and move in date order, with the balance before and after.
    A count sheet / opening sets the balance (shown as a Stock Adjustment / Opening); moves add or take. ---------- */
-var invRepF={from:"",to:"",loc:""};
+var invRepF={from:"",to:"",loc:"",cols:{}};   /* cols: header filters, {column: Set of the texts shown} */
 function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id);
   /* each event is put on the stock line it belongs to, in that line's unit, so the report ends on the same balance as Total */
   const put=(e,r)=>{const it=itOf(e.iid);r=r||invRecFor(it,e.iid,e.loc,e.part,e.unit);const eu=e.unit||invUnitOf(it),ru=r?(r.unit||invUnitOf(it)):eu,v=e.part?e.qty:invConv(it,e.qty,eu,ru);
@@ -8220,16 +8229,57 @@ function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id);
     if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
     bal.set(e.key,invR3(cl));const it=itOf(e.iid);
     return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
-function invRepRows(){const q=pdNorm(invQ),f=invRepF;return invLedger().filter(r=>(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.loc||r.loc===f.loc||locUnder(r.loc,f.loc))&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q)))}
+function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);return invLedger().filter(r=>(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.loc||r.loc===f.loc||locUnder(r.loc,f.loc))&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
 const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock IN / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
 const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn?`${fmtQ(r.inn)} ${r.unit}`:"",r.out?`${fmtQ(r.out)} ${r.unit}`:"",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
-function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("loc");
+/* the cells as they are shown (what the header filters compare) */
+const invRepTxt=r=>invRepVals(r).map((x,i)=>(i===8?`${fmtQ(x)} ${r.unit}`:String(x)).trim());
+function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("loc"),nf=Object.keys(f.cols).length;
   return`<div class="inv-repf"><label>From <input type="date" id="repFrom" value="${esc(f.from)}"></label><label>To <input type="date" id="repTo" value="${esc(f.to)}"></label>
     <select id="repLoc" aria-label="Location"><option value="">📍 Location အားလုံး</option>${locs.map(l=>`<option value="${esc(l)}" ${l===f.loc?"selected":""}>${esc(l)}</option>`).join("")}</select>
-    <span class="inv-repn">${R.length} ကြောင်း</span><button type="button" class="btn ghost" data-rep-xl>📤 Excel</button></div>`
-   +(R.length?`<div class="cn-tblw"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>{const v=invRepVals(r);
-      return`<tr>${v.map((x,i)=>`<td class="c${i}">${i===8?esc(`${fmtQ(x)} ${r.unit}`):esc(String(x))}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
+    <span class="inv-repn">${R.length} ကြောင်း</span>${nf?`<button type="button" class="chip rep-off" data-rep-off>✕ Filter ${nf} ခု ဖြုတ်မည်</button>`:""}<button type="button" class="btn ghost" data-rep-xl>📤 Excel</button></div>`
+   +(R.length||nf?`<div class="cn-tblw"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map((h,i)=>`<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${f.cols[i]?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>
+      `<tr>${invRepTxt(r).map((x,i)=>`<td class="c${i}">${esc(x)}</td>`).join("")}</tr>`).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
    :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
+/* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; ticking some
+   shows only those lines (nothing ticked: all of them). A column offers only what the other filters leave. ---- */
+const REP_FUNNEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
+let repPopCol=-1,repPopVals=[],repPopQ="";
+const repPopEl=()=>{let p=$("repPop");if(!p){p=document.createElement("div");p.id="repPop";p.className="rep-pop";p.hidden=true;p.setAttribute("role","dialog");document.body.append(p)}return p};
+const repBtn=c=>document.querySelector(`#invList [data-rep-f="${c}"]`);
+function repPopRead(){const c=repPopCol,S=invRepF.cols[c],M=new Map(),num=c>=8&&c<=11;
+  invRepRows(c).forEach(r=>{const t=invRepTxt(r)[c],m=M.get(t)||{t,n:0,k:c===0?r.date:num?parseFloat(t.replace(/,/g,"")):t};m.n++;M.set(t,m)});
+  if(S)S.forEach(t=>{if(!M.has(t))M.set(t,{t,n:0,k:num?parseFloat(t.replace(/,/g,"")):c===0?"":t})});   /* ticked, but hidden by another filter: it can still be unticked */
+  /* the newest day first, numbers by size, names A–Z; the empty one last */
+  repPopVals=[...M.values()].sort((a,b)=>(a.t===""?1:0)-(b.t===""?1:0)||(c===0?String(b.k).localeCompare(String(a.k)):num?a.k-b.k:String(a.t).localeCompare(String(b.t),undefined,{numeric:true})))}
+function repPopRows(){const p=repPopEl(),S=invRepF.cols[repPopCol],q=pdNorm(repPopQ),L=p.querySelector(".rep-list"),top=L.scrollTop,m=repPopVals.map((v,i)=>({...v,i})).filter(v=>!q||pdNorm(v.t).includes(q));
+  L.innerHTML=(q?"":`<label class="rep-v"><input type="checkbox" data-rep-all ${S?"":"checked"}><span>အားလုံး</span></label>`)
+    +m.slice(0,200).map(v=>`<label class="rep-v"><input type="checkbox" data-rep-v="${v.i}" ${S?.has(v.t)?"checked":""}><span translate="no">${v.t===""?"(အလွတ်)":esc(v.t)}</span><small>${v.n}</small></label>`).join("")
+    +(m.length>200?`<p class="loc-none">နောက်ထပ် ${m.length-200} ခု ရှိပါသေးတယ် — ရှာပါ</p>`:m.length?"":`<p class="loc-none">မတွေ့ပါ</p>`);
+  L.scrollTop=top;p.querySelector("[data-rep-clear]").disabled=!S}
+/* beside its header, always whole on the screen and above the bar at the bottom */
+function repPopPlace(){const p=$("repPop"),b=repBtn(repPopCol);if(!p||p.hidden)return;if(!b){repPopClose();return}
+  const r=b.getBoundingClientRect(),bar=$("botBar"),end=innerHeight-(bar&&!bar.hidden&&bar.getBoundingClientRect().top<innerHeight?bar.offsetHeight:0)-8;
+  p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,document.documentElement.clientWidth-p.offsetWidth-8))+"px";
+  p.style.top=Math.max(8,Math.min(r.bottom+6,end-p.offsetHeight))+"px"}
+function repPopOpen(c){repPopCol=c;repPopQ="";const p=repPopEl();p.setAttribute("aria-label",INV_REP_H[c]+" filter");
+  p.innerHTML=`<b class="rep-t">${esc(INV_REP_H[c])}</b><input type="search" class="rep-q" placeholder="ရှာရန်" aria-label="ရှာရန်" autocomplete="off"><div class="rep-list"></div><div class="rep-b"><button type="button" class="btn ghost" data-rep-clear>Clear</button><button type="button" class="btn" data-rep-ok>Done</button></div>`;
+  p.hidden=false;repPopRead();p.querySelector(".rep-q").hidden=repPopVals.length<8;repPopRows();repPopPlace();repBtn(c)?.setAttribute("aria-expanded","true")}
+function repPopClose(){const p=$("repPop");if(!p||p.hidden)return false;p.hidden=true;const b=repBtn(repPopCol);b?.setAttribute("aria-expanded","false");repPopCol=-1;return true}
+function repPopSet(S){if(S&&S.size)invRepF.cols[repPopCol]=S;else delete invRepF.cols[repPopCol];renderInv();repPopRows();repPopPlace()}
+document.addEventListener("click",e=>{const t=e.target.closest?e.target:null;if(!t)return;
+  const b=t.closest("[data-rep-f]");if(b){const c=Number(b.dataset.repF);if(repPopCol===c)repPopClose();else{repPopClose();repPopOpen(c)}return}
+  if(t.closest("[data-rep-off]")){repPopClose();invRepF.cols={};renderInv();return}
+  if(t.closest("[data-rep-ok]")){const c=repPopCol;repPopClose();repBtn(c)?.focus({preventScroll:true});return}
+  if(t.closest("[data-rep-clear]")){repPopSet(null);return}
+  if(t.isConnected&&!t.closest("#repPop"))repPopClose()});
+document.addEventListener("change",e=>{if(!e.target.closest?.("#repPop"))return;
+  if(e.target.matches("[data-rep-all]")){repPopSet(null);return}
+  if(!e.target.matches("[data-rep-v]"))return;const t=repPopVals[Number(e.target.dataset.repV)].t,S=new Set(invRepF.cols[repPopCol]||[]);if(e.target.checked)S.add(t);else S.delete(t);
+  const i=e.target.dataset.repV;repPopSet(S);$("repPop").querySelector(`[data-rep-v="${i}"]`)?.focus({preventScroll:true})});
+document.addEventListener("input",e=>{if(e.target.matches?.(".rep-q")){repPopQ=e.target.value.trim();repPopRows();repPopPlace()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&repPopCol>=0){const c=repPopCol;e.stopPropagation();repPopClose();repBtn(c)?.focus({preventScroll:true})}});
+addEventListener("scroll",e=>{if(repPopCol>=0&&!e.target.closest?.("#repPop"))repPopPlace()},true);addEventListener("resize",repPopPlace);
 $("invList").addEventListener("change",e=>{if(invMode!=="rep")return;if(e.target.id==="repFrom")invRepF.from=e.target.value;else if(e.target.id==="repTo")invRepF.to=e.target.value;else if(e.target.id==="repLoc")invRepF.loc=e.target.value;else return;renderInv()});
 $("invList").addEventListener("click",async e=>{if(invMode!=="rep"||!e.target.closest("[data-rep-xl]"))return;const R=invRepRows();if(!R.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
@@ -9494,7 +9544,7 @@ async function lstRename(i){const L=lstOf(lstKey),old=lstItems(lstKey)[i],inp=$(
     const list=lstItems(lstKey);list[i]=n;if(lstKey==="loc")list.forEach((c,j)=>{if(locUnder(c,old))list[j]=n+c.slice(old.length)});await lstSave(lstKey,list);
     if(isL){const now=new Date().toISOString(),[I,M,C,K]=R,ch=x=>nl(x.loc)!==x.loc||nl(x.from)!==x.from||nl(x.to)!==x.to,mv=x=>({...x,loc:nl(x.loc),...(x.from?{from:nl(x.from)}:{}),...(x.to?{to:nl(x.to)}:{})});
       await Promise.all([...I.filter(ch).map(r=>saveInv({...r,loc:nl(r.loc),updatedAt:now,updatedBy:me.id||null})),...M.filter(ch).map(m=>saveInvMove(mv(m))),...C.filter(ch).map(c=>saveInvCount({...c,loc:nl(c.loc)})),...K.filter(ch).map(t=>saveInvTask({...t,loc:nl(t.loc)}))]);
-      invLocCur=nl(invLocCur);rcvFillList("loc",nl($("invLoc").value.startsWith("__")?"":$("invLoc").value));invRepF.loc=nl(invRepF.loc);if(invCntEd)invCntEd.loc=nl(invCntEd.loc);
+      invLocCur=nl(invLocCur);rcvFillList("loc",nl($("invLoc").value.startsWith("__")?"":$("invLoc").value));invRepF.loc=nl(invRepF.loc);for(const c of[6,7])if(invRepF.cols[c])invRepF.cols[c]=new Set([...invRepF.cols[c]].map(nl));if(invCntEd)invCntEd.loc=nl(invCntEd.loc);
       const P=$("cityParent"),o=nl(P.value);if(o!==P.value){P.add(new Option(o,o));P.value=o}}
     /* arrivals with the old name follow the new one */
     const its=isL?[]:lstUses(lstKey,old),now=new Date().toISOString();
@@ -11786,7 +11836,7 @@ addEventListener("popstate",()=>{if(soSkipPop){soSkipPop=false;return}if($("soDl
 const BACK_CLOSE=['#cfmNo','[data-ov="no"]','[data-dw="no"]','[data-dl]','#soLvStay','#pvNoX','#slipNoX','#lbClose','#slipClose','.x-close:not(.x-hid)','[data-close-dlg]'];
 function backStep(){
   if(!dpPop.hidden){dpClose();return true}
-  if(locCasClose())return true;
+  if(locCasClose()||repPopClose())return true;
   const vis=e=>!e.hidden&&getComputedStyle(e).display!=="none";
   const ovs=[...document.querySelectorAll(".editor,.lightbox,#notiPop")].filter(e=>e.id!=="soDlg"&&vis(e));
   if(ovs.length){const z=e=>Number(getComputedStyle(e).zIndex)||0;
