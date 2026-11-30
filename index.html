@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038331"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796038527"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1421,7 +1421,8 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .pur-card:hover{border-color:var(--accent)}.pur-card:has(.pur-cbtns){row-gap:6px}.pur-card:has(.pur-cbtns) .pur-cm{grid-row:1/3}.pur-card:has(.pur-cbtns) .pur-amt{align-self:end}
 .pur-cbtns{grid-column:2;justify-self:end;align-self:start;display:flex;gap:8px;cursor:default}
 .rcv-diff,.rcv-diff b{color:#d93636!important}.rcv-chk i{font-style:normal}.rcv-chk .rcv-same{color:var(--mint)}
-.rcv-cnt th{text-align:left}.rcv-cnt .r{text-align:right;white-space:nowrap}.rcv-cnt td{vertical-align:middle}.rcv-cnt input{width:84px;height:40px;min-height:0;margin:0;padding:4px 8px;text-align:right;box-sizing:border-box}.rcv-cnt td:nth-last-child(-n+2),.rcv-cnt th:nth-last-child(-n+2){padding-left:12px}.rcv-items.rcv-cnt th.r{text-align:right}.rcv-head .prq-actions{margin-top:12px}.pur-chkd{margin-top:12px}.rcv-cnt td.rcv-itph+td{padding-left:8px}@media (max-width:700px){.rcv-cnt input{width:68px}}
+.rcv-cnt th{text-align:left}.rcv-cnt .r{text-align:right;white-space:nowrap}.rcv-cnt td{vertical-align:middle}.rcv-cnt input{width:84px;height:40px;min-height:0;margin:0;padding:4px 8px;text-align:right;box-sizing:border-box}.rcv-cnt td:nth-last-child(-n+2),.rcv-cnt th:nth-last-child(-n+2){padding-left:12px}.rcv-items.rcv-cnt th.r{text-align:right}.rcv-head .prq-actions{margin-top:12px}.pur-chkd{margin-top:12px}.ex-tbl.rcv-cnt tr.rcv-ntr td{padding:0 0 10px;border-top:0}.ex-tbl.rcv-cnt tr.rcv-ntr td:first-child+.rcv-ntd{padding-left:8px}.rcv-ntd textarea{display:block;width:100%;min-height:40px;height:40px;margin:0;padding:8px 10px;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;font-size:14px;line-height:1.5}
+.rcv-nt{display:block;font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.rcv-chk .rcv-nt{grid-column:1/-1}.rcv-cnt td.rcv-itph+td{padding-left:8px}@media (max-width:700px){.rcv-cnt input{width:68px}}
 .rcv-chk{display:grid;gap:2px;margin:2px 0;font-size:13.5px}.rcv-chk>span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;max-width:520px}.rcv-chk>span>span{overflow-wrap:anywhere}.rcv-cm .rcv-chk b{font-size:13.5px;white-space:nowrap}
 .pur-rq{margin:0;min-height:34px;padding:4px 14px;white-space:nowrap;color:var(--accent);border-color:var(--accent);font-weight:600}.pur-rq:hover{background:var(--accent-soft)}
 @media (max-width:700px){.pur-card:has(.pur-cbtns) .pur-cm{grid-row:auto}.pur-card:has(.pur-cbtns) .pur-amt{align-self:center}.pur-cbtns{grid-column:1/-1;justify-self:stretch}.pur-cbtns .pur-rq{flex:1 1 0;min-width:0;min-height:40px;padding:4px 6px}}
@@ -8060,7 +8061,7 @@ async function purChkFollow(p,gone){const K=purChkKeys(p);for(const r of purChks
   if(!chk.length)await removeRcv(r.id);else if(JSON.stringify(r.chk)!==JSON.stringify(chk))await saveRcv({...r,chk})}}
 /* what was counted, beside what was sent to be checked (on the purchase's 📦 tab) */
 const purChkHtml=p=>purChks(p).map(r=>`<section class="pur-sec pur-chkd"><div class="rcv-hrow"><b>🔎 ${esc(r.no)}</b><small class="ex-c">${r.chkAt?`${esc(r.chkByName||nameOf(r.chkBy))} · ${esc(rcvWhen(r.chkAt))}`:rcvTodo(r)?"မစစ်ရသေးပါ":""}</small></div>
-    <table class="ex-tbl rcv-cnt"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">စစ်တွေ့</th></tr></thead><tbody>${(r.chk||[]).map(c=>`<tr><td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r${rcvDiff(c)?" rcv-diff":""}"><b>${c.got==null?"–":esc(poNum(c.got))}</b></td></tr>`).join("")}</tbody></table></section>`).join("");
+    <table class="ex-tbl rcv-cnt"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">စစ်တွေ့</th></tr></thead><tbody>${(r.chk||[]).map(c=>`<tr><td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r${rcvDiff(c)?" rcv-diff":""}"><b>${c.got==null?"–":esc(poNum(c.got))}</b></td></tr>${rcvNoteTr(c,false)}`).join("")}</tbody></table></section>`).join("");
 const purCanArr=p=>canPur()&&purArrState(p)!=="full"&&!p.short;
 function renderPurView(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purView").hidden=true;return}
   $("purViewNo").textContent=p.no||"";const ed=purCanEdit(p),del=purCanDel(p),vt=purVTab,x0=$("purBody").querySelector(".so-dtw")?.scrollLeft||0;
@@ -9884,11 +9885,11 @@ function zoomPhoto(id){$("lightImg").src=photoUrl(id);$("lbTip").hidden=true;$("
 /* ---- list ---- */
 function renderRcv(){
   if($("viewRcv").hidden)return;
-  const q=rcvQ.trim().toLowerCase(),list=rcvs.filter(r=>!q||[r.no,r.city,r.gate,r.supplier,r.note,rcvWho(r),r.module,...(r.chk||[]).map(c=>c.name),...(r.packages||[]).flatMap(p=>(p.items||[]).map(i=>i.name))].join(" ").toLowerCase().includes(q))
+  const q=rcvQ.trim().toLowerCase(),list=rcvs.filter(r=>!q||[r.no,r.city,r.gate,r.supplier,r.note,rcvWho(r),r.module,...(r.chk||[]).flatMap(c=>[c.name,c.note||""]),...(r.packages||[]).flatMap(p=>(p.items||[]).map(i=>i.name))].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   $("rcvList").innerHTML=list.length?list.map(r=>{const np=(r.packages||[]).length,ph=(r.photos||[])[0];
     return`<button type="button" class="rcv-card" data-rcv="${esc(r.id)}"><span class="rcv-cph">${ph?`<img src="${esc(photoUrl(ph))}" alt="" loading="lazy">`:"📦"}</span>
-      <span class="rcv-cm"><b>${esc(r.no)}${r.city?` · 📍 ${esc(r.city)}`:""}${r.gate?` · 🚌 ${esc(r.gate)}`:""}${r.supplier?` · <span data-t="${esc(r.supplier)}"></span>`:""}</b>${(r.chk||[]).length?`<span class="rcv-chk">${r.chk.map(c=>`<span><span data-t="${esc(c.name)}"></span><b>${c.got==null?rcvQtyTxt(c):`<i class="${rcvDiff(c)?"rcv-diff":"rcv-same"}">${esc(poNum(c.got))}</i> / ${rcvQtyTxt(c)}`}</b></span>`).join("")}</span>`:""}
+      <span class="rcv-cm"><b>${esc(r.no)}${r.city?` · 📍 ${esc(r.city)}`:""}${r.gate?` · 🚌 ${esc(r.gate)}`:""}${r.supplier?` · <span data-t="${esc(r.supplier)}"></span>`:""}</b>${(r.chk||[]).length?`<span class="rcv-chk">${r.chk.map(c=>`<span><span data-t="${esc(c.name)}"></span><b>${c.got==null?rcvQtyTxt(c):`<i class="${rcvDiff(c)?"rcv-diff":"rcv-same"}">${esc(poNum(c.got))}</i> / ${rcvQtyTxt(c)}`}</b>${c.note?`<small class="rcv-nt">📝 <span data-t="${esc(c.note)}"></span></small>`:""}</span>`).join("")}</span>`:""}
         ${rcvOnlyChk(r)?"":`<small>${r.weight!=null?`⚖️ ${esc(String(r.weight))} ${esc(r.wtUnit||"kg")} · `:""}${np} package${np===1?"":"s"} · ${rcvItemCount(r)} item${rcvItemCount(r)===1?"":"s"}</small>`}
         <small class="rcv-by">${esc(rcvWhen(r.at))} · ${esc(rcvWho(r))} · ${esc(r.module||"")}</small>${r.chkAt?`<small class="rcv-by">✓ ${esc(r.chkByName||nameOf(r.chkBy))} စစ်ပြီး · ${esc(rcvWhen(r.chkAt))}</small>`:""}</span>
       ${rcvTodo(r)?`<span class="rcv-todo">${rcvOnlyChk(r)?"🔎 Check arrival":"Items to record"}</span>`:""}</button>`}).join("")
@@ -9974,30 +9975,36 @@ $("rcvForm").addEventListener("submit",async e=>{e.preventDefault();
 /* ---- one arrival: its photos and weight, then the packages ---- */
 function openRcvDet(id){rcvOpen=id;$("rcvDet").hidden=false;renderRcvDet();$("rcvDetBody").scrollTop=0}
 /* counting: what is typed is kept here (by item), so it stays when the page is drawn again for someone else's change */
-var rcvCnt={id:"",v:{},ed:false};
+var rcvCnt={id:"",v:{},n:{},ed:false};
 const rcvCKey=(c,i)=>c.k!=null?c.k:`${i}|${c.name}|${c.unit||""}`;
 const rcvCanCount=r=>!r.chkAt||rcvCanEdit({by:r.chkBy});
-function rcvChkHtml(r){if(rcvCnt.id!==r.id)rcvCnt={id:r.id,v:{},ed:false};
+const rcvNoteTr=(c,ph)=>c.note?`<tr class="rcv-ntr">${ph?"<td></td>":""}<td class="rcv-ntd" colspan="3"><small class="rcv-nt">📝 <span data-t="${esc(c.note)}"></span></small></td></tr>`:"";
+/* a note box is as tall as what is written in it */
+const rcvNGrow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
+function rcvChkHtml(r){if(rcvCnt.id!==r.id)rcvCnt={id:r.id,v:{},n:{},ed:false};
   const entry=!r.chkAt||(rcvCnt.ed&&rcvCanCount(r)),ph=r.chk.some(c=>c.photo);
   return`<div class="ex-card rcv-head"><div class="rcv-hrow"><p class="ac-h">🔎 Check arrival</p><span class="ex-btns">${!entry&&rcvCanCount(r)?`<button type="button" class="o-ic" data-cnt-ed aria-label="Edit" title="Edit">${PENCIL}</button>`:""}${rcvCanEdit(r)?`<button type="button" class="o-ic danger" data-rcvdel aria-label="Delete" title="Delete">${TRASH_IC}</button>`:""}</span></div>
       <table class="ex-tbl rcv-items rcv-cnt"><thead><tr><th${ph?` colspan="2"`:""}>Item</th><th class="r">Qty</th><th class="r">ရောက်တဲ့ Qty</th></tr></thead><tbody>${r.chk.map((c,i)=>{const k=rcvCKey(c,i);
-        return`<tr>${ph?`<td class="rcv-itph">${c.photo?thumbs([c.photo]):""}</td>`:""}<td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r${!entry&&rcvDiff(c)?" rcv-diff":""}">${entry?`<input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(k)}" value="${esc(String(rcvCnt.v[k]??""))}" aria-label="ရောက်တဲ့ Qty">`:`<b>${c.got==null?"–":esc(poNum(c.got))}</b>`}</td></tr>`}).join("")}</tbody></table>
+        return`<tr>${ph?`<td class="rcv-itph">${c.photo?thumbs([c.photo]):""}</td>`:""}<td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r${!entry&&rcvDiff(c)?" rcv-diff":""}">${entry?`<input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(k)}" value="${esc(String(rcvCnt.v[k]??""))}" aria-label="ရောက်တဲ့ Qty">`:`<b>${c.got==null?"–":esc(poNum(c.got))}</b>`}</td></tr>${entry?`<tr class="rcv-ntr">${ph?"<td></td>":""}<td class="rcv-ntd" colspan="3"><textarea rows="1" maxlength="300" data-cnt-n="${esc(k)}" placeholder="Note" aria-label="Note · ${esc(c.name)}">${esc(rcvCnt.n[k]??"")}</textarea></td></tr>`:rcvNoteTr(c,ph)}`}).join("")}</tbody></table>
       ${entry?`<div class="prq-actions">${r.chkAt?`<button type="button" class="btn ghost" data-cnt-off>Cancel</button>`:""}<button type="button" class="btn" data-cnt-go>Save</button></div>`:""}
       <p class="rcv-meta">Sent by <b>${esc(rcvWho(r))}</b> · ${esc(rcvWhen(r.at))}${r.chkAt?`<br>✓ <b>${esc(r.chkByName||nameOf(r.chkBy))}</b> စစ်ပြီး · ${esc(rcvWhen(r.chkAt))}`:""}</p></div>`}
-$("rcvDetBody").addEventListener("input",e=>{const k=e.target.dataset?.cnt;if(k!=null)rcvCnt.v[k]=e.target.value});
+$("rcvDetBody").addEventListener("input",e=>{const k=e.target.dataset?.cnt,n=e.target.dataset?.cntN;if(k!=null)rcvCnt.v[k]=e.target.value;if(n!=null){rcvCnt.n[n]=e.target.value;rcvNGrow(e.target)}});
 $("rcvDetBody").addEventListener("click",async e=>{const r=rcvs.find(x=>x.id===rcvOpen);if(!r||!r.chk)return;
-  if(e.target.closest("[data-cnt-ed]")){if(!rcvCanCount(r))return;rcvCnt={id:r.id,ed:true,v:Object.fromEntries(r.chk.map((c,i)=>[rcvCKey(c,i),c.got??""]))};renderRcvDet();return}
-  if(e.target.closest("[data-cnt-off]")){rcvCnt={id:"",v:{},ed:false};renderRcvDet();return}
+  if(e.target.closest("[data-cnt-ed]")){if(!rcvCanCount(r))return;rcvCnt={id:r.id,ed:true,v:Object.fromEntries(r.chk.map((c,i)=>[rcvCKey(c,i),c.got??""])),n:Object.fromEntries(r.chk.map((c,i)=>[rcvCKey(c,i),c.note||""]))};renderRcvDet();return}
+  if(e.target.closest("[data-cnt-off]")){rcvCnt={id:"",v:{},n:{},ed:false};renderRcvDet();return}
   const b=e.target.closest("[data-cnt-go]");if(!b||!rcvCanCount(r))return;
   const vals=r.chk.map((c,i)=>String(rcvCnt.v[rcvCKey(c,i)]??"").trim()),bad=vals.findIndex(v=>v===""||!(Number(v)>=0));
   if(bad>=0){toast(`${r.chk[bad].name} — ရောက်တဲ့ Qty ဖြည့်ပါ (မရောက်ရင် 0)`,4000);$("rcvDetBody").querySelectorAll("[data-cnt]")[bad]?.focus();return}
-  const now=new Date().toISOString(),n={...r,chk:r.chk.map((c,i)=>({...c,got:Number(vals[i])})),chkBy:me.id||null,chkByName:me.name||"",chkAt:now,updatedAt:now,updatedBy:me.id||null};b.disabled=true;
-  try{await saveRcv(n);const j=rcvs.findIndex(x=>x.id===n.id);if(j>=0)rcvs[j]=n;rcvCnt={id:"",v:{},ed:false};rcvRefresh();toast("✓ သိမ်းပြီး")}catch(x){b.disabled=false;toast("သိမ်းမရပါ")}});
+  const now=new Date().toISOString(),n={...r,chk:r.chk.map(({note:_,...c},i)=>{const t=String(rcvCnt.n[rcvCKey(c,i)]??"").trim();return{...c,got:Number(vals[i]),...(t?{note:t}:{})}}),chkBy:me.id||null,chkByName:me.name||"",chkAt:now,updatedAt:now,updatedBy:me.id||null};b.disabled=true;
+  try{await saveRcv(n);const j=rcvs.findIndex(x=>x.id===n.id);if(j>=0)rcvs[j]=n;rcvCnt={id:"",v:{},n:{},ed:false};rcvRefresh();toast("✓ သိမ်းပြီး")}catch(x){b.disabled=false;toast("သိမ်းမရပါ")}});
 function renderRcvDet(){
   const r=rcvs.find(x=>x.id===rcvOpen);if(!r){$("rcvDet").hidden=true;return}
-  const ed=rcvCanEdit(r),pk=r.packages||[],fk=document.activeElement?.dataset?.cnt;
+  const ed=rcvCanEdit(r),pk=r.packages||[],act=document.activeElement,fk=act?.dataset?.cnt,fn=act?.dataset?.cntN,fs=fn!=null?[act.selectionStart,act.selectionEnd]:null;
+  const back=()=>{const B=$("rcvDetBody");B.querySelectorAll("[data-cnt-n]").forEach(rcvNGrow);
+    if(fk!=null)[...B.querySelectorAll("[data-cnt]")].find(x=>x.dataset.cnt===fk)?.focus({preventScroll:true});
+    else if(fn!=null){const t=[...B.querySelectorAll("[data-cnt-n]")].find(x=>x.dataset.cntN===fn);if(t){t.focus({preventScroll:true});t.setSelectionRange(...fs)}}};
   if(rcvOnlyChk(r)){$("rcvDetT").textContent=`📦 ${r.no}`;$("rcvDetBody").innerHTML=rcvChkHtml(r);$("rcvDetBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
-    if(fk!=null)[...$("rcvDetBody").querySelectorAll("[data-cnt]")].find(x=>x.dataset.cnt===fk)?.focus({preventScroll:true});return}
+    back();return}
   $("rcvDetT").textContent=`📦 ${r.no}`;
   $("rcvDetBody").innerHTML=`${(r.chk||[]).length?rcvChkHtml(r):""}<div class="ex-card rcv-head">
       <div class="rcv-hrow"><p class="ac-h">Step 1 · Arrival</p>${rcvCanStep1(r)?`<span class="ex-btns"><button type="button" class="o-ic" data-rcvedit aria-label="Edit" title="Edit">${PENCIL}</button>${ed?`<button type="button" class="o-ic danger" data-rcvdel aria-label="Delete" title="Delete">${TRASH_IC}</button>`:""}</span>`:""}</div>
@@ -10014,7 +10021,7 @@ function renderRcvDet(){
         ${(p.items||[]).map(it=>`<tr><td class="rcv-itph">${it.photo?thumbs([it.photo]):""}</td><td data-t="${esc(it.name)}"></td><td class="ex-r"><b>${esc(String(it.qty))}</b> ${esc(it.unit||"")}${it.weight!=null?`<br><small>⚖️ ${esc(String(it.weight))} ${esc(it.wtUnit||"kg")}</small>`:""}</td></tr>`).join("")}</tbody></table>
       <p class="rcv-meta">Recorded by <b>${esc(rcvWho(p))}</b> · ${esc(p.module||"")} · ${esc(rcvWhen(p.at))}</p></div>`).join("")
       :`<div class="prq-empty">Package တစ်ခုချင်းစီ ဖွင့်ပြီး “+ Add package” နဲ့ မှတ်ပါ</div>`}`;
-  $("rcvDetBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
+  $("rcvDetBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);back();
 }
 $("rcvDetBody").addEventListener("click",async e=>{
   const r=rcvs.find(x=>x.id===rcvOpen);if(!r)return;
