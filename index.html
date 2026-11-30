@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796015586"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796015994"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1309,6 +1309,8 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-bal{color:var(--ink)!important}.inv-bal b{font-weight:700}.inv-bal span{color:var(--muted)}
 .inv-repf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.inv-repf label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .inv-repf input,.inv-repf select{height:40px;min-height:0;margin:0;box-sizing:border-box;width:auto}.inv-repf .btn{width:auto;flex:none;height:40px;min-height:0;margin:0 0 0 auto}.inv-repn{font-size:12.5px;color:var(--muted)}
+.rep-fr{overflow:auto}.cn-tbl.inv-rept{border-collapse:separate;border-spacing:0}.cn-tbl.inv-rept th,.cn-tbl.inv-rept td{border-width:0 1px 1px 0}
+.cn-tbl.inv-rept thead th{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
 .rep-th{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rep-f{flex:none;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin:0 -4px 0 0;padding:0;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}.rep-f svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .rep-f:hover,.rep-f[aria-expanded="true"]{background:var(--surface);color:var(--accent)}.rep-f.rep-on{background:var(--accent);color:var(--accent-ink)}.rep-f.rep-on svg{fill:currentColor}
@@ -8125,7 +8127,7 @@ function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),ad
   const pic=i=>i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="so-ph">📦</span>`;
   invMetaSync();invShownIds=list.slice(0,500).map(i=>i.id);invAsgSync(T,admin);
   if(invMode==="count"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invCntHtml();return}
-  if(invMode==="rep"){const x=$("invList").querySelector(".inv-rept")?.parentElement.scrollLeft||0;$("invList").classList.remove("inv-selm");$("invList").innerHTML=invRepHtml();if(x){const w=$("invList").querySelector(".inv-rept")?.parentElement;if(w)w.scrollLeft=x}return}
+  if(invMode==="rep"){const o=$("repFr"),x=o?.scrollLeft||0,y=o?.scrollTop||0,g=repSig(),same=g===repSigWas;repSigWas=g;$("invList").classList.remove("inv-selm");$("invList").innerHTML=invRepHtml();repFit();const w=$("repFr");if(w){w.scrollLeft=x;if(same)w.scrollTop=y}return}
   repPopClose();
   if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();invFoldSync();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
   if(invMode==="open"){
@@ -8238,11 +8240,18 @@ function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("lo
   return`<div class="inv-repf"><label>From <input type="date" id="repFrom" value="${esc(f.from)}"></label><label>To <input type="date" id="repTo" value="${esc(f.to)}"></label>
     <select id="repLoc" aria-label="Location"><option value="">📍 Location အားလုံး</option>${locs.map(l=>`<option value="${esc(l)}" ${l===f.loc?"selected":""}>${esc(l)}</option>`).join("")}</select>
     <span class="inv-repn">${R.length} ကြောင်း</span>${nf?`<button type="button" class="chip rep-off" data-rep-off>✕ Filter ${nf} ခု ဖြုတ်မည်</button>`:""}<button type="button" class="btn ghost" data-rep-xl>📤 Excel</button></div>`
-   +(R.length||nf?`<div class="cn-tblw"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map((h,i)=>`<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${f.cols[i]?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>
+   +(R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map((h,i)=>`<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${f.cols[i]?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>
       `<tr>${invRepTxt(r).map((x,i)=>`<td class="c${i}">${esc(x)}</td>`).join("")}</tr>`).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
    :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
 /* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; ticking some
    shows only those lines (nothing ticked: all of them). A column offers only what the other filters leave. ---- */
+/* the table is a frame that ends above the bar at the bottom of the screen, so its sideways scroll bar is always at hand;
+   the lines scroll inside it under the headers. On a low screen it keeps a useful height and the page scrolls a little to it. */
+var repSigWas="";
+const repSig=()=>JSON.stringify([invRepF.from,invRepF.to,invRepF.loc,invQ,Object.entries(invRepF.cols).map(([c,S])=>[c,[...S]])]);
+function repFit(){const w=$("repFr");if(!w)return;const bar=$("botBar"),barH=bar&&!bar.hidden?bar.offsetHeight:0,top=w.getBoundingClientRect().top+scrollY,full=innerHeight-barH-16;
+  w.style.maxHeight=Math.round(Math.min(full,Math.max(380,full-top+8)))+"px"}
+addEventListener("resize",repFit);
 const REP_FUNNEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
 let repPopCol=-1,repPopVals=[],repPopQ="";
 const repPopEl=()=>{let p=$("repPop");if(!p){p=document.createElement("div");p.id="repPop";p.className="rep-pop";p.hidden=true;p.setAttribute("role","dialog");document.body.append(p)}return p};
