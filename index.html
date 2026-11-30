@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796039119"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796039739"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8693,7 +8693,7 @@ $("goRd").addEventListener("click",()=>go("rd"));
 /* ---------- 🎓 Training: the messages written on the cakes accepted in one month, written again for practice (off the app) by the
    people an Admin gives it to. Each person has their own list, kept as it was when given; an Admin ticks each message once it is good.
    Shared "trainings" collection, one per person: {id, month, user, items:[{oid, no, msg}], ok:{oid:{by, at}}, by, at}. ---------- */
-var trns=[],trnCol=null,trnOpen=null,trnF="all",trnQ="",trnQueue=Promise.resolve();
+var trns=[],trnCol=null,trnOpen=null,trnF="left",trnQ="",trnQueue=Promise.resolve();
 const trnPick=new Set(),trnKeep=new Set(),trnPend={};   /* trnPend: ticks not saved yet, {training: {order: {by, at} or null}} */
 const trnMine=t=>sameId(t.user,me.id),trnCan=()=>can("admin")||trns.some(trnMine),trnSee=()=>can("admin")?trns:trns.filter(trnMine);
 const trnMo=m=>`${MONTHS[Number(String(m).slice(5,7))-1]||""} ${String(m).slice(0,4)}`;
@@ -8727,10 +8727,10 @@ function trnHome(){const ok=trnCan();$("goTrn").hidden=!ok;if(!ok)return;const L
   $("homeTrnN").textContent=L.length?`${tot.d} / ${tot.n} approved${(g=>g?` · Daily goal ${g.d} / ${g.n}${g.d>=g.n?" ✓":""}`:"")(trnDay(me.id))}`:trns.length?`${new Set(trns.map(t=>canonId(t.user))).size} staff`:"Message on cake"}
 /* someone with one training only (not an Admin) sees it straight away */
 const trnOne=()=>{const L=trnSee();return!can("admin")&&L.length===1?L[0].id:null};
-function trnSet(id){trnOpen=id;trnF="all";trnQ="";$("trnQ").value="";trnKeep.clear();renderTrn();scrollTo({top:0})}
+function trnSet(id){trnOpen=id;trnF="left";trnQ="";$("trnQ").value="";trnKeep.clear();renderTrn();scrollTo({top:0})}
 function trnBack(){if(!$("trnForm").hidden){trnShut();renderTrn();return true}if(!trnOpen||trnOne())return false;trnSet(null);return true}
 function renderTrn(){if($("viewTrn").hidden)return;if(!trnCan()){go("home");return}
-  const admin=can("admin"),one=trnOne();if(one&&trnOpen!==one){trnOpen=one;trnF="all";trnKeep.clear()}
+  const admin=can("admin"),one=trnOne();if(one&&trnOpen!==one){trnOpen=one;trnF="left";trnKeep.clear()}
   const t=trnSee().find(x=>x.id===trnOpen)||null;if(!t)trnOpen=null;
   if(!admin)trnShut();
   $("trnMain").hidden=!!t;$("trnDet").hidden=!t;$("trnBar").hidden=!admin||!$("trnForm").hidden;
