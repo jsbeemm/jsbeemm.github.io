@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796041270"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796041584"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1431,6 +1431,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .pur-amt{display:grid;justify-items:end;gap:2px;font-weight:700;white-space:nowrap}.pur-amt small{font-weight:500;font-size:12px;color:var(--muted)}
 .pur-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .pur-pill{font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:1px 9px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.pur-pill[data-pur-grc]{position:relative;cursor:pointer}.pur-pill[data-pur-grc]::after{content:"";position:absolute;inset:-9px -2px -5px}.pur-pill[data-pur-grc]:hover{text-decoration:underline}
 .pur-pill.wait{color:#8A5A00;background:#FFE7A8}.pur-pill.ok{color:#1D6B3A;background:#DDF3E4}.pur-pill.no{color:var(--accent);background:var(--accent-soft)}
 #purDlg{padding:0;place-items:stretch}#purDlg .side-panel.pur-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
 #purDlg .side-body{width:min(100%,1000px);margin:0 auto}
@@ -7501,13 +7502,15 @@ function renderPur(){if($("viewPur").hidden)return;
   const f=PUR_TABS.find(t=>t[0]===purTab)[2],list=purs.filter(p=>hit(p)&&f(p)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||""));
   $("purList").innerHTML=list.length?list.map(p=>{const n=(p.lines||[]).length;
     return`<div class="pur-card" data-pur="${esc(p.id)}"><button type="button" class="pur-cm"><b>${esc(p.no||"")} · <span data-t="${esc(p.supplier||"")}"></span></b>
-      <small>${esc(fmtDate(p.date))}${p.gate?` · 🚌 <span data-t="${esc(p.gate)}"></span>`:""} · ${n} item${n===1?"":"s"}</small><span class="pur-pills">${purPills(p)}</span></button>
+      <small>${esc(fmtDate(p.date))}${p.gate?` · 🚌 <span data-t="${esc(p.gate)}"></span>`:""} · ${n} item${n===1?"":"s"}</small><span class="pur-pills">${purPills(p,true)}</span></button>
       <span class="pur-amt">${esc(fmt(purTot(p)))}${purFrTot(p)?`<small>+ ကားခ ${esc(fmt(purFrTot(p)))}</small>`:""}</span>${(b=>b?`<span class="pur-cbtns">${b}</span>`:"")((purCanChk(p)?`<button type="button" class="chip pur-rq" data-pur-chk>🔎 Check arrival</button>`:"")+(purCanReq(p)?`<button type="button" class="chip pur-rq" data-pur-rq>💸 Payment request</button>`:""))}</div>`}).join("")
     :`<div class="prq-empty">${q||purTab!=="all"?"No match.":"No purchases yet. Tap “+ New purchase”."}</div>`;
   $("purList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("purQ").addEventListener("input",e=>{purQ=e.target.value;renderPur()});
 $("purTabs").addEventListener("click",e=>{if(e.target.closest("[data-pur-gr]")){goRcv("Purchase");return}const b=e.target.closest("[data-purtab]");if(!b)return;purTab=b.dataset.purtab;renderPur()});
-$("purList").addEventListener("click",e=>{const b=e.target.closest("[data-pur]");if(!b)return;if(e.target.closest("[data-pur-chk]"))openPurChk(b.dataset.pur);else if(e.target.closest("[data-pur-rq]"))openPurReq(b.dataset.pur);else if(!e.target.closest(".pur-cbtns"))openPurView(b.dataset.pur)});
+$("purList").addEventListener("click",e=>{const b=e.target.closest("[data-pur]");if(!b)return;
+  if(e.target.closest("[data-pur-grc]")){const p=purs.find(x=>x.id===b.dataset.pur),r=p&&purChkOf(p);if(r){rcvQ="";$("rcvQ").value="";goRcv("Purchase");openRcvDet(r.id);return}}
+  if(e.target.closest("[data-pur-chk]"))openPurChk(b.dataset.pur);else if(e.target.closest("[data-pur-rq]"))openPurReq(b.dataset.pur);else if(!e.target.closest(".pur-cbtns"))openPurView(b.dataset.pur)});
 $("purNewBtn").addEventListener("click",()=>openPurForm());
 $("goPur").addEventListener("click",()=>go("pur"));
 
@@ -7807,14 +7810,16 @@ function purWatch(){if(!db)return;const fresh=t=>!!t&&Date.now()-Date.parse(t)<5
     if((r.st==="ok"||r.st==="no")&&r.ansAt&&sameId(r.by,me.id)){const key=key0+"a"+r.ansAt;if(!purSeen.has(key)){purSeen.add(key);
       if(fresh(r.ansAt))toast(r.st==="ok"?`✓ ${p.no} · ${nameOf(r.ansBy)} က ${nm} ငွေလွှဲပြီးပါပြီ`:`${p.no} · ${nameOf(r.ansBy)} က ${nm} ငွေလွှဲ request ကို ခွင့်မပြုပါ`,6000)}}};
   for(const p of purs){one(p.id+"g",p.gReq||p.payReq,"ပစ္စည်းဖိုး",p);purArrs(p).forEach(a=>one(p.id+a.id,a.frReq,"ကားခ",p))}}
-/* the pills on a purchase card */
-function purPills(p){const out=[],b=purBal(p),st=purArrState(p);
+/* the check its 🔎 pill tells about: one still to be counted, or one whose count differs, or else the latest */
+const purChkOf=p=>{const C=purChkNow(p);return C.find(rcvTodo)||C.find(c=>(c.chk||[]).some(rcvDiff))||C[C.length-1]};
+/* the pills on a purchase card (go: in the list, where the 🔎 one opens its check on Goods Received) */
+function purPills(p,go=false){const g=go?" data-pur-grc":"",gt=go?" ›":"",out=[],b=purBal(p),st=purArrState(p);
   if(purGReq(p))out.push(`<span class="pur-pill wait">💸 ငွေလွှဲရန်</span>`);
   else if(purPaidG(p)>0&&b<=0)out.push(`<span class="pur-pill ok">✓ ငွေလွှဲပြီး</span>`);
   else if(purPaidG(p)>0)out.push(`<span class="pur-pill">💸 ကျန် ${esc(fmt(b))}</span>`);
   if(b<0)out.push(`<span class="pur-pill wait">ပိုငွေ ${esc(fmt(-b))}</span>`);
   out.push(st==="full"?`<span class="pur-pill ok">📦 ရောက်ပြီ</span>`:st==="part"?`<span class="pur-pill wait">📦 တစ်စိတ်ရောက်${p.short?" · ပိတ်ပြီ":""}</span>`:`<span class="pur-pill">မရောက်သေး</span>`);
-  {const C=st==="full"?[]:purChkNow(p);if(C.length)out.push(C.some(rcvTodo)?`<span class="pur-pill wait">🔎 စစ်ရန် ပို့ထား</span>`:C.some(c=>(c.chk||[]).some(rcvDiff))?`<span class="pur-pill no">🔎 စစ်ပြီး · Qty ကွာ</span>`:`<span class="pur-pill ok">✓ စစ်ပြီး</span>`)}
+  {const C=st==="full"?[]:purChkNow(p);if(C.length)out.push(C.some(rcvTodo)?`<span class="pur-pill wait"${g}>🔎 စစ်ရန် ပို့ထား${gt}</span>`:C.some(c=>(c.chk||[]).some(rcvDiff))?`<span class="pur-pill no"${g}>🔎 စစ်ပြီး · Qty ကွာ${gt}</span>`:`<span class="pur-pill ok"${g}>✓ စစ်ပြီး${gt}</span>`)}
   const A=purArrs(p);if(A.some(a=>a.frReq?.st==="wait"&&!a.frPaid))out.push(`<span class="pur-pill wait">🚚 ကားခ လွှဲရန်</span>`);
   else if(A.some(a=>a.frPaid))out.push(`<span class="pur-pill ok">✓ ကားခ လွှဲပြီး</span>`);
   return out.join("")}
