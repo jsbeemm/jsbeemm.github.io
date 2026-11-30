@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796011030"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796011280"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1311,6 +1311,10 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-repf input,.inv-repf select{height:40px;min-height:0;margin:0;box-sizing:border-box;width:auto}.inv-repf .btn{width:auto;flex:none;height:40px;min-height:0;margin:0 0 0 auto}.inv-repn{font-size:12.5px;color:var(--muted)}
 .inv-rept{min-width:1500px}.cn-tbl.inv-rept td{padding:4px 8px;white-space:nowrap;font-size:13px}.inv-rept td.c4,.inv-rept td.c14{white-space:normal;min-width:160px}
 .inv-rept td.c8,.inv-rept td.c9,.inv-rept td.c10,.inv-rept td.c11{text-align:right;font-variant-numeric:tabular-nums}.inv-rept td.c9{color:var(--mint)}.inv-rept td.c10{color:var(--accent)}.inv-rept td.c11{font-weight:600}
+select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:none}
+.loc-cas{display:flex;flex-wrap:wrap;gap:8px;min-width:0;flex:1 1 0}.loc-cas select{flex:1 1 130px;min-width:0;max-width:100%;text-overflow:ellipsis}
+.prq-bar .inv-locw{flex:0 1 620px}.inv-locw{align-items:flex-start}.inv-repf .loc-cas{flex:0 1 auto}.inv-repf .loc-cas select{flex:0 1 auto}
+@media (max-width:640px){.inv-cnh .loc-cas{grid-column:1/-1}.inv-cnh #cnDate{grid-column:1/-1}.loc-cas select{flex-basis:100%}.inv-repf .loc-cas{flex:1 1 100%}.inv-repf .loc-cas select{flex:1 1 100%}}
 .inv-cnbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .inv-cnl{display:grid;gap:8px}
 .inv-cni{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
@@ -8022,7 +8026,29 @@ $("viewInv").addEventListener("click",async e=>{const b=e.target.closest("[data-
 $("invTasks").addEventListener("click",async e=>{const b=e.target.closest("[data-invt-del]");if(!b||!can("admin"))return;const t=invTasks.find(x=>x.id===b.dataset.invtDel);if(!t)return;
   if(!await askConfirm("ဒီ assign ကို ဖျက်မလား?",`${invAsgNames(t)} · ${t.loc} · ${(t.iids||[]).length} ခု\nထည့်ပြီးသား Opening ဂဏန်းတွေကတော့ မပျက်ပါ။`))return;
   try{await removeInvTask(t.id)}catch(x){toast("ဖျက်မရပါ")}});
-function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
+/* ---- a location is picked step by step: the main location, then what is inside it, then what is inside that.
+   The location's own <select> stays (hidden) and keeps the value, so everything that reads it or listens to it works as before;
+   the boxes beside it are drawn from its options. Stopping at a step picks that location itself. ---- */
+const LOC_CAS=["invLoc","cnLoc","invMvTo","repLoc"];
+function locCasDraw(s,path,force){const opts=[...s.options],vals=opts.map(o=>o.value).filter(v=>v&&!v.startsWith("__")),sp=opts.filter(o=>o.value.startsWith("__")),none=opts.find(o=>!o.value);
+  /* a location that cannot be picked itself (a transfer's own location) is still a step to the ones inside it */
+  const nodes=new Set();vals.forEach(v=>{const P=v.split(LOC_SEP);P.forEach((_,i)=>nodes.add(P.slice(0,i+1).join(LOC_SEP)))});
+  path=path??(s.value.startsWith("__")?"":s.value);const steps=path?path.split(LOC_SEP):[];let h="";
+  for(let d=0;d<=steps.length;d++){const up=steps.slice(0,d).join(LOC_SEP),kids=[...nodes].filter(n=>locParent(n)===up);if(!kids.length)break;const cur=steps.slice(0,d+1).join(LOC_SEP);
+    h+=`<select data-up="${esc(up)}" aria-label="${esc(up?up+" ထဲက":s.getAttribute("aria-label")||"Location")}"><option value="">${up?`— ${esc(locLeaf(up))} ထဲက ရွေးရန် —`:esc(none?.text||"— Location —")}</option>${kids.map(k=>`<option value="${esc(k)}" ${d<steps.length&&k===cur?"selected":""}>${esc(locLeaf(k))}</option>`).join("")}${sp.map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join("")}</select>`}
+  if(!h)h=`<select data-up="" aria-label="Location"><option value="">${esc(none?.text||"— Location —")}</option>${sp.map(o=>`<option value="${esc(o.value)}">${esc(o.text)}</option>`).join("")}</select>`;
+  let box=s.nextElementSibling;if(!box?.classList.contains("loc-cas")){box=document.createElement("span");box.className="loc-cas";s.classList.add("loc-src");s.after(box)}
+  if(force||box._h!==h){box._h=h;box.innerHTML=h}}
+const locCasSync=()=>LOC_CAS.forEach(id=>{const s=$(id);if(s)locCasDraw(s)});
+const locCasFocus=id=>[...($(id)?.nextElementSibling?.querySelectorAll("select")||[])].pop()?.focus();
+document.addEventListener("change",e=>{const box=e.target.closest?.(".loc-cas");if(!box)return;const s=box.previousElementSibling,up=e.target.dataset.up,v=e.target.value;
+  if(v.startsWith("__")){s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}));if(s.isConnected)locCasDraw(s,undefined,true);
+    /* "+ Add …" in an inner box: the new one goes inside that location */
+    const P=$("cityParent");if(up&&!P.hidden&&[...P.options].some(o=>o.value===up)){P.value=up;P.dispatchEvent(new Event("change"))}return}
+  const path=v||up,ok=!path||[...s.options].some(o=>o.value===path);
+  s.value=ok?path:"";s.dispatchEvent(new Event("change",{bubbles:true}));if(s.isConnected)locCasDraw(s,ok?undefined:path,true)});
+function renderInv(){renderInvPage();locCasSync()}
+function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
   $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","📋 စစ်ချက်"]]:[]),...(admin?[["move","သွင်း / ထုတ်"]]:[]),["sum","စုစုပေါင်း"],...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
   $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
@@ -8197,7 +8223,7 @@ function invCntHtml(){const c=invCntEd;
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div>`}
 async function invCntSave(){const c=invCntEd;if(!c)return;
-  if(!c.loc){toast("Location ရွေးပါ");$("cnLoc").focus();return}if(!c.lines.length){toast("Raw material ထည့်ပါ");$("cnAdd").focus();return}
+  if(!c.loc){toast("Location ရွေးပါ");locCasFocus("cnLoc");return}if(!c.lines.length){toast("Raw material ထည့်ပါ");$("cnAdd").focus();return}
   const miss=c.lines.findIndex(l=>l.qty===""||l.qty==null||!(Number(l.qty)>=0));if(miss>=0){toast("Qty ထည့်ပါ");$("invList").querySelectorAll(".cn-q")[miss]?.focus();return}
   const{G,err}=invCntGroups(c);if(err){toast(err,5000);return}
   const now=new Date().toISOString(),id=c.id||"ic"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=c.id?invCounts.find(x=>x.id===c.id):null,by=c.by||me.id||null,date=c.date||todayISO();
@@ -8329,7 +8355,7 @@ ${locShow(m.type==="in"?m.from:m.loc)} → ${locShow(m.type==="in"?m.loc:m.to)} 
     if(B)B.disabled=true;try{await saveInv(r);toast(`✓ Opening ${fmtQ(qty)} ${part?"":u} · ${nm}`);renderInv()}catch(x){toast("သိမ်းမရပါ");if(B)B.disabled=false}return}
   const base={iid:it.id,code:it.code||"",name:it.name||"",...(part?{part}:{}),qty:q,unit,date,note,by,at:now,kind,ref};
   let M,locs=[loc];
-  if(kind==="xfer"){const to=$("invMvTo").value;if(!to){toast("ပို့မယ့် Location ရွေးပါ");$("invMvTo").focus();return}
+  if(kind==="xfer"){const to=$("invMvTo").value;if(!to){toast("ပို့မယ့် Location ရွေးပါ");locCasFocus("invMvTo");return}
     const xid=rid("xf"),x={...base,xfer:xid,from:loc,to};M=[{...x,id:xid+"o",loc,type:"out"},{...x,id:xid+"i",loc:to,type:"in"}];locs=[loc,to]}
   else M=[{...base,id:rid("mv"),loc,type:INV_MK[kind]?.[2]||"in"}];
   const A=locs.map(l=>invAnchor(it,l,part,unit,now)),bad=A.find(a=>a.err);if(bad){toast(bad.err,6000);return}
