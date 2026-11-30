@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796009602"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796010856"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1344,7 +1344,9 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .inv-mvf{display:grid;gap:8px;background:var(--sunk);border-radius:12px;padding:10px 12px;margin-bottom:10px}.inv-mvt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0}.inv-mvt .chip{flex:none}.inv-mvt input{flex:0 1 180px;min-width:140px;width:auto;margin:0 0 0 auto}
 .inv-mvf input,.inv-mvf select{height:44px;min-height:0;box-sizing:border-box;margin:0}
 .inv-mvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.inv-mvr>*{min-width:0;width:100%}.inv-mvr .btn{height:44px;padding-block:0;margin:0;align-self:start}
-@media (min-width:700px){.inv-mvr{grid-template-columns:140px auto minmax(0,1fr) auto}}
+.inv-mvr{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-mvr .btn{grid-column:1/-1}
+@media (min-width:700px){.inv-mvr{grid-template-columns:120px 150px repeat(2,minmax(0,1fr)) auto}.inv-mvr .btn{grid-column:auto}}
+.inv-mvb{margin:0;font-size:13px;color:var(--muted)}.it-lis small.inv-sgb{color:var(--mint)}.inv-mvi.op .inv-mvq{color:var(--sky)}
 .inv-mvl{display:grid;gap:6px}.inv-mvi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.inv-mvq{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.inv-mvi.in .inv-mvq{color:var(--mint)}.inv-mvi.out .inv-mvq{color:var(--accent)}.inv-mvq small{font-weight:400;color:var(--muted)}
 .rd-form{display:grid;gap:10px;margin-bottom:12px}.rd-form .prf{margin:0}
 .rd-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rd-dates input{min-width:0}
@@ -7940,7 +7942,7 @@ const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
   $("invMeta").textContent=invMode==="rep"?"":invMode==="count"?(invCntEd?"":`စစ်ချက် ${invCounts.length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
 /* the history of an opening line (older lines without one: who added it and who last changed it) */
-function invHistOf(r){if(!r)return[];if(Array.isArray(r.hist)&&r.hist.length)return r.hist;const H=[];if(r.at)H.push({q:r.updatedAt?null:r.qty,by:r.by,at:r.at});if(r.updatedAt)H.push({q:r.qty,by:r.updatedBy,at:r.updatedAt});return H}
+function invHistOf(r){if(!r||r.auto)return[];if(Array.isArray(r.hist)&&r.hist.length)return r.hist;const H=[];if(r.at)H.push({q:r.updatedAt?null:r.qty,by:r.by,at:r.at});if(r.updatedAt)H.push({q:r.qty,by:r.updatedBy,at:r.updatedAt});return H}
 function invWhoHtml(rs,showLoc){const E=[];rs.forEach(r=>invHistOf(r).forEach(h=>E.push({...h,loc:r.loc,part:r.part,unit:r.unit})));if(!E.length)return"";
   E.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));const last=E[0];
   return`<details class="inv-hist"><summary>👤 ${esc(nameOf(last.by))} · ${esc(rcvWhen(last.at))}${E.length>1?` · 🕘 ${E.length}`:""}</summary><ul>${E.map(h=>`<li>${esc(rcvWhen(h.at))} · <b>${esc(nameOf(h.by))}</b>${h.q!=null?` · ${esc(fmtQ(h.q))}${h.unit?" "+esc(h.unit):""}`:" · ထည့်"}${h.part?` <small>(${esc(h.part)})</small>`:""}${showLoc?` <small>· ${esc(h.loc)}</small>`:""}</li>`).join("")}</ul></details>`}
@@ -7957,7 +7959,7 @@ const invAsgList=t=>(Array.isArray(t?.assignTo)?t.assignTo:[t?.assignTo]).filter
 const isMyInvTask=t=>!!t&&!t.done&&invAsgList(t).some(a=>sameId(a,me.id));
 const invTaskNow=()=>invTaskCur?invTasks.find(t=>t.id===invTaskCur)||null:null;
 var invTaskView=null;const invTaskShown=()=>invTaskNow()||(invTaskView?invTasks.find(t=>t.id===invTaskView)||null:null);
-const invTaskGot=t=>(t.iids||[]).filter(id=>invs.some(r=>r.iid===id&&r.loc===t.loc)).length;
+const invTaskGot=t=>(t.iids||[]).filter(id=>invs.some(r=>r.iid===id&&r.loc===t.loc&&!r.auto)).length;
 function invTaskRefresh(){if(invTasks.some(isMyInvTask))initInv();if(view==="home"||view==="todo")renderHome();if(view==="todo")renderTodoConf();if(view==="inv")renderInv()}
 function invAsgCardHtml(){const wk=new Date(Date.now()-7*864e5).toISOString(),L=invTasks.filter(t=>(can("admin")||sameId(t.by,me.id))&&(!t.done||String(t.doneAt||"")>=wk))
     .sort((a,b)=>(!!a.done-!!b.done)||String(b.done?b.doneAt:b.at||"").localeCompare(String(a.done?a.doneAt:a.at||"")));if(!L.length)return"";
@@ -7999,7 +8001,7 @@ $("invAsg").addEventListener("change",e=>{if(e.target.matches(".inv-tckall")){co
   $("invList").querySelectorAll(".inv-ck").forEach(c=>c.checked=invSel.has(c.closest("[data-iid]").dataset.iid));invAsgSync(null,can("admin"))});
 $("invAsg").addEventListener("click",async e=>{
   if(e.target.closest("[data-invt-all]")){invTaskView=null;renderInv();return}
-  if(e.target.closest("[data-invt-filled]")){const T=invTaskShown();if(!T)return;invTSel.clear();(T.iids||[]).filter(id=>invs.some(r=>r.iid===id&&r.loc===T.loc)).forEach(id=>invTSel.add(id));if(!invTSel.size)toast("ဖြည့်ပြီးတာ မရှိသေးပါ");invTSelSync();return}
+  if(e.target.closest("[data-invt-filled]")){const T=invTaskShown();if(!T)return;invTSel.clear();(T.iids||[]).filter(id=>invs.some(r=>r.iid===id&&r.loc===T.loc&&!r.auto)).forEach(id=>invTSel.add(id));if(!invTSel.size)toast("ဖြည့်ပြီးတာ မရှိသေးပါ");invTSelSync();return}
   if(e.target.closest("[data-invt-sdone]")){const T=invTaskShown();if(!T||!can("admin"))return;const ids=(T.iids||[]).filter(id=>invTSel.has(id)),rest=(T.iids||[]).filter(id=>!invTSel.has(id));if(!ids.length)return;
     if(!await askConfirm(`${ids.length} ခု Done လုပ်မလား?`,`${invAsgNames(T)} · ${T.loc}
 ကျန် ${rest.length} ခုက ဒီ assign ထဲမှာ ဆက်ရှိနေပါမယ်။`,"✓ Done",true))return;
@@ -8035,19 +8037,19 @@ function renderInv(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=
   if(invMode==="move"){$("invList").classList.remove("inv-selm");$("invList").innerHTML=invMoveHtml();invFoldSync();$("invList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);invMvUnits();return}
   if(invMode==="open"){
     if(!invLocCur){$("invList").innerHTML=`<div class="prq-empty">Location ရွေးပါ — မရှိသေးရင် "+ Add location…" နဲ့ ထည့်ပါ</div>`;return}
-    $("invList").innerHTML=list.length?list.slice(0,500).map(i=>{const r=invs.find(x=>x.iid===i.id&&x.loc===invLocCur),u=invUnitFix(i,r?.unit||invUnitPick[i.id]||invUnitOf(i)),us=invUnitsOf(i);if(u&&!us.includes(u))us.push(u);
+    $("invList").innerHTML=list.length?list.slice(0,500).map(i=>{const r=invs.find(x=>x.iid===i.id&&x.loc===invLocCur&&!x.auto),u=invUnitFix(i,r?.unit||invUnitPick[i.id]||invUnitOf(i)),us=invUnitsOf(i);if(u&&!us.includes(u))us.push(u);
       const mu=invMulti(i),P=(i.parts||[]).filter(p=>!p.iid);   /* a shared raw material is counted under its own name */
-      if(P.length){const Q=P.map(p=>{const rx=invs.find(y=>y.iid===i.id&&y.loc===invLocCur&&y.part===p.n);return{...p,rx}}),all=Q.every(x=>x.rx),sell=all?Math.min(...Q.map(x=>Math.floor((Number(x.rx.qty)||0)/itPartQ(i,x)))):null;
+      if(P.length){const Q=P.map(p=>{const rx=invs.find(y=>y.iid===i.id&&y.loc===invLocCur&&y.part===p.n&&!y.auto);return{...p,rx}}),all=Q.every(x=>x.rx),sell=all?Math.min(...Q.map(x=>Math.floor((Number(x.rx.qty)||0)/itPartQ(i,x)))):null;
         return`<div class="inv-row${Q.some(x=>x.rx)?" on":""}" data-iid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><small>${i.code?`<code>${esc(i.code)}</code> · `:""}${esc(i.cat||"")}</small>${sell!=null?`<small class="inv-sell">Available stock <b>${fmtQ(Math.max(0,sell))}</b>${invUnitOf(i)?` ${esc(invUnitOf(i))}`:""}</small>`:""}</span>
         <span class="inv-qws">${Q.map(x=>`<span class="inv-qw"><span class="inv-pn">${esc(x.n)}${x.q>1?` <small>×${x.q}</small>`:""}</span><input class="inv-q" data-part="${esc(x.n)}" type="number" inputmode="decimal" min="0" step="any" value="${x.rx?esc(String(x.rx.qty)):""}" aria-label="Opening qty ${esc(x.n)}"></span>`).join("")}</span></div>`}
       if(mu)return`<div class="inv-row${r?" on":""}" data-iid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><small>${i.code?`<code>${esc(i.code)}</code> · `:""}${esc(i.cat||"")}</small>${itStockLine(i)}</span>
-        <span class="inv-qws">${mu.map(x=>{const rx=invs.find(y=>y.iid===i.id&&y.loc===invLocCur&&y.unit===x);return`<span class="inv-qw"><input class="inv-q" data-u="${esc(x)}" type="number" inputmode="decimal" min="0" step="any" value="${rx?esc(String(rx.qty)):""}" aria-label="Opening qty ${esc(x)}"><span class="inv-u" title="${esc(x)}">${esc(x)}</span></span>`}).join("")}</span></div>`;
+        <span class="inv-qws">${mu.map(x=>{const rx=invs.find(y=>y.iid===i.id&&y.loc===invLocCur&&y.unit===x&&!y.auto);return`<span class="inv-qw"><input class="inv-q" data-u="${esc(x)}" type="number" inputmode="decimal" min="0" step="any" value="${rx?esc(String(rx.qty)):""}" aria-label="Opening qty ${esc(x)}"><span class="inv-u" title="${esc(x)}">${esc(x)}</span></span>`}).join("")}</span></div>`;
       return`<div class="inv-row${r?" on":""}" data-iid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><small>${i.code?`<code>${esc(i.code)}</code> · `:""}${esc(i.cat||"")}</small>${itStockLine(i)}</span>
         <span class="inv-qw"><input class="inv-q" type="number" inputmode="decimal" min="0" step="any" value="${r?esc(String(r.qty)):""}" aria-label="Opening qty">${us.length>1?`<select class="inv-us" aria-label="Unit">${us.map(x=>`<option ${x===u?"selected":""}>${esc(x)}</option>`).join("")}</select>`:`<span class="inv-u" title="${esc(u)}">${esc(u)}</span>`}</span></div>`}).join("")
       :`<div class="prq-empty">${q?"No match.":"Raw Material မရှိသေးပါ"}</div>`}
   else{const has=list.filter(i=>invs.some(r=>r.iid===i.id));
     $("invList").innerHTML=has.length?has.map(i=>{const own=(i.parts||[]).filter(p=>!p.iid);if(own.length){const st=itPartStock(i),locs=[...new Set(invs.filter(r=>r.iid===i.id&&r.part).map(r=>r.loc))].sort();
-        return`<div class="inv-row inv-sum" data-sid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><span class="inv-locs">${locs.map(l=>`<span class="pur-pill">${esc(l)} ${own.map(p=>{const r=invs.find(x=>x.iid===i.id&&x.loc===l&&x.part===p.n);return`${esc(p.n)} <b>${r?fmtQ(r.qty):"–"}</b>`}).join(" · ")}</span>`).join("")}</span>${itShareLine(i)}</span>
+        return`<div class="inv-row inv-sum" data-sid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><span class="inv-locs">${locs.map(l=>`<span class="pur-pill">${esc(l)} ${own.map(p=>{const r=invs.find(x=>x.iid===i.id&&x.loc===l&&x.part===p.n);return`${esc(p.n)} <b>${r?fmtQ(invBalOf(r,i).bal):"–"}</b>`}).join(" · ")}</span>`).join("")}</span>${itShareLine(i)}</span>
         <span class="inv-tot">${st&&st.sell!=null?st.P.map(p=>`<small>${p.link?"🔗 ":""}${esc(p.n)}</small> <b>${p.have==null?"–":fmtQ(p.have)}</b>`).join("<br>")+`<br><small>Available stock</small> <b class="inv-sellb">${fmtQ(Math.max(0,st.sell))}</b>${invUnitOf(i)?` <small>${esc(invUnitOf(i))}</small>`:""}`:""}</span></div>`}
       const rs=invs.filter(r=>r.iid===i.id).sort((a,b)=>String(a.loc).localeCompare(String(b.loc))),uOf=r=>invUnitFix(i,r.unit||invUnitOf(i)),one=new Set(rs.map(uOf)).size===1,bq=r=>invBalOf(r,i).bal,tot=rs.reduce((a,r)=>a+bq(r),0);
       return`<div class="inv-row inv-sum" data-sid="${esc(i.id)}">${pic(i)}<span class="inv-nm"><b data-t="${esc(i.name||"")}"></b><span class="inv-locs">${rs.map(r=>`<span class="pur-pill">${esc(r.loc)} <b>${fmtQ(bq(r))}</b>${one?"":` ${esc(uOf(r))}`}</span>`).join("")}</span>${(i.parts||[]).length?`<small class="inv-sell">${itPartLine(i)}</small>`:""}${(i.parts||[]).length?"":itStockLine(i)}${itShareLine(i)}</span>
@@ -8079,33 +8081,61 @@ $("invTabs").addEventListener("click",e=>{const b=e.target.closest("[data-invmod
    in the shared "invMoves" collection. Stock = Opening + in − out, counting only moves dated on or after the day the opening was last entered. ---------- */
 var invMoves=[],invMvCol=null,invMvType="in";
 const invMvLocalSave=()=>{try{localStorage.setItem("cakeInvMoves",JSON.stringify(invMoves))}catch(e){}};
-function initInvMoves(){if(!db){if(!invMoves.length)try{invMoves=JSON.parse(localStorage.getItem("cakeInvMoves")||"[]")}catch(e){}return}if(invMvCol||!can("admin"))return;invMvCol=db.collection("invMoves");
+function initInvMoves(){if(!db){if(!invMoves.length)try{invMoves=JSON.parse(localStorage.getItem("cakeInvMoves")||"[]")}catch(e){}return}if(invMvCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invMvCol=db.collection("invMoves");
   invMvCol.onSnapshot(s=>{invMoves=s.docs.map(d=>({...d.data(),id:d.id}));invRefresh()},()=>{invMvCol=null})}
 async function saveInvMove(m){if(invMvCol){await invMvCol.doc(m.id).set(m);return}const k=invMoves.findIndex(x=>x.id===m.id);if(k>=0)invMoves[k]=m;else invMoves.push(m);invMvLocalSave();invRefresh()}
 async function removeInvMove(id){if(invMvCol){await invMvCol.doc(id).delete();return}invMoves=invMoves.filter(x=>x.id!==id);invMvLocalSave();invRefresh()}
-/* the day an opening line was last entered: moves from that day on are added to it */
-const invOpenDay=r=>{const h=invHistOf(r),at=h.length?h[h.length-1].at:(r.updatedAt||r.at);return at?localDay(at):""};
-/* stock of one opening line: {open, inn, out, bal, ms} */
-function invBalOf(r,it){const u=String(r.unit||invUnitOf(it)||"").toLowerCase(),from=invOpenDay(r);
-  const ms=invMoves.filter(m=>m.iid===r.iid&&m.loc===r.loc&&!r.part&&String(m.unit||"").toLowerCase()===u&&(!from||String(m.date||"")>=from));
-  const inn=ms.filter(m=>m.type==="in").reduce((a,m)=>a+(Number(m.qty)||0),0),out=ms.filter(m=>m.type!=="in").reduce((a,m)=>a+(Number(m.qty)||0),0),open=Number(r.qty)||0;
-  return{open,inn,out,bal:open+inn-out,ms}}
+/* the day an opening line was last entered: moves from that day on are added to it. A line made by itself for a first move
+   (auto: nothing was counted yet, it starts at 0) takes every move */
+const invOpenDay=r=>{if(r.auto)return"";const h=invHistOf(r),at=h.length?h[h.length-1].at:(r.updatedAt||r.at);return at?localDay(at):""};
+const invR3=n=>Math.round(n*1000)/1000;
+/* a quantity in another unit of the same raw material; null when the units do not convert */
+const invConv=(it,q,from,to)=>{if(uSame(from,to))return q;const rows=it?.units||[],a=itBaseOf(from,rows,it?.unit),b=itBaseOf(to,rows,it?.unit);return a&&b?q*a/b:null};
+/* the stock line a move belongs to: the part's line; else the line in the same unit; else one its unit converts to.
+   (an item counted in several units keeps a line for each; a counted line comes before one made by itself) */
+function invRecFor(it,iid,loc,part,unit){const L=invs.filter(r=>r.iid===iid&&r.loc===loc&&(r.part||"")===(part||"")).sort((a,b)=>(a.auto?1:0)-(b.auto?1:0)||String(a.id).localeCompare(String(b.id)));
+  if(!L.length)return null;if(part)return L[0];const u=unit||invUnitOf(it),uo=r=>r.unit||invUnitOf(it),ex=L.find(r=>uSame(uo(r),u));if(ex)return ex;
+  if(invMulti(it)?.some(x=>uSame(x,u)))return null;return L.find(r=>invConv(it,1,u,uo(r))!=null)||null}
+/* stock of one opening line: {open, inn, out, bal, ms}, moves in another unit turned into the line's */
+function invBalOf(r,it){it=it||items.find(x=>x.id===r.iid);const u=r.unit||invUnitOf(it),from=invOpenDay(r);let inn=0,out=0;
+  const ms=invMoves.filter(m=>m.iid===r.iid&&m.loc===r.loc&&(m.part||"")===(r.part||"")&&(!from||String(m.date||"")>=from)&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id);
+  for(const m of ms){const q=Number(m.qty)||0,v=r.part?q:invConv(it,q,m.unit||invUnitOf(it),u)??0;if(m.type==="in")inn+=v;else out+=v}
+  const open=Number(r.qty)||0;return{open,inn:invR3(inn),out:invR3(out),bal:invR3(open+inn-out),ms}}
+/* what is left of a raw material, in words: at one location, or everywhere (no location); "" when it has no stock line */
+function invStockText(it,loc){const P=invOwnParts(it),by=new Map();
+  invs.filter(r=>r.iid===it.id&&(!loc||r.loc===loc)&&(P.length?P.some(p=>p.n===r.part):!r.part)).forEach(r=>{const k=P.length?r.part:invUnitFix(it,r.unit||invUnitOf(it));by.set(k,invR3((by.get(k)||0)+invBalOf(r,it).bal))});
+  return[...by].map(([k,q])=>P.length?`${k} ${fmtQ(q)}`:`${fmtQ(q)} ${k}`).join(" · ")}
+const invStockLine=it=>{const here=invStockText(it,invLocCur),all=invStockText(it,"");return`လက်ကျန် ${locLeaf(invLocCur)}: ${here||"မရှိသေး"}${all&&all!==here?` · စုစုပေါင်း: ${all}`:""}`};
+/* where a move is added: the stock line it belongs to, else a new line that starts at 0 */
+function invAnchor(it,loc,part,unit,now){if(invRecFor(it,it.id,loc,part,unit))return{};
+  const multi=invMulti(it)?.some(x=>uSame(x,unit));
+  if(!part&&!multi&&invs.some(r=>r.iid===it.id&&r.loc===loc&&!r.part))return{err:`${locLeaf(loc)} မှာ ရှိတဲ့ Stock ကို ${unit} နဲ့ ပေါင်းလို့ မရပါ (Unit conversion မရှိ)`};
+  const su=invUnitOf(it);return{add:{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),iid:it.id,code:it.code||"",name:it.name||"",loc,qty:0,unit:part?su:multi?unit:invConv(it,1,unit,su)!=null?su:unit,...(part?{part}:{}),auto:true,at:now,by:me.id||null}}}
+/* a stock line is taken off; when moves still hang on it, it goes back to starting at 0 instead */
+async function invDropRec(r){const it=items.find(x=>x.id===r.iid);
+  if(!invMoves.some(m=>m.iid===r.iid&&m.loc===r.loc&&(m.part||"")===(r.part||"")&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id))return removeInv(r.id);
+  const{hist,cnt,cntNo,updatedAt,updatedBy,...k}=r;return saveInv({...k,qty:0,auto:true})}
 const invBalLine=b=>b.ms.length?`<small class="inv-bal">လက်ကျန် <b>${fmtQ(b.bal)}</b> <span>(Opening ${fmtQ(b.open)}${b.inn?` · +${fmtQ(b.inn)}`:""}${b.out?` · −${fmtQ(b.out)}`:""})</span></small>`:"";
 const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
 /* ---------- Stock movement report (stock ledger): every opening, count sheet and move in date order, with the balance before and after.
    A count sheet / opening sets the balance (shown as a Stock Adjustment / Opening); moves add or take. ---------- */
 var invRepF={from:"",to:"",loc:""};
-function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id),uOf=(it,u)=>String(u||invUnitOf(it)||"");
-  for(const r of invs){if(r.cnt)continue;const it=itOf(r.iid),h=invHistOf(r),f=h[h.length-1]||{};
-    E.push({set:1,date:invOpenDay(r)||"",at:f.at||r.at||"",ord:0,tx:"OP-"+String(r.id).slice(-6).toUpperCase(),ref:"",iid:r.iid,part:r.part||"",loc:r.loc,unit:uOf(it,r.part?"":r.unit),qty:Number(r.qty)||0,kind:"Opening",by:f.by||r.by,note:""})}
-  for(const c of invCounts){const{G}=invCntGroups(c);G.forEach((g,k)=>E.push({set:1,date:c.date||"",at:c.at||"",ord:0,tx:`${c.no}-${k+1}`,ref:c.no||"",iid:g.iid,part:g.part||"",loc:c.loc,unit:g.unit,qty:g.qty,kind:"Stock Adjustment (စစ်ချက်)",by:c.by,note:c.note||""}))}
-  for(const m of invMoves){E.push({date:m.date||"",at:m.at||"",ord:1,tx:"MV-"+String(m.id).slice(-8).toUpperCase(),ref:m.ref||"",iid:m.iid,part:"",loc:m.loc,unit:m.unit||"",qty:Number(m.qty)||0,dir:m.type==="in"?1:-1,kind:invMvKindName(m),
+function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id);
+  /* each event is put on the stock line it belongs to, in that line's unit, so the report ends on the same balance as Total */
+  const put=(e,r)=>{const it=itOf(e.iid);r=r||invRecFor(it,e.iid,e.loc,e.part,e.unit);const eu=e.unit||invUnitOf(it),ru=r?(r.unit||invUnitOf(it)):eu,v=e.part?e.qty:invConv(it,e.qty,eu,ru);
+    E.push({...e,key:r&&v!=null?r.id:`${e.iid}|${e.part}|${e.loc}|${eu.toLowerCase()}`,qty:v??e.qty,unit:e.part?"":v!=null?ru:eu})};
+  for(const r of invs){if(r.auto)continue;const days=new Map();
+    for(const h of invHistOf(r))if(!h.cnt&&!h.x&&h.q!=null)days.set(h.at?localDay(h.at):"",h);   /* the last one of a day */
+    if(!days.size&&!r.cnt)days.set(invOpenDay(r),{q:r.qty,by:r.by,at:r.at});
+    let n=0;for(const[d,h]of days){n++;put({set:1,date:d,at:h.t||h.at||"",ord:0,tx:"OP-"+String(r.id).slice(-6).toUpperCase()+(n>1?"-"+n:""),ref:h.ref||"",iid:r.iid,part:r.part||"",loc:r.loc,unit:h.u||r.unit||"",qty:Number(h.q)||0,kind:"Opening",by:h.by,note:h.note||""},r)}}
+  for(const c of invCounts){const{G}=invCntGroups(c);G.forEach((g,k)=>put({set:1,date:c.date||"",at:c.editedAt||c.at||"",ord:0,tx:`${c.no}-${k+1}`,ref:c.no||"",iid:g.iid,part:g.part||"",loc:c.loc,unit:g.unit,qty:g.qty,kind:"Stock Adjustment (စစ်ချက်)",by:c.by,note:c.note||""}))}
+  for(const m of invMoves){put({date:m.date||"",at:m.at||"",ord:1,tx:"MV-"+String(m.id).slice(-8).toUpperCase(),ref:m.ref||"",iid:m.iid,part:m.part||"",loc:m.loc,unit:m.unit||"",qty:Number(m.qty)||0,dir:m.type==="in"?1:-1,kind:invMvKindName(m),
     from:m.xfer?(m.type==="in"?m.from:m.loc):(m.type==="in"?"":m.loc),to:m.xfer?(m.type==="in"?m.loc:m.to):(m.type==="in"?m.loc:""),by:m.by,appr:m.approvedBy||null,note:m.note||""})}
   E.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.ord-b.ord||String(a.at).localeCompare(String(b.at)));
-  const bal=new Map();return E.map(e=>{const k=`${e.iid}|${e.part}|${e.loc}|${String(e.unit).toLowerCase()}`,op=bal.get(k)||0;let cl,inn=0,out=0;
+  const bal=new Map();return E.map(e=>{const op=bal.get(e.key)||0;let cl,inn=0,out=0;
     if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
-    bal.set(k,Math.round(cl*1000)/1000);const it=itOf(e.iid);
-    return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??(e.set?"":""),to:e.to??e.loc,op:Math.round(op*1000)/1000,inn:Math.round(inn*1000)/1000,out:Math.round(out*1000)/1000,cl:Math.round(cl*1000)/1000}})}
+    bal.set(e.key,invR3(cl));const it=itOf(e.iid);
+    return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
 function invRepRows(){const q=pdNorm(invQ),f=invRepF;return invLedger().filter(r=>(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.loc||r.loc===f.loc||locUnder(r.loc,f.loc))&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q)))}
 const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock IN / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
 const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn?`${fmtQ(r.inn)} ${r.unit}`:"",r.out?`${fmtQ(r.out)} ${r.unit}`:"",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
@@ -8174,10 +8204,10 @@ async function invCntSave(){const c=invCntEd;if(!c)return;
   const doc={id,no:c.no,date,loc:c.loc,by,lines:c.lines.map(l=>({iid:l.iid,name:items.find(y=>y.id===l.iid)?.name||l.name||"",...(l.part?{part:l.part}:{}),qty:Number(l.qty),unit:l.part?null:(l.unit||null)})),note:c.note||null,at:old?.at||now,savedBy:me.id||null,...(old?{editedAt:now}:{})};
   try{await saveInvCount(doc);const hat=new Date(date+"T12:00:00").toISOString(),keep=new Set();
     for(const g of G){const multi=invMulti(g.x),rec=invs.find(r=>r.iid===g.iid&&r.loc===c.loc&&(g.part?r.part===g.part:!r.part)&&(!multi||!!g.part||uSame(r.unit,g.unit)));
-      const r={...(rec||{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now,by}),iid:g.iid,code:g.x.code||"",name:g.x.name||"",loc:c.loc,qty:g.qty,unit:g.unit,...(g.part?{part:g.part}:{}),cnt:id,cntNo:c.no,
-        ...(rec?{updatedAt:now,updatedBy:by}:{}),hist:[...invHistOf(rec),{q:g.qty,by,at:hat,cnt:c.no}].slice(-20)};keep.add(r.id);await saveInv(r)}
+      const r={...(rec||{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now,by}),iid:g.iid,code:g.x.code||"",name:g.x.name||"",loc:c.loc,qty:g.qty,unit:g.unit,auto:false,...(g.part?{part:g.part}:{}),cnt:id,cntNo:c.no,
+        ...(rec?{updatedAt:now,updatedBy:by}:{}),hist:[...invHistOf(rec).map(h=>h.u||g.part?h:{...h,u:rec.unit||g.unit}),{q:g.qty,by,at:hat,cnt:c.no,...(g.part?{}:{u:g.unit})}].slice(-20)};keep.add(r.id);await saveInv(r)}
     /* a line taken off an edited sheet: the stock it had set goes too */
-    if(old)for(const r of invs.filter(r=>r.cnt===id&&!keep.has(r.id)))await removeInv(r.id);
+    if(old)for(const r of invs.filter(r=>r.cnt===id&&!keep.has(r.id)))await invDropRec(r);
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast("သိမ်းမရပါ")}}
 function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
 $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
@@ -8192,7 +8222,7 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   if(e.target.closest("[data-cn-save]")){invCntSave();return}
   if(e.target.closest("[data-cn-del]")){const c=invCntEd;if(!c.id||!can("admin"))return;
     if(!await askConfirm(`${c.no} ကို ဖျက်မလား?`,"ဒီစစ်ချက်နဲ့ ထည့်ထားတဲ့ stock ဂဏန်းတွေလည်း ပျက်ပါမယ်။"))return;
-    try{for(const r of invs.filter(r=>r.cnt===c.id))await removeInv(r.id);await removeInvCount(c.id);invCntEd=null;toast("Deleted");renderInv()}catch(x){toast("ဖျက်မရပါ")}}});
+    try{for(const r of invs.filter(r=>r.cnt===c.id))await invDropRec(r);await removeInvCount(c.id);invCntEd=null;toast("Deleted");renderInv()}catch(x){toast("ဖျက်မရပါ")}}});
 $("invList").addEventListener("keydown",e=>{if(invMode!=="count"||!["Enter","ArrowDown","ArrowUp"].includes(e.key))return;if(e.key!=="Enter"&&!e.target.closest(".cn-tbl"))return;const o=e.target.closest("[data-cn]");if(o){o.click();return}
   /* like a spreadsheet: Enter / ↓ go to the same column one row down (past the last row: the add box), ↑ one row up */
   {const td=e.target.closest(".cn-tr td");if(td&&(e.key==="Enter"||e.target.matches("input"))){const tr=td.parentElement,col=[...tr.children].indexOf(td),rows=[...tr.parentElement.querySelectorAll(".cn-tr")],j=rows.indexOf(tr)+(e.key==="ArrowUp"?-1:1);
@@ -8223,23 +8253,45 @@ $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)retur
 
 /* the form and this location's moves */
 /* movement types: what is saved as type (in / out) for the stock maths, and the kind for reports */
-const INV_MK={in:["➕","Stock IN","in","ကုန်ပစ္စည်းအဝင်"],out:["➖","Stock OUT","out","ကုန်ပစ္စည်းအထွက်"],xfer:["⇄","Stock Transfer","","ဂိုဒေါင်၊ ဆိုင်ခွဲနှင့် သိုလှောင်နေရာများအကြား ရွှေ့ပြောင်းခြင်း"],
+const INV_MK={open:["📥","Opening","set","ရွေးထားတဲ့ ရက်မှာ ရှိတဲ့ လက်ကျန် (စဖွင့်စာရင်း)"],in:["➕","Stock IN","in","ကုန်ပစ္စည်းအဝင်"],out:["➖","Stock OUT","out","ကုန်ပစ္စည်းအထွက်"],xfer:["⇄","Stock Transfer","","ဂိုဒေါင်၊ ဆိုင်ခွဲနှင့် သိုလှောင်နေရာများအကြား ရွှေ့ပြောင်းခြင်း"],
   sret:["↩","Sales Return","in","ဖောက်သည်ထံမှ ပစ္စည်းပြန်လည်လက်ခံခြင်း"],pret:["↪","Purchase Return","out","Supplier ထံ ပစ္စည်းပြန်ပို့ခြင်း"],dmg:["✖","Damaged Stock","out","ပျက်စီးသွားသော ကုန်ပစ္စည်း"],
   adjp:["±","Adjustment +","in","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အပို)"],adjm:["±","Adjustment −","out","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အလျော့)"]};
 const invMvKindName=m=>m.xfer?"Stock Transfer":/^adj/.test(m.kind||"")?"Stock Adjustment":INV_MK[m.kind]?.[1]||(m.type==="in"?"Stock IN":"Stock OUT");
-function invMoveHtml(){if(!invLocCur)return`<div class="prq-empty">Location ရွေးပါ</div>`;
-  const pickable=items.filter(i=>!(i.parts||[]).some(p=>!p.iid)&&invs.some(r=>r.iid===i.id&&r.loc===invLocCur&&!r.part)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  const ms=invMoves.filter(m=>m.loc===invLocCur).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
+/* the Opening a stock line starts from, when that is what it was last set by (not a count sheet) */
+const invOpenOf=r=>{if(r.auto||r.cnt)return null;const h=invHistOf(r),l=h[h.length-1]||{};return{date:invOpenDay(r),at:l.t||l.at||r.at||"",by:l.by||r.by,ref:l.ref||"",note:l.note||"",del:!h.some(x=>x.cnt)}};
+var invMvIid=null;
+function invMoveHtml(){invMvIid=null;if(!invLocCur)return`<div class="prq-empty">Location ရွေးပါ</div>`;
+  const ms=[...invMoves.filter(m=>m.loc===invLocCur),...invs.filter(r=>r.loc===invLocCur).map(r=>{const o=invOpenOf(r);return o&&{...o,open:r}}).filter(Boolean)]
+    .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
+  const row=m=>{const r=m.open,x=r||m,small=r?`<b>Opening</b> · ${m.ref?`${esc(m.ref)} · `:""}`
+      :`${!m.xfer&&m.kind&&m.kind!=="in"&&m.kind!=="out"?`<b>${esc(invMvKindName(m))}</b> · `:""}${m.ref?`${esc(m.ref)} · `:""}${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||"").trim())} က ဝင်`:`${esc(locShow(m.to||"").trim())} ကို ပို့`}</b> · `:""}`;
+    return`<div class="inv-mvi ${r?"op":m.type==="in"?"in":"out"}" data-fk="${esc(x.id)}"><span class="inv-mvq">${r?"=":m.type==="in"?"+":"−"}${fmtQ(x.qty)} <small>${esc(x.part?"":x.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc((x.name||"")+(x.part?` (${x.part})`:""))}"></b><small>${small}${m.date?`${esc(soDate(m.date))} · `:""}${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span>${r?(m.del?`<button type="button" class="inv-tx" data-op-del="${esc(r.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button>`:""):`<button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button>`}</div>`};
   return`<div class="inv-mvf"><div class="chips inv-mvt">${Object.entries(INV_MK).map(([k,[ic,n]])=>`<button type="button" class="chip" data-mvt="${k}" aria-pressed="${invMvType===k}" title="${esc(INV_MK[k][3]||"")}">${ic} ${n}</button>`).join("")}<input type="date" id="invMvDate" value="${todayISO()}" aria-label="Date"></div>
-    <input id="invMvItem" list="invMvList" autocomplete="off" placeholder="Raw material (Opening ထည့်ပြီးသားထဲက)" aria-label="Raw material"><datalist id="invMvList">${pickable.map(i=>`<option value="${esc(invMvLabel(i))}"></option>`).join("")}</datalist>
-    <select id="invMvTo" aria-label="To location"${invMvType==="xfer"?"":" hidden"}><option value="">${esc(locShow(invLocCur))} → ဘယ် Location ကို ပို့မလဲ</option>${lstItems("loc").filter(c=>c!==invLocCur).map(c=>`<option value="${esc(c)}">→ ${esc(locShow(c))}</option>`).join("")}</select>
-    <div class="inv-mvr"><input id="invMvRef" autocomplete="off" placeholder="Ref / Voucher No." aria-label="Reference / Voucher No."><input id="invMvQty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Qty"><select id="invMvUnit" aria-label="Unit"><option value="">Unit</option></select><input id="invMvNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note"><button type="button" class="btn" id="invMvSave">သိမ်းမည်</button></div></div>
-    ${ms.length?`<div class="inv-mvl">${ms.map(m=>`<div class="inv-mvi ${m.type==="in"?"in":"out"}" data-fk="${esc(m.id)}"><span class="inv-mvq">${m.type==="in"?"+":"−"}${fmtQ(m.qty)} <small>${esc(m.unit||"")}</small></span><span class="inv-nm"><b data-t="${esc(m.name||"")}"></b><small>${!m.xfer&&m.kind&&m.kind!=="in"&&m.kind!=="out"?`<b>${esc(invMvKindName(m))}</b> · `:""}${m.ref?`${esc(m.ref)} · `:""}${m.xfer?`<b class="inv-xf">⇄ ${m.type==="in"?`${esc(locShow(m.from||""))} က ဝင်`:`${esc(locShow(m.to||""))} ကို ပို့`}</b> · `:""}${esc(soDate(m.date))} · ${esc(nameOf(m.by))}${m.note?` · ${esc(m.note)}`:""}</small></span><button type="button" class="inv-tx" data-mv-del="${esc(m.id)}" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">✕</button></div>`).join("")}</div>`
-      :`<div class="prq-empty">${esc(invLocCur)} မှာ သွင်း/ထုတ် မရှိသေးပါ</div>`}`}
-const invMvItemOf=()=>{const v=$("invMvItem")?.value.trim()||"";return items.find(i=>invMvLabel(i)===v)||items.find(i=>String(i.name||"").toLowerCase()===v.toLowerCase())||null};
-function invMvUnits(){const it=invMvItemOf(),S=$("invMvUnit");if(!S)return;const us=it?[...new Set(invs.filter(r=>r.iid===it.id&&r.loc===invLocCur&&!r.part).map(r=>invUnitFix(it,r.unit||invUnitOf(it))))]:[];
-  S.innerHTML=us.length?us.map(u=>`<option>${esc(u)}</option>`).join(""):`<option value="">Unit</option>`}
-$("invList").addEventListener("input",e=>{if(e.target.id==="invMvItem")invMvUnits()});
+    <input id="invMvItem" autocomplete="off" placeholder="Raw material ရှာပါ (နာမည် / Short code)" aria-label="Raw material">
+    <div id="invMvSug" class="it-lisug cn-sug" role="listbox" hidden></div><p class="inv-mvb" id="invMvBal" hidden></p>
+    <select id="invMvTo" aria-label="To location"${invMvType==="xfer"?"":" hidden"}><option value="">${esc(locShow(invLocCur).trim())} → ဘယ် Location ကို ပို့မလဲ</option>${lstItems("loc").filter(c=>c!==invLocCur).map(c=>`<option value="${esc(c)}">→ ${esc(locShow(c))}</option>`).join("")}</select>
+    <div class="inv-mvr"><input id="invMvQty" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" aria-label="Qty"><select id="invMvUnit" aria-label="Unit"><option value="">Unit</option></select><select id="invMvPart" aria-label="အစိတ်အပိုင်း" hidden></select><input id="invMvRef" autocomplete="off" placeholder="Ref / Voucher No." aria-label="Reference / Voucher No."><input id="invMvNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note"><button type="button" class="btn" id="invMvSave">သိမ်းမည်</button></div></div>
+    ${ms.length?`<div class="inv-mvl">${ms.map(row).join("")}</div>`
+      :`<div class="prq-empty">${esc(invLocCur)} မှာ Opening / သွင်း / ထုတ် မရှိသေးပါ</div>`}`}
+const invMvItemOf=()=>{const v=$("invMvItem")?.value.trim()||"";if(!v)return null;if(invMvIid)return items.find(i=>i.id===invMvIid)||null;
+  return items.find(i=>invMvLabel(i)===v)||items.find(i=>pdNorm(i.code)===pdNorm(v))||items.find(i=>pdNorm(i.name)===pdNorm(v))||null};
+/* a picked raw material: its units (the one its stock here is kept in first) or its parts, and what is left of it */
+function invMvUnits(){const it=invMvItemOf(),S=$("invMvUnit"),Pt=$("invMvPart"),B=$("invMvBal");if(!S)return;const P=it?invOwnParts(it):[];
+  S.hidden=P.length>0;Pt.hidden=!P.length;Pt.innerHTML=P.map(p=>`<option>${esc(p.n)}</option>`).join("");
+  const here=it&&!P.length?invs.filter(r=>r.iid===it.id&&r.loc===invLocCur&&!r.part).map(r=>invUnitFix(it,r.unit||invUnitOf(it))):[],us=[];
+  if(it)[...here,...invUnitsOf(it)].forEach(u=>{if(u&&!us.some(x=>uSame(x,u)))us.push(u)});
+  S.innerHTML=us.length?us.map(u=>`<option>${esc(u)}</option>`).join(""):`<option value="">Unit</option>`;
+  B.hidden=!it;B.textContent=it?invStockLine(it):""}
+/* the search: every raw material, with its picture and what is left of it */
+function invMvSug(){const inp=$("invMvItem"),box=$("invMvSug");if(!inp||!box)return;const q=invMvIid?"":pdNorm(inp.value.trim());
+  const m=invMvIid?[]:items.filter(x=>!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  box.hidden=!m.length;box.innerHTML=m.map(x=>`<button type="button" class="it-lis" role="option" data-mv-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}</small><small class="inv-sgb">${esc(invStockLine(x))}</small></span></button>`).join("")}
+function invMvPick(id){const x=items.find(i=>i.id===id);if(!x)return;invMvIid=id;$("invMvItem").value=invMvLabel(x);$("invMvSug").hidden=true;invMvUnits();$("invMvQty").focus()}
+$("invList").addEventListener("input",e=>{if(e.target.id==="invMvItem"){invMvIid=null;invMvSug();invMvUnits()}});
+$("invList").addEventListener("focusin",e=>{if(e.target.id==="invMvItem")invMvSug()});
+$("invList").addEventListener("focusout",e=>{if(e.target.id==="invMvItem")setTimeout(()=>{if(document.activeElement?.id!=="invMvItem"&&$("invMvSug"))$("invMvSug").hidden=true},150)});
+$("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-mv-pick]"))e.preventDefault()});
+$("invList").addEventListener("keydown",e=>{if(e.target.id!=="invMvItem"||e.key!=="Enter")return;e.preventDefault();const f=$("invMvSug").querySelector("[data-mv-pick]");if(f&&!$("invMvSug").hidden&&e.target.value.trim())invMvPick(f.dataset.mvPick)});
 var invOpenRows=new Set();
 var INV_FOLD=".inv-row[data-iid],.inv-row[data-sid],.inv-mvi[data-fk]",invFoldKey=r=>r.dataset.iid?"o:"+r.dataset.iid:r.dataset.sid?"s:"+r.dataset.sid:"m:"+r.dataset.fk;
 function invFoldSync(){$("invList").classList.add("inv-fold");$("invList").querySelectorAll(INV_FOLD).forEach(r=>r.classList.toggle("inv-x",invOpenRows.has(invFoldKey(r))))}
@@ -8251,18 +8303,41 @@ $("invList").addEventListener("click",async e=>{
     const pair=m.xfer?invMoves.filter(x=>x.xfer===m.xfer):[m];
     if(!await askConfirm(m.xfer?"ဒီ Transfer ကို ဖျက်မလား?":"ဒီ သွင်း/ထုတ် ကို ဖျက်မလား?",`${m.xfer?"":(m.type==="in"?"+":"−")}${fmtQ(m.qty)} ${m.unit||""} · ${m.name||""} · ${soDate(m.date)}${m.xfer?`
 ${locShow(m.type==="in"?m.from:m.loc)} → ${locShow(m.type==="in"?m.loc:m.to)} (နှစ်ဖက်လုံး ပျက်ပါမယ်)`:""}`))return;try{for(const x of pair)await removeInvMove(x.id);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}return}
+  {const p=e.target.closest("[data-mv-pick]");if(p){invMvPick(p.dataset.mvPick);return}}
+  {const b=e.target.closest("[data-op-del]");if(b){const r=invs.find(x=>x.id===b.dataset.opDel);if(!r||!can("admin"))return;
+    if(!await askConfirm("ဒီ Opening ကို ဖျက်မလား?",`${r.name||""}${r.part?` (${r.part})`:""} · ${r.loc} · ${fmtQ(r.qty)} ${r.part?"":r.unit||""}\nOpening ဂဏန်းပဲ ပျက်ပါမယ်။ သွင်း / ထုတ် စာရင်းတွေ မပျက်ဘဲ 0 ကနေ ပြန်တွက်ပါမယ်။`))return;
+    try{await invDropRec(r);toast("Deleted");renderInv()}catch(x){toast("ဖျက်မရပါ")}return}}
   if(!e.target.closest("#invMvSave")||!can("admin"))return;
   const it=invMvItemOf();if(!it){toast("Raw material ရွေးပါ");$("invMvItem").focus();return}
-  const unit=$("invMvUnit").value;if(!invs.some(r=>r.iid===it.id&&r.loc===invLocCur&&!r.part)||!unit){toast(`${invLocCur} မှာ Opening အရင်ထည့်ပါ`);return}
-  const q=Number($("invMvQty").value);if(!(q>0)){toast("Qty ထည့်ပါ");$("invMvQty").focus();return}
-  const date=$("invMvDate").value||todayISO(),now=new Date().toISOString();
-  if(invMvType==="xfer"){const to=$("invMvTo").value;if(!to){toast("ပို့မယ့် Location ရွေးပါ");$("invMvTo").focus();return}
-    const tr=invs.find(r=>r.iid===it.id&&r.loc===to&&!r.part&&String(r.unit||invUnitOf(it)).toLowerCase()===unit.toLowerCase());
-    if(!tr){toast(`${locShow(to)} မှာ ${unit} နဲ့ Opening အရင်ထည့်ပါ (0 ဖြစ်လည်းရ)`);return}
-    const xid="xf"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),note=$("invMvNote").value.trim()||null,base={iid:it.id,code:it.code||"",name:it.name||"",qty:q,unit,date,note,by:me.id||null,at:now,xfer:xid,from:invLocCur,to,kind:"xfer",ref:$("invMvRef").value.trim()||null};
-    try{await saveInvMove({...base,id:xid+"o",loc:invLocCur,type:"out"});await saveInvMove({...base,id:xid+"i",loc:to,type:"in"});toast(`✓ ${fmtQ(q)} ${unit} → ${locShow(to)}`);renderInv()}catch(x){toast("သိမ်းမရပါ")}return}
-  const m={id:"mv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),iid:it.id,code:it.code||"",name:it.name||"",loc:invLocCur,type:INV_MK[invMvType]?.[2]||"in",kind:invMvType,ref:$("invMvRef").value.trim()||null,qty:q,unit,date,note:$("invMvNote").value.trim()||null,by:me.id||null,at:now};
-  try{await saveInvMove(m);toast(`✓ ${invMvKindName(m)} ${m.type==="in"?"+":"−"}${fmtQ(q)} ${unit}`);renderInv()}catch(x){toast("သိမ်းမရပါ")}});
+  const part=invOwnParts(it).length?$("invMvPart").value:"",unit=part?"":$("invMvUnit").value;
+  if(!part&&!unit){toast("ဒီ Raw material မှာ Unit မရှိသေးပါ — Raw Material form မှာ Unit အရင်ထည့်ပါ",5000);return}
+  const open=invMvType==="open",qv=$("invMvQty").value.trim(),q=Number(qv);if(qv===""||!(open?q>=0:q>0)){toast("Qty ထည့်ပါ");$("invMvQty").focus();return}
+  /* everything is read before anything is saved: saving redraws the form */
+  const date=$("invMvDate").value||todayISO(),now=new Date().toISOString(),by=me.id||null,loc=invLocCur,kind=invMvType,ref=$("invMvRef").value.trim()||null,note=$("invMvNote").value.trim()||null,nm=(it.name||"")+(part?` (${part})`:"");
+  const B=$("invMvSave"),rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(open){/* Opening: sets what there is on that day; moves from that day on are added to it */
+    const multi=invMulti(it)?.some(x=>uSame(x,unit)),ex=invRecFor(it,it.id,loc,part,unit)||(part||multi?null:invs.find(r=>r.iid===it.id&&r.loc===loc&&!r.part))||null;
+    const later=invCounts.find(c=>c.loc===loc&&String(c.date||"")>date&&(c.lines||[]).some(l=>l.iid===it.id&&(l.part||"")===part));
+    if(later){toast(`${soDate(later.date)} မှာ စစ်ချက် (${later.no}) ရှိပြီးသားမို့ အဲ့ထက်စောတဲ့ရက်နဲ့ Opening ထည့်လို့ မရပါ`,6000);return}
+    const su=invUnitOf(it),exU=ex&&(ex.unit||su),cv=part?q:ex?invConv(it,q,unit,exU):null,u=part?(exU||su):cv!=null?exU:ex||multi||invConv(it,1,unit,su)==null?unit:su,
+      qty=invR3(part?q:cv!=null?cv:invConv(it,q,unit,u)??q);
+    if(ex&&!ex.auto&&!await askConfirm("ရှိပြီးသား ဂဏန်းကို အစားထိုးမလား?",`${nm} · ${loc}\nအခု ${fmtQ(ex.qty)}${part?"":" "+exU}${ex.cntNo?` (${ex.cntNo})`:""} · ${invOpenDay(ex)?soDate(invOpenDay(ex)):""}\nအသစ် ${fmtQ(qty)}${part?"":" "+u} · ${soDate(date)}`,"အစားထိုးမည်",true))return;
+    /* an Opening typed before for that day or later is replaced by this one (kept in the history, left out of the report) */
+    const{auto,cnt,cntNo,...k}=ex||{id:rid("iv"),at:now,by},hist=invHistOf(ex).map(h=>({...h,...(h.u||part?{}:{u:exU}),...(!h.cnt&&localDay(h.at)>=date?{x:1}:{})}));
+    const r={...k,iid:it.id,code:it.code||"",name:it.name||"",loc,qty,unit:u,...(part?{part}:{}),...(ex&&!ex.auto?{updatedAt:now,updatedBy:by}:{}),
+      hist:[...hist,{q:qty,by,at:new Date(date+"T12:00:00").toISOString(),t:now,...(part?{}:{u}),...(ref?{ref}:{}),...(note?{note}:{})}].slice(-20)};
+    if(B)B.disabled=true;try{await saveInv(r);toast(`✓ Opening ${fmtQ(qty)} ${part?"":u} · ${nm}`);renderInv()}catch(x){toast("သိမ်းမရပါ");if(B)B.disabled=false}return}
+  const base={iid:it.id,code:it.code||"",name:it.name||"",...(part?{part}:{}),qty:q,unit,date,note,by,at:now,kind,ref};
+  let M,locs=[loc];
+  if(kind==="xfer"){const to=$("invMvTo").value;if(!to){toast("ပို့မယ့် Location ရွေးပါ");$("invMvTo").focus();return}
+    const xid=rid("xf"),x={...base,xfer:xid,from:loc,to};M=[{...x,id:xid+"o",loc,type:"out"},{...x,id:xid+"i",loc:to,type:"in"}];locs=[loc,to]}
+  else M=[{...base,id:rid("mv"),loc,type:INV_MK[kind]?.[2]||"in"}];
+  const A=locs.map(l=>invAnchor(it,l,part,unit,now)),bad=A.find(a=>a.err);if(bad){toast(bad.err,6000);return}
+  /* sent together, not one after the other: offline, a save only finishes once the internet is back */
+  if(B)B.disabled=true;
+  try{await Promise.all([...A.filter(a=>a.add).map(a=>saveInv(a.add)),...M.map(saveInvMove)]);
+    toast(kind==="xfer"?`✓ ${fmtQ(q)} ${unit} → ${locShow(locs[1]).trim()}`:`✓ ${invMvKindName(M[0])} ${M[0].type==="in"?"+":"−"}${fmtQ(q)} ${unit}`);renderInv()}
+  catch(x){toast("သိမ်းမရပါ");if(B)B.disabled=false}});
 
 $("invCats").addEventListener("click",e=>{const b=e.target.closest("[data-invcat]");if(b){invCat=b.dataset.invcat;renderInv()}});
 $("invQ").addEventListener("input",e=>{invQ=e.target.value;renderInv()});
@@ -8321,7 +8396,7 @@ $("invExport").addEventListener("click",async()=>{if(!can("admin"))return;if(!in
     const itOf=id=>items.find(x=>x.id===id),when=at=>at?rcvWhen(at):"";
     const S=[["Location","Short Code","Name","Category","Part","Opening / Count Qty","Unit","+ သွင်း","− ထုတ်","လက်ကျန်","Count sheet","Last entered by","Last entered"]];
     invs.slice().sort((a,b)=>String(a.loc).localeCompare(String(b.loc))||String(a.name).localeCompare(String(b.name))||String(a.part||"").localeCompare(String(b.part||""))).forEach(r=>{
-      const it=itOf(r.iid),b=r.part?null:invBalOf(r,it),h=invHistOf(r),last=h[h.length-1]||{};
+      const it=itOf(r.iid),b=invBalOf(r,it),h=invHistOf(r),last=h[h.length-1]||{};
       S.push([r.loc||"",it?.code||r.code||"",it?.name||r.name||"",it?.cat||"",r.part||"",Number(r.qty)||0,r.part?"":(r.unit||invUnitOf(it)),b?b.inn:"",b?b.out:"",b?b.bal:"",r.cntNo||"",nameOf(last.by),when(last.at)])});
     const wb=XLSX.utils.book_new(),add=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
     add(S,"Stock",[24,12,34,14,12,12,10,9,9,10,11,18,18]);
@@ -8338,9 +8413,9 @@ $("invList").addEventListener("change",async e=>{if(e.target.matches(".inv-us"))
     const rec=invs.find(r=>r.iid===iid&&r.loc===invLocCur);if(rec&&rec.unit!==u&&(can("admin")||isMyInvTask(invTaskNow()))){try{await saveInv({...rec,unit:u,updatedAt:new Date().toISOString(),updatedBy:me.id||null})}catch(x){toast("သိမ်းမရပါ")}}return}
   if(!e.target.matches(".inv-q"))return;{const T=invTaskNow();if(!can("admin")&&!(isMyInvTask(T)&&(T.iids||[]).includes(e.target.closest("[data-iid]")?.dataset.iid)))return}const row=e.target.closest("[data-iid]"),iid=row.dataset.iid,it=items.find(x=>x.id===iid),loc=invLocCur;
   const du=e.target.dataset.u||null,dp=e.target.dataset.part||null,v=e.target.value.trim(),rec=invs.find(r=>r.iid===iid&&r.loc===loc&&(!du||r.unit===du)&&(dp?r.part===dp:!r.part)),now=new Date().toISOString();
-  try{if(v===""){if(rec)await removeInv(rec.id);if(!invs.some(r=>r.iid===iid&&r.loc===loc&&r.id!==rec?.id))row.classList.remove("on")}
-    else{const q=Number(v);if(!(q>=0)){toast("Qty မှားနေပါတယ်");e.target.focus();return}if(rec&&Number(rec.qty)===q)return;
-      await saveInv({...(rec||{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now,by:me.id||null}),iid,code:it?.code||"",name:it?.name||"",loc,qty:q,...(dp?{part:dp}:{}),unit:du||row.querySelector(".inv-us")?.value||rec?.unit||invUnitOf(it),
+  try{if(v===""){if(rec)await invDropRec(rec);if(!invs.some(r=>r.iid===iid&&r.loc===loc&&r.id!==rec?.id))row.classList.remove("on")}
+    else{const q=Number(v);if(!(q>=0)){toast("Qty မှားနေပါတယ်");e.target.focus();return}if(rec&&!rec.auto&&Number(rec.qty)===q)return;
+      await saveInv({...(rec||{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now,by:me.id||null}),iid,code:it?.code||"",name:it?.name||"",loc,qty:q,auto:false,...(dp?{part:dp}:{}),unit:du||row.querySelector(".inv-us")?.value||rec?.unit||invUnitOf(it),
         ...(rec?{updatedAt:now,updatedBy:me.id||null}:{}),hist:[...invHistOf(rec),{q,by:me.id||null,at:now}].slice(-20)});row.classList.add("on")}
     invMetaSync()}catch(x){toast("သိမ်းမရပါ")}});
 $("invList").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.matches(".inv-q"))return;e.preventDefault();
@@ -10524,7 +10599,8 @@ $("itLinkAdd").addEventListener("click",()=>{const P=$("itParts");P.insertAdjace
 $("itPartAdd").addEventListener("click",()=>{const P=$("itParts");if(!P.children.length)P.insertAdjacentHTML("beforeend",itPartRow({}));P.insertAdjacentHTML("beforeend",itPartRow({}));[...P.querySelectorAll(".it-pn")].find(x=>!x.value)?.focus()});
 $("itParts").addEventListener("click",e=>{const b=e.target.closest("[data-it-prm]");if(b)b.closest(".it-prow").remove()});
 /* the parts' stock (all locations of Inventory) and how many can be sold: the smallest whole number of sets */
-const invTotOf=(id,part)=>invs.filter(r=>r.iid===id&&(part?r.part===part:!r.part)).reduce((a,r)=>a+(Number(r.qty)||0),0);
+/* what is left everywhere, moves included: a part in pieces, a raw material in its Stock Count Unit */
+const invTotOf=(id,part)=>{const it=items.find(x=>x.id===id),su=invUnitOf(it);return invR3(invs.filter(r=>r.iid===id&&(part?r.part===part:!r.part)).reduce((a,r)=>{const b=invBalOf(r,it).bal;return a+(part?b:invConv(it,b,r.unit||su,su)??b)},0))};
 /* how many of a shared raw material there are: counted by its own parts (cup + lid), the complete sets; else its own count */
 const invHaveOf=id=>{const x=items.find(y=>y.id===id);return x&&(x.parts||[]).some(p=>!p.iid)?Math.max(0,itPartStock(x)?.sets??0):invTotOf(id)};
 /* sets: how many of this design are complete from its own parts (or its own count when it has none);
