@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796022857"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796024051"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1407,9 +1407,11 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 @media (max-width:520px){.inv-q{width:80px}.inv-us{width:68px}.inv-bar .inv-locw,.inv-bar #invQ{flex-basis:100%}}
 /* Purchase */
 .pur-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
-.pur-card:hover{border-color:var(--accent)}.pur-card:has(.pur-rq){row-gap:6px}.pur-card:has(.pur-rq) .pur-cm{grid-row:1/3}.pur-card:has(.pur-rq) .pur-amt{align-self:end}
-.pur-rq{grid-column:2;justify-self:end;align-self:start;margin:0;min-height:34px;padding:4px 14px;white-space:nowrap;color:var(--accent);border-color:var(--accent);font-weight:600}.pur-rq:hover{background:var(--accent-soft)}
-@media (max-width:700px){.pur-card:has(.pur-rq) .pur-cm{grid-row:auto}.pur-card:has(.pur-rq) .pur-amt{align-self:center}.pur-card .pur-rq{grid-column:1/-1;justify-self:stretch;min-height:40px}}
+.pur-card:hover{border-color:var(--accent)}.pur-card:has(.pur-cbtns){row-gap:6px}.pur-card:has(.pur-cbtns) .pur-cm{grid-row:1/3}.pur-card:has(.pur-cbtns) .pur-amt{align-self:end}
+.pur-cbtns{grid-column:2;justify-self:end;align-self:start;display:flex;gap:8px;cursor:default}
+.rcv-chk{display:grid;gap:2px;margin:2px 0;font-size:13.5px}.rcv-chk>span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;max-width:520px}.rcv-chk>span>span{overflow-wrap:anywhere}.rcv-cm .rcv-chk b{font-size:13.5px;white-space:nowrap}
+.pur-rq{margin:0;min-height:34px;padding:4px 14px;white-space:nowrap;color:var(--accent);border-color:var(--accent);font-weight:600}.pur-rq:hover{background:var(--accent-soft)}
+@media (max-width:700px){.pur-card:has(.pur-cbtns) .pur-cm{grid-row:auto}.pur-card:has(.pur-cbtns) .pur-amt{align-self:center}.pur-cbtns{grid-column:1/-1;justify-self:stretch}.pur-cbtns .pur-rq{flex:1 1 0;min-width:0;min-height:40px;padding:4px 6px}}
 .pur-cm{display:grid;gap:3px;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.pur-cm b{font-size:15px;overflow-wrap:anywhere}.pur-cm small{font-size:13px;color:var(--muted)}
 .pur-amt{display:grid;justify-items:end;gap:2px;font-weight:700;white-space:nowrap}.pur-amt small{font-weight:500;font-size:12px;color:var(--muted)}
 .pur-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
@@ -1523,6 +1525,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .rcv-cph img{width:100%;height:100%;object-fit:cover}
 .rcv-cm{display:grid;gap:2px;min-width:0}.rcv-cm b{font-size:15px;overflow-wrap:anywhere}.rcv-cm small{font-size:13px;color:var(--muted)}
 .rcv-todo{font-size:12px;font-weight:700;color:#8A5A00;background:#FFE7A8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+@media (max-width:700px){.rcv-card{grid-template-columns:64px minmax(0,1fr);row-gap:6px}.rcv-card:has(.rcv-todo) .rcv-cph{grid-row:1/3}.rcv-card .rcv-cph{align-self:start}.rcv-card .rcv-todo{grid-column:2;justify-self:start}}
 .rcv-step{margin:0 0 12px;font-size:13.5px;color:var(--muted);background:var(--accent-soft);border-radius:10px;padding:8px 12px}.rcv-step b{color:var(--accent)}
 .rcv-wt{display:flex;gap:8px}.rcv-wt input{flex:1;min-width:0}.rcv-wt select{width:auto}
 .rcv-photos{display:flex;flex-wrap:wrap;gap:8px}
@@ -7418,12 +7421,12 @@ function renderPur(){if($("viewPur").hidden)return;
   $("purList").innerHTML=list.length?list.map(p=>{const n=(p.lines||[]).length;
     return`<div class="pur-card" data-pur="${esc(p.id)}"><button type="button" class="pur-cm"><b>${esc(p.no||"")} · <span data-t="${esc(p.supplier||"")}"></span></b>
       <small>${esc(fmtDate(p.date))}${p.gate?` · 🚌 <span data-t="${esc(p.gate)}"></span>`:""} · ${n} item${n===1?"":"s"}</small><span class="pur-pills">${purPills(p)}</span></button>
-      <span class="pur-amt">${esc(fmt(purTot(p)))}${purFrTot(p)?`<small>+ ကားခ ${esc(fmt(purFrTot(p)))}</small>`:""}</span>${purCanReq(p)?`<button type="button" class="chip pur-rq" data-pur-rq>💸 Payment request</button>`:""}</div>`}).join("")
+      <span class="pur-amt">${esc(fmt(purTot(p)))}${purFrTot(p)?`<small>+ ကားခ ${esc(fmt(purFrTot(p)))}</small>`:""}</span>${(b=>b?`<span class="pur-cbtns">${b}</span>`:"")((purCanChk(p)?`<button type="button" class="chip pur-rq" data-pur-chk>🔎 Check arrival</button>`:"")+(purCanReq(p)?`<button type="button" class="chip pur-rq" data-pur-rq>💸 Payment request</button>`:""))}</div>`}).join("")
     :`<div class="prq-empty">${q||purTab!=="all"?"No match.":"No purchases yet. Tap “+ New purchase”."}</div>`;
   $("purList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("purQ").addEventListener("input",e=>{purQ=e.target.value;renderPur()});
 $("purTabs").addEventListener("click",e=>{const b=e.target.closest("[data-purtab]");if(!b)return;purTab=b.dataset.purtab;renderPur()});
-$("purList").addEventListener("click",e=>{const b=e.target.closest("[data-pur]");if(!b)return;if(e.target.closest("[data-pur-rq]"))openPurReq(b.dataset.pur);else openPurView(b.dataset.pur)});
+$("purList").addEventListener("click",e=>{const b=e.target.closest("[data-pur]");if(!b)return;if(e.target.closest("[data-pur-chk]"))purSendChk(b.dataset.pur);else if(e.target.closest("[data-pur-rq]"))openPurReq(b.dataset.pur);else if(!e.target.closest(".pur-cbtns"))openPurView(b.dataset.pur)});
 $("purNewBtn").addEventListener("click",()=>openPurForm());
 $("goPur").addEventListener("click",()=>go("pur"));
 
@@ -7514,7 +7517,7 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
   if(p.arrived&&p.freight){const same=!!purEditing&&(purEditing.lines||[]).length===p.lines.length&&p.lines.every(l=>l.fr!=null),mode=p.frMode==="hand"&&!same?"amt":p.frMode||"amt";
     const sh=purFrSplit(p.lines,p.freight,mode,p.lines.map(l=>l.fr));p.frMode=mode;p.lines=p.lines.map((l,i)=>({...l,fr:sh[i]}))}
   const isNew=!purEditing;
-  try{await savePur(p);$("purDlg").hidden=true;
+  try{await savePur(p);if(!isNew)purChkFollow(p).catch(()=>{});$("purDlg").hidden=true;
     /* a new one is shown in the 📋 Purchase order list, where its payment can be asked for */
     if(isNew){purTab="po";purQ="";$("purQ").value="";if(view!=="pur")go("pur");renderPur();scrollTo(0,0);toast(`✓ ${p.no} — Purchase order ထဲ ရောက်ပါပြီ`,4000)}
     else{toast("သိမ်းပြီး");openPurView(p.id)}}catch(x){toast("သိမ်းမရပါ")}});
@@ -7676,7 +7679,7 @@ $("purBody").addEventListener("click",async e=>{const p=purs.find(x=>x.id===purO
       await patchPur(p.id,{arrived:{date,at:p.arrived?.at||now,by:p.arrived?.by||me.id||null},freight:fr,frMode:purArr.mode,lines:p.lines.map((l,i)=>({...l,fr:sh[i]}))});
       toast(was?"ကားခ ပြင်ပြီး":"ပစ္စည်းရောက် မှတ်ပြီး")}
     else if(a==="del"){if(!purCanDel(p)||!await askConfirm("ဒီ Purchase ကို ဖျက်မလား?",`${p.no} · ${p.supplier||""}`,"Delete"))return;
-      await removePur(p.id);$("purView").hidden=true;toast("ဖျက်ပြီး");return}
+      await removePur(p.id);purChkFollow(p,true).catch(()=>{});$("purView").hidden=true;toast("ဖျက်ပြီး");return}
     renderPurView()}
   catch(x){toast("သိမ်းမရပါ");renderPurView()}});
 /* ===== Purchase payments and arrivals, done from the Purchase list for several vouchers at once =====
@@ -7730,6 +7733,7 @@ function purPills(p){const out=[],b=purBal(p),st=purArrState(p);
   else if(purPaidG(p)>0)out.push(`<span class="pur-pill">💸 ကျန် ${esc(fmt(b))}</span>`);
   if(b<0)out.push(`<span class="pur-pill wait">ပိုငွေ ${esc(fmt(-b))}</span>`);
   out.push(st==="full"?`<span class="pur-pill ok">📦 ရောက်ပြီ</span>`:st==="part"?`<span class="pur-pill wait">📦 တစ်စိတ်ရောက်${p.short?" · ပိတ်ပြီ":""}</span>`:`<span class="pur-pill">မရောက်သေး</span>`);
+  {const c=purChks(p).pop();if(c&&st!=="full"&&!purCanChk(p))out.push(rcvTodo(c)?`<span class="pur-pill wait">🔎 စစ်ရန် ပို့ထား</span>`:`<span class="pur-pill ok">✓ Goods Received မှတ်ပြီး</span>`)}
   const A=purArrs(p);if(A.some(a=>a.frReq?.st==="wait"&&!a.frPaid))out.push(`<span class="pur-pill wait">🚚 ကားခ လွှဲရန်</span>`);
   else if(A.some(a=>a.frPaid))out.push(`<span class="pur-pill ok">✓ ကားခ လွှဲပြီး</span>`);
   return out.join("")}
@@ -7928,6 +7932,21 @@ function purArrTabHtml(p){const admin=can("admin"),A=purArrs(p),st=purArrState(p
       <tbody>${(p.lines||[]).map((l,i)=>{const left=purLeftQ(p,i);return`<tr><td data-t="${esc(l.name||"")}"></td><td class="r">${q(Number(l.qty))}${l.unit?` <small>${esc(l.unit)}</small>`:""}</td>${AD.map(({a})=>`<td class="r so-dcol">${q(Number(a.q?.[i]||0))}</td>`).join("")}<td class="r so-dleft${left>0&&!p.short?" on":""}">${esc(poNum(left))}</td></tr>`}).join("")}</tbody></table></div>
     ${A.length?`<section class="pur-sec pur-arrs">${AD.map(arrRow).join("")}</section>`:`<p class="side-help">ပစ္စည်း မရောက်သေးပါ။${canPur()?" ရောက်လာရင် \"+ Goods received\" ကို နှိပ်ပါ။":""}</p>`}
     ${canPur()&&st==="part"?`<div class="pur-btns">${p.short?`<span class="pur-mu">ကျန်တာ မရတော့ဘူးလို့ ပိတ်ထားပါတယ်</span><button type="button" class="link" data-short="off">ပြန်ဖွင့်ရန်</button>`:`<button type="button" class="link" data-short="on">ကျန်တာ မရတော့ပါ (ပိတ်မည်)</button>`}</div>`:""}`}
+/* 🔎 Check arrival (from a purchase's card): what is still to come is put on the Goods Received page for whoever checks it there —
+   the voucher number, the items and how many. The supplier and the prices are not copied. One at a time: the next can be sent
+   once an arrival was recorded on the purchase after the last one (or its record was deleted). */
+const purChks=p=>rcvs.filter(r=>r.purId===p.id).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));
+const purChkItems=p=>(p.lines||[]).map((l,i)=>({name:l.name||"",unit:l.unit||"",qty:purLeftQ(p,i),...(purLinePhoto(l)?{photo:purLinePhoto(l)}:{})})).filter(x=>x.qty>0);
+const purCanChk=p=>{if(!rcvLoaded||!purCanArr(p))return false;const c=purChks(p).pop();return!c||purArrs(p).some(a=>String(a.at||"")>String(c.at||""))};
+let purChkBusy=false;
+async function purSendChk(id){const p=purs.find(x=>x.id===id);if(!p||purChkBusy)return;if(!purCanChk(p)){renderPur();return}
+  const chk=purChkItems(p);if(!chk.length)return;const now=new Date().toISOString();purChkBusy=true;
+  try{await saveRcv({id:rcvNewId("gr"),no:nextRcvNo(),date:todayISO(),at:now,by:me.id||null,byName:me.name||"",module:"Purchase",purId:p.id,purNo:p.no||"",chk,photos:[],packages:[],city:"",gate:"",supplier:"",note:""});
+    toast(`🔎 ${p.no} ကို Goods Received ထဲ ပို့ပြီး`,4000)}
+  catch(x){toast("သိမ်းမရပါ")}finally{purChkBusy=false;renderPur()}}
+/* the purchase changed / was deleted before anyone started checking: its record follows */
+async function purChkFollow(p,gone){for(const r of purChks(p).filter(rcvFresh)){if(gone){await removeRcv(r.id);continue}
+  const chk=purChkItems(p);if(chk.length&&JSON.stringify([r.purNo,r.chk])!==JSON.stringify([p.no,chk]))await saveRcv({...r,purNo:p.no||"",chk})}}
 const purCanArr=p=>canPur()&&purArrState(p)!=="full"&&!p.short;
 function renderPurView(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purView").hidden=true;return}
   $("purViewNo").textContent=p.no||"";const ed=purCanEdit(p),del=purCanDel(p),vt=purVTab,x0=$("purBody").querySelector(".so-dtw")?.scrollLeft||0;
@@ -9517,7 +9536,7 @@ function initTd(){
 /* ---------- Goods Received: when goods arrive, first the whole arrival is weighed and photographed (step 1), then each package
    is opened and what is inside is recorded — item type, photo, quantity (step 2). Every record keeps who made it and from which
    module (Home, To Buy List, Purchase & Expense). Collection "receipts", one doc per arrival with its packages inside. ---------- */
-var rcvs=[],rcvCol=null,rcvQ="",rcvFrom="Goods Received",rcvOpen=null,rcvEditing=null,rcvPhotos=[],pkgEditing=null,pkgPhoto=[],pkgItems=[];
+var rcvs=[],rcvLoaded=false,rcvCol=null,rcvQ="",rcvFrom="Goods Received",rcvOpen=null,rcvEditing=null,rcvPhotos=[],pkgEditing=null,pkgPhoto=[],pkgItems=[];
 const RCV_WT_UNITS=["kg","g","viss","lb"],PKG_UNITS=["pcs","pack","box","bag","bottle","can","kg","g","L","ml"];
 const RCV_BACK={"To Buy List":"pr","Purchase & Expense":"pe"};
 /* where the goods came from (city) and the bus gate they arrived at: two shared dropdown lists (meta/rcvCities, meta/rcvGates).
@@ -9618,13 +9637,18 @@ Object.entries(RCV_LISTS).forEach(([k,L])=>{$(L.mng).innerHTML=PENCIL;$(L.mng).a
   $(L.sel).addEventListener("change",()=>{const s=$(L.sel);if(s.value==="__new"){s.value=s.dataset.prev||"";openLst(k,true)}else s.dataset.prev=s.value})});
 const rcvNewId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const rcvCanEdit=x=>can("admin")||(!!x&&(!db||sameId(x.by,me.id)));
+/* sent from a purchase to be checked: nothing recorded on it yet; its arrival (Step 1) is filled in by whoever receives it first,
+   and from then on changed only by them (or the sender / an Admin) */
+const rcvFresh=r=>!!r.purId&&!r.rcvBy&&!(r.packages||[]).length&&!(r.photos||[]).length;
+const rcvCanStep1=r=>rcvCanEdit(r)||(!!r?.purId&&(!r.rcvBy||sameId(r.rcvBy,me.id)));
+const rcvQtyTxt=c=>`${esc(poNum(Number(c.qty)||0))}${c.unit?` ${esc(c.unit)}`:""}`;
 const rcvWho=x=>x.byName||nameOf(x.by);
 const rcvWhen=iso=>{if(!iso)return"";const d=localDay(iso),t=new Date(iso);return`${d===todayISO()?"Today":fmtDate(d)} ${fmtTime(`${t.getHours()}:${t.getMinutes()}`)}`};
 function rcvLocalSave(){try{localStorage.setItem("cakeRcv",JSON.stringify(rcvs))}catch(e){}}
 async function saveRcv(r){if(rcvCol){await rcvCol.doc(r.id).set(r);return}
   const i=rcvs.findIndex(x=>x.id===r.id);if(i>=0)rcvs[i]=r;else rcvs.push(r);rcvLocalSave();rcvRefresh()}
 async function removeRcv(id){if(rcvCol){await rcvCol.doc(id).delete();return}rcvs=rcvs.filter(x=>x.id!==id);rcvLocalSave();rcvRefresh()}
-function rcvRefresh(){renderRcv();if(!$("rcvDet").hidden)renderRcvDet();if(view==="home")renderHome()}
+function rcvRefresh(){renderRcv();renderPur();if(!$("rcvDet").hidden)renderRcvDet();if(view==="home")renderHome()}
 /* photos kept on this device only (opened without Claude) are read back from IndexedDB */
 async function rcvLocalPhotos(){const ids=rcvs.flatMap(r=>[...(r.photos||[]),...(r.packages||[]).flatMap(p=>[...(p.photos||[]),...(p.items||[]).map(i=>i.photo)])])
     .filter(id=>id&&String(id).startsWith("local:")&&!urlCache[id]);
@@ -9647,14 +9671,14 @@ function zoomPhoto(id){$("lightImg").src=photoUrl(id);$("lbTip").hidden=true;$("
 /* ---- list ---- */
 function renderRcv(){
   if($("viewRcv").hidden)return;
-  const q=rcvQ.trim().toLowerCase(),list=rcvs.filter(r=>!q||[r.no,r.city,r.gate,r.supplier,r.note,rcvWho(r),r.module,...(r.packages||[]).flatMap(p=>(p.items||[]).map(i=>i.name))].join(" ").toLowerCase().includes(q))
+  const q=rcvQ.trim().toLowerCase(),list=rcvs.filter(r=>!q||[r.no,r.purNo,r.city,r.gate,r.supplier,r.note,rcvWho(r),r.module,...(r.chk||[]).map(c=>c.name),...(r.packages||[]).flatMap(p=>(p.items||[]).map(i=>i.name))].join(" ").toLowerCase().includes(q))
     .sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   $("rcvList").innerHTML=list.length?list.map(r=>{const np=(r.packages||[]).length,ph=(r.photos||[])[0];
     return`<button type="button" class="rcv-card" data-rcv="${esc(r.id)}"><span class="rcv-cph">${ph?`<img src="${esc(photoUrl(ph))}" alt="" loading="lazy">`:"📦"}</span>
-      <span class="rcv-cm"><b>${esc(r.no)}${r.city?` · 📍 ${esc(r.city)}`:""}${r.gate?` · 🚌 ${esc(r.gate)}`:""}${r.supplier?` · <span data-t="${esc(r.supplier)}"></span>`:""}</b>
-        <small>${r.weight!=null?`⚖️ ${esc(String(r.weight))} ${esc(r.wtUnit||"kg")} · `:""}${np} package${np===1?"":"s"} · ${rcvItemCount(r)} item${rcvItemCount(r)===1?"":"s"}</small>
-        <small class="rcv-by">${esc(rcvWhen(r.at))} · ${esc(rcvWho(r))} · ${esc(r.module||"")}</small></span>
-      ${rcvTodo(r)?`<span class="rcv-todo">Items to record</span>`:""}</button>`}).join("")
+      <span class="rcv-cm"><b>${r.purId?`🧾 ${esc(r.purNo||r.no)}`:esc(r.no)}${r.city?` · 📍 ${esc(r.city)}`:""}${r.gate?` · 🚌 ${esc(r.gate)}`:""}${r.supplier?` · <span data-t="${esc(r.supplier)}"></span>`:""}</b>${(r.chk||[]).length?`<span class="rcv-chk">${r.chk.map(c=>`<span><span data-t="${esc(c.name)}"></span><b>${rcvQtyTxt(c)}</b></span>`).join("")}</span>`:""}
+        ${r.purId&&rcvFresh(r)?"":`<small>${r.weight!=null?`⚖️ ${esc(String(r.weight))} ${esc(r.wtUnit||"kg")} · `:""}${np} package${np===1?"":"s"} · ${rcvItemCount(r)} item${rcvItemCount(r)===1?"":"s"}</small>`}
+        <small class="rcv-by">${r.purId?`${esc(r.no)} · `:""}${esc(rcvWhen(r.at))} · ${esc(rcvWho(r))} · ${esc(r.module||"")}</small></span>
+      ${rcvTodo(r)?`<span class="rcv-todo">${r.purId&&rcvFresh(r)?"🔎 Check arrival":"Items to record"}</span>`:""}</button>`}).join("")
     :`<div class="prq-empty">${q?"No match.":"No goods received yet. Tap “+ New arrival”."}</div>`;
   $("rcvList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
 }
@@ -9707,8 +9731,8 @@ function openRcvForm(r){
   $("rcvSup").value=r?.supplier||"";$("rcvWt").value=r?.weight??"";$("rcvNote").value=r?.note||"";
   rcvPhotos=(r?.photos||[]).map(id=>({id,url:photoUrl(id)}));renderRcvPhotos();
   /* a new arrival starts with package #1 ready for its photo */
-  rcvPkRows=r?(r.packages||[]).map((p,i)=>({id:p.id,sn:pkSn(p,i),photos:(p.photos||[]).map(id=>({id,url:photoUrl(id)})),items:p.items||[],weight:p.weight??"",wtUnit:p.wtUnit||"kg"})):[{sn:1,photos:[]}];$("rcvPkgs").innerHTML="";renderRcvPkRows();
-  $("rcvMeta").textContent=r?`Recorded by ${rcvWho(r)} · ${r.module||""} · ${rcvWhen(r.at)}`:`Recorded by ${me.name||nameOf(me.id)} · ${rcvFrom}`;
+  rcvPkRows=r?(r.packages||[]).map((p,i)=>({id:p.id,sn:pkSn(p,i),photos:(p.photos||[]).map(id=>({id,url:photoUrl(id)})),items:p.items||[],weight:p.weight??"",wtUnit:p.wtUnit||"kg"})):[{sn:1,photos:[]}];if(r&&rcvFresh(r))rcvPkRows=[{sn:1,photos:[]}];$("rcvPkgs").innerHTML="";renderRcvPkRows();
+  $("rcvMeta").textContent=r?`${r.purId?"Sent by":"Recorded by"} ${rcvWho(r)} · ${r.module||""} · ${rcvWhen(r.at)}`:`Recorded by ${me.name||nameOf(me.id)} · ${rcvFrom}`;
   $("rcvDlg").hidden=false;
 }
 $("rcvNewBtn").addEventListener("click",()=>openRcvForm(null));
@@ -9727,7 +9751,7 @@ $("rcvForm").addEventListener("submit",async e=>{e.preventDefault();
   base.packages=rcvPkRows.map(row=>{const o=old.find(p=>p.id===row.id),photos=row.photos.map(p=>p.id).filter(Boolean);
     const w=String(row.weight??"").trim(),wt=w===""?null:Number(w),wv=wt==null?{weight:null,wtUnit:null}:{weight:wt,wtUnit:row.wtUnit||"kg"};
     return o?{...o,sn:row.sn,photos,...wv}:{id:rcvNewId("pk"),sn:row.sn,photos,...wv,items:[],at:now,by:me.id||null,byName:me.name||"",module:rcvFrom}});
-  const r=rcvEditing?{...rcvEditing,...base,updatedAt:now,updatedBy:me.id||null}
+  const r=rcvEditing?{...rcvEditing,...base,updatedAt:now,updatedBy:me.id||null,...(rcvEditing.purId&&!rcvEditing.rcvAt?{rcvBy:me.id||null,rcvByName:me.name||"",rcvAt:now}:{})}
     :{id:rcvNewId("gr"),no:nextRcvNo(),date:todayISO(),at:now,by:me.id||null,byName:me.name||"",module:rcvFrom,...base};
   if(!sup)delete r.supId;
   $("rcvGo").disabled=true;
@@ -9740,12 +9764,13 @@ function renderRcvDet(){
   const r=rcvs.find(x=>x.id===rcvOpen);if(!r){$("rcvDet").hidden=true;return}
   const ed=rcvCanEdit(r),pk=r.packages||[];
   $("rcvDetT").textContent=`📦 ${r.no}`;
-  $("rcvDetBody").innerHTML=`<div class="ex-card rcv-head">
-      <div class="rcv-hrow"><p class="ac-h">Step 1 · Arrival</p>${ed?`<span class="ex-btns"><button type="button" class="o-ic" data-rcvedit aria-label="Edit" title="Edit">${PENCIL}</button><button type="button" class="o-ic danger" data-rcvdel aria-label="Delete" title="Delete">${TRASH_IC}</button></span>`:""}</div>
+  $("rcvDetBody").innerHTML=`${(r.chk||[]).length?`<div class="ex-card rcv-head"><p class="ac-h">🔎 Check arrival · ${esc(r.purNo||"")}</p>
+      <table class="ex-tbl rcv-items"><thead><tr><th></th><th>Item</th><th class="ex-r">Qty</th></tr></thead><tbody>${r.chk.map(c=>`<tr><td class="rcv-itph">${c.photo?thumbs([c.photo]):""}</td><td data-t="${esc(c.name)}"></td><td class="ex-r"><b>${rcvQtyTxt(c)}</b></td></tr>`).join("")}</tbody></table></div>`:""}<div class="ex-card rcv-head">
+      <div class="rcv-hrow"><p class="ac-h">Step 1 · Arrival</p>${rcvCanStep1(r)?`<span class="ex-btns"><button type="button" class="o-ic" data-rcvedit aria-label="Edit" title="Edit">${PENCIL}</button>${ed?`<button type="button" class="o-ic danger" data-rcvdel aria-label="Delete" title="Delete">${TRASH_IC}</button>`:""}</span>`:""}</div>
       <p class="rcv-big">${r.weight!=null?`⚖️ <b>${esc(String(r.weight))} ${esc(r.wtUnit||"kg")}</b>`:"⚖️ —"}${r.city?` · 📍 ${esc(r.city)}`:""}${r.gate?` · 🚌 ${esc(r.gate)}`:""}${r.supplier?` · <span data-t="${esc(r.supplier)}"></span>`:""}</p>
       ${r.photos?.length?`<div class="rcv-thumbs">${thumbs(r.photos)}</div>`:""}
       ${r.note?`<p class="rcv-note" data-t="${esc(r.note)}"></p>`:""}
-      <p class="rcv-meta">Recorded by <b>${esc(rcvWho(r))}</b> · ${esc(r.module||"")} · ${esc(rcvWhen(r.at))}</p></div>
+      <p class="rcv-meta">${r.purId?"Sent by":"Recorded by"} <b>${esc(rcvWho(r))}</b> · ${esc(r.module||"")} · ${esc(rcvWhen(r.at))}${r.rcvBy||r.rcvAt?`<br>Recorded by <b>${esc(r.rcvByName||nameOf(r.rcvBy))}</b> · ${esc(rcvWhen(r.rcvAt))}`:""}</p></div>
     <div class="rcv-hrow rcv-pkh"><p class="ac-h">Step 2 · Packages (${pk.length})</p><button type="button" class="btn rcv-addpk" data-pkadd>+ Add package</button></div>
     ${pk.length?pk.map((p,i)=>`<div class="ex-card rcv-pk" data-pk="${esc(p.id)}">
       <div class="rcv-hrow"><b><span class="rcv-sn">#${pkSn(p,i)}</span> Package${p.weight!=null?` · ⚖️ ${esc(String(p.weight))} ${esc(p.wtUnit||"kg")}`:""}</b>${(p.items||[]).length?(rcvCanEdit(p)?`<button type="button" class="o-ic" data-pkedit aria-label="Edit package" title="Edit">${PENCIL}</button>`:""):`<button type="button" class="btn rcv-addpk" data-pkedit>+ Add items</button>`}</div>
@@ -9760,8 +9785,8 @@ function renderRcvDet(){
 $("rcvDetBody").addEventListener("click",async e=>{
   const r=rcvs.find(x=>x.id===rcvOpen);if(!r)return;
   const z=e.target.closest("[data-zoom]");if(z){zoomPhoto(z.dataset.zoom);return}
-  if(e.target.closest("[data-rcvedit]")){openRcvForm(r);return}
-  if(e.target.closest("[data-rcvdel]")){if(!await askConfirm(`Delete ${r.no}?`,"The arrival and all its packages will be removed."))return;
+  if(e.target.closest("[data-rcvedit]")){if(rcvCanStep1(r))openRcvForm(r);return}
+  if(e.target.closest("[data-rcvdel]")){if(!rcvCanEdit(r)||!await askConfirm(`Delete ${r.no}?`,"The arrival and all its packages will be removed."))return;
     try{await removeRcv(r.id);$("rcvDet").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}return}
   if(e.target.closest("[data-pkadd]")){openPkgForm(null);return}
   const pe=e.target.closest("[data-pkedit]");if(pe){openPkgForm((r.packages||[]).find(p=>p.id===pe.closest("[data-pk]").dataset.pk));return}
@@ -9848,10 +9873,10 @@ function goRcv(from){rcvFrom=from;BACK_TO.rcv=RCV_BACK[from]||"home";go("rcv")}
 $("goRcv").addEventListener("click",()=>goRcv("Goods Received"));
 $("prRcvBtn").addEventListener("click",()=>goRcv("To Buy List"));
 function initRcv(){
-  if(!db){try{rcvs=JSON.parse(localStorage.getItem("cakeRcv")||"[]");Object.values(RCV_LISTS).forEach(L=>{try{L.list=JSON.parse(localStorage.getItem(L.local)||"null")}catch(x){}})}catch(e){rcvs=[]}rcvLocalPhotos();return}
+  if(!db){try{rcvs=JSON.parse(localStorage.getItem("cakeRcv")||"[]");rcvLoaded=true;Object.values(RCV_LISTS).forEach(L=>{try{L.list=JSON.parse(localStorage.getItem(L.local)||"null")}catch(x){}})}catch(e){rcvs=[]}rcvLocalPhotos();return}
   if(rcvCol)return;rcvCol=db.collection("receipts");
   Object.values(RCV_LISTS).forEach(L=>db.doc(L.doc).onSnapshot(s=>{L.list=s.exists?s.data().list||null:null},()=>{}));
-  rcvCol.onSnapshot(s=>{rcvs=s.docs.map(d=>({...d.data(),id:d.id}));rcvRefresh()},()=>{rcvCol=null});
+  rcvCol.onSnapshot(s=>{rcvs=s.docs.map(d=>({...d.data(),id:d.id}));rcvLoaded=true;rcvRefresh()},()=>{rcvCol=null});
 }
 /* ---------- Sale is split by shop: Mr.Bee Bakery ("mb") and JS Bakery Supply ("js"). Each has its own POS, its own sale
    numbers (S… / J…) and its own Sales report. Mr.Bee sells Bakery Products; JS sells the Items that have
