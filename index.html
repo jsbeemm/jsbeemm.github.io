@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796009392"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796009602"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -633,7 +633,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;width:100%;margin-top:14px;background:var(--accent);color:var(--accent-ink)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 #saveBtn.dim,#previewBtn.dim{opacity:.4}
-.leave-btns{flex-wrap:wrap}   /* order not complete yet: still clickable, so a tap lists what is missing */
+.leave-btns{flex-wrap:wrap}#soLeaveDlg .cfm-btns .btn{white-space:nowrap;padding-left:12px;padding-right:12px;min-width:0}   /* order not complete yet: still clickable, so a tap lists what is missing */
 .btn.ghost{background:var(--sunk);color:var(--ink);font-weight:500;margin-top:8px}
 .err{color:var(--accent);font-size:13px;margin:8px 0 0}
 #fNo.bad,#fTime.bad,#fTimeSpecial.bad{border-color:var(--accent);outline:2px solid var(--accent-soft)}
@@ -2908,7 +2908,7 @@ span.star-ic{cursor:default}
 <div class="editor" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsT" style="z-index:50"><div class="cfm-box"><h3 id="bsT">Preview ပုံများ Share</h3><p id="bsMsg"></p><div class="bs-thumbs" id="bsThumbs"></div><div class="cfm-btns"><button type="button" class="btn ghost" id="bsNo">Cancel</button><button type="button" class="btn" id="bsGo" disabled>Share</button></div></div></div>
 <div class="editor" id="ereqDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ereqT" style="z-index:60"><div class="cfm-box"><h3 id="ereqT">Order ပြင်ခွင့် တောင်းနေပါတယ်</h3><p id="ereqMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="ereqNo">ခွင့်မပြုပါ</button><button type="button" class="btn" id="ereqYes">ခွင့်ပြုမည်</button></div></div></div>
 <div class="editor" id="cfmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle" style="z-index:50"><div class="cfm-box"><h3 id="cfmTitle"></h3><p id="cfmMsg"></p><div class="cfm-more" id="cfmMore" hidden></div><div class="cfm-btns"><button type="button" class="btn ghost" id="cfmNo">Cancel</button><button type="button" class="btn danger" id="cfmYes">Delete</button></div></div></div>
-<div class="editor" id="soLeaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="soLvT" style="z-index:50"><div class="cfm-box"><h3 id="soLvT"></h3><p id="soLvMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="soLvStay" hidden>Keep editing</button><button type="button" class="btn ghost" id="soLvDrop">Don't save</button><button type="button" class="btn" id="soLvSave">Save</button></div></div></div>
+<div class="editor" id="soLeaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="soLvT" style="z-index:50"><div class="cfm-box"><h3 id="soLvT"></h3><p id="soLvMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="soLvStay">Cancel</button><button type="button" class="btn ghost" id="soLvDrop">Don't save</button><button type="button" class="btn" id="soLvSave">Save</button></div></div></div>
 <div class="lightbox" id="lightbox" hidden><button type="button" class="lb-close" id="lbClose">✕ <span>ပိတ်ရန်</span></button><img id="lightImg" alt="ဒီဇိုင်း ဓာတ်ပုံ"><div class="lb-foot"><button type="button" class="lb-save" id="lbSave" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>Save image</span></button><p class="lb-tip" id="lbTip" hidden>ပုံကို ဖိထားပြီး “Save Image” (သို့) “Save to Photos” ကို ရွေးပါ — Photos ထဲ ရောက်ပါမယ်</p></div></div>
 
 <!-- ===== Firebase build: shop sign-in, Firestore database, photos kept in Firestore =====
@@ -11562,8 +11562,8 @@ async function soSaveDraft(){const now=new Date().toISOString(),old=soDrafts.fin
   const d={...(old||{id:soDraftId||"sod"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:now}),form,updatedAt:now,by:me.id||null,byName:me.name||""};
   Object.keys(d).forEach(k=>{if(d[k]==null)delete d[k]});
   await putSoDraft(d)}
-/* two choices: Save (a draft, or for a saved voucher, its changes) / Don't save. A tap outside or the phone's Back goes back to
-   the voucher (through the hidden soLvStay) */
+/* three choices: Save (a draft, or for a saved voucher, its changes) / Don't save / Cancel. Cancel, a tap outside and the
+   phone's Back all go back to the voucher */
 function soAskLeave(){return new Promise(res=>{const ed=!!soEditing;
   /* written in English (as the voucher screens are) */
   $("soLvT").textContent=ed?"Save your changes?":"Save as a draft?";
