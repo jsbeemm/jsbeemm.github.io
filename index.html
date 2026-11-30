@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796017190"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796017294"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1320,7 +1320,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .rep-t{font-size:14px}.rep-pop .rep-q{height:40px;min-height:0;margin:0;box-sizing:border-box}.rep-pop .rep-q[hidden]{display:none}
 .rep-list{max-height:min(280px,40vh);overflow-y:auto;overscroll-behavior:contain}.rep-v{display:flex;align-items:center;gap:10px;min-height:38px;margin:0;padding:4px 6px;border-radius:8px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer;box-sizing:border-box}.rep-v:hover{background:var(--sunk)}
 .rep-v input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--accent)}.rep-v span{flex:1;min-width:0;overflow-wrap:anywhere}.rep-v small{flex:none;color:var(--muted)}
-.rep-b{display:flex;gap:8px}.rep-b .btn{flex:1;width:auto;height:40px;min-height:0;margin:0;padding:0 12px}.inv-repf .rep-off{flex:none;margin:0;color:var(--accent)}.cn-tbl.inv-rept td.rep-none{padding:20px 12px;color:var(--muted)}
+.rep-list .rep-only{display:block;width:auto;margin:2px 6px 6px;color:var(--accent)}.rep-b{display:flex;gap:8px}.rep-b .btn{flex:1;width:auto;height:40px;min-height:0;margin:0;padding:0 12px}.inv-repf .rep-off{flex:none;margin:0;color:var(--accent)}.cn-tbl.inv-rept td.rep-none{padding:20px 12px;color:var(--muted)}
 .inv-rept{min-width:1500px}.cn-tbl.inv-rept td{padding:4px 8px;white-space:nowrap;font-size:13px}.inv-rept td.c4,.inv-rept td.c14{white-space:normal;min-width:160px}
 .inv-rept td.c8,.inv-rept td.c9,.inv-rept td.c10,.inv-rept td.c11{text-align:right;font-variant-numeric:tabular-nums}.inv-rept td.c9{color:var(--mint)}.inv-rept td.c10{color:var(--accent)}.inv-rept td.c11{font-weight:600}
 select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:none}
@@ -8246,8 +8246,9 @@ function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("lo
    +(R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map((h,i)=>`<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${f.cols[i]?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>
       `<tr>${invRepTxt(r).map((x,i)=>`<td class="c${i}">${esc(x)}</td>`).join("")}</tr>`).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
    :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
-/* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; ticking some
-   shows only those lines (nothing ticked: all of them). A column offers only what the other filters leave. ---- */
+/* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; the ticked ones are
+   the ones shown (no filter: all ticked), unticking one hides its lines. Closed with nothing ticked: no filter.
+   A column offers only what the other filters leave. ---- */
 /* the table is a frame that ends above the bar at the bottom of the screen, so its sideways scroll bar is always at hand;
    the lines scroll inside it under the headers. On a low screen it keeps a useful height and the page scrolls a little to it. */
 var repSigWas="";
@@ -8261,34 +8262,44 @@ const repPopEl=()=>{let p=$("repPop");if(!p){p=document.createElement("div");p.i
 const repBtn=c=>document.querySelector(`#invList [data-rep-f="${c}"]`);
 function repPopRead(){const c=repPopCol,S=invRepF.cols[c],M=new Map(),num=c>=8&&c<=11;
   invRepRows(c).forEach(r=>{const t=invRepTxt(r)[c],m=M.get(t)||{t,n:0,k:c===0?r.date:num?parseFloat(t.replace(/,/g,"")):t};m.n++;M.set(t,m)});
-  if(S)S.forEach(t=>{if(!M.has(t))M.set(t,{t,n:0,k:num?parseFloat(t.replace(/,/g,"")):c===0?"":t})});   /* ticked, but hidden by another filter: it can still be unticked */
+  new Set([...(S||[]),...repPopVals.filter(v=>!v.n).map(v=>v.t)]).forEach(t=>{if(!M.has(t))M.set(t,{t,n:0,k:num?parseFloat(t.replace(/,/g,"")):c===0?"":t})});   /* ticked, but hidden by another filter: it can still be unticked */
   /* the newest day first, numbers by size, names A–Z; the empty one last */
   repPopVals=[...M.values()].sort((a,b)=>(a.t===""?1:0)-(b.t===""?1:0)||(c===0?String(b.k).localeCompare(String(a.k)):num?a.k-b.k:String(a.t).localeCompare(String(b.t),undefined,{numeric:true})))}
-function repPopRows(){const p=repPopEl(),S=invRepF.cols[repPopCol],q=pdNorm(repPopQ),L=p.querySelector(".rep-list"),top=L.scrollTop,m=repPopVals.map((v,i)=>({...v,i})).filter(v=>!q||pdNorm(v.t).includes(q));
-  L.innerHTML=(q?"":`<label class="rep-v"><input type="checkbox" data-rep-all ${S?"":"checked"}><span>အားလုံး</span></label>`)
-    +m.slice(0,200).map(v=>`<label class="rep-v"><input type="checkbox" data-rep-v="${v.i}" ${S?.has(v.t)?"checked":""}><span translate="no">${v.t===""?"(အလွတ်)":esc(v.t)}</span><small>${v.n}</small></label>`).join("")
+const repPopFound=()=>{const q=pdNorm(repPopQ);return repPopVals.map((v,i)=>({...v,i})).filter(v=>!q||pdNorm(v.t).includes(q))};
+const repPopTicked=()=>new Set(invRepF.cols[repPopCol]||repPopVals.map(v=>v.t));
+function repPopRows(){const p=repPopEl(),S=invRepF.cols[repPopCol],q=pdNorm(repPopQ),L=p.querySelector(".rep-list"),top=L.scrollTop,m=repPopFound(),T=repPopTicked(),on=m.filter(v=>T.has(v.t)).length;
+  L.innerHTML=(m.length?`<label class="rep-v"><input type="checkbox" data-rep-all ${on===m.length?"checked":""}><span>${q?"ရှာတွေ့တာ အားလုံး":"အားလုံး"}</span>${q?`<small>${m.length}</small>`:""}</label>`:"")
+    +(q&&m.length&&!(on===m.length&&T.size===m.length)?`<button type="button" class="chip rep-only" data-rep-only>ဒီ ${m.length} ခုပဲ ပြမည်</button>`:"")
+    +m.slice(0,200).map(v=>`<label class="rep-v"><input type="checkbox" data-rep-v="${v.i}" ${T.has(v.t)?"checked":""}><span translate="no">${v.t===""?"(အလွတ်)":esc(v.t)}</span><small>${v.n}</small></label>`).join("")
     +(m.length>200?`<p class="loc-none">နောက်ထပ် ${m.length-200} ခု ရှိပါသေးတယ် — ရှာပါ</p>`:m.length?"":`<p class="loc-none">မတွေ့ပါ</p>`);
+  const all=L.querySelector("[data-rep-all]");if(all)all.indeterminate=on>0&&on<m.length;
   L.scrollTop=top;p.querySelector("[data-rep-clear]").disabled=!S}
 /* beside its header, always whole on the screen and above the bar at the bottom */
 function repPopPlace(){const p=$("repPop"),b=repBtn(repPopCol);if(!p||p.hidden)return;if(!b){repPopClose();return}
   const r=b.getBoundingClientRect(),bar=$("botBar"),end=innerHeight-(bar&&!bar.hidden&&bar.getBoundingClientRect().top<innerHeight?bar.offsetHeight:0)-8;
   p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,document.documentElement.clientWidth-p.offsetWidth-8))+"px";
   p.style.top=Math.max(8,Math.min(r.bottom+6,end-p.offsetHeight))+"px"}
-function repPopOpen(c){repPopCol=c;repPopQ="";const p=repPopEl();p.setAttribute("aria-label",INV_REP_H[c]+" filter");
+function repPopOpen(c){repPopCol=c;repPopQ="";repPopVals=[];const p=repPopEl();p.setAttribute("aria-label",INV_REP_H[c]+" filter");
   p.innerHTML=`<b class="rep-t">${esc(INV_REP_H[c])}</b><input type="search" class="rep-q" placeholder="ရှာရန်" aria-label="ရှာရန်" autocomplete="off"><div class="rep-list"></div><div class="rep-b"><button type="button" class="btn ghost" data-rep-clear>Clear</button><button type="button" class="btn" data-rep-ok>Done</button></div>`;
   p.hidden=false;repPopRead();repPopRows();repPopPlace();repBtn(c)?.setAttribute("aria-expanded","true")}
-function repPopClose(){const p=$("repPop");if(!p||p.hidden)return false;p.hidden=true;const b=repBtn(repPopCol);b?.setAttribute("aria-expanded","false");repPopCol=-1;return true}
-function repPopSet(S){if(S&&S.size)invRepF.cols[repPopCol]=S;else delete invRepF.cols[repPopCol];renderInv();repPopRows();repPopPlace()}
+function repPopClose(){const p=$("repPop");if(!p||p.hidden)return false;p.hidden=true;const c=repPopCol;repBtn(c)?.setAttribute("aria-expanded","false");repPopCol=-1;
+  if(invRepF.cols[c]&&!invRepF.cols[c].size){delete invRepF.cols[c];if(invMode==="rep")renderInv()}return true}
+/* S: the texts to show (all of them, or null: no filter) */
+function repPopSet(S){if(S&&repPopVals.some(v=>!S.has(v.t)))invRepF.cols[repPopCol]=S;else delete invRepF.cols[repPopCol];renderInv();repPopRows();repPopPlace()}
 document.addEventListener("click",e=>{const t=e.target.closest?e.target:null;if(!t)return;
   const b=t.closest("[data-rep-f]");if(b){const c=Number(b.dataset.repF);if(repPopCol===c)repPopClose();else{repPopClose();repPopOpen(c)}return}
   if(t.closest("[data-rep-off]")){repPopClose();invRepF.cols={};renderInv();return}
   if(t.closest("[data-rep-ok]")){const c=repPopCol;repPopClose();repBtn(c)?.focus({preventScroll:true});return}
   if(t.closest("[data-rep-clear]")){repPopSet(null);return}
+  if(t.closest("[data-rep-only]")){repPopRead();repPopSet(new Set(repPopFound().map(v=>v.t)));$("repPop").querySelector("[data-rep-all]")?.focus({preventScroll:true});return}
   if(t.isConnected&&!t.closest("#repPop"))repPopClose()});
 document.addEventListener("change",e=>{if(!e.target.closest?.("#repPop"))return;
-  if(e.target.matches("[data-rep-all]")){repPopSet(null);return}
-  if(!e.target.matches("[data-rep-v]"))return;const t=repPopVals[Number(e.target.dataset.repV)].t,S=new Set(invRepF.cols[repPopCol]||[]);if(e.target.checked)S.add(t);else S.delete(t);
-  const i=e.target.dataset.repV;repPopSet(S);$("repPop").querySelector(`[data-rep-v="${i}"]`)?.focus({preventScroll:true})});
+  /* read again first: lines may have come in while it was open */
+  const on=e.target.checked,all=e.target.matches("[data-rep-all]");if(!all&&!e.target.matches("[data-rep-v]"))return;
+  const t=all?null:repPopVals[Number(e.target.dataset.repV)].t;repPopRead();const S=repPopTicked();
+  (all?repPopFound().map(v=>v.t):[t]).forEach(x=>on?S.add(x):S.delete(x));repPopSet(S);
+  if(all){$("repPop").querySelector("[data-rep-all]")?.focus({preventScroll:true});return}
+  const i=repPopVals.findIndex(v=>v.t===t);$("repPop").querySelector(`[data-rep-v="${i}"]`)?.focus({preventScroll:true})});
 document.addEventListener("input",e=>{if(e.target.matches?.(".rep-q")){repPopQ=e.target.value.trim();repPopRows();repPopPlace()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&repPopCol>=0){const c=repPopCol;e.stopPropagation();repPopClose();repBtn(c)?.focus({preventScroll:true})}});
 addEventListener("scroll",e=>{if(repPopCol>=0&&!e.target.closest?.("#repPop"))repPopPlace()},true);addEventListener("resize",repPopPlace);
