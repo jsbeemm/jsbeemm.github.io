@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796010856"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796011030"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8205,7 +8205,7 @@ async function invCntSave(){const c=invCntEd;if(!c)return;
   try{await saveInvCount(doc);const hat=new Date(date+"T12:00:00").toISOString(),keep=new Set();
     for(const g of G){const multi=invMulti(g.x),rec=invs.find(r=>r.iid===g.iid&&r.loc===c.loc&&(g.part?r.part===g.part:!r.part)&&(!multi||!!g.part||uSame(r.unit,g.unit)));
       const r={...(rec||{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:now,by}),iid:g.iid,code:g.x.code||"",name:g.x.name||"",loc:c.loc,qty:g.qty,unit:g.unit,auto:false,...(g.part?{part:g.part}:{}),cnt:id,cntNo:c.no,
-        ...(rec?{updatedAt:now,updatedBy:by}:{}),hist:[...invHistOf(rec).map(h=>h.u||g.part?h:{...h,u:rec.unit||g.unit}),{q:g.qty,by,at:hat,cnt:c.no,...(g.part?{}:{u:g.unit})}].slice(-20)};keep.add(r.id);await saveInv(r)}
+        ...(rec?{updatedAt:now,updatedBy:by}:{}),hist:[...invHistOf(rec).map(h=>h.u||g.part?h:{...h,u:rec.unit||g.unit}),{q:g.qty,by,at:hat,t:now,cnt:c.no,...(g.part?{}:{u:g.unit})}].slice(-20)};keep.add(r.id);await saveInv(r)}
     /* a line taken off an edited sheet: the stock it had set goes too */
     if(old)for(const r of invs.filter(r=>r.cnt===id&&!keep.has(r.id)))await invDropRec(r);
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast("သိမ်းမရပါ")}}
@@ -8393,11 +8393,11 @@ $("goInv").addEventListener("click",()=>go("inv"));
 $("invExport").addEventListener("click",async()=>{if(!can("admin"))return;if(!invs.length&&!invMoves.length&&!invCounts.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
   try{await loadLib("lib/xlsx-0.18.5.full.min.js");
-    const itOf=id=>items.find(x=>x.id===id),when=at=>at?rcvWhen(at):"";
+    const itOf=id=>items.find(x=>x.id===id),when=at=>{if(!at)return"";const t=new Date(at);return`${fmtDate(localDay(at))} ${fmtTime(`${t.getHours()}:${t.getMinutes()}`)}`};
     const S=[["Location","Short Code","Name","Category","Part","Opening / Count Qty","Unit","+ သွင်း","− ထုတ်","လက်ကျန်","Count sheet","Last entered by","Last entered"]];
     invs.slice().sort((a,b)=>String(a.loc).localeCompare(String(b.loc))||String(a.name).localeCompare(String(b.name))||String(a.part||"").localeCompare(String(b.part||""))).forEach(r=>{
       const it=itOf(r.iid),b=invBalOf(r,it),h=invHistOf(r),last=h[h.length-1]||{};
-      S.push([r.loc||"",it?.code||r.code||"",it?.name||r.name||"",it?.cat||"",r.part||"",Number(r.qty)||0,r.part?"":(r.unit||invUnitOf(it)),b?b.inn:"",b?b.out:"",b?b.bal:"",r.cntNo||"",nameOf(last.by),when(last.at)])});
+      S.push([r.loc||"",it?.code||r.code||"",it?.name||r.name||"",it?.cat||"",r.part||"",Number(r.qty)||0,r.part?"":(r.unit||invUnitOf(it)),b?b.inn:"",b?b.out:"",b?b.bal:"",r.cntNo||"",nameOf(last.by),when(last.t||(last.cnt?r.updatedAt||r.at:"")||last.at)])});
     const wb=XLSX.utils.book_new(),add=(rows,name,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
     add(S,"Stock",[24,12,34,14,12,12,10,9,9,10,11,18,18]);
     if(invMoves.length)add([["Date","Location","Short Code","Name","သွင်း / ထုတ်","Qty","Unit","Transfer","By","Note"],...invMoves.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).map(m=>{const it=itOf(m.iid);
