@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796019255"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796019590"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1038,7 +1038,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .so-tbl:not(.has-gv) .so-gvc{display:none}.so-tbl th.so-gvc{width:64px}.so-tbl td.so-gvc b{color:var(--accent)}
 .so-tbl th:nth-child(6){width:100px}.so-tbl th:nth-child(7){width:13%}.so-tbl th:nth-child(8){width:78px}
 .so-tbl td input{padding:5px 6px;width:100%;min-width:0}
-.vo-edit .so-fcr[hidden]{display:none}.vo-edit .vo-tot .so-fcr td{color:var(--accent)}.vo-edit .so-fcr .k{white-space:normal}.so-fcr small{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.vo-edit .so-fcr[hidden],.vo-edit .so-fret[hidden]{display:none}.vo-edit .vo-tot .so-fcr td{color:var(--accent)}.vo-edit .so-fcr .k{white-space:normal}.so-fcr small{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 /* every box on an item row is the same height; remove is a plain icon */
 #soLines input:not([type=checkbox]),#soLines select{height:34px;min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0;margin:0;vertical-align:middle}
 #soLines .o-ic{border:0;background:none;box-shadow:none;min-width:0;min-height:0;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px}#soLines .o-ic:hover{background:var(--bg-soft,rgba(0,0,0,.05));border-radius:50%}.so-tbl .so-lq,.so-tbl .so-lp{text-align:right}.so-tbl td{overflow:hidden}
@@ -2847,7 +2847,8 @@ span.star-ic{cursor:default}
             <tr><td colspan="5" class="r k">Net Amount</td><td class="r v" id="soNet">0</td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
             <tr class="so-money so-fcr" id="soFormCr" hidden><td colspan="5" class="r k">Customer ပိုငွေ<small id="soFormCrNo" translate="no"></small></td><td class="r v" id="soFormCrAmt"></td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
             <tr class="so-money"><td colspan="5" class="r k"><span id="soPaidW"><select id="soPay" aria-label="Payment method"></select></span>Paid Amount</td><td class="r v"><span id="soPaidRo" hidden></span><input id="soPaid" type="number" min="0" step="1" placeholder="0" aria-label="Paid amount"></td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
-            <tr class="ln so-money"><td colspan="5" class="r k">Balance</td><td class="r v" id="soBalTxt">0</td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
+            <tr class="so-money so-fret" id="soFormRet" hidden><td colspan="5" class="r k">Return</td><td class="r v" id="soFormRetAmt"></td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
+            <tr class="ln so-money"><td colspan="5" class="r k" id="soBalK">Balance</td><td class="r v" id="soBalTxt">0</td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
           </tfoot></table>
         <div class="vo-note"><input id="soNote" autocomplete="off" placeholder="Note" aria-label="Note"></div>
       </div>
@@ -11133,6 +11134,17 @@ function soBal(v){return Math.max(0,soDue(v)-soPaid(v))}
 const soCredit=v=>Math.max(0,soPaid(v)-soDue(v));
 /* the credit a customer has on their other vouchers of the same shop */
 const soCrSrc=v=>v?.custId?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&vBrand(x)===vBrand(v)&&soCredit(x)>0).sort((a,b)=>soCredit(b)-soCredit(a)):[];
+/* credit of earlier vouchers taken off this one (it sits among its payments; shown apart from the money paid) */
+const soCrIn=v=>Math.max(0,(v?.payments||[]).reduce((s,p)=>s+(p.credit?Number(p.amt||0):0),0));
+/* v with the customer's credit taken off what it owes, and the vouchers that credit came from (nothing is saved here) */
+function soCrApply(v,now){let n=v,need=soBal(v),done=0;const from=[],date=todayISO(),by=me.id||null;
+  for(const x of soCrSrc(v)){if(need<=0)break;const take=Math.min(need,soCredit(x));if(!(take>0))continue;const xid="x"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    n={...n,payments:[...(n.payments||[]),{amt:take,credit:true,date,note:`ပိုငွေ ← ${x.no}`,xid,at:now,by}]};
+    from.push({...x,payments:[...(x.payments||[]),{amt:-take,credit:true,date,note:`ပိုငွေ → ${v.no}`,xid,at:now,by}],updatedAt:now,updatedBy:by});need-=take;done+=take}
+  return{n,from,done}}
+/* several vouchers saved (and one deleted) together: all of them or none */
+async function saveSos(list,del){if(db&&db.batch){const b=db.batch(),c=db.collection("jsSales");for(const v of list){const d={...v};delete d.id;b.set(c.doc(v.id),d)}if(del)b.delete(c.doc(del));await b.commit();return}
+  for(const v of list)await saveSo(v);if(del)await removeSo(del)}
 const soRetDone=v=>{const r=(v.lines||[]).map(()=>0);for(const x of v.returns||[])for(const[i,q]of Object.entries(x.lines||{}))if(r[i]!=null)r[i]+=Number(q||0);return r};
 const soCanEdit=v=>can("admin")||(!!v&&!!me.id&&sameId(v.by,me.id));
 /* each shop has its own vouchers: Mr.Bee (MB…, Bakery Products, Mr.Bee customers) and JS (JS…, Raw Material items, JS customers).
@@ -11154,7 +11166,7 @@ function initSo(){initSoDrafts();initPo();
   if(!db){if(!soLoaded){try{vos=JSON.parse(localStorage.getItem("cakeJsSales")||"[]")}catch(e){vos=[]}soLoaded=true}return}
   if(soCol)return;soCol=db.collection("jsSales");
   soCol.onSnapshot(s=>{vos=s.docs.map(d=>({...d.data(),id:d.id}));soLoaded=true;if(view==="so")renderSo();if(view==="items"&&itLast&&itOk==="todo")renderItems();if(view==="home")renderHome();if(view==="sale")syncSaleBrand();if(view==="pos"&&posTab==="report")renderPos();
-    if(!$("soDlg").hidden)soSyncCr();
+    if(!$("soDlg").hidden)soSyncTot();
     if(soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}
     if(poOpen&&!$("poView").hidden){const p=pos.find(x=>x.id===poOpen);if(p)renderPoView(p)}},()=>{soCol=null});
 }
@@ -11541,7 +11553,7 @@ $("goSo").addEventListener("click",()=>{soTab=saleBrand==="js"?"unfin":"owe";go(
 /* Customer: typing filters the JS customers (name, short code, phone); picking one fills the voucher. Typed text that is not
    picked from the list is a walk-in / other customer. */
 const soCustLbl=p=>p?`${p.name}${p.short?` (${p.short})`:""}`:"";
-function soFillCust(cur){$("soCust").value=cur||"";$("soCustQ").value=pts.find(p=>p.id===cur)?.name||"";$("soCustHits").hidden=true;soSyncCr();requestAnimationFrame(soGrow)}
+function soFillCust(cur){$("soCust").value=cur||"";$("soCustQ").value=pts.find(p=>p.id===cur)?.name||"";$("soCustHits").hidden=true;soSyncTot();requestAnimationFrame(soGrow)}
 function soCustHits(){const q=pdNorm($("soCustQ").value);
   /* every matching customer (the list scrolls): a short list cut off the Myanmar names, which sort after the English ones */
   const cs=pts.filter(p=>p.type===SO_SHOP[soB].ct&&(!q||[p.name,p.short,p.otherName,...ptPhonesOf(p)].some(x=>pdNorm(x).includes(q)))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -11551,7 +11563,7 @@ function soCustHits(){const q=pdNorm($("soCustQ").value);
   if(q&&!cs.some(p=>pdNorm(p.name)===q))$("soCustHits").insertAdjacentHTML("beforeend",`<button type="button" class="so-hit so-reg" data-so-reg><span>➕ Register “<span data-t="${esc($("soCustQ").value.trim())}"></span>” as a new ${SO_SHOP[soB].lbl} customer</span></button>`);
   $("soCustHits").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);$("soCustHits").hidden=false}
 /* clearing the customer (or typing over a picked one) clears that customer's phone, channel and delivery info too */
-$("soCustQ").addEventListener("input",()=>{const had=$("soCust").value;$("soCust").value="";soSyncCr();
+$("soCustQ").addEventListener("input",()=>{const had=$("soCust").value;$("soCust").value="";soSyncTot();
   if(had||!$("soCustQ").value.trim()){$("soPhone").value="";$("soChannel").textContent="";$("soDeliv").value="";soFillAddrs(null);soGrow()}
   soCustHits()});
 $("soCustQ").addEventListener("focus",soCustHits);$("soCustQ").addEventListener("input",soGrow);
@@ -11660,7 +11672,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
   renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new voucher starts as a Preorder (see soStage) */
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
-$("soCust").addEventListener("change",()=>{soSyncCr();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
+$("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
   /* Mr.Bee: lines still at their tier's price move to this customer's tier (a typed price stays) */
   if(soB==="mb"&&soLines.length){const t=soCustTier();let ch=0;
@@ -11668,13 +11680,17 @@ $("soCust").addEventListener("change",()=>{soSyncCr();const p=pts.find(x=>x.id==
       if(t&&(t==="w"?pp.w:pp.f)>0)l.tier=t;else delete l.tier;l.price=soTierPrice(pp,l.tier);ch=1});if(ch)renderSoLines()}});
 
 const soNetOf=ls=>ls.reduce((s,l)=>s+Math.round(Number(l.qty||0)*Number(l.price||0)),0);
-/* under Net Amount: the credit the picked customer has on other vouchers of this shop (shown only, not taken off the balance;
-   it is used on the saved voucher's Payment tab, which Mr.Bee's does not have) */
-function soSyncCr(){const L=soB==="mb"?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
-  $("soFormCr").hidden=!L.length;$("soFormCrAmt").textContent=L.reduce((a,x)=>a+soCredit(x),0).toLocaleString("en-US");$("soFormCrNo").textContent=L.map(x=>x.no).join(", ")}
-function soSyncTot(){soSyncCr();const net=soNetOf(soLines),paid=soEditing?soPaid(soEditing):Math.max(0,Number($("soPaid").value)||0);
-  $("soNet").textContent=Number(net).toLocaleString("en-US");$("soPaidRo").hidden=!soEditing;$("soPaidRo").textContent=paid?Number(paid).toLocaleString("en-US"):"-";
-  $("soBalTxt").textContent=Math.max(0,net-paid).toLocaleString("en-US")}
+/* the totals: Net − the customer's credit − Paid (− what was returned, on a voucher being edited) = Balance; below zero, the credit
+   left over. The credit is what this voucher already took plus what the customer has on other vouchers of this shop; saving takes
+   it off them (soCrApply), so the balance shown is the one saved. Mr.Bee's, orders and the old Excel's do not use it. */
+const soFormCrs=()=>soB==="mb"||soMode==="po"||soEditing?.xl?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
+function soSyncTot(){const m=n=>Number(n).toLocaleString("en-US"),e=soMode==="po"?null:soEditing,net=soNetOf(soLines),L=soFormCrs(),used=soCrIn(e),cr=used+L.reduce((a,x)=>a+soCredit(x),0),ret=e?soRetAmt(e):0;
+  const paid=e?soPaid(e)-used:Math.max(0,Number($("soPaid").value)||0);let bal=net-cr-paid-ret;if(!e)bal=Math.max(bal,-cr);
+  $("soNet").textContent=m(net);$("soPaidRo").hidden=!soEditing;$("soPaidRo").textContent=paid?m(paid):"-";
+  $("soFormCr").hidden=!cr;$("soFormCrAmt").textContent="-"+m(cr);
+  $("soFormCrNo").textContent=[...new Set([...(used?(e.payments||[]).filter(p=>p.credit&&p.amt>0).map(p=>String(p.note||"").replace(/^ပိုငွေ ← /,"")):[]),...L.map(x=>x.no)])].join(", ");
+  $("soFormRet").hidden=!ret;$("soFormRetAmt").textContent="-"+m(ret);
+  $("soBalK").textContent=bal<0?"ပိုငွေ ကျန်":"Balance";$("soBalTxt").textContent=m(Math.abs(bal))}
 async function renderSoLines(){const pics=await Promise.all(soLines.map(l=>soPhoto(soLinePhoto(l)))),fm=soFamMap();
   /* the "ပေးပြီး" column shows only while a voucher with deliveries is being edited */
   $("soLines").closest("table").classList.toggle("has-gv",!!(soEditing&&soMode!=="po"&&(soEditing.deliveries||[]).length));
@@ -11787,7 +11803,9 @@ $("soHits").addEventListener("click",async e=>{const ed=e.target.closest("[data-
 $("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEditing;
   let name=$("soCustQ").value.trim();if(!name){toast("Customer name ထည့်ပါ");$("soCustQ").focus();return}
   /* a typed name that is exactly a JS customer's name links to that customer; anyone else is registered first */
-  if(!$("soCust").value){const p=pts.find(x=>x.type===SO_SHOP[soB].ct&&pdNorm(x.name)===pdNorm(name));if(p){$("soCust").value=p.id;name=p.name}}
+  if(!$("soCust").value){const p=pts.find(x=>x.type===SO_SHOP[soB].ct&&pdNorm(x.name)===pdNorm(name));if(p){$("soCust").value=p.id;name=p.name;soSyncTot();
+    /* their credit was not on the form yet: it is shown before it is used */
+    if(soFormCrs().length){$("soFormCr").scrollIntoView({block:"center"});toast("Customer မှာ ပိုငွေ ရှိပါတယ် — Balance ကို စစ်ပြီး Save ပြန်နှိပ်ပါ",5000);return}}}
   if(!$("soCust").value){if(await askConfirm(`“${name}” ကို Customer စာရင်းထဲ မတွေ့ပါ`,"ဘောက်ချာ မသိမ်းခင် Customer အဖြစ် Register လုပ်ပါ။","Register"))soRegister();return}
   const lines=soLines.map(l=>({...l,name:String(l.name||"").trim(),qty:Number(l.qty)||0,price:Math.round(Number(l.price)||0),note:String(l.note||"").trim()})).filter(l=>l.name&&l.qty>0);
   lines.forEach(l=>{if(!l.note)delete l.note});
@@ -11827,7 +11845,8 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEd
   if(paid)v.payments=[{amt:paid,method:$("soPay").value||"Cash",date,at:now,by:me.id||null}];
   Object.keys(v).forEach(k=>{if(v[k]==null)delete v[k]});
   $("soSave").disabled=true;
-  try{await saveSo(v);await poSync(v0,v).catch(()=>toast("Order ကို မပြင်နိုင်ပါ",4000));if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});soClose();toast(`✓ ${v.no} သိမ်းပြီး`);openSoView(v)}catch(x){toast("သိမ်းမရပါ")}finally{$("soSave").disabled=false}});
+  const C=soFormCrs().length?soCrApply(v,now):{n:v,from:[],done:0};
+  try{await saveSos([C.n,...C.from]);await poSync(v0,v).catch(()=>toast("Order ကို မပြင်နိုင်ပါ",4000));if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});soClose();toast(`✓ ${v.no} သိမ်းပြီး${C.done?` · ↪ ပိုငွေ ${fmt(C.done)} နှုတ်ပြီး`:""}`,C.done?4000:undefined);openSoView(C.n)}catch(x){toast("သိမ်းမရပါ")}finally{$("soSave").disabled=false}});
 /* ---- leaving a voucher half-written: ✕ / Cancel / the phone's Back button ask whether to keep it as a draft.
    Drafts sit in their own "jsDrafts" collection (no voucher number, not in the list, counts or reports) and show on top
    of the voucher list until they are finished or deleted. ---- */
@@ -12050,7 +12069,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="soCss">${SO_CSS}</style
 /* a line's picture: the item's photo as it is now (or the one kept on the line) */
 const soLinePhoto=l=>(l.pid&&(items.find(i=>i.id===l.pid)||pds.find(p=>p.id===l.pid))?.photo)||l.photo||"";
 async function soPhoto(id){if(!id)return"";try{if(typeof fbPhotoGet==="function")return await Promise.race([fbPhotoGet(id).then(d=>d||""),new Promise(r=>setTimeout(()=>r(photoUrl(id)),1200))]);}catch(x){return""}return photoUrl(id)}
-async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),paid=soPaid(v),bal=soBal(v);
+async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const pics=await Promise.all((v.lines||[]).map(l=>soPhoto(soLinePhoto(l))));
   /* an order voucher: each order's cake design photos under the items (with its order number when there are several) */
   const opics=await Promise.all((v.orderPhotos||[]).map(async g=>({no:g.no||"",urls:(await Promise.all((g.ids||[]).map(soPhoto))).filter(Boolean)})));
@@ -12066,7 +12085,7 @@ async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),pa
     <table><thead><tr><th>No</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th><th>Note</th></tr></thead><tbody>
       ${(v.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td class="pic">${pics[i]?`<img src="${esc(pics[i])}" alt="">`:""}</td><td>${esc(l.name)}</td><td class="r">${m(l.qty)}${(u=>u?` <span class="vo-u">${esc(u)}</span>`:"")(soVoUnit(v,l))}</td><td class="r">${m(l.price)}</td><td class="r">${m(Math.round(l.qty*l.price))}</td><td>${esc(l.note||"")}</td></tr>`).join("")}
     </tbody><tfoot class="vo-tot">
-      <tr><td colspan="5" class="r k">Net Amount</td><td class="r v">${m(v.net)}</td><td class="c">MMK</td></tr>
+      <tr><td colspan="5" class="r k">Net Amount</td><td class="r v">${m(v.net)}</td><td class="c">MMK</td></tr>${crIn?`<tr><td colspan="5" class="r k">ယခင်ပိုငွေ</td><td class="r v">-${m(crIn)}</td><td class="c">MMK</td></tr>`:""}
       <tr><td colspan="5" class="r k">Paid Amount</td><td class="r v">${paid?m(paid):"-"}</td><td class="c">MMK</td></tr>${soRetAmt(v)?`<tr><td colspan="5" class="r k">Return</td><td class="r v">-${m(soRetAmt(v))}</td><td class="c">MMK</td></tr>`:""}
       <tr class="ln"><td colspan="5" class="r k">${soCredit(v)>0?"Credit (ပိုငွေ)":"Balance"}</td><td class="r v">${m(soCredit(v)>0?soCredit(v):bal)}</td><td class="c">MMK</td></tr></tfoot></table>
     ${(R=>R.length?`<div class="vo-owe vo-rets"><h4>↩ Return</h4><table><thead><tr><th>Date</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th>${R.some(x=>x.r.note)?"<th>Note</th>":""}</tr></thead><tbody>
@@ -12111,7 +12130,7 @@ async function renderSoView(v){$("soViewT").textContent=v.no;$("soViewC").textCo
   $("soEditBtn").hidden=!soCanEdit(v);$("soDelBtn").hidden=!can("admin");$("soPayBtn").hidden=soBal(v)<=0||vBrand(v)!=="mb";   /* JS: payments are taken on the 💵 Payment tab */$("soDelivBtn").hidden=true;   /* deliveries are entered on the 🚚 Delivered tab now */
   const ps=v.payments||[];
   $("soPayList").after($("soPayForm"));   /* take the form out before the list is drawn again */
-  $("soPayList").innerHTML=!ps.length&&vBrand(v)==="mb"?"":`${vBrand(v)==="mb"?`<p class="ac-h">💵 Payments</p>`:""}<table class="ex-tbl so-ptbl"><tbody>${vBrand(v)!=="mb"?`<tr class="so-pnet"><td>Net Amount</td><td class="ex-r">${fmt(v.net)}</td><td></td></tr>`:""}${ps.map((p,i)=>`<tr><td>${esc(soDate(p.date))} · ${p.refund?`💵 ငွေပြန်အမ်း · ${esc(pmLabel(p.method||"Cash"))}`:p.credit?`↪ ${esc(p.note||"ပိုငွေ")}`:esc(pmLabel(p.method||"Cash"))} ${v.xl||p.refund||p.credit?"":payConfChip(p)}${p.grp?`<br><small class="ex-c">👥 ${esc(p.note||"ပေါင်းရှင်း")}</small>`:""}</td><td class="ex-r">${fmt(p.amt)}</td><td class="ex-v so-pact">${soPayEditable(v,p)?`<button type="button" class="o-ic" data-so-ped="${i}" aria-label="Edit payment" title="Edit payment">${PENCIL}</button>`:""}${can("admin")?`<button type="button" class="o-ic danger" data-so-prm="${i}" aria-label="Remove payment" title="Remove payment">${TRASH_IC}</button>`:""}</td></tr>`).join("")}${vBrand(v)!=="mb"?`${ps.length>1?`<tr class="so-ppaid"><td>Paid Amount</td><td class="ex-r">${fmt(soPaid(v))}</td><td></td></tr>`:""}<tr class="so-pfrow" hidden><td colspan="3" id="soPFormCell"></td></tr>${soRetAmt(v)?`<tr class="so-pnet"><td>↩ Return</td><td class="ex-r">−${fmt(soRetAmt(v))}</td><td></td></tr>`:""}${soCredit(v)>0?`<tr class="so-pbal"><td><b>💰 ပိုငွေ (Credit)</b></td><td class="ex-r"><b>${fmt(soCredit(v))}</b></td><td></td></tr>`:`<tr class="so-pbal"><td><b>Balance</b></td><td class="ex-r"><b>${fmt(soBal(v))}</b></td><td></td></tr>`}`:""}</tbody></table>`;
+  $("soPayList").innerHTML=!ps.length&&vBrand(v)==="mb"?"":`${vBrand(v)==="mb"?`<p class="ac-h">💵 Payments</p>`:""}<table class="ex-tbl so-ptbl"><tbody>${vBrand(v)!=="mb"?`<tr class="so-pnet"><td>Net Amount</td><td class="ex-r">${fmt(v.net)}</td><td></td></tr>`:""}${ps.map((p,i)=>`<tr><td>${esc(soDate(p.date))} · ${p.refund?`💵 ငွေပြန်အမ်း · ${esc(pmLabel(p.method||"Cash"))}`:p.credit?`↪ ${esc(p.note||"ပိုငွေ")}`:esc(pmLabel(p.method||"Cash"))} ${v.xl||p.refund||p.credit?"":payConfChip(p)}${p.grp?`<br><small class="ex-c">👥 ${esc(p.note||"ပေါင်းရှင်း")}</small>`:""}</td><td class="ex-r">${fmt(p.amt)}</td><td class="ex-v so-pact">${soPayEditable(v,p)?`<button type="button" class="o-ic" data-so-ped="${i}" aria-label="Edit payment" title="Edit payment">${PENCIL}</button>`:""}${can("admin")?`<button type="button" class="o-ic danger" data-so-prm="${i}" aria-label="Remove payment" title="Remove payment">${TRASH_IC}</button>`:""}</td></tr>`).join("")}${vBrand(v)!=="mb"?`${ps.length>1?`<tr class="so-ppaid"><td>${soCrIn(v)?"Paid + ပိုငွေ":"Paid Amount"}</td><td class="ex-r">${fmt(soPaid(v))}</td><td></td></tr>`:""}<tr class="so-pfrow" hidden><td colspan="3" id="soPFormCell"></td></tr>${soRetAmt(v)?`<tr class="so-pnet"><td>↩ Return</td><td class="ex-r">−${fmt(soRetAmt(v))}</td><td></td></tr>`:""}${soCredit(v)>0?`<tr class="so-pbal"><td><b>💰 ပိုငွေ (Credit)</b></td><td class="ex-r"><b>${fmt(soCredit(v))}</b></td><td></td></tr>`:`<tr class="so-pbal"><td><b>Balance</b></td><td class="ex-r"><b>${fmt(soBal(v))}</b></td><td></td></tr>`}`:""}</tbody></table>`;
   soPayPlace();
   $("soPays").innerHTML=soStatusHtml(v);
     if(vBrand(v)!=="mb"&&soBal(v)<=0&&soPEdit==null&&!soPayMulti)$("soPayForm").hidden=true;
@@ -12133,7 +12152,10 @@ function soFit(){const p=$("soPrev"),box=p.parentElement;if(!box||$("soView").hi
 addEventListener("resize",soFit);
 $("soEditBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;$("soView").hidden=true;openSoForm(v)});
 $("soDelBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===soOpen);if(!v||!can("admin"))return;
-  if(!await askConfirm(`Delete ${v.no}?`,`${v.customer||""} · ${fmt(v.net||0)}`))return;try{await removeSo(v.id);poSync(v,null).catch(()=>{});$("soView").hidden=true;soOpen=null;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+  const ids=new Set((v.payments||[]).filter(p=>p.credit&&p.xid&&p.amt>0).map(p=>p.xid)),back=ids.size?vos.filter(x=>x.id!==v.id&&(x.payments||[]).some(p=>ids.has(p.xid))):[];
+  if(back.length&&(v.payments||[]).some(p=>p.credit&&p.amt<0)){toast("ဒီ voucher ရဲ့ ပိုငွေကို တခြား voucher မှာ နှုတ်ထားပါတယ် — အဲဒီ voucher ရဲ့ Payment tab မှာ အရင် ဖယ်ပါ",6000);return}
+  if(!await askConfirm(`Delete ${v.no}?`,`${v.customer||""} · ${fmt(v.net||0)}${back.length?` · ပိုငွေ ${fmt(soCrIn(v))} ကို ${back.map(x=>x.no).join(", ")} ဆီ ပြန်ထည့်ပါမယ်`:""}`))return;
+  const now=new Date().toISOString();try{await saveSos(back.map(x=>({...x,payments:x.payments.filter(p=>!ids.has(p.xid)),updatedAt:now,updatedBy:me.id||null})),v.id);poSync(v,null).catch(()=>{});$("soView").hidden=true;soOpen=null;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 /* a voucher payment can be changed by an Admin, or by whoever recorded it on that same day (not on vouchers from the old Excel) */
 var soPEdit=null;
 const soPayEditable=(v,p)=>!v.xl&&!p.refund&&!p.credit&&(can("admin")||(sameId(p.by,me.id)&&String(p.at||"").slice(0,10)===new Date().toISOString().slice(0,10)));
@@ -12252,7 +12274,7 @@ const SO_RC_CSS=`.vr{font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",sys
 .vr .owe{margin-top:6px;border-top:1px dashed #000;padding-top:4px;font-size:11px}.vr .thx{text-align:center;margin-top:10px;font-size:11px;line-height:1.7}`;
 document.head.insertAdjacentHTML("beforeend",`<style id="soRcCss">${SO_RC_CSS}</style>`);
 /* the receipt: shop, voucher number / channel / date, customer and delivery, then the lines (qty · item @ price · amount) and the money */
-function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),paid=soPaid(v),bal=soBal(v);
+function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const owe=v.custId&&soOweOn(v)?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soBal(x)>0&&soStage(x)!=="pre"):[],oweSum=owe.reduce((s,x)=>s+soBal(x),0),sh=SO_SHOP[vBrand(v)];
   return`<div class="vr">
     <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>
@@ -12260,7 +12282,7 @@ function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),paid=s
     <div class="two sm"><div>${esc(v.customer||"")}${v.phone?`<br>${esc(v.phone)}`:""}</div><div>${esc(soDelivOf(v)).replace(/\n/g,"<br>")}</div></div>
     <table><thead><tr><th class="q">Qty</th><th>Description</th><th class="a">AMOUNT</th></tr></thead><tbody>
       ${(v.lines||[]).map(l=>`<tr><td class="q">${m(l.qty)}</td><td>${esc(l.name)}<div class="at">@${m(l.price)}${l.note?` · ${esc(l.note)}`:""}</div></td><td class="a">${m(Math.round(l.qty*l.price))}</td></tr>`).join("")}
-    </tbody><tbody class="vr-tot"><tr><td colspan="2">Net Amount</td><td class="a">${m(v.net)}</td></tr><tr><td colspan="2">Payment</td><td class="a">${paid?m(paid):"-"}</td></tr>${soRetAmt(v)?`<tr><td colspan="2">Return</td><td class="a">-${m(soRetAmt(v))}</td></tr>`:""}<tr><td colspan="2">${soCredit(v)>0?"Credit":"Balance"}</td><td class="a">${m(soCredit(v)>0?soCredit(v):bal)}</td></tr></tbody></table>
+    </tbody><tbody class="vr-tot"><tr><td colspan="2">Net Amount</td><td class="a">${m(v.net)}</td></tr>${crIn?`<tr><td colspan="2">ယခင်ပိုငွေ</td><td class="a">-${m(crIn)}</td></tr>`:""}<tr><td colspan="2">Payment</td><td class="a">${paid?m(paid):"-"}</td></tr>${soRetAmt(v)?`<tr><td colspan="2">Return</td><td class="a">-${m(soRetAmt(v))}</td></tr>`:""}<tr><td colspan="2">${soCredit(v)>0?"Credit":"Balance"}</td><td class="a">${m(soCredit(v)>0?soCredit(v):bal)}</td></tr></tbody></table>
     ${(R=>R.length?`<div class="owe"><b>↩ Return</b><table><tbody>${R.map(x=>`<tr><td class="q">${m(x.q)}</td><td>${esc(x.l.name)}<div class="at">${x.price==null?"":`@${m(x.price)} · `}${esc(soDate(x.r.date))}${x.r.note?` · ${esc(x.r.note)}`:""}</div></td><td class="a">${x.amt==null?"":m(x.amt)}</td></tr>`).join("")}</tbody></table><div class="two b" style="margin:2px 0"><span>Return Total</span><span>${m(soRetAmt(v))}</span></div></div>`:"")(soRetRows(v))}
     ${owe.length?`<div class="owe"><b>အကြွေးစာရင်း</b>${owe.map(x=>`<div class="two" style="margin:2px 0"><span>${esc(x.no)} · ${esc(soDate(x.date))}</span><span>${m(soBal(x))}</span></div>`).join("")}
       <div class="two b" style="margin:2px 0"><span>ယခင်ကျန်ငွေ</span><span>${m(oweSum)}</span></div><div class="two b" style="margin:2px 0"><span>စုစုပေါင်း ပေးရန်</span><span>${m(oweSum+bal)}</span></div></div>`:""}
