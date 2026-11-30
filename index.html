@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796039981"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796040503"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1142,6 +1142,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .ex-fbtn[aria-expanded=true],.ex-fbtn.on{border-color:var(--accent);color:var(--accent)}
 .ex-fpop{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 2px;margin:-4px 0 12px;box-shadow:var(--shadow);display:grid;gap:10px}
 .ex-fpop input{width:100%}
+.ex-q{display:block;width:100%;max-width:420px;box-sizing:border-box;margin:0 0 12px;padding:9px 14px;border-radius:999px}.ex-none{display:grid;justify-items:center;gap:10px}
 .ex-vd{border:1px solid var(--line);background:var(--surface);color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
 .ex-vd:hover{border-color:var(--accent)}.ex-tbl td.ex-v{text-align:right;width:1%;padding-left:10px}
 .ex-back{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;justify-self:start}
@@ -2152,11 +2153,12 @@ span.star-ic{cursor:default}
     <div class="prq-bar"><div class="chips" id="exTabs"><button type="button" class="chip" data-ex-tab="list" aria-pressed="true">Expenses</button><button type="button" class="chip" data-ex-tab="report" aria-pressed="false">Report</button></div>
       <div class="ex-tools"><button type="button" class="chip ex-fbtn" id="exFBtn" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span id="exFLbl">Today</span></button><button type="button" class="o-ic" id="exPplBtn" title="People" aria-label="People">👥</button><button type="button" class="btn prq-new fab" id="exNewBtn">+ New expense</button></div></div>
     <div class="ex-fpop" id="exFPop" hidden>
-      <div class="chips" id="exFModes"><button type="button" class="chip" data-exf="today">Today</button><button type="button" class="chip" data-exf="month">Month</button><button type="button" class="chip" data-exf="range">From – To</button></div>
+      <div class="chips" id="exFModes"><button type="button" class="chip" data-exf="all" aria-label="All dates">All</button><button type="button" class="chip" data-exf="today">Today</button><button type="button" class="chip" data-exf="month">Month</button><button type="button" class="chip" data-exf="range">From – To</button></div>
       <div class="chips ex-fkind" id="exFKinds"><button type="button" class="chip" data-exk="">All</button><button type="button" class="chip" data-exk="personal">💰 Personal</button><button type="button" class="chip" data-exk="biz">🏪 Business</button></div>
       <label class="prf" id="exFMonthW" hidden><span>Month</span><input type="month" id="exFMonth"></label>
       <div class="ex-row2" id="exFRangeW" hidden><div class="prf"><span>From</span><span id="exFFrom"></span></div><div class="prf"><span>To</span><span id="exFTo"></span></div></div>
     </div>
+    <input type="search" class="ex-q" id="exQ" placeholder="Search description or price" aria-label="Search expenses by description or price" autocomplete="off">
     <div id="exList"></div>
     <div id="exReport" hidden></div>
   </section>
@@ -7055,7 +7057,8 @@ const canSeeEx=()=>can("admin");   /* Personal Expense: Admins only */
 /* Production staff (Baking, Decoration, or any role named "Production …") don't see Customers & Suppliers */
 const isProdRole=()=>{const k=myRole();if(k==="baking"||k==="decoration")return true;return /production/i.test(roleList().find(r=>r.k===k)?.n||"")};
 var exUnsub=null,bxUnsub=null,exs=[],bxs=[],exCol=null,bxCol=null,exKind="personal",exTab="list",exEditing=null,exDetail=null;
-/* the filter: Today (first), a month, or a From – To range */
+/* the filter: Today (first), every date, a month, or a From – To range; with it, what is typed in the search box */
+var exQ="";
 var exF={mode:"today",month:todayISO().slice(0,7),from:todayISO().slice(0,8)+"01",to:todayISO()};
 const exBiz=()=>exKind==="biz";
 const exAll=()=>exKind==="all"?exs.concat(bxs):exBiz()?bxs:exs;
@@ -7080,10 +7083,16 @@ const fmtAmt=(n,cur)=>!cur||cur==="MMK"?fmt(n):`${Math.round(Number(n)||0).toLoc
 function curSums(items,val){const m={};items.forEach(r=>{const c=exCur(r);m[c]=(m[c]||0)+val(r)});return m}
 const fmtSums=m=>{const ks=Object.keys(m);return ks.length?ks.map(c=>fmtAmt(Math.round(m[c]),c)).join(" + "):fmt(0)};
 function exRange(){const t=todayISO();
+  if(exF.mode==="all")return["","9999-12-31","All"];
   if(exF.mode==="month"){const[y,m]=exF.month.split("-");const last=new Date(Number(y),Number(m),0).getDate();return[exF.month+"-01",exF.month+"-"+String(last).padStart(2,"0"),`${MONTHS[Number(m)-1]} ${y}`]}
   if(exF.mode==="range"){let f=exF.from||t,to=exF.to||t;if(f>to)[f,to]=[to,f];return[f,to,f===to?fmtDate(f):`${fmtDate(f)} – ${fmtDate(to)}`]}
   return[t,t,"Today"]}
-const exInRange=()=>{const[f,t]=exRange();return exAll().filter(r=>(r.date||"")>=f&&(r.date||"")<=t&&(exKind!=="all"||!exF.kind||exKindOf(r)===exF.kind)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||""))};
+/* every word typed must be in the description or be how the price starts (5000, 5,000 and ၅၀၀၀ are the same) */
+const exWords=()=>exQ.trim().split(/\s+/).filter(Boolean).map(w=>{const n=w.replace(/[၀-၉]/g,c=>c.charCodeAt(0)-0x1040).replace(/,/g,"");return{t:pdNorm(w),n:/^\d+$/.test(n)?n:""}});
+const exHit=(r,W=exWords())=>{const d=pdNorm(r.desc),a=String(Math.round(Number(r.amount)||0));return W.every(w=>d.includes(w.t)||(!!w.n&&a.startsWith(w.n)))};
+/* the period shown, with the search when there is one (so a total of only what was found says so) */
+const exLabel=()=>exRange()[2]+(exQ.trim()?` · “${exQ.trim()}”`:"");
+const exInRange=()=>{const W=exWords();const[f,t]=exRange();return exAll().filter(r=>(r.date||"")>=f&&(r.date||"")<=t&&(exKind!=="all"||!exF.kind||exKindOf(r)===exF.kind)&&exHit(r,W)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||""))};
 function exSyncFilter(){
   const kl=exKind==="all"&&exF.kind?(exF.kind==="biz"?" · Business":" · Personal"):"";
   $("exFLbl").textContent=exRange()[2]+kl;$("exFBtn").classList.toggle("on",exF.mode!=="today"||!!kl);
@@ -7094,7 +7103,7 @@ function exSyncFilter(){
   if(!exF.mode||exF.mode==="range"){$("exFFrom").innerHTML=dateSelect("",exF.from,"From","",false,todayISO());$("exFTo").innerHTML=dateSelect("",exF.to,"To","",false,todayISO())}
 }
 const exItemHtml=(r,opts={})=>`<div class="ex-item">
-    <div class="ex-main"><b class="ex-desc" data-desc="${esc(r.desc||"")}"></b><small>${exKind==="all"&&exKindOf(r)==="biz"?`<span class="ex-kt">🏪 Business</span> · `:""}${fmtDate(r.date)} · ${esc(r.pay||"")}${!exBiz()&&(r.shared||[]).length?` · 👥 ${r.shared.map(id=>esc(exPName(id))).join(", ")}`:""}</small>${(r.photos||[]).length?`<span class="ex-thumbs">${r.photos.map(id=>photoUrl(id)).filter(Boolean).map(u=>`<img src="${esc(u)}" data-exzoom="${esc(u)}" alt="">`).join("")}</span>`:""}</div>
+    <div class="ex-main"><b class="ex-desc" data-desc="${esc(r.desc||"")}"></b><small>${exKind==="all"&&exKindOf(r)==="biz"?`<span class="ex-kt">🏪 Business</span> · `:""}${fmtDate(r.date)} · ${esc(r.pay||"")}${!exBiz()&&(r.shared||[]).length?` · 👥 ${r.shared.map(id=>esc(exPName(id))).join(", ")}`:""}</small>${(r.photos||[]).length?`<span class="ex-thumbs">${r.photos.map(id=>photoUrl(id)).filter(Boolean).map(u=>`<img src="${esc(u)}" data-exzoom="${esc(u)}" alt="" loading="lazy">`).join("")}</span>`:""}</div>
     <div class="ex-side"><span><b class="ex-amt">${fmtAmt(r.amount,exCur(r))}</b>${opts.share?`<span class="ex-share">share ${fmtAmt(exShareOf(r,opts.share),exCur(r))}</span>`:""}</span>
       ${opts.edit?`<span class="ex-btns"><button type="button" class="o-ic" data-exedit="${esc(r.id)}" aria-label="Edit" title="Edit">${PENCIL}</button><button type="button" class="o-ic danger" data-exdel="${esc(r.id)}" aria-label="Delete" title="Delete">${TRASH_IC}</button></span>`:""}</div>
   </div>`;
@@ -7111,10 +7120,11 @@ function renderEx(){
   exSyncFilter();
   document.querySelectorAll("[data-ex-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.exTab===exTab));
   $("exList").hidden=exTab!=="list";$("exReport").hidden=exTab!=="report";
-  const list=exInRange(),label=exRange()[2];
+  const list=exInRange(),label=exLabel(),q=exQ.trim();
   if(exTab==="list"){
     $("exList").innerHTML=list.length?`<div class="ex-list">${list.map(r=>exItemHtml(r,{edit:admin})).join("")}</div><p class="ex-total">Total <b>${fmtSums(curSums(list,r=>Number(r.amount||0)))}</b></p>`
-      :`<div class="prq-empty">No expenses for ${esc(label)}.${admin?" Tap “+ New expense”.":""}</div>`;
+      :q?`<div class="prq-empty ex-none"><span>No match.</span>${exF.mode!=="all"||exF.kind?`<button type="button" class="chip" data-ex-allq>🔎 All ထဲမှာ ရှာမည်</button>`:""}</div>`
+      :`<div class="prq-empty">${exF.mode==="all"?"No expenses yet.":`No expenses for ${esc(label)}.`}${admin?" Tap “+ New expense”.":""}</div>`;
     exFillDesc($("exList"));return}
   /* View detail: one person's items (with their share) or one payment method's items */
   if(exDetail){
@@ -7144,7 +7154,7 @@ function renderEx(){
 }
 /* Excel report of the period shown: a Summary sheet (each person's share, not shared, by payment method)
    and an Expenses sheet (every expense, with each person's share in a column of their own) */
-async function exExcel(){const list=exInRange(),label=exRange()[2];if(!list.length){toast("ထုတ်စရာ မရှိပါ");return}
+async function exExcel(){const list=exInRange(),label=exLabel();if(!list.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
   try{await loadLib("lib/xlsx-0.18.5.full.min.js");
     const biz=exBiz(),money=(ws,rows,cols)=>{for(let r=1;r<rows.length;r++)cols.forEach(c=>{const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&typeof cell.v==="number")cell.z="#,##0"})};
@@ -7289,7 +7299,8 @@ $("exFBtn").addEventListener("click",e=>{e.stopPropagation();const p=$("exFPop")
 document.addEventListener("click",e=>{const p=$("exFPop");if(!p.hidden&&e.target.isConnected&&!e.target.closest("#exFPop")&&!e.target.closest("#exFBtn")&&!e.target.closest(".dp-pop")){p.hidden=true;$("exFBtn").setAttribute("aria-expanded","false")}});
 $("exFKinds").addEventListener("click",e=>{const b=e.target.closest("[data-exk]");if(!b)return;exF.kind=b.dataset.exk||"";exDetail=null;renderEx()});
 $("exFModes").addEventListener("click",e=>{const b=e.target.closest("[data-exf]");if(!b)return;exF.mode=b.dataset.exf;
-  if(exF.mode==="today"){$("exFPop").hidden=true;$("exFBtn").setAttribute("aria-expanded","false")}renderEx()});
+  if(exF.mode==="today"||exF.mode==="all"){$("exFPop").hidden=true;$("exFBtn").setAttribute("aria-expanded","false")}renderEx()});
+$("exQ").addEventListener("input",e=>{exQ=e.target.value;renderEx()});
 $("exFMonth").addEventListener("change",e=>{exF.month=e.target.value||todayISO().slice(0,7);renderEx()});
 $("exFFrom").addEventListener("change",()=>{exF.from=readDate($("exFFrom").querySelector(".dp"))||todayISO();renderEx()});
 $("exFTo").addEventListener("change",()=>{exF.to=readDate($("exFTo").querySelector(".dp"))||todayISO();renderEx()});
@@ -7317,9 +7328,11 @@ $("exForm").addEventListener("submit",async e=>{
   try{await saveEx(r,kind);if(was&&was!==kind)await removeEx(r.id,was);$("exDlg").hidden=true;exEditing=null;
     /* make sure the saved expense shows under the current filter */
     const[f,t]=exRange();if(date<f||date>t){if(date===todayISO())exF.mode="today";else{exF.mode="month";exF.month=date.slice(0,7)}}
+    if(!exHit(r)){exQ="";$("exQ").value=""}
     renderEx();toast("သိမ်းပြီး")}catch(x){toast("သိမ်းမရပါ")}
 });
 $("exList").addEventListener("click",async e=>{
+  if(e.target.closest("[data-ex-allq]")){exF.mode="all";exF.kind="";renderEx();return}
   if(!can("admin"))return;
   const ed=e.target.closest("[data-exedit]");if(ed){openExForm(exAll().find(x=>x.id===ed.dataset.exedit));return}
   const del=e.target.closest("[data-exdel]");if(!del)return;
