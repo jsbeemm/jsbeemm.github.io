@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037794"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037920"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -559,7 +559,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .del-btn:hover{background:var(--accent);color:var(--accent-ink)}
 .pv-stage img{max-width:100%;max-height:70vh;display:block;background:#fff}
 /* the preview window takes the whole screen and the picture is fitted into it as large as it can be, whole and uncut */
-#preview .ed-panel{height:100%;width:min(100%,1400px)}
+#preview .ed-panel{height:100%;width:min(100%,1400px)}#preview.pv-only .ed-foot,#preview.pv-only .pv-noctl{display:none!important}#preview.pv-only .x-close{margin-left:auto}
 #preview .pv-stage{flex:1 1 0;padding:8px;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}   /* a fixed cell, so the picture fits inside it */
 #preview .pv-stage img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center top;background:transparent}   /* top-aligned: any spare room is below */
 @media (max-width:600px){#preview{padding:0}#preview .ed-panel{border-radius:0}#preview .pv-stage{padding:4px}}
@@ -5091,8 +5091,10 @@ const SAVE_HINT="ပုံကို ဖိထား (သို့) right-click �
 /* fromForm: the preview of an order still being written (from the order form): it also offers "Save order & image" */
 /* each opening is numbered: a slower picture from an earlier opening never replaces the newer one */
 let pvRun=0;
-async function openPreview(o,fromForm=false){const run=++pvRun;
+/* only: just the picture and the close button (from Training); set at every opening, so it never stays on for the next one */
+async function openPreview(o,fromForm=false,only=false){const run=++pvRun;
   fbPrefetch(o);
+  $("preview").classList.toggle("pv-only",only);
   pvFormMode=fromForm;   /* set first: the decorator's 10-second limit does not apply to an order they are writing */
   $("preview").hidden=false;$("pvImg").removeAttribute("src");$("pvNote").textContent="ပုံ ပြင်ဆင်နေသည်…";$("pvSave").disabled=$("pvShare").disabled=$("pvSaveAll").disabled=true;
   $("pvSaveAll").hidden=!fromForm||!canWriteOrders();
@@ -8750,9 +8752,9 @@ $("trnHead").addEventListener("click",async e=>{const t=trns.find(x=>x.id===trnO
     try{await trnQueue;await removeTrn(t.id);delete trnPend[t.id];trnSet(null);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}return}
   const b=e.target.closest("[data-trn-more]");if(!b)return;const add=trnMore(t);if(!add.length)return;b.disabled=true;
   try{await trnChange(t.id,d=>{const has=new Set((d.items||[]).map(x=>x.oid));return{...d,items:[...(d.items||[]),...add.filter(x=>!has.has(x.oid))]}});toast(`✓ Order ${add.length} ခု ထည့်ပြီး`);renderTrn()}catch(x){b.disabled=false;toast("သိမ်းမရပါ")}});
-/* the order number opens the order's picture, with the usual limits on who can do what there */
+/* the order number opens the order's picture, without the preview's other buttons (a decorator still has the 10 seconds) */
 $("trnRows").addEventListener("click",e=>{const b=e.target.closest("[data-trn-o]");if(!b)return;const o=orders.find(x=>x.id===b.dataset.trnO);
-  if(o)openPreview(o);else toast(orders.length?"ဒီ order ကို ဖျက်ထားပါတယ်":"Order တွေ ဖွင့်နေဆဲပါ — ခဏစောင့်ပါ")});
+  if(o)openPreview(o,false,true);else toast(orders.length?"ဒီ order ကို ဖျက်ထားပါတယ်":"Order တွေ ဖွင့်နေဆဲပါ — ခဏစောင့်ပါ")});
 $("trnRows").addEventListener("change",async e=>{const oid=e.target.dataset?.trnOk,t=trns.find(x=>x.id===trnOpen);if(oid==null||!t)return;
   if(!can("admin")){renderTrn();return}
   const id=t.id,v=e.target.checked?{by:me.id||null,at:new Date().toISOString()}:null,P=trnPend[id]??={};P[oid]=v;trnKeep.add(oid);e.target.closest("tr").classList.toggle("trn-done",!!v);trnDraw(t);
