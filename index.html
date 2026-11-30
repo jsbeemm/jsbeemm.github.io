@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037286"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796037378"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2054,7 +2054,6 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goItems"><span class="ht-ic" aria-hidden="true">🧺</span><b>Raw Material</b><small id="homeItemsN"></small></button>
       <button type="button" class="home-tile" id="goInv" hidden><span class="ht-ic" aria-hidden="true">🗃️</span><b>Inventory</b><small id="homeInvN">Opening · Location</small></button>
       <button type="button" class="home-tile" id="goRd" hidden><span class="ht-ic" aria-hidden="true">🧪</span><b>R&amp;D Testing Record</b><small id="homeRdN"></small></button>
-      <button type="button" class="home-tile" id="goTrn" hidden><span class="ht-ic" aria-hidden="true">🎓</span><b>Training</b><small id="homeTrnN"></small></button>
       <button type="button" class="home-tile" id="goPt"><span class="ht-ic" aria-hidden="true">🤝</span><b>Customers &amp; Suppliers</b><small id="homePtN"></small></button>
       <button type="button" class="home-tile" id="goRcv"><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b><small id="homeRcvN"></small></button>
     </div>
@@ -2117,6 +2116,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goPR"><span class="ht-ic" aria-hidden="true">🛒</span><b>To Buy List</b><small id="homePRN"></small></button>
       <button type="button" class="home-tile" id="goMyTodo"><span class="ht-ic" aria-hidden="true">📝</span><b>My to-do list</b><small id="homeMyTodoN"></small></button>
       <button type="button" class="home-tile" id="goAsg" hidden><span class="ht-ic" aria-hidden="true">👤</span><b>Assigned</b><small id="homeAsgN"></small></button>
+      <button type="button" class="home-tile" id="goTrn" hidden><span class="ht-ic" aria-hidden="true">🎓</span><b>Training</b><small id="homeTrnN"></small></button>
     </div>
   </section>
   <section id="viewMyTodo" hidden>
@@ -6826,6 +6826,8 @@ function renderHome(){
   {const t=$("goTodo"),n=myConf.length;t.querySelector(".conf-b")?.remove();if(n){t.classList.add("glow");t.insertAdjacentHTML("beforeend",`<span class="ht-badge conf-b">🔔 ${n} ငွေစစ်ရန်</span>`)}}
   {const A=invAsgMine(),o=A.filter(t=>!t.done).length;$("goAsg").hidden=!A.length;$("homeAsgN").textContent=o?`${o} မပြီးသေး`:"အားလုံး ပြီးပြီ"}
   {const t=$("goTodo"),n=invTasks.filter(isMyInvTask).length;t.querySelector(".invt-b")?.remove();if(n){t.classList.add("glow");t.insertAdjacentHTML("beforeend",`<span class="ht-badge invt-b">📦 ${n} Inventory စစ်ရန်</span>`)}}
+  /* someone with a training not all approved yet: told on the To-do list tile (it can take weeks, so without the glow) */
+  {const t=$("goTodo");t.querySelector(".trn-b")?.remove();if(trns.some(x=>trnMine(x)&&trnStat(x).d<trnStat(x).n))t.insertAdjacentHTML("beforeend",`<span class="ht-badge trn-b">🎓 Training</span>`)}
   if(view==="todo")renderTodoConf();
   /* To Buy items / tasks due today or overdue (not done yet): the tiles turn amber / red with a count */
   {const pl=prs.filter(r=>dueCls(r.due,r.done)==="due-late").length,pt=prs.filter(r=>dueCls(r.due,r.done)==="due-today").length,
@@ -6893,7 +6895,7 @@ $("notiPop").addEventListener("click",async e=>{if(!e.target.closest("#notiReloa
 document.addEventListener("click",e=>{if(!$("notiPop").hidden&&!e.target.closest("#notiPop,#notiBtn,#notiHBtn"))$("notiPop").hidden=true});
 document.addEventListener("app-new",notiSync);
 /* Back goes up one level: a page inside To-do list or Purchase & Expense returns there, anything else to Home */
-const BACK_TO={pr:"todo",mytodo:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
+const BACK_TO={pr:"todo",mytodo:"todo",trn:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
 /* every pop-up panel gets the same ‹ Back on the left of its title; it does what its ✕ did */
 const BACK_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 /* (the Order preview, Print setup and the Voucher keep their ✕ on the right instead) */
@@ -8653,7 +8655,7 @@ const trnMine=t=>sameId(t.user,me.id),trnCan=()=>can("admin")||trns.some(trnMine
 const trnMo=m=>`${MONTHS[Number(String(m).slice(5,7))-1]||""} ${String(m).slice(0,4)}`;
 const trnOks=t=>({...(t.ok||{}),...(trnPend[t.id]||{})}),trnStat=t=>{const ok=trnOks(t),n=(t.items||[]).length,d=(t.items||[]).filter(x=>ok[x.oid]).length;return{n,d,p:n?d===n?100:Math.min(99,Math.round(d/n*100)):0}};
 const trnLocalSave=()=>{try{localStorage.setItem("cakeTrainings",JSON.stringify(trns))}catch(e){}};
-function trnRefresh(){if(view==="trn")renderTrn();if(view==="home")renderHome()}
+function trnRefresh(){if(view==="trn")renderTrn();if(view==="home"||view==="todo")renderHome()}
 function initTrn(){if(!db){if(!trns.length)try{trns=JSON.parse(localStorage.getItem("cakeTrainings")||"[]")}catch(e){}return}if(trnCol)return;trnCol=db.collection("trainings");
   trnCol.onSnapshot(s=>{trns=s.docs.map(d=>({...d.data(),id:d.id}));trnRefresh()},()=>{trnCol=null})}
 async function saveTrn(t){if(trnCol){const d={...t};delete d.id;await trnCol.doc(t.id).set(d);return}const k=trns.findIndex(x=>x.id===t.id);if(k>=0)trns[k]=t;else trns.push(t);trnLocalSave();trnRefresh()}
