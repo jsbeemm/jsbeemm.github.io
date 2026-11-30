@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796018101"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796019255"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1038,6 +1038,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .so-tbl:not(.has-gv) .so-gvc{display:none}.so-tbl th.so-gvc{width:64px}.so-tbl td.so-gvc b{color:var(--accent)}
 .so-tbl th:nth-child(6){width:100px}.so-tbl th:nth-child(7){width:13%}.so-tbl th:nth-child(8){width:78px}
 .so-tbl td input{padding:5px 6px;width:100%;min-width:0}
+.vo-edit .so-fcr[hidden]{display:none}.vo-edit .vo-tot .so-fcr td{color:var(--accent)}.vo-edit .so-fcr .k{white-space:normal}.so-fcr small{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 /* every box on an item row is the same height; remove is a plain icon */
 #soLines input:not([type=checkbox]),#soLines select{height:34px;min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0;margin:0;vertical-align:middle}
 #soLines .o-ic{border:0;background:none;box-shadow:none;min-width:0;min-height:0;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px}#soLines .o-ic:hover{background:var(--bg-soft,rgba(0,0,0,.05));border-radius:50%}.so-tbl .so-lq,.so-tbl .so-lp{text-align:right}.so-tbl td{overflow:hidden}
@@ -2844,6 +2845,7 @@ span.star-ic{cursor:default}
           <tbody class="so-add"><tr><td colspan="8"><div class="so-addbtns"><button type="button" class="btn" id="soAddItem">+ Add item</button><button type="button" class="chip" id="soAddDeli">+ Delivery</button><button type="button" class="chip" id="soAddOther">+ Other line</button></div></td></tr></tbody>
           <tfoot class="vo-tot">
             <tr><td colspan="5" class="r k">Net Amount</td><td class="r v" id="soNet">0</td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
+            <tr class="so-money so-fcr" id="soFormCr" hidden><td colspan="5" class="r k">Customer ပိုငွေ<small id="soFormCrNo" translate="no"></small></td><td class="r v" id="soFormCrAmt"></td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
             <tr class="so-money"><td colspan="5" class="r k"><span id="soPaidW"><select id="soPay" aria-label="Payment method"></select></span>Paid Amount</td><td class="r v"><span id="soPaidRo" hidden></span><input id="soPaid" type="number" min="0" step="1" placeholder="0" aria-label="Paid amount"></td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
             <tr class="ln so-money"><td colspan="5" class="r k">Balance</td><td class="r v" id="soBalTxt">0</td><td class="c">MMK</td><td></td><td class="so-gvc"></td></tr>
           </tfoot></table>
@@ -11152,6 +11154,7 @@ function initSo(){initSoDrafts();initPo();
   if(!db){if(!soLoaded){try{vos=JSON.parse(localStorage.getItem("cakeJsSales")||"[]")}catch(e){vos=[]}soLoaded=true}return}
   if(soCol)return;soCol=db.collection("jsSales");
   soCol.onSnapshot(s=>{vos=s.docs.map(d=>({...d.data(),id:d.id}));soLoaded=true;if(view==="so")renderSo();if(view==="items"&&itLast&&itOk==="todo")renderItems();if(view==="home")renderHome();if(view==="sale")syncSaleBrand();if(view==="pos"&&posTab==="report")renderPos();
+    if(!$("soDlg").hidden)soSyncCr();
     if(soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}
     if(poOpen&&!$("poView").hidden){const p=pos.find(x=>x.id===poOpen);if(p)renderPoView(p)}},()=>{soCol=null});
 }
@@ -11538,7 +11541,7 @@ $("goSo").addEventListener("click",()=>{soTab=saleBrand==="js"?"unfin":"owe";go(
 /* Customer: typing filters the JS customers (name, short code, phone); picking one fills the voucher. Typed text that is not
    picked from the list is a walk-in / other customer. */
 const soCustLbl=p=>p?`${p.name}${p.short?` (${p.short})`:""}`:"";
-function soFillCust(cur){$("soCust").value=cur||"";$("soCustQ").value=pts.find(p=>p.id===cur)?.name||"";$("soCustHits").hidden=true;requestAnimationFrame(soGrow)}
+function soFillCust(cur){$("soCust").value=cur||"";$("soCustQ").value=pts.find(p=>p.id===cur)?.name||"";$("soCustHits").hidden=true;soSyncCr();requestAnimationFrame(soGrow)}
 function soCustHits(){const q=pdNorm($("soCustQ").value);
   /* every matching customer (the list scrolls): a short list cut off the Myanmar names, which sort after the English ones */
   const cs=pts.filter(p=>p.type===SO_SHOP[soB].ct&&(!q||[p.name,p.short,p.otherName,...ptPhonesOf(p)].some(x=>pdNorm(x).includes(q)))).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -11548,7 +11551,7 @@ function soCustHits(){const q=pdNorm($("soCustQ").value);
   if(q&&!cs.some(p=>pdNorm(p.name)===q))$("soCustHits").insertAdjacentHTML("beforeend",`<button type="button" class="so-hit so-reg" data-so-reg><span>➕ Register “<span data-t="${esc($("soCustQ").value.trim())}"></span>” as a new ${SO_SHOP[soB].lbl} customer</span></button>`);
   $("soCustHits").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);$("soCustHits").hidden=false}
 /* clearing the customer (or typing over a picked one) clears that customer's phone, channel and delivery info too */
-$("soCustQ").addEventListener("input",()=>{const had=$("soCust").value;$("soCust").value="";
+$("soCustQ").addEventListener("input",()=>{const had=$("soCust").value;$("soCust").value="";soSyncCr();
   if(had||!$("soCustQ").value.trim()){$("soPhone").value="";$("soChannel").textContent="";$("soDeliv").value="";soFillAddrs(null);soGrow()}
   soCustHits()});
 $("soCustQ").addEventListener("focus",soCustHits);$("soCustQ").addEventListener("input",soGrow);
@@ -11657,7 +11660,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
   renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new voucher starts as a Preorder (see soStage) */
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
-$("soCust").addEventListener("change",()=>{const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
+$("soCust").addEventListener("change",()=>{soSyncCr();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
   /* Mr.Bee: lines still at their tier's price move to this customer's tier (a typed price stays) */
   if(soB==="mb"&&soLines.length){const t=soCustTier();let ch=0;
@@ -11665,7 +11668,11 @@ $("soCust").addEventListener("change",()=>{const p=pts.find(x=>x.id===$("soCust"
       if(t&&(t==="w"?pp.w:pp.f)>0)l.tier=t;else delete l.tier;l.price=soTierPrice(pp,l.tier);ch=1});if(ch)renderSoLines()}});
 
 const soNetOf=ls=>ls.reduce((s,l)=>s+Math.round(Number(l.qty||0)*Number(l.price||0)),0);
-function soSyncTot(){const net=soNetOf(soLines),paid=soEditing?soPaid(soEditing):Math.max(0,Number($("soPaid").value)||0);
+/* under Net Amount: the credit the picked customer has on other vouchers of this shop (shown only, not taken off the balance;
+   it is used on the saved voucher's Payment tab, which Mr.Bee's does not have) */
+function soSyncCr(){const L=soB==="mb"?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
+  $("soFormCr").hidden=!L.length;$("soFormCrAmt").textContent=L.reduce((a,x)=>a+soCredit(x),0).toLocaleString("en-US");$("soFormCrNo").textContent=L.map(x=>x.no).join(", ")}
+function soSyncTot(){soSyncCr();const net=soNetOf(soLines),paid=soEditing?soPaid(soEditing):Math.max(0,Number($("soPaid").value)||0);
   $("soNet").textContent=Number(net).toLocaleString("en-US");$("soPaidRo").hidden=!soEditing;$("soPaidRo").textContent=paid?Number(paid).toLocaleString("en-US"):"-";
   $("soBalTxt").textContent=Math.max(0,net-paid).toLocaleString("en-US")}
 async function renderSoLines(){const pics=await Promise.all(soLines.map(l=>soPhoto(soLinePhoto(l)))),fm=soFamMap();
