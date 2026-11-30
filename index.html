@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796019590"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796019911"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10137,7 +10137,8 @@ async function confirmSales(list,closing){const now=new Date().toISOString();
    · a method with no owner, from CONF2_FROM on:
        Cash — the seller holds it: only the day's total, confirmed at closing by Sale or Admin
        any other — the seller confirms each payment first, then Sale or Admin confirms the day's total at closing
-   A payment is done (a voucher can be Finished) only once its last step is confirmed. Vouchers from the old Excel are not asked. */
+   A payment is done (a voucher can be Finished) only once its last step is confirmed. Vouchers from the old Excel are not asked,
+   nor is credit taken off another voucher (no money comes in). */
 const CONF_FROM="2026-11-16T00:00:00.000Z";
 const CONF2_FROM="2026-11-17T13:00:00.000Z";
 const payOwnerOf=m=>pmOf(m)?.owner||null;
@@ -10147,7 +10148,7 @@ function confMode(m,at,sale){if(payOwnerOf(m))return sale||String(at||"")>=CONF_
 const isCloser=()=>can("admin")||myRole()==="staff";
 function confEntries(){const out=[];
   for(const s of sales){const md=confMode(s.pay,s.at,true);if(md&&Number(s.total||0)!==0)out.push({k:"sale",id:s.id,i:-1,pay:s.pay,date:s.date,amt:Number(s.total||0),no:s.no,who:s.customer||"",conf:s.conf,sconf:s.sconf,seller:s.by||null,mode:md,at:s.at,brand:brandOf(s)})}
-  for(const v of vos)if(!v.xl)(v.payments||[]).forEach((p,i)=>{const md=confMode(p.method,p.at);if(md&&Number(p.amt)>0)out.push({k:"vo",id:v.id,i,pay:p.method,date:p.date||v.date,amt:Number(p.amt),no:v.no,who:v.customer||"",conf:p.conf,sconf:p.sconf,seller:p.by||v.by||null,mode:md,at:p.at,brand:vBrand(v)})});
+  for(const v of vos)if(!v.xl)(v.payments||[]).forEach((p,i)=>{const md=p.credit?"":confMode(p.method,p.at);if(md&&Number(p.amt)>0)out.push({k:"vo",id:v.id,i,pay:p.method,date:p.date||v.date,amt:Number(p.amt),no:v.no,who:v.customer||"",conf:p.conf,sconf:p.sconf,seller:p.by||v.by||null,mode:md,at:p.at,brand:vBrand(v)})});
   for(const o of orders)if(o.status!=="cancel")(o.payments||[]).forEach((p,i)=>{const md=confMode(p.method,p.at);if(md&&Number(p.amt)>0)out.push({k:"ord",id:o.id,i,pay:p.method,date:p.date||String(p.at||"").slice(0,10),amt:Number(p.amt),no:o.no||"",who:o.name||"",conf:p.conf,sconf:p.sconf,seller:p.by||o.createdBy||null,mode:md,at:p.at,brand:"mb"})});
   return out}
 const eOwner=e=>payOwnerOf(e.pay);
@@ -10162,9 +10163,9 @@ const payStage=(p,md)=>md==="own"?(pmOf(p.method)?.confirmAt==="closing"?"close"
 const eMine=e=>{if(e.conf)return false;if(!CLOSING_ON&&eStage(e)==="close")return false;if(e.mode==="own")return sameId(eOwner(e),me.id);if(eStage(e)==="close")return isCloser();return sameId(e.seller,me.id)};
 const eWho=e=>e.mode==="own"?nameOf(eOwner(e)):eStage(e)==="close"?"Sale / Admin":nameOf(e.seller)||"Seller";
 /* one payment on a voucher / order: waiting for a check, or confirmed */
-const payConfNeed=p=>{if(!p||p.conf||!(Number(p.amt)>0))return false;const md=confMode(p.method,p.at);return!!md&&(CLOSING_ON||payStage(p,md)!=="close")};
+const payConfNeed=p=>{if(!p||p.conf||p.credit||!(Number(p.amt)>0))return false;const md=confMode(p.method,p.at);return!!md&&(CLOSING_ON||payStage(p,md)!=="close")};
 const soConfPend=v=>!v?.xl&&(v?.payments||[]).some(payConfNeed);
-function payConfChip(p){const md=confMode(p?.method,p?.at);if(!md)return"";
+function payConfChip(p){const md=p?.credit?"":confMode(p?.method,p?.at);if(!md)return"";
   if(p.conf)return`<span class="conf-chip ok">✓ ${esc(nameOf(p.conf.by))} စစ်ပြီး</span>`;
   if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(payOwnerOf(p.method)))} စစ်ရန်</span>`;
   if(!CLOSING_ON&&payStage(p,md)==="close")return p.sconf?`<span class="conf-chip ok">✓ ${esc(nameOf(p.sconf.by))} confirm ပြီး</span>`:"";
