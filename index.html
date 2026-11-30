@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796012373"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796012634"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1326,7 +1326,6 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .loc-line .loc-row{width:auto}.loc-row:hover{background:var(--sunk)}.loc-row.on,.loc-line.on{background:var(--accent-soft)}.loc-row.in .loc-nm{font-weight:600}
 .loc-row .loc-chev{color:var(--muted)}.loc-row[aria-expanded="true"] .loc-chev{transform:rotate(90deg)}
 .loc-dot{flex:none;width:16px}.loc-nm{flex:1;min-width:0;overflow-wrap:anywhere}.loc-row small{flex:none;color:var(--muted);font-size:12px}.loc-ok{flex:none;color:var(--accent);font-weight:700}
-.loc-pk{flex:none;width:72px;height:30px;min-height:0;margin:0 4px 0 0;padding:0 4px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--accent);font:inherit;font-size:12px;cursor:pointer}.loc-pk:hover{border-color:var(--accent)}
 .loc-none{margin:0;padding:10px 12px;color:var(--muted);font-size:13px}.loc-sp:not(:empty){border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.loc-sp .loc-row{color:var(--accent);font-weight:600}
 .prq-bar .inv-locw{flex:0 1 420px}.inv-repf .loc-cas{flex:0 1 280px}.inv-repf .loc-btn{height:40px}
 @media (max-width:640px){.inv-cnh .loc-cas,.inv-cnh #cnDate{grid-column:1/-1}.inv-repf .loc-cas{flex:1 1 100%}}
@@ -8043,7 +8042,8 @@ $("invTasks").addEventListener("click",async e=>{const b=e.target.closest("[data
   try{await removeInvTask(t.id)}catch(x){toast("ဖျက်မရပါ")}});
 /* ---- a location is picked in one box that opens a filter tree: a main location opens to what is inside it, that to what is
    inside it, and so on (one branch open at a time); typing searches every step at once.
-   A row with more inside opens on a tap and has its own "ရွေးမည်" button; a row with nothing inside is picked by the tap.
+   A tap on a row with more inside picks it and opens it (the tree stays open, to go further in); once picked, another tap
+   closes / opens it. A row with nothing inside is picked by the tap and the tree closes.
    The location's own <select> stays (hidden) and keeps the value, so everything that reads it or listens to it works as before;
    the box beside it is drawn from its options. ---- */
 const LOC_CAS=["invLoc","cnLoc","invMvTo","repLoc"];
@@ -8058,7 +8058,7 @@ function locCasRows(box){const s=box.previousElementSibling,{vals,nodes}=locCasN
   else{const exp=box._exp||"",add=up=>nodes.filter(n=>locParent(n)===up).forEach(n=>{const kids=nodes.filter(k=>locParent(k)===n).length,d=locDepth(n);
       if(!kids){h+=pickBtn(n,locLeaf(n),d);return}
       const open=exp===n||locUnder(exp,n),within=cur===n||locUnder(cur,n);
-      h+=`<div class="loc-line${n===cur?" on":""}" style="--d:${d}"><button type="button" class="loc-row${within?" in":""}" data-loc-exp="${esc(n)}" aria-expanded="${open}">${LOC_CHEV}<span class="loc-nm" translate="no">${esc(locLeaf(n))}</span><small>${kids}</small></button>${vals.has(n)?`<button type="button" class="loc-pk" data-loc-pick="${esc(n)}" aria-label="${esc(n)} ကို ရွေးမည်">${n===cur?"✓":"ရွေးမည်"}</button>`:""}</div>`;
+      h+=`<div class="loc-line${n===cur?" on":""}" style="--d:${d}"><button type="button" class="loc-row${within?" in":""}" data-loc-exp="${esc(n)}" aria-expanded="${open}">${LOC_CHEV}<span class="loc-nm" translate="no">${esc(locLeaf(n))}</span><small>${kids}</small>${n===cur?'<span class="loc-ok" aria-hidden="true">✓</span>':""}</button></div>`;
       if(open)add(n)});
     if(s.id==="repLoc"&&none)h+=`<button type="button" class="loc-row${cur?"":" on"}" data-loc-pick="" style="--d:0"><span class="loc-dot" aria-hidden="true"></span><span class="loc-nm">${esc(none.text)}</span>${cur?"":'<span class="loc-ok" aria-hidden="true">✓</span>'}</button>`;
     add("");if(!h)h=`<p class="loc-none">Location မရှိသေးပါ</p>`}
@@ -8085,8 +8085,13 @@ const locCasFocus=id=>{const b=$(id)?.nextElementSibling;if(b?.classList.contain
 document.addEventListener("click",e=>{const box=e.target.closest?.(".loc-cas");if(!box){if(!e.target.closest?.("#invMvSave,[data-cn-save]"))locCasClose();return}
   const s=box.previousElementSibling;
   if(e.target.closest(".loc-btn")){if(box.querySelector(".loc-pop").hidden)locCasOpen(box);else locCasClose();return}
-  const x=e.target.closest("[data-loc-exp]");if(x){const n=x.dataset.locExp,ex=box._exp||"";box._exp=ex===n||locUnder(ex,n)?locParent(n):n;locCasRows(box);
-    const b=[...box.querySelectorAll("[data-loc-exp]")].find(y=>y.dataset.locExp===n);b?.focus({preventScroll:true});locCasFit(box);return}
+  const x=e.target.closest("[data-loc-exp]");if(x){const n=x.dataset.locExp,ex=box._exp||"",top=box.querySelector(".loc-list").scrollTop;let bx=box;
+    if(s.value!==n&&locCasNodes(s).vals.has(n)){s.value=n;s.dispatchEvent(new Event("change",{bubbles:true}));locCasSync();
+      /* the page may have been redrawn (Report): the tree carries on in the new box */
+      bx=$(s.id)?.nextElementSibling;if(!bx)return;if(bx.querySelector(".loc-pop").hidden)locCasOpen(bx);bx._exp=n}
+    else bx._exp=ex===n||locUnder(ex,n)?locParent(n):n;
+    locCasRows(bx);bx.querySelector(".loc-list").scrollTop=top;
+    [...bx.querySelectorAll("[data-loc-exp]")].find(y=>y.dataset.locExp===n)?.focus({preventScroll:true});locCasFit(bx);return}
   const sp=e.target.closest("[data-loc-sp]");if(sp){const up=box._exp||"";locCasClose();s.value=sp.dataset.locSp;s.dispatchEvent(new Event("change",{bubbles:true}));if(s.isConnected)locCasDraw(s);
     /* "+ Add …" while a location is open: the new one goes inside it */
     const P=$("cityParent");if(!P.hidden){P.value=[...P.options].some(o=>o.value===up)?up:"";P.dispatchEvent(new Event("change"))}return}
