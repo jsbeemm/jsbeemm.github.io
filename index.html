@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796012839"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796013903"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1011,7 +1011,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .po-meta{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-content:start}.po-meta .k{text-align:right;opacity:.7}
 .po-tbl{width:100%}.po-tbl th,.po-tbl td{padding:6px 8px;text-align:left}.po-tbl .r{text-align:right}.po-tbl tr.po-ok td{opacity:.55}#poView .po-tbl th:not(.r){text-align:left}#poView .po-tbl th.r{text-align:right}#soDlg .side-panel.so-panel,#soView .side-panel.so-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
 #soDlg .side-body,#soView .side-body{width:min(100%,1000px);margin:0 auto}.so-h{margin:14px 0 6px}
-.so-pick{position:relative;margin-bottom:6px}.so-pick input{width:100%}#soCustQ{resize:none;overflow:hidden;line-height:1.4;min-height:0;display:block}
+.so-pick{position:relative;margin-bottom:6px}.so-pick input{width:100%}#soCustQ,#soPhone{resize:none;overflow:hidden;line-height:1.4;min-height:0;display:block}
 /* the voucher form looks like the voucher: boxes sit where the printed text goes */
 .vo-edit{padding:4px 2px}.vo-edit .req{color:var(--accent);font-family:inherit}
 .vo-edit input,.vo-edit select,.vo-edit textarea{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;width:100%;box-sizing:border-box}
@@ -2814,7 +2814,7 @@ span.star-ic{cursor:default}
         <div class="vo-meta">
           <div class="vo-cust"><h3>Customer <b class="req">*</b></h3>
             <div class="so-pick so-cpick"><textarea id="soCustQ" rows="1" placeholder="Customer name (type to search)" autocomplete="off" aria-label="Customer name"></textarea><input type="hidden" id="soCust"><div class="so-hits" id="soCustHits" hidden></div></div>
-            <input id="soPhone" inputmode="tel" autocomplete="off" placeholder="Phone" aria-label="Phone"></div>
+            <textarea id="soPhone" rows="1" inputmode="tel" autocomplete="off" placeholder="Phone" aria-label="Phone"></textarea></div>
           <div class="vo-dl" id="soDlBox"><div class="so-dlhead"><label class="so-dlck"><input type="checkbox" id="soIsDeliv"><h3>Delivery Info</h3></label><div class="so-addrw"><button type="button" class="chip" id="soAddrBtn" hidden>Change info</button><div class="so-hits so-addrmenu" id="soAddrMenu" hidden></div></div></div>
             <div class="so-dlrow"><textarea id="soDeliv" rows="3" placeholder="Name, phone, address" aria-label="Delivery info"></textarea></div></div>
           <div class="vo-no"><span class="k" id="soNoK">SO No#</span><span id="soNoTxt">—</span>
@@ -9205,6 +9205,8 @@ const ptPhonesOf=p=>p?.phones||String(p?.phone||"").split(/,\s*/).filter(Boolean
 const ptAddrsOf=p=>p?.addresses||[p?.address,p?.address2].filter(Boolean);
 const ptDefOf=p=>p?.addresses?Math.min(p.defAddr||0,Math.max(0,p.addresses.length-1)):(p?.defAddr===2&&p.address&&p.address2?1:0);
 const ptRmBtn=`<button type="button" class="o-ic danger" data-pt-rm aria-label="Remove" title="Remove">${TRASH_IC}</button>`;
+/* several numbers ("09…, 09…") fill one phone box each */
+function ptFillPhones(t){const L=String(t||"").split(/[\n,]/).map(x=>x.replace(/'/g,"").trim()).filter(Boolean);if(L.length){$("ptPhones").innerHTML="";L.forEach(v=>ptPhoneRow(v))}}
 function ptPhoneRow(v=""){const d=document.createElement("div");d.className="pt-row";
   d.innerHTML=`<input class="pt-ph" inputmode="tel" autocomplete="off" placeholder="09…" aria-label="Phone">${ptRmBtn}`;d.querySelector("input").value=v;$("ptPhones").append(d);return d}
 /* each address can have its own receiver (a name and phone other than the customer's), used on delivery */
@@ -11233,7 +11235,7 @@ $("soNoCustList").addEventListener("click",async e=>{const row=e.target.closest(
     if(!await askConfirm(`“${g.name}” ကို “${p.name}” နဲ့ ချိတ်မလား?`,`Voucher ${g.vs.length} စောင်ရဲ့ customer ကို “${p.name}” လို့ ပြောင်းပါမယ်။`,"ချိတ်"))return;
     try{await soLinkGroup(g,p)}catch(x){toast("သိမ်းမရပါ")}return}
   if(e.target.closest("[data-nc-reg]")){ptType=SO_SHOP.js.ct;openPtForm(null);$("ptTypeSel").value=SO_SHOP.js.ct;ptSyncType();$("ptName").value=g.name;
-    const pi=$("ptPhones").querySelector(".pt-ph");if(pi&&g.phone)pi.value=g.phone.split(/[\n,]/)[0].replace(/'/g,"").trim();
+    ptFillPhones(g.phone);
     const ai=$("ptAddrs").querySelector("textarea");if(ai&&g.deliv)ai.value=g.deliv;
     if(g.last.channel&&$("ptChannel")){const c=$("ptChannel");if([...(c.options||[])].some(o=>o.value===g.last.channel))c.value=g.last.channel}
     /* once saved, the vouchers with this name are linked to the new customer */
@@ -11469,7 +11471,7 @@ $("purGateHits").addEventListener("click",e=>{if(e.target.closest("[data-pur-gre
   const b=e.target.closest("[data-pur-gate]");if(!b)return;$("purGate").value=b.dataset.purGate;$("purGateHits").hidden=true});
 function soRegister(){if(!canAddCust()){toast("Customer အသစ် Register လုပ်ခွင့် မရှိပါ — Admin ကို ပြောပါ",5000);return}
   const nm=$("soCustQ").value.trim(),ph=$("soPhone").value.trim(),ct=SO_SHOP[soB].ct;ptType=ct;openPtForm(null);
-  $("ptTypeSel").value=ct;ptSyncType();$("ptName").value=nm;const pi=$("ptPhones").querySelector(".pt-ph");if(pi&&ph)pi.value=ph;
+  $("ptTypeSel").value=ct;ptSyncType();$("ptName").value=nm;ptFillPhones(ph);
   const ai=$("ptAddrs").querySelector("textarea");if(ai&&$("soDeliv").value.trim())ai.value=$("soDeliv").value.trim();
   $("soCustHits").hidden=true;
   /* once saved, the new customer is picked on the voucher */
@@ -11484,19 +11486,26 @@ const soDelivOf=v=>v?.deliv!=null?v.deliv:[[v?.dName,v?.dPhone].filter(Boolean).
 const soHasPhone=s=>/(\+?95|0)9[\d\s\-]{6,}/.test(String(s||""));
 /* Delivery Info grows with its text, so nothing hides behind a scroll bar */
 /* the customer name wraps onto more lines too, so a long name shows in full */
-function soGrow(){for(const id of["soDeliv","soCustQ"]){const t=$(id);if(!t||!t.offsetParent)continue;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}}
+function soGrow(){for(const id of["soDeliv","soCustQ","soPhone"]){const t=$(id);if(!t||!t.offsetParent)continue;t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}}
 /* the address without the receiver written on its first lines (everything up to the last line with a phone number) */
 function soBareAddr(a){const ls=String(a||"").split("\n");let k=-1;ls.forEach((l,i)=>{if(soHasPhone(l))k=i});return k>=0&&k<ls.length-1?ls.slice(k+1).join("\n"):a}
+/* an address with its own receiver: a name / phone kept on it, or a phone number written into it */
+const soOwnRecv=(p,i)=>{const r=ptRecvOf(p)[i]||{};return!!(r.n||r.p||soHasPhone(ptAddrsOf(p)[i]))};
+/* a picked customer's Phone: every number they have; just the first when their default address has its own receiver */
+const soCustPhone=p=>{const L=ptPhonesOf(p);return soOwnRecv(p,ptDefOf(p))?L[0]||"":L.join(", ")};
+/* the numbers beside the customer's own name in Delivery Info: what the Phone box says (it may have been changed by hand);
+   all of them when the box only has the first because the default address has its own receiver */
+const soOwnPhone=p=>{const v=$("soPhone").value.trim(),L=ptPhonesOf(p);return p&&L.length>1&&v===L[0]&&soOwnRecv(p,ptDefOf(p))?L.join(", "):v};
 function soDelivFor(p,i,own){const rc=own?{}:ptRecvOf(p)[i]||{};let addr=ptAddrsOf(p)[i]||"";
   if(!own&&!rc.n&&!rc.p&&soHasPhone(addr))return addr;
   if(own)addr=soBareAddr(addr);
-  return[[(rc.n||$("soCustQ").value||p?.name||"").trim(),(rc.p||(rc.n?"":$("soPhone").value)).trim()].filter(Boolean).join(" "),addr].filter(Boolean).join("\n")}
+  return[[(rc.n||$("soCustQ").value||p?.name||"").trim(),(rc.p||(rc.n?"":soOwnPhone(p))).trim()].filter(Boolean).join(" "),addr].filter(Boolean).join("\n")}
 /* a customer with more than one address: pick which one goes on the voucher (the default one first) */
 /* "Change address" (shown when the customer has more than one) lists the customer's addresses; picking one puts it on the voucher */
 function soFillAddrs(p){const ads=p?ptAddrsOf(p):[],di=p?ptDefOf(p):0;
   const rcs=ptRecvOf(p);
   /* "Change info": each address with its own receiver, and also with the customer's own name and phone */
-  const who=(n,ph)=>[n,ph].filter(Boolean).join(" "),me0=who($("soCustQ").value.trim()||p?.name||"",$("soPhone").value.trim()||ptPhonesOf(p)[0]||"");
+  const who=(n,ph)=>[n,ph].filter(Boolean).join(" "),me0=who($("soCustQ").value.trim()||p?.name||"",soOwnPhone(p)||ptPhonesOf(p).join(", "));
   $("soAddrMenu").innerHTML=ads.map((a,i)=>{const rc=rcs[i],opt=(own,lbl)=>`<button type="button" class="so-hit so-chit" data-so-addr="${i}" ${own?'data-own="1"':""}><span data-t="${esc((lbl?lbl+" · ":"")+(own?soBareAddr(a):a).replace(/\n/g," "))}"></span>${i===di&&!own?`<small>Default</small>`:""}</button>`;
     /* a receiver kept on the address, or written into the address itself (it has a phone number): offer it and the customer's own name */
     return rc&&(rc.n||rc.p)?opt(false,who(rc.n,rc.p))+opt(true,me0):soHasPhone(a)?opt(false,"")+opt(true,me0):opt(true,me0)}).join("");
@@ -11505,6 +11514,8 @@ $("soAddrBtn").addEventListener("click",()=>{if($("soAddrMenu").hidden)soFillAdd
 $("soAddrMenu").addEventListener("click",e=>{const b=e.target.closest("[data-so-addr]");if(!b)return;const p=pts.find(x=>x.id===$("soCust").value);
   if(p)$("soDeliv").value=soDelivFor(p,Number(b.dataset.soAddr),!!b.dataset.own);$("soAddrMenu").hidden=true;soGrow()});
 $("soDeliv").addEventListener("input",soGrow);
+$("soPhone").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+$("soPhone").addEventListener("input",e=>{if(/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\s*,?\s*\n+\s*/g,", ");soGrow()});
 /* a delivery or not: only a delivery keeps (and prints) its Delivery Info; the customer's address still fills in behind the tick */
 const soDlOn=()=>$("soIsDeliv").checked;
 function soDlSet(on){$("soIsDeliv").checked=on;$("soDlBox").classList.toggle("dl-off",!on);if(on)requestAnimationFrame(soGrow)}
@@ -11524,7 +11535,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
 /* a new voucher starts as a Preorder (see soStage) */
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
-  $("soPhone").value=ptPhonesOf(p)[0]||"";$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
+  $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
   /* Mr.Bee: lines still at their tier's price move to this customer's tier (a typed price stays) */
   if(soB==="mb"&&soLines.length){const t=soCustTier();let ch=0;
     soLines.forEach(l=>{const it=soItem(l.pid);if(!it)return;const pp=soPP(it,l);if(Number(l.price)!==soTierPrice(pp,l.tier))return;
