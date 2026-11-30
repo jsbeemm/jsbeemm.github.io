@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796013903"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796014249"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1327,7 +1327,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .loc-row .loc-chev{color:var(--muted)}.loc-row[aria-expanded="true"] .loc-chev{transform:rotate(90deg)}
 .loc-dot{flex:none;width:16px}.loc-nm{flex:1;min-width:0;overflow-wrap:anywhere}.loc-row small{flex:none;color:var(--muted);font-size:12px}.loc-ok{flex:none;color:var(--accent);font-weight:700}
 .loc-none{margin:0;padding:10px 12px;color:var(--muted);font-size:13px}.loc-sp:not(:empty){border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.loc-sp .loc-row{color:var(--accent);font-weight:600}
-.prq-bar .inv-locw{flex:0 1 420px}.inv-repf .loc-cas{flex:0 1 280px}.inv-repf .loc-btn{height:40px}
+#invLocMng{display:none}.prq-bar .inv-locw{flex:0 1 420px}.inv-repf .loc-cas{flex:0 1 280px}.inv-repf .loc-btn{height:40px}
 @media (max-width:640px){.inv-cnh .loc-cas,.inv-cnh #cnDate{grid-column:1/-1}.inv-repf .loc-cas{flex:1 1 100%}}
 .inv-cnbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .inv-cnl{display:grid;gap:8px}
@@ -2138,7 +2138,7 @@ span.star-ic{cursor:default}
 
   <!-- INVENTORY: the opening stock of each raw material at each location (Admins) -->
   <section id="viewInv" hidden>
-    <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
+    <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" hidden aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
       <input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
     <div class="chips pd-cats" id="invTabs"></div>
     <div class="chips pd-cats inv-cats" id="invCats"></div>
@@ -9453,7 +9453,7 @@ async function lstSave(k,list){const L=lstOf(k);
 /* an arrival saved with a name that was later deleted keeps it, so it stays in its own dropdown */
 function rcvFillList(k,cur){const L=lstOf(k),list=lstItems(k),s=$(L.sel);
   if(k==="gate")for(const p of pts)if(p.type==="gate"&&p.name&&!list.some(c=>c.toLowerCase()===p.name.toLowerCase()))list.push(p.name);if(cur&&!list.includes(cur))list.push(cur);
-  s.innerHTML=`<option value="">— Choose ${L.one} —</option>`+list.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(k==="loc"?locShow(c):c)}</option>`).join("")+`<option value="__new">+ Add ${L.one}…</option>`;
+  s.innerHTML=`<option value="">— Choose ${L.one} —</option>`+list.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(k==="loc"?locShow(c):c)}</option>`).join("")+`<option value="__new">+ Add ${k==="loc"?"/ edit ":""}${L.one}…</option>`;
   s.dataset.prev=cur||""}
 function renderLst(){const L=lstOf(lstKey);
   $("cityDlgT").textContent=L.title;$("cityColH").textContent=L.col;$("cityNew").placeholder=`New ${L.one} name`;
