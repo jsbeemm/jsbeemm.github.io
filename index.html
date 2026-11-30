@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796042094"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796042405"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2738,7 +2738,7 @@ span.star-ic{cursor:default}
     <div class="side-body">
       <div class="is-bar"><label><span>From</span><input type="date" id="isFrom"></label><label><span>To</span><input type="date" id="isTo"></label>
         <button type="button" class="chip" data-is-q="m">This month</button><button type="button" class="chip" data-is-q="lm">Last month</button><button type="button" class="chip" data-is-q="all">All</button></div>
-      <div class="is-bar"><input type="search" id="isQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><label class="is-pre"><input type="checkbox" id="isPre"> Preorder ပါ ထည့်တွက်</label></div>
+      <div class="is-bar"><input type="search" id="isQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><label class="is-pre"><input type="checkbox" id="isPre"> Quotation ပါ ထည့်တွက်</label></div>
       <p class="nc-help" id="isSum"></p>
       <div class="is-list" id="isList"></div>
     </div>
@@ -10233,7 +10233,7 @@ function syncSaleBrand(){document.querySelectorAll("#saleBrands [data-brand]").f
   if(view==="sale")$("pageTitle").innerHTML=saleBrand==="js"?"JS <span>Bakery Supply</span>":"Mr.Bee <span>Bakery</span>";
   /* cake orders are Mr.Bee's only */
   $("goOrders").hidden=saleBrand==="js";$("goSo").hidden=false;
-  {const t=todayISO(),mine=vos.filter(soMine),td=mine.filter(v=>v.date===t),owed=mine.filter(v=>soBal(v)>0).length;$("homeSoN").textContent=soLoaded?`Today ${td.length} · ${owed} unpaid`:""}
+  {const t=todayISO(),mine=vos.filter(soMine),td=mine.filter(v=>v.date===t),owed=mine.filter(v=>soBal(v)>0&&soStage(v)!=="pre").length;$("homeSoN").textContent=soLoaded?`Today ${td.length} · ${owed} unpaid`:""}
   const n=items.filter(i=>i.price>0).length;$("homeItemsN").textContent=itLoaded?`${items.length} items · ${n} for JS sale`:"";}
 $("saleBrands").addEventListener("click",e=>{const b=e.target.closest("[data-brand]");if(b)setSaleBrand(b.dataset.brand)});
 /* the products a POS sells: Bakery Products at Mr.Bee, the JS sale items at JS (as products with one Retail price) */
@@ -11552,7 +11552,7 @@ async function saveSo(v){if(db){const d={...v};delete d.id;await db.collection("
 async function removeSo(id){if(db){await db.collection("jsSales").doc(id).delete();return}vos=vos.filter(x=>x.id!==id);try{localStorage.setItem("cakeJsSales",JSON.stringify(vos))}catch(x){}renderSo()}
 /* ---------- JS vouchers from the old Excel (JS Vouchers.xlsm): Admins only. Marked xl:true.
    Saved_Js_Invoices: one row per item line; the rows of one Invoice Number make one voucher, kept with its own number
-   (JS25SEP19001 …), given in full. Sale_Order_Invoices: the same, as Preorders (nothing given yet).
+   (JS25SEP19001 …), given in full. Sale_Order_Invoices: the same, as Quotations (nothing given yet).
    Payments (Date, Invoice Number, Payment Method, Paid Amount, Note) become each voucher's payments; a finished voucher
    with no payment row is taken as paid in full ("Excel" on its date).
    A number already in the app is skipped, so the same file can be imported again; "Excel ပြန်ဖျက်" takes them all out. ---------- */
@@ -11619,7 +11619,7 @@ $("soXlFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
   const tot=out.reduce((s,v)=>s+v.net,0),d0=out.reduce((m,v)=>v.date<m?v.date:m,out[0].date),d1=out.reduce((m,v)=>v.date>m?v.date:m,out[0].date);
   const fin=plan.out,np=prePlan?.out.length||0,unpaid=fin.filter(v=>soPaid(v)<v.net),over=out.filter(v=>soPaid(v)>v.net);
   const msg=[`${fmtDate(d0)} – ${fmtDate(d1)} · စုစုပေါင်း ${fmt(tot)}`,
-    `✓ Finished (ပစ္စည်းပေးပြီး) ${fin.length} စောင်${np?` · 📋 Preorder (Sale_Order_Invoices) ${np} စောင်`:""}`,
+    `✓ Finished (ပစ္စည်းပေးပြီး) ${fin.length} စောင်${np?` · 📋 Quotation (Sale_Order_Invoices) ${np} စောင်`:""}`,
     pays?`💵 Payments sheet ထဲက ငွေလက်ခံ ${payN} ကြိမ် (ရက်စွဲ၊ Payment method အတိုင်း)`:"Payments sheet မတွေ့လို့ Finished တွေကို voucher ရက်စွဲနဲ့ “Excel” payment အဖြစ် အပြည့် ရပြီးလို့ မှတ်ပါမယ်။",
     unpaid.length?`Finished ထဲမှာ ငွေမပြည့်သေး ${unpaid.length} စောင် (Unfinished အဖြစ် ပေါ်ပါမယ်): ${unpaid.slice(0,5).map(v=>v.no).join(", ")}`:"",
     over.length?`ပေးငွေက Net Amount ထက်များ ${over.length} စောင်: ${over.slice(0,5).map(v=>`${v.no} (${fmt(soPaid(v)-v.net)} ပို)`).join(", ")}`:"",
@@ -11676,7 +11676,7 @@ async function soXlExport(){if(!can("admin"))return;
       .sort((a,b)=>a[0]-b[0]||String(a[1]).localeCompare(String(b[1]))).map((r,i)=>["JS Myanmar",i+1,...r.slice(0,2),...r.slice(2)]);
     XLSX.utils.book_append_sheet(wb,xlSheet(["Shop","No","Date","Invoice Number","Customer/Supplier","Order No","Payment Method:","Paid Amount","Note"],pays,[12,6,10,16,22,14,14,12,30],[2],[7]),"Payments");
     /* what is still owed or still to give, for chasing */
-    const owe=open.map(v=>{const left=soLeftAll(v);return[v.no,xlSerial(v.date),v.customer||"",v.phone||"",Number(v.net)||0,soPaid(v),soBal(v),left||"",{pre:"Preorder",unf:"Unfinished"}[soStage(v)]||""]});
+    const owe=open.map(v=>{const left=soLeftAll(v);return[v.no,xlSerial(v.date),v.customer||"",v.phone||"",Number(v.net)||0,soPaid(v),soBal(v),left||"",{pre:"Quotation",unf:"Unfinished"}[soStage(v)]||""]});
     XLSX.utils.book_append_sheet(wb,xlSheet(["Invoice Number","Date","Customer","Phone Number","Net Amount","Paid","Balance","Qty to give","Status"],owe,[16,10,22,16,12,12,12,10,12],[1],[4,5,6]),"ငွေရရန်ကျန်");
     /* customer orders (OR…) not finished: what was ordered, given, left */
     const po=pos.filter(p=>poStage(p)!=="fin").sort((a,b)=>String(a.date).localeCompare(String(b.date))).flatMap(p=>(p.lines||[]).map((l,i)=>[p.no,xlSerial(p.date),p.customer||"",i+1,l.code||"",l.name||"",Number(l.qty)||0,Number(l.given)||0,poLeft(l),Number(l.price)||0,p.phone||""]));
@@ -11734,7 +11734,7 @@ $("soNoCustList").addEventListener("click",async e=>{const row=e.target.closest(
 function soNo(d,b="js"){const pre=(b==="mb"?"MB":"JS")+d.slice(2,4)+SO_MON[Number(d.slice(5,7))-1]+d.slice(8,10);
   const n=vos.filter(v=>String(v.no||"").startsWith(pre)).reduce((m,v)=>Math.max(m,Number(String(v.no).slice(pre.length))||0),0);return pre+String(n+1).padStart(3,"0")}
 const soDate=d=>{const[y,m,dd]=String(d||"").split("-");return y?`${Number(dd)}-${MONTHS[Number(m)-1]}-${y}`:""};
-/* ---- a voucher's stage. A new voucher starts as a Preorder (nothing given, nothing paid) and can be printed or saved
+/* ---- a voucher's stage. A new voucher starts as a Quotation ("pre": nothing given, nothing paid; its prices may still change) and can be printed or saved
    straight away. "🚚 Delivered" records what is given (all of it, or part); money goes in with "+ Payment". Once either has
    happened it is Unfinished; given in full and paid in full, it is Finished. Vouchers from before this (no "pre" mark)
    and vouchers made from an order count as given. ---- */
@@ -11745,19 +11745,20 @@ function soGivenArr(v){const ls=v.lines||[];if(!v.pre||vBrand(v)==="mb")return l
 const soLeftArr=v=>{const g=soGivenArr(v);return(v.lines||[]).map((l,i)=>Math.max(0,Number(l.qty||0)-g[i]))};
 const soLeftAll=v=>soLeftArr(v).reduce((s,x)=>s+x,0);
 const soDelivered=v=>soLeftAll(v)<=0;
-/* the debt list on a voucher (အကြွေးစာရင်း) leaves out Preorder vouchers: nothing given, nothing paid yet */
+/* the debt list on a voucher (အကြွေးစာရင်း) leaves out Quotations: nothing given, nothing paid yet */
 function soStage(v){const del=soDelivered(v),paid=soPaid(v);if(del&&soBal(v)<=0&&!soConfPend(v))return"fin";if(!del&&paid<=0&&!(v.deliveries||[]).length)return"pre";return"unf"}
 /* noBal: without the money still to get (a JS card in the list shows it as its amount) */
 function soChips(v,noBal=false){const left=soLeftAll(v),all=(v.lines||[]).reduce((s,l)=>s+Number(l.qty||0),0),b=soBal(v),paid=soPaid(v);
   const crc=soCredit(v)>0?`<span class="conf-chip so-crc">💰 ပိုငွေ ${fmt(soCredit(v))}</span>`:"";
   if(soStage(v)==="fin")return`<span class="conf-chip ok">✓ Finished</span>${crc}`;
+  if(soStage(v)==="pre")return crc;   /* a Quotation: nothing is owed yet */
   /* only what is still owed shows: goods still to give, money still to get */
   return(left>0?`<span class="conf-chip">📦 ပစ္စည်းပေးရန်ကျန် ${poNum(left)}</span>`:"")
     +(b>0&&!noBal?`<span class="conf-chip">💵 ငွေရရန်ကျန် ${fmt(b)}</span>`:"")+crc
     +(soConfPend(v)?`<span class="conf-chip">⏳ Waiting for approval</span>`:"")}
 /* the status and the deliveries, above the voucher on its page */
 function soStatusHtml(v){const ds=v.deliveries||[],st=soStage(v);
-  const lbl={pre:"📋 Preorder",unf:"⏳ Unfinished",fin:"✓ Finished"}[st];
+  const lbl={pre:"📋 Quotation",unf:"⏳ Unfinished",fin:"✓ Finished"}[st];
   if(vBrand(v)==="mb")return`<p class="po-chips so-stage">${st==="fin"?`<span class="conf-chip ok"><b>✓ Paid</b></span>`:soChips(v)}</p>`;
   return`<p class="po-chips so-stage"><span class="conf-chip${st==="fin"?" ok":""}"><b>${lbl}</b></span>${st==="fin"?(soCredit(v)>0?`<span class="conf-chip so-crc">💰 ပိုငွေ ${fmt(soCredit(v))}</span>`:""):soChips(v)}</p>`}
 /* the 🚚 Delivered tab, as a table: each line of the voucher, how many were ordered, then one column for each delivery (its date and gate;
@@ -11867,23 +11868,23 @@ $("soDelList").addEventListener("click",async e=>{const b=e.target.closest("[dat
   if(!await askConfirm("Remove this delivery?",soDate(d.date),"Remove"))return;
   /* after a delivery is removed, what it gave is to give again: the "ယခုပေး" boxes and the form (date, gate, staff, photos) come back */
   try{await saveSo(n);soDEdit=null;await renderSoView(n);soDelOpen(n,null)}catch(x){toast("ဖျက်မရပါ")}});
-/* the list: Preorder / Unfinished / Finished, what to buy, and every voucher. Orders made with the earlier Order screen
+/* the list: Quotation / Unfinished / Finished, what to buy, and every voucher. Orders made with the earlier Order screen
    still show here by their own stage. */
 const poStage=p=>{const s=poState(p);return s==="done"?"fin":s==="todo"&&!poMade(p).length?"pre":"unf"};
 function renderSo(){if($("viewSo").hidden)return;soXlSync();
   const q=pdNorm(soQ),[dF,dT]=soDRange(),hit=x=>(!dF||((x.date||"")>=dF&&(x.date||"")<=dT))&&(!q||[x.no,x.customer,x.phone,soDelivOf(x)].some(s=>pdNorm(s).includes(q)));
   /* this shop's vouchers; the earlier Order screen and "to buy" are JS's only */
   const js=saleBrand==="js",vs=vos.filter(soMine),ps=js?pos:[];
-  /* Mr.Bee: only "money still to get" and All; JS keeps Preorder / Unfinished / Finished / to buy */
+  /* Mr.Bee: only "money still to get" and All; JS keeps Quotation / Unfinished / Finished / to buy */
   if(!js&&soTab!=="all")soTab="owe";
-  /* money still to get: JS leaves out Preorder vouchers (nothing given yet), as the debt list on a voucher does */
+  /* money still to get: JS leaves out Quotations (nothing given yet), as the debt list on a voucher does */
   const owes=v=>(soBal(v)>0||(js&&soConfPend(v)))&&(!js||soStage(v)!=="pre");
   /* Goods payable (the "unf" tab): started vouchers with goods still to give; one given in full but not paid in full is under Receivable only */
   const gp=v=>soStage(v)==="unf"&&!soDelivered(v);
-  /* Unfinished = Preorder + Goods payable + Receivable */
+  /* Unfinished = Quotation + Goods payable + Receivable */
   const uf=v=>soStage(v)==="pre"||gp(v)||owes(v),ufP=p=>poStage(p)!=="fin";
   const n={pre:0,unf:0,fin:0};vs.forEach(v=>{const st=soStage(v);if(st!=="unf"||gp(v))n[st]++});ps.forEach(p=>n[poStage(p)]++);
-  $("soTabs").innerHTML=(js?[["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["pre","　　📋 Preorder",n.pre],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length]]
+  $("soTabs").innerHTML=(js?[["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["pre","　　📋 Quotation",n.pre],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length]]
       :[["owe","💵 ငွေရရန်ကျန်",vs.filter(v=>soBal(v)>0).length],["all","📄 All",vs.length]])
     .map(([k,t,c])=>`<option value="${k}"${soTab===k?" selected":""}>${t} (${c})</option>`).join("");
   if(soTab==="buy"){$("soTot").hidden=true;renderBuyList(q)}
@@ -11891,13 +11892,13 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
     const fv=vs.filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===soTab))&&hit(v));
     /* Admins see the totals of what the list shows: Net amount and what is still to get */
     const T=$("soTot");T.hidden=!can("admin")||!soLoaded||!fv.length;
-    if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0),rc=fv.reduce((a,v)=>a+Math.max(0,soBal(v)),0);
+    if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
       T.innerHTML=`<span><small>Net · ${fv.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
     const list=[...fv.map(v=>({d:v.date,no:v.no,h:soRow(v)})),
       ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
       .sort((a,b)=>(b.d||"").localeCompare(a.d||"")||String(b.no).localeCompare(String(a.no)));
     $("soList").innerHTML=!soLoaded?`<div class="prq-empty">Loading…</div>`:list.length?list.map(x=>x.h).join("")
-      :`<div class="prq-empty">${q?"No vouchers match the search.":dF?"ဒီရက်အတွင်း Voucher မရှိပါ။":soTab==="pre"?"Preorder မရှိပါ။ “+ New voucher” နှိပ်ပြီး ထည့်ပါ။":soTab==="owe"?"ငွေရရန်ကျန်တဲ့ Voucher မရှိပါ။":"မရှိပါ"}</div>`;
+      :`<div class="prq-empty">${q?"No vouchers match the search.":dF?"ဒီရက်အတွင်း Voucher မရှိပါ။":soTab==="pre"?"Quotation မရှိပါ။ “+ New voucher” နှိပ်ပြီး ထည့်ပါ။":soTab==="owe"?"ငွေရရန်ကျန်တဲ့ Voucher မရှိပါ။":"မရှိပါ"}</div>`;
     $("soList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
   soMarkCur();renderSoDrafts()}
 function soListFit(){const l=$("soList");if(!l||$("viewSo").hidden)return;const t=Math.max(0,l.getBoundingClientRect().top+window.scrollY);const bb=$("botBar"),h=bb&&!bb.hidden?bb.getBoundingClientRect().height:0,R=document.documentElement.style;R.setProperty("--soLT",Math.round(t)+"px");R.setProperty("--soBB",Math.round(h)+"px")}
@@ -12048,7 +12049,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
   renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
-/* a new voucher starts as a Preorder (see soStage) */
+/* a new voucher starts as a Quotation (see soStage) */
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
@@ -12354,6 +12355,7 @@ function soRow(v){const b=soBal(v);
       ${vBrand(v)==="mb"?`<div class="so-r2"><span class="so-rno">${esc(v.no)}</span><b class="ex-amt">${fmt(v.net||0)}</b></div>
       ${soChips(v)?`<div class="po-chips so-r3">${soChips(v)}</div>`:""}`
       /* JS: what is still to get is the amount; the voucher's total is under its number */
+      :st==="pre"?`<div class="so-r2"><span class="so-rno">${esc(v.no)}</span><span class="so-rrc"><small>📋 Quotation</small><b class="ex-amt">${fmt(v.net||0)}</b></span></div>`
       :`<div class="so-r2"><span class="so-rno">${esc(v.no)}</span><span class="so-rrc"><small>Receivable</small><b class="ex-amt">${fmt(b)}</b></span></div>
       <div class="so-r2 so-r4"><span class="so-rnet">${fmt(v.net||0)}</span><span class="po-chips">${soChips(v,true)}</span></div>`}</div>`}
 function poRow(p){const n=(p.lines||[]).length,st=poState(p);
@@ -12433,6 +12435,7 @@ const SO_CSS=`.vo{--vc:#B4572A;font-family:"Noto Sans Myanmar","Padauk","Myanmar
 .vo-top{display:flex;align-items:center;justify-content:center;gap:14px}.vo-top img{width:78px;height:78px;object-fit:contain}
 .vo-hbox{display:inline-block}.vo-top img.vo-head{width:auto;height:80px;display:block}.vo-hbox p{margin:2px 0 0 21.2%;font:18px Georgia,serif;color:#7B3410;letter-spacing:.5px}
 .vo-shop{flex:none;text-align:left}.vo-shop h1{margin:0;font:600 30px/1.1 Georgia,"Times New Roman",serif;color:var(--vc)}.vo-shop p{margin:4px 0 0;font:18px Georgia,serif;color:var(--vc);letter-spacing:.5px}
+.vo-quo{margin-top:10px;text-align:center;font:700 18px Georgia,serif;letter-spacing:.12em;color:var(--vc)}
 .vo-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 18px;margin-top:10px;align-items:start}
 .vo-meta h3{margin:0 0 2px;font:15px Georgia,serif;color:var(--vc)}.vo-cust b{font-size:14px;display:block}.vo-dl{text-align:center}
 .vo-no{display:grid;grid-template-columns:auto auto;justify-content:end;align-content:start;gap:4px 10px;text-align:left;color:#3b2a20}.vo-no .k{text-align:right;color:var(--vc)}
@@ -12462,7 +12465,7 @@ async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),cr
   const oweSum=owe.reduce((s,x)=>s+soBal(x),0),E=soOweEnd(v,oweSum),sh=SO_SHOP[vBrand(v)];
   return`<div class="vo">
     ${sh.head?`<div class="vo-top"><div class="vo-hbox"><img class="vo-head" src="${sh.head}" alt="${esc(sh.name)}"><p>${sh.ph}</p></div></div>`:`<div class="vo-top"><img src="${sh.img}" alt=""><div class="vo-shop"><h1>${sh.name}</h1><p>${sh.ph}</p></div></div>`}
-    <div class="vo-meta">
+    ${soStage(v)==="pre"?`<div class="vo-quo">QUOTATION</div>`:""}<div class="vo-meta">
       <div class="vo-cust"><h3>Customer</h3><b>${esc(v.customer||"")}</b>${v.phone?`<div>${esc(v.phone)}</div>`:""}</div>
       <div class="vo-dl">${soDelivOf(v)?`<h3>Delivery Info</h3><div>${esc(soDelivOf(v)).replace(/\n/g,"<br>")}</div>`:""}</div>
       <div class="vo-no"><span class="k">SO No#</span><span>${esc(v.no)}</span>${v.channel?`<span class="k">Channel#</span><span>${esc(v.channel)}</span>`:""}<span class="k">Date</span><span>${esc(soDate(v.date))}</span>${v.orderFor?`<span class="k">Order for</span><span>${esc(v.orderFor)}</span>`:""}${v.mode?`<span class="k">Pickup / Delivery</span><span>${esc(v.mode)}</span>`:""}</div>
@@ -12549,7 +12552,7 @@ function soPayPlace(){const f=$("soPayForm"),c=$("soPFormCell");if(c&&f.parentNo
   if(c)c.parentNode.hidden=f.hidden;const b=$("soVTabs").querySelector(".so-padd");if(b)b.hidden=!f.hidden}
 new MutationObserver(soPayPlace).observe($("soPayForm"),{attributes:true,attributeFilter:["hidden"]});
 function soPayFormSet(edit){soPEdit=edit;$("soPSave").textContent=edit==null?"Save payment":"Save changes"}
-/* paying several of a customer's vouchers at once: the vouchers of this customer still owing (Preorders left out, as on the debt list) */
+/* paying several of a customer's vouchers at once: the vouchers of this customer still owing (Quotations left out, as on the debt list) */
 var soPayMulti=null;   /* null, or the ids of the vouchers ticked to be paid together */
 const soPayMates=v=>!v?.custId?[]:vos.filter(x=>soMine(x)&&x.custId===v.custId&&soBal(x)>0&&(x.id===v.id||soStage(x)!=="pre")).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.no).localeCompare(String(b.no)));
 const soPayMultiSum=()=>soPayMulti?vos.filter(x=>soPayMulti.has(x.id)).reduce((a,x)=>a+soBal(x),0):0;
@@ -12657,7 +12660,7 @@ $("soPayList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ---- paper: A5 or A4 (both portrait), or an 80 mm thermal receipt ---- */
 const soRc=()=>$("soPaper").value==="RC";
 const SO_RC_CSS=`.vr{font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;color:#000;background:#fff;font-size:12px;line-height:1.35;width:100%}
-.vr .c{text-align:center}.vr .r{text-align:right}.vr .b{font-weight:700}.vr .sh{font-size:17px;font-weight:700;line-height:1.2}.vr .sm{font-size:11px}
+.vr .c{text-align:center}.vr .r{text-align:right}.vr .b{font-weight:700}.vr .sh{font-size:17px;font-weight:700;line-height:1.2}.vr .sm{font-size:11px}.vr .vr-quo{margin-top:6px;font-size:14px;letter-spacing:.08em}
 /* labels right-aligned, their values left-aligned beside them, the block at the right */
 .vr .meta{margin:6px 0;display:grid;grid-template-columns:auto auto;justify-content:end;gap:1px 6px}.vr .meta .k{text-align:right}.vr .two{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.vr .two>div:last-child{text-align:right}
 .vr table{width:100%;border-collapse:collapse;margin-top:4px}.vr th{font-weight:700;text-align:left;border-bottom:1px solid #000;padding:3px 0}
@@ -12672,7 +12675,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="soRcCss">${SO_RC_CSS}</
 function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const owe=v.custId&&soOweOn(v)?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soBal(x)>0&&soStage(x)!=="pre"):[],oweSum=owe.reduce((s,x)=>s+soBal(x),0),E=soOweEnd(v,oweSum),sh=SO_SHOP[vBrand(v)];
   return`<div class="vr">
-    <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>
+    <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>${soStage(v)==="pre"?`<div class="c b vr-quo">QUOTATION</div>`:""}
     <div class="sm meta"><span class="k">SO No#</span><span>${esc(v.no)}</span>${v.channel?`<span class="k">Channel#</span><span>${esc(v.channel)}</span>`:""}<span class="k">Date</span><span>${esc(soDate(v.date))}</span>${v.orderFor?`<span class="k">Order for</span><span>${esc(v.orderFor)}</span>`:""}${v.mode?`<span class="k">Pickup / Delivery</span><span>${esc(v.mode)}</span>`:""}</div>
     <div class="two sm"><div>${esc(v.customer||"")}${v.phone?`<br>${esc(v.phone)}`:""}</div><div>${esc(soDelivOf(v)).replace(/\n/g,"<br>")}</div></div>
     <table><thead><tr><th class="q">Qty</th><th>Description</th><th class="a">AMOUNT</th></tr></thead><tbody>
