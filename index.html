@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796129980"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796130831"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1576,7 +1576,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
   .gr-x .gr-ck{width:36px;min-width:36px}.gr-x .rcv-ck{width:35px}.gr-x td.gr-no{padding:5px 4px;font-size:12px}.gr-x th:nth-child(2){padding-inline:4px}.gr-x .gr-ph{width:44px;min-width:44px;padding:3px}.gr-x .gr-nm{min-width:126px}
   .rcv-selbar .so-pmr{display:grid;grid-template-columns:auto auto;align-content:center;gap:0 12px;white-space:nowrap}.rcv-selbar .so-pmr input{grid-row:1/3}.rcv-selbar .so-pmr b{line-height:22px}.rcv-selbar .so-pmr small{grid-column:2;line-height:18px}.rcv-selbar .so-pmr:has(small:empty) input{grid-row:1}}
 #viewRcv .pd-bar #rcvNewBtn{flex:none;padding:9px 16px;border-radius:999px;white-space:nowrap}
-#rcvRcDlg .side-panel{width:min(100%,440px)}#rcvRcDlg.sheet .side-panel{width:min(100%,860px)}.grc-body{background:var(--sunk);padding:16px}.grc-paper{width:300px;max-width:100%;margin:0 auto;padding:12px;box-sizing:border-box;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}.grc-foot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--line)}.grc-foot .btn{width:100%;margin:0}
+#rcvRcDlg .side-panel{display:flex;flex-direction:column;width:min(100%,440px)}#rcvRcDlg .side-body{flex:1 1 auto;min-height:0}#rcvRcDlg.sheet .side-panel{width:min(100%,860px)}#rcvRcOpBar{flex:none;padding-inline:16px}.grc-body{background:var(--sunk);padding:16px}.grc-paper{width:300px;max-width:100%;margin:0 auto;padding:12px;box-sizing:border-box;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}.grc-foot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--line)}.grc-foot .btn{width:100%;margin:0}
 .rcv-card{display:grid;grid-template-columns:20px 64px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
 .rcv-card:hover{border-color:var(--accent)}
 .rcv-cph{width:64px;height:64px;border-radius:10px;background:var(--surface-2,#f4eef0);display:grid;place-items:center;font-size:28px;overflow:hidden}
@@ -2734,6 +2734,7 @@ span.star-ic{cursor:default}
 <div class="editor" id="rcvRcDlg" hidden role="dialog" aria-modal="true" aria-label="🧾 Receipt">
   <div class="ed-panel side-panel">
     <div class="ed-tools pv-head"><b>🧾 Receipt</b><select id="rcvRcSize" aria-label="Paper"><option value="RC">Receipt 88mm</option><option value="A5">A5</option><option value="A4">A4</option><option value="OP">Order paper</option></select><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-sub slip-bar" id="rcvRcOpBar" hidden><label>ပုံ အကြည်/အဖျော့ <input type="range" id="rcvRcOp" min="5" max="100" step="5" value="100" aria-label="ပုံ အကြည်/အဖျော့"><output id="rcvRcOpVal">100%</output></label></div>
     <div class="side-body grc-body"><div class="grc-paper" id="rcvRcPaper" translate="no"></div></div>
     <div class="grc-foot"><button type="button" class="btn ghost" id="rcvRcSave">⬇ Save image</button><button type="button" class="btn" id="rcvRcPrint">🖨 Print</button></div>
   </div>
@@ -10081,6 +10082,8 @@ const rcvRcItems=r=>(r.chk||[]).length?r.chk.map(c=>({name:c.name,photo:c.photo|
   :(r.packages||[]).flatMap(p=>p.items||[]).map(i=>({name:i.name,photo:i.photo||"",qty:"–",got:`${poNum(Number(i.qty)||0)}${i.unit?" "+i.unit:""}`,note:""}));
 /* sheets, in px: width, height, margin */
 const GR_PAPERS={A5:{w:559,h:794,m:30,page:"A5 portrait;margin:8mm"},A4:{w:794,h:1123,m:30,page:"A4 portrait;margin:8mm"},OP:{w:384,h:562,m:24,page:"4in 5.85in;margin:.25in"}};
+/* how clear the photos are on the order paper (5–100 %), remembered on this device; apart from the cake slip's */
+let rcvRcOp=100;try{const v=Number(localStorage.getItem("cakeGrOp"));if(v>=5&&v<=100)rcvRcOp=v}catch(e){}
 const rcvRcPaperOf=()=>$("rcvRcSize").value;
 /* the ticked items of each record */
 const rcvRcRows=L=>L.map(r=>{const K=rcvKeys(r);return{r,I:rcvRcItems(r).filter((x,i)=>rcvHas(r.id,K[i]))}});
@@ -10089,7 +10092,7 @@ function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[
     <div class="sm meta"><span class="k">Date</span><span>${esc(soDate(todayISO()))}</span></div>
     <table class="gr-t"><thead><tr>${pic?`<th class="gr-pic"></th>`:""}<th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th></tr></thead>${A.map(({r,I})=>`<tbody>
       <tr class="gr-h"><td colspan="${n}">${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}</td></tr>
-      ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt="">`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
+      ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt=""${paper==="OP"?` style="opacity:${rcvRcOp/100}"`:""}>`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
     ${RCV_SIGN}</div>`}
 /* the photos themselves, for Print and the picture (a frame cannot wait for them the way the page does) → the one for an id */
 async function rcvRcPhotos(L,paper){const P={},ids=GR_PAPERS[paper]?[...new Set(rcvRcRows(L).flatMap(a=>a.I.map(x=>x.photo)).filter(Boolean))]:[];
@@ -10104,7 +10107,10 @@ const GR_RC_CSS=`.vr .gr-t{table-layout:auto}.vr .gr-t td{overflow-wrap:anywhere
 document.head.insertAdjacentHTML("beforeend",`<style id="grRcCss">${GR_RC_CSS}</style>`);
 const rcvRcList=()=>rcvs.filter(r=>rcvSel.has(r.id)).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));
 function renderRcvRc(){if($("rcvRcDlg").hidden)return;const L=rcvRcList();if(!L.length){$("rcvRcDlg").hidden=true;return}
-  $("rcvRcPaper").innerHTML=rcvRcHtml(L,rcvRcPaperOf());rcvRcFit()}
+  $("rcvRcPaper").innerHTML=rcvRcHtml(L,rcvRcPaperOf());
+  $("rcvRcOp").value=rcvRcOp;$("rcvRcOpVal").textContent=rcvRcOp+"%";$("rcvRcOpBar").hidden=rcvRcPaperOf()!=="OP"||!$("rcvRcPaper").querySelector(".gr-pic img");rcvRcFit()}
+$("rcvRcOp").addEventListener("input",()=>{rcvRcOp=Number($("rcvRcOp").value);$("rcvRcOpVal").textContent=rcvRcOp+"%";
+  $("rcvRcPaper").querySelectorAll(".gr-pic img").forEach(im=>im.style.opacity=String(rcvRcOp/100));try{localStorage.setItem("cakeGrOp",String(rcvRcOp))}catch(e){}});
 /* a sheet is shown whole, made smaller when there is no room for its width */
 function rcvRcFit(){if($("rcvRcDlg").hidden)return;const el=$("rcvRcPaper"),S=GR_PAPERS[rcvRcPaperOf()];$("rcvRcDlg").classList.toggle("sheet",!!S);
   el.style.zoom="";el.style.width=S?S.w+"px":"";el.style.maxWidth=S?"none":"";el.style.minHeight=S?S.h+"px":"";el.style.padding=S?S.m+"px":"";
@@ -10113,7 +10119,7 @@ addEventListener("resize",rcvRcFit);
 try{const v=localStorage.getItem("cakeGrPaper");if(GR_PAPERS[v])$("rcvRcSize").value=v}catch(e){}
 $("rcvRcSize").addEventListener("change",()=>{try{localStorage.setItem("cakeGrPaper",rcvRcPaperOf())}catch(e){}renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
 $("rcvRcBtn").addEventListener("click",()=>{if(!rcvRcList().length)return;$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
-const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
+const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize","rcvRcOp"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
 $("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;const paper=rcvRcPaperOf(),S=GR_PAPERS[paper];rcvRcBusy(true);
   try{const src=await rcvRcPhotos(L,paper),f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${S?S.w-2*S.m:Math.round(82*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
     /* a roll: the paper set on the printer, up to 88 mm wide (a page size with no height is not a valid one) */
