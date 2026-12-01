@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796129441"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796129747"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -762,7 +762,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .slip-panel{width:min(100%,560px);display:flex;flex-direction:column}
 .slip-panel > .slip-stage{flex:1 1 auto;min-height:0}
 /* All / Delivery: beside the ✕ in the title row */
-#slipPart{flex:none;width:auto;height:36px;min-height:0;margin:0 0 0 auto;padding:0 8px;box-sizing:border-box}
+#slipPart,#rcvRcSize{flex:none;width:auto;height:36px;min-height:0;margin:0 0 0 auto;padding:0 8px;box-sizing:border-box}
 #printArea .pr-solo{margin-top:0;padding-top:0}.pr-solo .pr-cuthead{margin-top:0}
 .slip-bar{flex-wrap:wrap}
 .slip-bar label{display:flex;align-items:center;gap:8px;flex:1 1 260px;color:var(--ink)}
@@ -1576,7 +1576,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
   .gr-x .gr-ck{width:36px;min-width:36px}.gr-x .rcv-ck{width:35px}.gr-x td.gr-no{padding:5px 4px;font-size:12px}.gr-x th:nth-child(2){padding-inline:4px}.gr-x .gr-ph{width:44px;min-width:44px;padding:3px}.gr-x .gr-nm{min-width:126px}
   .rcv-selbar .so-pmr{display:grid;grid-template-columns:auto auto;align-content:center;gap:0 12px;white-space:nowrap}.rcv-selbar .so-pmr input{grid-row:1/3}.rcv-selbar .so-pmr b{line-height:22px}.rcv-selbar .so-pmr small{grid-column:2;line-height:18px}.rcv-selbar .so-pmr:has(small:empty) input{grid-row:1}}
 #viewRcv .pd-bar #rcvNewBtn{flex:none;padding:9px 16px;border-radius:999px;white-space:nowrap}
-#rcvRcDlg .side-panel{width:min(100%,440px)}.grc-body{background:var(--sunk);padding:16px}.grc-paper{width:300px;max-width:100%;margin:0 auto;padding:12px;box-sizing:border-box;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}.grc-foot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--line)}.grc-foot .btn{width:100%;margin:0}
+#rcvRcDlg .side-panel{width:min(100%,440px)}#rcvRcDlg.sheet .side-panel{width:min(100%,860px)}.grc-body{background:var(--sunk);padding:16px}.grc-paper{width:300px;max-width:100%;margin:0 auto;padding:12px;box-sizing:border-box;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}.grc-foot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 16px;border-top:1px solid var(--line)}.grc-foot .btn{width:100%;margin:0}
 .rcv-card{display:grid;grid-template-columns:20px 64px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
 .rcv-card:hover{border-color:var(--accent)}
 .rcv-cph{width:64px;height:64px;border-radius:10px;background:var(--surface-2,#f4eef0);display:grid;place-items:center;font-size:28px;overflow:hidden}
@@ -2733,7 +2733,7 @@ span.star-ic{cursor:default}
 <!-- Goods Received → the receipt of the ticked ones -->
 <div class="editor" id="rcvRcDlg" hidden role="dialog" aria-modal="true" aria-label="🧾 Receipt">
   <div class="ed-panel side-panel">
-    <div class="ed-tools pv-head"><b>🧾 Receipt</b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>🧾 Receipt</b><select id="rcvRcSize" aria-label="Paper"><option value="RC">Receipt 88mm</option><option value="A5">A5</option><option value="A4">A4</option><option value="OP">Order paper</option></select><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <div class="side-body grc-body"><div class="grc-paper" id="rcvRcPaper" translate="no"></div></div>
     <div class="grc-foot"><button type="button" class="btn ghost" id="rcvRcSave">⬇ Save image</button><button type="button" class="btn" id="rcvRcPrint">🖨 Print</button></div>
   </div>
@@ -10073,34 +10073,64 @@ function rcvSelSync(){if(rcvLoaded)for(const[id,S]of[...rcvSel]){const r=rcvs.fi
 $("rcvSelAll").addEventListener("change",e=>{for(const id of rcvShown)if(e.target.checked)rcvSel.set(id,null);else rcvSel.delete(id);rcvSelSync()});
 $("rcvList").addEventListener("change",e=>{const d=e.target.dataset||{},on=e.target.checked;if(d.rcvIt!=null)rcvTick(e.target.closest("[data-rcv]").dataset.rcv,d.rcvIt,on);
   else if(d.rcvCk==null)return;else if(on)rcvSel.set(d.rcvCk,null);else rcvSel.delete(d.rcvCk);rcvSelSync()});
-/* the receipt (80 mm, like a JS voucher's): the items of the ticked ones, each under its GR number, with how many were counted
+/* the receipt (a paper roll, like a JS voucher's) or a sheet (A5, A4, the cake orders' paper; with the items' photos): the items of the ticked ones, each under its GR number, with how many were counted
    (or a line to write it on), and at the foot a line each for who checked, who approved and the time */
 const RCV_SIGN=`<div class="vo-sign gr-sign">${["စစ်","Approved by","Time"].map(w=>`<div><span></span><b>${w}</b></div>`).join("")}</div>`;
-const rcvRcItems=r=>(r.chk||[]).length?r.chk.map(c=>({name:c.name,qty:rcvQtyTxt(c),got:c.got==null?null:poNum(c.got),note:c.note||""}))
-  :(r.packages||[]).flatMap(p=>p.items||[]).map(i=>({name:i.name,qty:"–",got:`${poNum(Number(i.qty)||0)}${i.unit?" "+i.unit:""}`,note:""}));
-function rcvRcHtml(L){return`<div class="vr">
+const rcvRcItems=r=>(r.chk||[]).length?r.chk.map(c=>({name:c.name,photo:c.photo||"",qty:rcvQtyTxt(c),got:c.got==null?null:poNum(c.got),note:c.note||""}))
+  :(r.packages||[]).flatMap(p=>p.items||[]).map(i=>({name:i.name,photo:i.photo||"",qty:"–",got:`${poNum(Number(i.qty)||0)}${i.unit?" "+i.unit:""}`,note:""}));
+/* sheets, in px: width, height, margin */
+const GR_PAPERS={A5:{w:559,h:794,m:30,page:"A5 portrait;margin:8mm"},A4:{w:794,h:1123,m:30,page:"A4 portrait;margin:8mm"},OP:{w:384,h:562,m:24,page:"4in 5.85in;margin:.25in"}};
+const rcvRcPaperOf=()=>$("rcvRcSize").value;
+/* the ticked items of each record */
+const rcvRcRows=L=>L.map(r=>{const K=rcvKeys(r);return{r,I:rcvRcItems(r).filter((x,i)=>rcvHas(r.id,K[i]))}});
+function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[paper],pic=sheet&&A.some(a=>a.I.some(x=>x.photo)),n=pic?4:3;return`<div class="vr${sheet?` vg vg-${paper}`:""}">
     <div class="c sh">Goods Received</div>
     <div class="sm meta"><span class="k">Date</span><span>${esc(soDate(todayISO()))}</span></div>
-    <table class="gr-t"><thead><tr><th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th></tr></thead>${L.map(r=>{const K=rcvKeys(r),I=rcvRcItems(r).filter((x,i)=>rcvHas(r.id,K[i]));return`<tbody>
-      <tr class="gr-h"><td colspan="3">${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}</td></tr>
-      ${I.map(x=>`<tr><td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`).join("")||`<tr><td colspan="3">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`}).join("")}</table>
+    <table class="gr-t"><thead><tr>${pic?`<th class="gr-pic"></th>`:""}<th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th></tr></thead>${A.map(({r,I})=>`<tbody>
+      <tr class="gr-h"><td colspan="${n}">${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}</td></tr>
+      ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt="">`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
     ${RCV_SIGN}</div>`}
+/* the photos themselves, for Print and the picture (a frame cannot wait for them the way the page does) → the one for an id */
+async function rcvRcPhotos(L,paper){const P={},ids=GR_PAPERS[paper]?[...new Set(rcvRcRows(L).flatMap(a=>a.I.map(x=>x.photo)).filter(Boolean))]:[];
+  await Promise.all(ids.map(async id=>{try{P[id]=typeof fbPhotoGet==="function"&&!String(id).startsWith("local:")?await Promise.race([fbPhotoGet(id),new Promise(r=>setTimeout(()=>r(""),8000))])||"":photoUrl(id)}catch(x){P[id]=""}}));
+  return id=>P[id]||""}
+const rcvRcLoaded=d=>Promise.all([...d.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,5000)})))
+  .then(()=>{const A=[...d.querySelectorAll("td.gr-pic")];return A.some(t=>t.firstChild&&!t.firstChild.naturalWidth)});
 const GR_RC_CSS=`.vr .gr-t{table-layout:auto}.vr .gr-t td{overflow-wrap:anywhere}.vr .gr-t td.a{overflow-wrap:normal}.vr .gr-h td{font-weight:700;border-top:1px dashed #000;padding-top:6px}.vr tbody:first-of-type .gr-h td{border-top:0}
-.vr .gr-n{font-size:11px;white-space:pre-wrap}.vr .gr-b{display:inline-block;width:44px;height:16px;border-bottom:1px solid #000}.vr tr{break-inside:avoid}.vr .vo-sign.gr-sign{grid-template-columns:repeat(3,1fr);margin-top:26px;break-inside:avoid}.vr .vo-sign.gr-sign span{height:34px}`;
+.vr .gr-n{font-size:11px;white-space:pre-wrap}.vr .gr-b{display:inline-block;width:44px;height:16px;border-bottom:1px solid #000}.vr tr{break-inside:avoid}.vr .vo-sign.gr-sign{grid-template-columns:repeat(3,1fr);margin-top:26px;break-inside:avoid}.vr .vo-sign.gr-sign span{height:34px}
+.vr.vg{font-size:14px}.vg .sh{font-size:21px}.vg .meta{font-size:13px}.vg .gr-t th,.vg .gr-t td{padding:6px 0}.vg .gr-t td{vertical-align:middle;border-bottom:1px solid #ccc}.vg .gr-t td.a{font-size:14px;padding-left:12px}.vg .gr-t th.a{padding-left:12px}.vg .gr-t .gr-h td{border-top:0;border-bottom:1px solid #000;padding-top:12px}.vg .gr-n{font-size:12px}.vg .gr-b{width:64px;height:20px}
+.vg .gr-t .gr-pic{width:74px}.vg .gr-pic img{display:block;width:auto;height:auto;max-width:64px;max-height:64px}.vg-A4 .gr-t .gr-pic{width:100px}.vg-A4 .gr-pic img{max-width:88px;max-height:88px}.vr.vg-OP{font-size:12px}.vg-OP .sh{font-size:17px}.vg-OP .gr-t td.a{font-size:13px;padding-left:8px}.vg-OP .gr-t .gr-pic{width:60px}.vg-OP .gr-pic img{max-width:52px;max-height:52px}.vg-OP .gr-b{width:44px}`;
 document.head.insertAdjacentHTML("beforeend",`<style id="grRcCss">${GR_RC_CSS}</style>`);
 const rcvRcList=()=>rcvs.filter(r=>rcvSel.has(r.id)).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));
-function renderRcvRc(){if($("rcvRcDlg").hidden)return;const L=rcvRcList();if(!L.length){$("rcvRcDlg").hidden=true;return}$("rcvRcPaper").innerHTML=rcvRcHtml(L)}
+function renderRcvRc(){if($("rcvRcDlg").hidden)return;const L=rcvRcList();if(!L.length){$("rcvRcDlg").hidden=true;return}
+  $("rcvRcPaper").innerHTML=rcvRcHtml(L,rcvRcPaperOf());rcvRcFit()}
+/* a sheet is shown whole, made smaller when there is no room for its width */
+function rcvRcFit(){if($("rcvRcDlg").hidden)return;const el=$("rcvRcPaper"),S=GR_PAPERS[rcvRcPaperOf()];$("rcvRcDlg").classList.toggle("sheet",!!S);
+  el.style.zoom="";el.style.width=S?S.w+"px":"";el.style.maxWidth=S?"none":"";el.style.minHeight=S?S.h+"px":"";el.style.padding=S?S.m+"px":"";
+  if(S){const room=el.parentNode.clientWidth-32;if(room<S.w)el.style.zoom=String(Math.floor(room/S.w*1000)/1000)}}
+addEventListener("resize",rcvRcFit);
+try{const v=localStorage.getItem("cakeGrPaper");if(GR_PAPERS[v])$("rcvRcSize").value=v}catch(e){}
+$("rcvRcSize").addEventListener("change",()=>{try{localStorage.setItem("cakeGrPaper",rcvRcPaperOf())}catch(e){}renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
 $("rcvRcBtn").addEventListener("click",()=>{if(!rcvRcList().length)return;$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
-$("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;const f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${Math.round(74*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
-  const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Goods Received</title><style>@page{size:80mm auto;margin:3mm}body{width:74mm;margin:0}${SO_CSS}${SO_RC_CSS}${GR_RC_CSS}</style></head><body>${rcvRcHtml(L)}</body></html>`);d.close();
-  try{f.contentWindow.focus();f.contentWindow.print()}catch(x){toast("Print မရပါ — Save image နဲ့ ပုံထုတ်ပြီး print လုပ်ပါ",5000)}setTimeout(()=>f.remove(),60000)});
-function rcvMakeImage(L){const job=soImgBusy.then(async()=>{await loadLib("lib/html2canvas-1.4.1.min.js");
-    const box=$("soShot");box.style.width="300px";box.style.padding="10px";box.innerHTML=rcvRcHtml(L);
-    try{const shot=await html2canvas(box,{scale:576/320,backgroundColor:"#ffffff",useCORS:true,logging:false});return await new Promise(r=>shot.toBlob(r,"image/jpeg",.95))}
+const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
+$("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;const paper=rcvRcPaperOf(),S=GR_PAPERS[paper];rcvRcBusy(true);
+  try{const src=await rcvRcPhotos(L,paper),f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${S?S.w-2*S.m:Math.round(82*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
+    /* a roll: the paper set on the printer, up to 88 mm wide (a page size with no height is not a valid one) */
+    const page=S?`@page{size:${S.page}}body{margin:0}`:"@page{margin:3mm}body{max-width:82mm;margin:0}";
+    const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Goods Received</title><base href="${esc(location.href)}"><style>${page}${SO_CSS}${SO_RC_CSS}${GR_RC_CSS}</style></head><body>${rcvRcHtml(L,paper,src)}</body></html>`);d.close();
+    const miss=await rcvRcLoaded(d)||rcvRcRows(L).some(a=>S&&a.I.some(x=>x.photo&&!src(x.photo)));if(miss)toast(RCV_NO_PIC,4000);
+    try{f.contentWindow.focus();f.contentWindow.print()}catch(x){toast("Print မရပါ — Save image နဲ့ ပုံထုတ်ပြီး print လုပ်ပါ",5000)}setTimeout(()=>f.remove(),60000)}
+  finally{rcvRcBusy(false)}});
+function rcvMakeImage(L,paper="RC"){const S=GR_PAPERS[paper],job=soImgBusy.then(async()=>{const src=await rcvRcPhotos(L,paper);await loadLib("lib/html2canvas-1.4.1.min.js");
+    const box=$("soShot");box.style.width=(S?S.w:300)+"px";box.style.padding=(S?S.m:10)+"px";box.innerHTML=rcvRcHtml(L,paper,src);
+    try{if(await rcvRcLoaded(box)||rcvRcRows(L).some(a=>S&&a.I.some(x=>x.photo&&!src(x.photo))))toast(RCV_NO_PIC,4000);
+      /* a very long list: a little less sharp, phones cannot make a larger picture */
+      const w=box.offsetWidth,h=box.offsetHeight,scale=S?Math.min(paper==="OP"?3:2,Math.sqrt(16e6/(w*h)),16000/h):576/320;
+      const shot=await html2canvas(box,{scale,backgroundColor:"#ffffff",useCORS:true,logging:false});return await new Promise(r=>shot.toBlob(r,"image/jpeg",.95))}
     finally{box.innerHTML="";box.style.padding="0"}});
   soImgBusy=job.catch(()=>{});return job}
-$("rcvRcSave").addEventListener("click",async()=>{const L=rcvRcList(),b=$("rcvRcSave");if(!L.length||b.disabled)return;b.disabled=true;
-  try{const blob=await rcvMakeImage(L);if(!blob)throw 0;await saveFile(blob,`Goods Received ${todayISO()}.jpg`,"ပုံ")}catch(x){toast("ပုံ သိမ်းမရပါ")}finally{b.disabled=false}});
+$("rcvRcSave").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length||$("rcvRcSave").disabled)return;rcvRcBusy(true);
+  try{const blob=await rcvMakeImage(L,rcvRcPaperOf());if(!blob)throw 0;await saveFile(blob,`Goods Received ${todayISO()}.jpg`,"ပုံ")}catch(x){toast("ပုံ သိမ်းမရပါ")}finally{rcvRcBusy(false)}});
 $("rcvQ").addEventListener("input",e=>{rcvQ=e.target.value;renderRcv()});
 $("rcvList").addEventListener("click",e=>{if(e.target.closest(".rcv-ck"))return;const f=e.target.closest(".gr-ent");if(f){if(e.target===f)f.firstChild.focus();return}
   const c=e.target.closest("[data-rcv]");if(c)openRcvDet(c.dataset.rcv)});
