@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796109134"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796109502"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -963,7 +963,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 /* vouchers open full screen, not as a pop-up */
 #soDlg,#soView,#poView{padding:0;place-items:stretch}#poView .side-panel.so-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;grid-template-rows:auto minmax(0,1fr)}
 #poView .side-body{width:min(100%,1000px);margin:0 auto}#poView .pv-head{flex-wrap:nowrap;gap:10px}#poView .pv-head>b{white-space:nowrap}
-#soDlg.po .so-money,#soDlg.quo .so-money{display:none}.so-kind{margin:0 0 12px}.so-kind[hidden]{display:none}.so-kind .chip{padding:8px 16px;font-weight:600}
+#soDlg.po .so-money,#soDlg.quo .so-money{display:none}.so-kind{flex:none;flex-wrap:nowrap;margin:0 0 0 10px}.so-kind .chip{padding:7px 14px;font-weight:600;white-space:nowrap}#soDlg .pv-head:has(#soKindW:not([hidden])){flex-wrap:nowrap}#soDlg .pv-head>b{white-space:nowrap}@media (max-width:480px){.so-kind{margin-left:auto}.so-kind .chip{padding:7px 10px}.so-kind .sk-ic{display:none}}@media (max-width:360px){#soDlg .so-kind{gap:4px;margin-left:0}#soDlg .so-kind .chip{padding:7px 6px;font-size:12.5px}}
 /* "မှာရန်" sits at the right end of the row, by the ✕ */
 .so-endw{display:flex;align-items:center;gap:6px;justify-content:flex-end}.so-endw .so-buy{flex-direction:column;gap:0;font-size:11px;line-height:1.1}.so-endw .o-ic{flex:none}
 .so-ldw{display:flex;align-items:center;gap:8px}.so-ldw .so-ldt,.so-ldw .so-ld{flex:1;min-width:0}
@@ -2916,9 +2916,8 @@ span.star-ic{cursor:default}
 <!-- JS voucher: new / edit -->
 <div class="editor" id="soDlg" hidden role="dialog" aria-modal="true" aria-label="Voucher">
   <div class="ed-panel side-panel so-panel">
-    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
-      <div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv">🧾 Invoice</button><button type="button" class="chip" data-so-kind="quo">📋 Quotation</button></div>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
         <div class="vo-meta">
