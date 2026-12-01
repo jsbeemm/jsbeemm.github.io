@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796107306"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796107736"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1710,6 +1710,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .ex-thumbs{display:flex;gap:6px;margin-top:6px}.ex-thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .bs-thumbs{display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto}.bs-thumbs:empty{display:none}
 .bs-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.dv-opt{display:grid;gap:2px;width:100%;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.dv-opt:hover:not(:disabled){border-color:var(--accent)}.dv-opt b{font-size:15px}.dv-opt small{font-size:13px;line-height:1.6;color:var(--muted)}.dv-opt.dv-del b{color:#b3261e}.dv-opt:disabled{cursor:default;background:var(--sunk)}.dv-opt:disabled b{color:var(--muted)}
 .cfm-btns{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}.cfm-btns .btn{width:auto;margin:0;min-width:96px}#itDlg .cfm-btns{flex-wrap:wrap}@media (max-width:480px){#itDlg .cfm-btns .btn{min-width:0;flex:1 1 auto}}
 .cfm-btns .btn.danger{background:#B3261E;color:#fff}
 .cmt{margin-top:8px;display:grid;gap:6px}
@@ -3044,6 +3045,8 @@ span.star-ic{cursor:default}
 <div class="editor" id="ereqDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ereqT" style="z-index:60"><div class="cfm-box"><h3 id="ereqT">Order ပြင်ခွင့် တောင်းနေပါတယ်</h3><p id="ereqMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="ereqNo">ခွင့်မပြုပါ</button><button type="button" class="btn" id="ereqYes">ခွင့်ပြုမည်</button></div></div></div>
 <div class="editor" id="cfmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle" style="z-index:50"><div class="cfm-box"><h3 id="cfmTitle"></h3><p id="cfmMsg"></p><div class="cfm-more" id="cfmMore" hidden></div><div class="cfm-btns"><button type="button" class="btn ghost" id="cfmNo">Cancel</button><button type="button" class="btn danger" id="cfmYes">Delete</button></div></div></div>
 <div class="editor" id="soLeaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="soLvT" style="z-index:50"><div class="cfm-box"><h3 id="soLvT"></h3><p id="soLvMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="soLvStay">Cancel</button><button type="button" class="btn ghost" id="soLvDrop">Don't save</button><button type="button" class="btn" id="soLvSave">Save</button></div></div></div>
+<!-- deleting a JS invoice: back to a Quotation, or gone -->
+<div class="editor" id="soDvDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="soDvT" aria-describedby="soDvMsg" style="z-index:50"><div class="cfm-box"><h3 id="soDvT"></h3><p id="soDvMsg"></p><button type="button" class="dv-opt" id="soDvQ"><b>📋 Save as quotation</b><small id="soDvQm"></small></button><button type="button" class="dv-opt dv-del" id="soDvX"><b>Delete completely</b><small id="soDvXm"></small></button><div class="cfm-btns"><button type="button" class="btn ghost" id="soDvNo">Cancel</button></div></div></div>
 <div class="lightbox" id="lightbox" hidden><button type="button" class="lb-close" id="lbClose">✕ <span>ပိတ်ရန်</span></button><img id="lightImg" alt="ဒီဇိုင်း ဓာတ်ပုံ"><div class="lb-foot"><button type="button" class="lb-save" id="lbSave" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><span>Save image</span></button><p class="lb-tip" id="lbTip" hidden>ပုံကို ဖိထားပြီး “Save Image” (သို့) “Save to Photos” ကို ရွေးပါ — Photos ထဲ ရောက်ပါမယ်</p></div></div>
 
 <!-- ===== Firebase build: shop sign-in, Firestore database, photos kept in Firestore =====
@@ -12344,7 +12347,7 @@ addEventListener("popstate",()=>{if(soSkipPop){soSkipPop=false;return}if($("soDl
    then the page goes back the way its ‹ button does; only on Home does Back leave the app.
    A "guard" step sits on top of the page's history; Back lands under it, does one step, and puts the guard back.
    (The voucher form keeps its own step above the guard and handles Back itself.) ---- */
-const BACK_CLOSE=['#cfmNo','[data-ov="no"]','[data-dw="no"]','[data-dl]','#soLvStay','#pvNoX','#slipNoX','#lbClose','#slipClose','.x-close:not(.x-hid)','[data-close-dlg]'];
+const BACK_CLOSE=['#cfmNo','#soDvNo','[data-ov="no"]','[data-dw="no"]','[data-dl]','#soLvStay','#pvNoX','#slipNoX','#lbClose','#slipClose','.x-close:not(.x-hid)','[data-close-dlg]'];
 function backStep(){
   if(!dpPop.hidden){dpClose();return true}
   if(locCasClose()||repPopClose())return true;
@@ -12599,7 +12602,7 @@ async function renderSoView(v){$("soViewT").textContent=soLbl(v);$("soViewC").te
 var soViewSeq=0;
 /* 🧾 Create invoice, on a Quotation: its items with a tick each and the quantity (the ordered one is filled in). All of them: the
    Quotation itself becomes the invoice. Some, or fewer: they go on a new invoice with the same SO No, and the rest stays a
-   Quotation. "sg" ties the vouchers of one Quotation together and "lk" the parts of one line. */
+   Quotation. "sg" ties the vouchers of one Quotation together and "lk" the parts of one line, to put them back ("Save as quotation"). */
 var soInv=null;   /* {id, sig, busy, rows: [{on, q}]} while the items are being picked */
 const soInvSig=v=>JSON.stringify((v.lines||[]).map(l=>[l.pid||"",l.name,l.qty,l.price,l.u??null,l.note||""]));
 /* a line's quantity for the invoice: 0 not ticked, null not usable (empty, 0, or over the ordered one) */
@@ -12634,6 +12637,14 @@ function soSplit(q,pick,id,prep){const st={updatedAt:prep.at,updatedBy:prep.by},
   const[a,b,...c]=[q.no,...(q.xnos||[])].filter(Boolean),{no,xnos,...o}=q;
   return[{...o,id,sg,at:prep.at,lines:mine,net,prep,...st,...(a?{no:a}:{})},
     {...o,sg,lines:rest,net:soNetOf(ls)===Number(q.net)?soNetOf(rest):Number(q.net||0)-net,...st,...(b?{no:b}:{}),...(c.length?{xnos:c}:{})}]}
+/* an invoice put back into its Quotation: the same line gets its quantity back, and the number stays kept */
+function soJoin(q,v,st){const ls=(q.lines||[]).map(l=>({...l}));
+  for(const l of v.lines||[]){const k=l.lk&&ls.find(x=>x.lk===l.lk&&x.name===l.name&&Number(x.price)===Number(l.price)&&(x.u??null)===(l.u??null)&&(x.note||"")===(l.note||""));
+    if(k)k.qty=invR3((Number(k.qty)||0)+(Number(l.qty)||0));else ls.push({...l})}
+  ls.sort((x,y)=>!x.lk||!y.lk?(x.lk?0:1)-(y.lk?0:1):x.lk<y.lk?-1:x.lk>y.lk?1:0);
+  const[a,...c]=[q.no,...(q.xnos||[]),v.no,...(v.xnos||[])].filter(Boolean),{no,xnos,...o}=q,same=soNetOf(q.lines||[])===Number(q.net)&&soNetOf(v.lines||[])===Number(v.net);
+  return{...o,lines:ls,net:same?soNetOf(ls):Number(q.net||0)+Number(v.net||0),...st,...(a?{no:a}:{}),...(c.length?{xnos:c}:{})}}
+const soCanJoin=(q,v)=>!!q&&!!v&&q.id!==v.id&&!!v.sg&&q.sg===v.sg&&soStage(q)==="pre"&&(q.custId||"")===(v.custId||"")&&!(v.payments||[]).length&&!(v.deliveries||[]).length&&!(v.returns||[]).length;
 const soOnline=()=>{if(!db||navigator.onLine!==false)return true;toast("Internet ပြန်ရမှ လုပ်လို့ရပါမယ်");return false};
 $("soInvBox").addEventListener("change",e=>{const v=vos.find(x=>x.id===soInv?.id);if(!v||soInv.busy)return;
   if(e.target.matches("[data-iv-all]"))soInv.rows.forEach(r=>{r.on=e.target.checked});
@@ -12664,10 +12675,30 @@ function soFit(){const p=$("soPrev"),box=p.parentElement;if(!box||$("soView").hi
   p.style.transform=`scale(${k})`;p.style.marginLeft=Math.max(0,(box.clientWidth-28-W*k)/2)+"px";box.style.height=Math.ceil(p.scrollHeight*k+28)+"px"}
 addEventListener("resize",soFit);
 $("soEditBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;$("soView").hidden=true;openSoForm(v)});
+/* why an invoice cannot be a Quotation again ("" when it can): nothing recorded on it is ever dropped for that */
+const soNoQuo=v=>!(v.deliveries||[]).length&&soDelivered(v)?"ပစ္စည်းပေးပြီးသား ဘောက်ချာမို့ Quotation ပြောင်းလို့ မရပါ။"
+  :(v.payments||[]).length?"ငွေ (သို့) ပိုငွေ မှတ်ထားလို့ Quotation ပြောင်းလို့ မရပါ။ Payment ကို အရင်ဖယ်ပါ။"
+  :(v.returns||[]).length||(v.deliveries||[]).length?"ပစ္စည်း ပေးထား (သို့) Return မှတ်ထားလို့ Quotation ပြောင်းလို့ မရပါ။ အဲ့ဒါကို အရင်ဖယ်ပါ။"
+  :soStage({...v,prep:null})!=="pre"?"Quotation ပြောင်းလို့ မရပါ။":"";
+/* deleting a JS invoice: "quo", "del" or "" (Cancel) */
+function soDelAsk(v,q,extra){const why=soNoQuo(v),D=$("soDvDlg");return new Promise(res=>{
+  $("soDvT").textContent=`Delete ${soLbl(v)}?`;$("soDvMsg").textContent=`${v.customer||""} · ${fmt(v.net||0)}`;$("soDvQ").disabled=!!why;
+  $("soDvQm").textContent=why||(q?`Item တွေကို ${soLbl(q)} (Quotation) ထဲ ပြန်ပေါင်းပါမယ်။ `:"Invoice ကို Quotation ပြန်ပြောင်းပါမယ်။ ")+`${v.no||""} ကို ဒီ Quotation အတွက် သိမ်းထားပါမယ်။`;
+  $("soDvXm").textContent=`Invoice နဲ့ item တွေကို အပြီးဖျက်ပါမယ်။ ပြန်ယူလို့ မရပါ။${extra}`;D.hidden=false;$("soDvNo").focus();
+  const done=r=>{D.hidden=true;$("soDvQ").onclick=$("soDvX").onclick=$("soDvNo").onclick=D.onclick=null;res(r)};
+  $("soDvQ").onclick=()=>done("quo");$("soDvX").onclick=()=>done("del");$("soDvNo").onclick=()=>done("");D.onclick=e=>{if(e.target===D)done("")}})}
+async function soToQuo(v,q){if(!soOnline())return;const now=new Date().toISOString(),st={updatedAt:now,updatedBy:me.id||null};$("soDelBtn").disabled=true;
+  try{let n;if(q)n=(await soTogether([q.id,v.id],([a,c])=>{if(!soCanJoin(a,c)||soNoQuo(c))throw new Error("changed");return{set:[soJoin(a,c,st)],del:c.id}})).set[0];
+    else n=await soChange(v.id,c=>{if(soNoQuo(c))throw new Error("changed");const{prep,...r}=c;return{...r,...st}});
+    if(soOpen===v.id&&!$("soView").hidden&&n.id!==v.id)openSoView(n);else if(soOpen===v.id)soVTabSet("vo");
+    await soPrepShow(n);toast(`✓ ${soLbl(n)} — Quotation`)}
+  catch(x){toast(x?.message==="changed"||x?.message==="gone"?"ဘောက်ချာ ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":"သိမ်းမရပါ",4000)}finally{$("soDelBtn").disabled=false}}
 $("soDelBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===soOpen);if(!v||!can("admin"))return;
   const ids=new Set((v.payments||[]).filter(p=>p.credit&&p.xid&&p.amt>0).map(p=>p.xid)),back=ids.size?vos.filter(x=>x.id!==v.id&&(x.payments||[]).some(p=>ids.has(p.xid))):[];
   if(back.length&&(v.payments||[]).some(p=>p.credit&&p.amt<0)){toast("ဒီ voucher ရဲ့ ပိုငွေကို တခြား voucher မှာ နှုတ်ထားပါတယ် — အဲဒီ voucher ရဲ့ Payment tab မှာ အရင် ဖယ်ပါ",6000);return}
-  if(!await askConfirm(`Delete ${soLbl(v)}?`,`${v.customer||""} · ${fmt(v.net||0)}${back.length?` · ပိုငွေ ${fmt(soCrIn(v))} ကို ${back.map(x=>x.no).join(", ")} ဆီ ပြန်ထည့်ပါမယ်`:""}`))return;
+  const cr=back.length?`ပိုငွေ ${fmt(soCrIn(v))} ကို ${back.map(x=>x.no).join(", ")} ဆီ ပြန်ထည့်ပါမယ်`:"";
+  if(vBrand(v)==="js"&&soStage(v)!=="pre"){const q=vos.find(x=>soCanJoin(x,v)),r=await soDelAsk(v,q,cr?` ${cr}။`:"");if(!r)return;if(r==="quo"){await soToQuo(v,q);return}}
+  else if(!await askConfirm(`Delete ${soLbl(v)}?`,`${v.customer||""} · ${fmt(v.net||0)}${cr?` · ${cr}`:""}`))return;
   const now=new Date().toISOString();try{await saveSos(back.map(x=>({...x,payments:x.payments.filter(p=>!ids.has(p.xid)),updatedAt:now,updatedBy:me.id||null})),v.id);poSync(v,null).catch(()=>{});$("soView").hidden=true;soOpen=null;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 /* a voucher payment can be changed by an Admin, or by whoever recorded it on that same day (not on vouchers from the old Excel) */
 var soPEdit=null;
