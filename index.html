@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796108495"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796109134"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -963,7 +963,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 /* vouchers open full screen, not as a pop-up */
 #soDlg,#soView,#poView{padding:0;place-items:stretch}#poView .side-panel.so-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;grid-template-rows:auto minmax(0,1fr)}
 #poView .side-body{width:min(100%,1000px);margin:0 auto}#poView .pv-head{flex-wrap:nowrap;gap:10px}#poView .pv-head>b{white-space:nowrap}
-#soDlg.po .so-money{display:none}
+#soDlg.po .so-money,#soDlg.quo .so-money{display:none}.so-kind{margin:0 0 12px}.so-kind[hidden]{display:none}.so-kind .chip{padding:8px 16px;font-weight:600}
 /* "မှာရန်" sits at the right end of the row, by the ✕ */
 .so-endw{display:flex;align-items:center;gap:6px;justify-content:flex-end}.so-endw .so-buy{flex-direction:column;gap:0;font-size:11px;line-height:1.1}.so-endw .o-ic{flex:none}
 .so-ldw{display:flex;align-items:center;gap:8px}.so-ldw .so-ldt,.so-ldw .so-ld{flex:1;min-width:0}
@@ -2918,6 +2918,7 @@ span.star-ic{cursor:default}
   <div class="ed-panel side-panel so-panel">
     <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
+      <div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv">🧾 Invoice</button><button type="button" class="chip" data-so-kind="quo">📋 Quotation</button></div>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
         <div class="vo-meta">
@@ -11749,7 +11750,7 @@ $("soNoCustList").addEventListener("click",async e=>{const row=e.target.closest(
 function soNo(d,b="js"){const pre=(b==="mb"?"MB":"JS")+d.slice(2,4)+SO_MON[Number(d.slice(5,7))-1]+d.slice(8,10);
   const n=vos.flatMap(v=>[v.no,...(v.xnos||[])]).filter(x=>String(x||"").startsWith(pre)).reduce((m,x)=>Math.max(m,Number(String(x).slice(pre.length))||0),0);return pre+String(n+1).padStart(3,"0")}
 const soDate=d=>{const[y,m,dd]=String(d||"").split("-");return y?`${Number(dd)}-${MONTHS[Number(m)-1]}-${y}`:""};
-/* ---- a voucher's stage. A new voucher starts as a Quotation ("pre": nothing given, nothing paid; its prices may still change) and can be printed or saved
+/* ---- a voucher's stage. A new voucher is saved as an invoice, or as a Quotation ("pre": nothing given, nothing paid; its prices may still change) and can be printed or saved
    straight away. "🚚 Delivered" records what is given (all of it, or part); money goes in with "+ Payment". Once either has
    happened, or its invoice was created ("prep"), it is Unfinished; given in full and paid in full, it is Finished. Vouchers from before this (no "pre" mark)
    and vouchers made from an order count as given. ---- */
@@ -12088,7 +12089,7 @@ const soDlOn=()=>$("soIsDeliv").checked;
 function soDlSet(on){$("soIsDeliv").checked=on;$("soDlBox").classList.toggle("dl-off",!on);if(on)requestAnimationFrame(soGrow)}
 $("soIsDeliv").addEventListener("change",()=>{soDlSet(soDlOn());if(soDlOn()&&!$("soDeliv").value.trim()){const p=pts.find(x=>x.id===$("soCust").value);if(p)$("soDeliv").value=soDelivFor(p,ptDefOf(p))}if(soDlOn())$("soDeliv").focus()});
 /* the same form makes a preorder (mode "po"): no money on it */
-function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
+function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
   $("soDlgT").textContent=v?`Edit ${mode==="po"?v.no:soLbl(v)}`:mode==="po"?"New order":"New voucher";const js=mode!=="po"&&soB==="js";$("soNoK").textContent=mode==="po"?"Order No#":js?"Invoice No":"SO No#";$("soNoTxt").textContent=v?(mode==="po"?v.no:soNoTx(v)):js?"":"(new)";
   $("soSoK").hidden=$("soSoTxt").hidden=!js||(!!v&&!v.so&&soStage(v)!=="pre");$("soSoTxt").textContent=v?v.so||"":"(new)";soFillCust(v?.custId||"");
   $("soCustQ").value=v?.customer||$("soCustQ").value;
@@ -12099,8 +12100,16 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
-/* a new voucher starts as a Quotation (see soStage) */
+  soKindSync();renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+/* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
+   takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
+var soKind="inv";
+const soKindOn=()=>!soEditing&&soMode!=="po"&&soB==="js"&&!soFromPo;
+const soFormQuo=()=>soB==="js"&&soMode!=="po"&&(soEditing?soStage(soEditing)==="pre":soKindOn()&&soKind==="quo");
+function soKindSync(){const on=soKindOn();$("soKindW").hidden=!on;$("soDlg").classList.toggle("quo",on&&soKind==="quo");
+  $("soKindW").querySelectorAll("[data-so-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.soKind===soKind));
+  if(on)$("soNoTxt").textContent=soKind==="quo"?"":"(new)";soSyncTot()}
+$("soKindW").addEventListener("click",e=>{const b=e.target.closest("[data-so-kind]");if(!b)return;soKind=b.dataset.soKind;soKindSync()});
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
@@ -12113,7 +12122,7 @@ const soNetOf=ls=>ls.reduce((s,l)=>s+Math.round(Number(l.qty||0)*Number(l.price|
 /* the totals: Net − the customer's credit − Paid (− what was returned, on a voucher being edited) = Balance; below zero, the credit
    left over. The credit is what this voucher already took plus what the customer has on other vouchers of this shop; saving takes
    it off them (soCrApply), so the balance shown is the one saved. Mr.Bee's, orders and the old Excel's do not use it. */
-const soFormCrs=()=>soB==="mb"||soMode==="po"||soEditing?.xl?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
+const soFormCrs=()=>soB==="mb"||soMode==="po"||soEditing?.xl||soFormQuo()?[]:soCrSrc({id:soEditing?.id,custId:$("soCust").value,brand:soB});
 function soSyncTot(){const m=n=>Number(n).toLocaleString("en-US"),e=soMode==="po"?null:soEditing,net=soNetOf(soLines),L=soFormCrs(),used=soCrIn(e),cr=used+L.reduce((a,x)=>a+soCredit(x),0),ret=e?soRetAmt(e):0;
   const paid=e?soPaid(e)-used:Math.max(0,Number($("soPaid").value)||0);let bal=net-cr-paid-ret;if(!e&&soB==="mb")bal=Math.max(bal,0);
   $("soNet").textContent=m(net);$("soPaidRo").hidden=!soEditing;$("soPaidRo").textContent=paid?m(paid):"-";
@@ -12265,13 +12274,13 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEd
     try{await savePo(p);if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});soClose();toast(`✓ ${p.no} သိမ်းပြီး`);openPoView(p)}catch(x){toast("သိမ်းမရပါ")}finally{$("soSave").disabled=false}
     return}
   const date=readDate($("soDate").querySelector(".dp"))||todayISO(),now=new Date().toISOString(),net=soNetOf(lines);
-  const paid=v0?0:Math.max(0,Math.round(Number($("soPaid").value)||0));if(paid>net&&soB==="mb"){toast("ပေးငွေက Net Amount ထက် များနေပါတယ်");return}
+  const quo=soFormQuo(),paid=v0||quo?0:Math.max(0,Math.round(Number($("soPaid").value)||0));if(paid>net&&soB==="mb"){toast("ပေးငွေက Net Amount ထက် များနေပါတယ်");return}
   const v={...(v0||{id:"so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...(soB==="mb"||soFromPo?{no:soNo(date,soB)}:{so:soSoNo(date)}),at:now,by:me.id||null,byName:me.name||"",payments:[],...(soB==="mb"?{brand:"mb"}:{})}),
     date,custId:$("soCust").value||null,customer:name,phone:$("soPhone").value.trim()||null,channel:$("soChannel").textContent.trim()||null,
     deliv:(soDlOn()?$("soDeliv").value.trim():"")||null,note:$("soNote").value.trim()||null,lines,net,...(v0?{updatedAt:now,updatedBy:me.id||null}:{}),...(dMove?{deliveries:dMove}:{}),...(rMove?{returns:rMove}:{})};
   delete v.dName;delete v.dPhone;delete v.dAddr;
   if(!v0&&soFromPo){v.poId=soFromPo.id;v.poNo=pos.find(x=>x.id===soFromPo.id)?.no||""}
-  if(!v0&&!soFromPo&&vBrand(v)!=="mb")v.pre=true;
+  if(!v0&&!soFromPo&&vBrand(v)!=="mb"){v.pre=true;if(!quo)v.prep={at:now,by:me.id||null,byName:me.name||""}}
   if(paid)v.payments=[{amt:paid,method:$("soPay").value||"Cash",date,at:now,by:me.id||null}];
   Object.keys(v).forEach(k=>{if(v[k]==null)delete v[k]});
   $("soSave").disabled=true;
@@ -12302,16 +12311,16 @@ $("soDraftBar").addEventListener("click",async e=>{const go=e.target.closest("[d
   if(go){const d=soDrafts.find(x=>x.id===go.dataset.sodr);if(d)openSoDraft(d);return}
   if(del&&await askConfirm("Draft ဖျက်မလား?","ဖျက်ပြီးရင် ပြန်ယူလို့ မရပါ။","ဖျက်မည်")){try{await dropSoDraft(del.dataset.sodrDel)}catch(x){toast("ဖျက်မရပါ")}}});
 /* everything typed on the form, to tell whether anything changed since it opened */
-function soState(){return JSON.stringify([$("soCust").value,$("soCustQ").value,$("soPhone").value,$("soChannel").textContent,soDlOn()?$("soDeliv").value:"",$("soNote").value,$("soPaid").value,readDate($("soDate").querySelector(".dp"))||"",soLines])}
-function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode==="po"?"po":"so");soFromPo=f.fromPo?{id:f.fromPo}:null;
+function soState(){return JSON.stringify([$("soCust").value,$("soCustQ").value,$("soPhone").value,$("soChannel").textContent,soDlOn()?$("soDeliv").value:"",$("soNote").value,$("soPaid").value,readDate($("soDate").querySelector(".dp"))||"",soLines,soDraftId?soKind:""])}
+function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode==="po"?"po":"so");soFromPo=f.fromPo?{id:f.fromPo}:null;soKind=f.kind==="quo"?"quo":"inv";
   $("soCust").value=f.cust||"";$("soCustQ").value=f.customer||"";$("soPhone").value=f.phone||"";$("soChannel").textContent=f.channel||"";
   $("soDeliv").value=f.deliv||"";soDlSet(!!f.deliv);$("soNote").value=f.note||"";$("soPaid").value=f.paid||"";if(f.pay)$("soPay").value=f.pay;
   $("soDate").innerHTML=dateSelect("",f.date||todayISO(),"","",false,"");soLines=(f.lines||[]).map(l=>({...l}));
-  soFillAddrs(pts.find(p=>p.id===f.cust));renderSoLines();soGrow();$("soCustHits").hidden=true;
+  soFillAddrs(pts.find(p=>p.id===f.cust));soKindSync();renderSoLines();soGrow();$("soCustHits").hidden=true;
   soDraftId=d.id;soSnap=soState()}
 async function soSaveDraft(){const now=new Date().toISOString(),old=soDrafts.find(x=>x.id===soDraftId);
   const form=JSON.parse(JSON.stringify({cust:$("soCust").value||"",customer:$("soCustQ").value.trim(),phone:$("soPhone").value.trim(),channel:$("soChannel").textContent||"",
-    deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),paid:$("soPaid").value||"",pay:$("soPay").value||"",date:readDate($("soDate").querySelector(".dp"))||todayISO(),lines:soLines,mode:soMode,fromPo:soFromPo?.id||"",brand:soB}));
+    deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),paid:$("soPaid").value||"",pay:$("soPay").value||"",date:readDate($("soDate").querySelector(".dp"))||todayISO(),lines:soLines,mode:soMode,fromPo:soFromPo?.id||"",brand:soB,...(soKindOn()?{kind:soKind}:{})}));
   const d={...(old||{id:soDraftId||"sod"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:now}),form,updatedAt:now,by:me.id||null,byName:me.name||""};
   Object.keys(d).forEach(k=>{if(d[k]==null)delete d[k]});
   await putSoDraft(d)}
@@ -12473,7 +12482,7 @@ $("poPartBtn").addEventListener("click",()=>{const p=pos.find(x=>x.id===poOpen);
   $("poView").hidden=true;initItems();openSoForm(null,"so");
   $("soCust").value=p.custId||"";$("soCustQ").value=p.customer||"";$("soPhone").value=p.phone||"";$("soChannel").textContent=p.channel||"";
   $("soDeliv").value=soDelivOf(p)||"";soFillAddrs(pts.find(x=>x.id===p.custId));soDlSet(!!soDelivOf(p));$("soCustHits").hidden=true;
-  soLines=poGiveLines(p);soFromPo={id:p.id};$("soDlgT").textContent=`Delivered (part) · ${p.no}`;renderSoLines();soGrow();
+  soLines=poGiveLines(p);soFromPo={id:p.id};soKindSync();$("soDlgT").textContent=`Delivered (part) · ${p.no}`;renderSoLines();soGrow();
   toast("ယခု ပေးမယ့် အရေအတွက်အတိုင်း Qty ကို ပြင်ပါ — ကျန်တာ Order မှာ ဆက်ကျန်ပါမယ်",5000)});
 /* a voucher made from an order was saved, edited or deleted: count the change on the order */
 async function poSync(oldV,newV){const id=newV?.poId||oldV?.poId;if(!id)return;const p=pos.find(x=>x.id===id);if(!p)return;
