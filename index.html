@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796128219"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796128302"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5404,14 +5404,16 @@ async function printOrder(o){
   await layoutSlip(o);
   slipOrder=o;slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
   slipBar();
-  $("slipNote").textContent="";$("slipNoBox").hidden=true;$("slipNoBtn").hidden=!(o.id&&o.no&&canEditOrder(orders.find(x=>x.id===o.id)||o));
+  $("slipNote").textContent="";slipNoSync();
   $("slipPaper").append($("printArea"));$("slipDlg").hidden=false;
   fitSlip();
 }
+/* Change order no.: closed again, and not there for the delivery copy */
+function slipNoSync(){const o=slipOrder;$("slipNoBox").hidden=true;$("slipNoBtn").hidden=slipDeli||!(o?.id&&o.no&&canEditOrder(orders.find(x=>x.id===o.id)||o))}
 const slipBar=()=>{$("slipOpBar").hidden=!$("printArea").querySelector(".pr-pic")};
 /* All, or the delivery copy only: for Print and for the JPEG */
 $("slipPart").addEventListener("change",async()=>{const o=slipOrder,B=["slipPart","slipPrint","slipGo","slipNoOk"];if(!o)return;
-  slipDeli=$("slipPart").value==="deli";B.forEach(x=>$(x).disabled=true);
+  slipDeli=$("slipPart").value==="deli";slipNoSync();B.forEach(x=>$(x).disabled=true);
   try{await layoutSlip(o);if(slipOrder===o){pickSlipPic(-1);slipBar();fitSlip()}}finally{B.forEach(x=>$(x).disabled=false)}});
 /* on a narrow phone the 4" sheet is scaled down to fit the width, so the whole slip is visible */
 function fitSlip(){const p=$("slipPaper");if($("slipDlg").hidden)return;p.style.zoom="";
@@ -5441,11 +5443,11 @@ async function setOrderNo(o,n,inp){n=String(n||"").trim().toUpperCase();if(n===o
     await patchOrder(o.id,p);if(old)releaseNo(old,o.id);await noMoved(old,n);toast(`Order နံပါတ် ${n}`,3000);return{...o,...p}}
   catch(x){toast("သိမ်းမရပါ");return null}}
 $("slipNoOk").addEventListener("click",async()=>{const o=slipOrder&&(orders.find(x=>x.id===slipOrder.id)||slipOrder);if(!o)return;
-  const b=$("slipNoOk");b.disabled=true;
+  const b=$("slipNoOk");b.disabled=$("slipPart").disabled=true;
   try{const nw=await setOrderNo(o,$("slipNoIn").value,$("slipNoIn"));if(!nw)return;
-    await layoutSlip(nw);slipOrder=nw;fitSlip();$("slipNoBox").hidden=true;$("slipNoBtn").hidden=false;
+    await layoutSlip(nw);slipOrder=nw;fitSlip();slipNoSync();
     if(!$("preview").hidden&&pvOrder?.id===nw.id&&!pvFormMode)openPreview(nw)}
-  finally{b.disabled=false}});
+  finally{b.disabled=$("slipPart").disabled=false}});
 /* the same in the order preview's title row */
 /* while the number is being typed, the title row's own ✕ steps aside (only the field's ✕ shows) */
 function pvNoOpen(on){$("pvNoBox").hidden=!on;$("pvNoBtn").hidden=on;$("pvClose").classList.toggle("x-hid",on);$("pvClose").closest(".pv-head").classList.toggle("noed",on)}
