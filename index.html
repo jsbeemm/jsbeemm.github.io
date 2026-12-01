@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796107155"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796107306"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12588,7 +12588,7 @@ async function renderSoView(v){$("soViewT").textContent=soLbl(v);$("soViewC").te
   if(vBrand(v)!=="mb")$("soPayList").insertAdjacentHTML("afterbegin",soPayMultiHtml(v));
   if(vBrand(v)!=="mb"&&soBal(v)>0&&soCanEdit(v)){const cc=soCrSrc(v).reduce((a,x)=>a+soCredit(x),0);if(cc>0)$("soPayList").insertAdjacentHTML("afterbegin",`<button type="button" class="chip so-pm-open so-cruse" data-so-cruse>↪ ဒီ Customer ရဲ့ ပိုငွေ ${fmt(cc)} ကို ဒီ voucher မှာ နှုတ်ရန်</button>`)}   /* above Net Amount */
   {const js=vBrand(v)!=="mb",n=(v.deliveries||[]).length;if(!js)soVTab="vo";
-   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button>${soPrepOff(v)?`<button type="button" class="chip so-pgo" data-prep-off title="${esc(soPrepBy(v))}">Cancel preparing</button>`:soPrepOk(v)&&soStage(v)!=="pre"?`<button type="button" class="chip so-pgo" data-prep-on>🧰 Prepare Goods</button>`:""}<button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}${soHold(v)?`<label class="so-owechk"><input type="checkbox" id="soHoldChk" ${v.noHold?"":"checked"}> Show price note</label>`:""}`:"";soPayPlace();
+   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button>${soPrepOk(v)&&soStage(v)!=="pre"?`<button type="button" class="chip so-pgo" data-prep-on>🧰 Prepare Goods</button>`:""}<button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}${soHold(v)?`<label class="so-owechk"><input type="checkbox" id="soHoldChk" ${v.noHold?"":"checked"}> Show price note</label>`:""}`:"";soPayPlace();
    if(!js||!soRetOk(v))soDRet=false;soRetDraw(js?v:null);$("soDelList").innerHTML=js?soDelListHtml(v):"";if(js&&!soDelEntry(v))$("soDelForm").hidden=true;$("soDelList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);soVTabSet(soVTab)}
   /* only the latest draw lands (a slower earlier one, e.g. waiting for photos, must not cover it) */
   const seq=++soViewSeq,rc=$("soPaper").value==="RC";let html;try{html=soIsLabel()?soLabelHtml(v,$("soPaper").value):rc?soRcHtml(v):await soHtml(v)}catch(x){console.error(x);html=`<p class="so-ld">Voucher ပြလို့ မရပါ — ပြန်နှိပ်ကြည့်ပါ</p>`}if(seq!==soViewSeq)return;
@@ -12599,7 +12599,7 @@ async function renderSoView(v){$("soViewT").textContent=soLbl(v);$("soViewC").te
 var soViewSeq=0;
 /* 🧾 Create invoice, on a Quotation: its items with a tick each and the quantity (the ordered one is filled in). All of them: the
    Quotation itself becomes the invoice. Some, or fewer: they go on a new invoice with the same SO No, and the rest stays a
-   Quotation. "sg" ties the vouchers of one Quotation together and "lk" the parts of one line, to put them back on cancelling. */
+   Quotation. "sg" ties the vouchers of one Quotation together and "lk" the parts of one line. */
 var soInv=null;   /* {id, sig, busy, rows: [{on, q}]} while the items are being picked */
 const soInvSig=v=>JSON.stringify((v.lines||[]).map(l=>[l.pid||"",l.name,l.qty,l.price,l.u??null,l.note||""]));
 /* a line's quantity for the invoice: 0 not ticked, null not usable (empty, 0, or over the ordered one) */
@@ -12634,14 +12634,6 @@ function soSplit(q,pick,id,prep){const st={updatedAt:prep.at,updatedBy:prep.by},
   const[a,b,...c]=[q.no,...(q.xnos||[])].filter(Boolean),{no,xnos,...o}=q;
   return[{...o,id,sg,at:prep.at,lines:mine,net,prep,...st,...(a?{no:a}:{})},
     {...o,sg,lines:rest,net:soNetOf(ls)===Number(q.net)?soNetOf(rest):Number(q.net||0)-net,...st,...(b?{no:b}:{}),...(c.length?{xnos:c}:{})}]}
-/* an invoice put back into its Quotation: the same line gets its quantity back, and the number stays kept */
-function soJoin(q,v,st){const ls=(q.lines||[]).map(l=>({...l}));
-  for(const l of v.lines||[]){const k=l.lk&&ls.find(x=>x.lk===l.lk&&x.name===l.name&&Number(x.price)===Number(l.price)&&(x.u??null)===(l.u??null)&&(x.note||"")===(l.note||""));
-    if(k)k.qty=invR3((Number(k.qty)||0)+(Number(l.qty)||0));else ls.push({...l})}
-  ls.sort((x,y)=>!x.lk||!y.lk?(x.lk?0:1)-(y.lk?0:1):x.lk<y.lk?-1:x.lk>y.lk?1:0);
-  const[a,...c]=[q.no,...(q.xnos||[]),v.no,...(v.xnos||[])].filter(Boolean),{no,xnos,...o}=q,same=soNetOf(q.lines||[])===Number(q.net)&&soNetOf(v.lines||[])===Number(v.net);
-  return{...o,lines:ls,net:same?soNetOf(ls):Number(q.net||0)+Number(v.net||0),...st,...(a?{no:a}:{}),...(c.length?{xnos:c}:{})}}
-const soCanJoin=(q,v)=>!!q&&!!v&&q.id!==v.id&&!!v.sg&&q.sg===v.sg&&soStage(q)==="pre"&&(q.custId||"")===(v.custId||"")&&!(v.payments||[]).length&&!(v.deliveries||[]).length&&!(v.returns||[]).length;
 const soOnline=()=>{if(!db||navigator.onLine!==false)return true;toast("Internet ပြန်ရမှ လုပ်လို့ရပါမယ်");return false};
 $("soInvBox").addEventListener("change",e=>{const v=vos.find(x=>x.id===soInv?.id);if(!v||soInv.busy)return;
   if(e.target.matches("[data-iv-all]"))soInv.rows.forEach(r=>{r.on=e.target.checked});
@@ -12657,12 +12649,8 @@ $("soInvBox").addEventListener("click",async e=>{const v=vos.find(x=>x.id===soIn
     toast(`🧾 ${n.no} — Invoice${more?` · ကျန်တာ ${more.so||"Quotation"} မှာ`:""}`,more?5000:undefined)}
   catch(x){me0.busy=false;toast(x?.message==="changed"?"Quotation ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":"သိမ်းမရပါ",4000);const w=vos.find(y=>y.id===v.id);if(soInv===me0&&w){soInvSync(w);if(soInv)soInvDraw(w);soHeadSync(w)}}});
 /* 🧰 being prepared, before anything is given: the voucher has its invoice number, is Unfinished, and can be printed. One with its
-   number already (money came in first) is marked by "Prepare Goods".
-   "Cancel preparing" (it says who and when) is there until something is given: with no money in either, the voucher is a
-   Quotation again. */
+   number already (money came in first) is marked by "Prepare Goods". */
 const soPrepOk=v=>vBrand(v)==="js"&&!v.prep&&!soDelivered(v)&&!(v.deliveries||[]).length;
-const soPrepOff=v=>vBrand(v)==="js"&&!!v.prep&&!(v.deliveries||[]).length;
-const soPrepBy=v=>{const p=v.prep;return p?`🧰 Preparing · ${p.byName||nameOf(p.by)} · ${soDate(localDay(p.at))} ${fmtTime(soAtHM(p.at))}`:""};
 /* drawn again, and the list beside goes to where the voucher is now */
 async function soPrepShow(n){if(soTab!=="all"){const pre=soStage(n)==="pre";if(pre!==(soTab==="pre"))soTab=pre?"pre":"unfin"}renderSo();if(soOpen===n.id&&!$("soView").hidden)await renderSoView(n)}
 async function soPrepGo(b){const v=vos.find(x=>x.id===soOpen);if(!v||b.disabled||!soPrepOk(v)||soStage(v)==="pre"||!soOnline())return;const now=new Date().toISOString(),by=me.id||null;b.disabled=true;
@@ -12671,12 +12659,6 @@ async function soPrepGo(b){const v=vos.find(x=>x.id===soOpen);if(!v||b.disabled|
   catch(x){toast("သိမ်းမရပါ")}finally{b.disabled=false}}
 $("soPrepBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v&&soStage(v)==="pre"&&soPrepOk(v)){soVTabSet("vo");soInvOpen(v)}});
 $("soVTabs").addEventListener("click",e=>{const b=e.target.closest("[data-prep-on]");if(b)soPrepGo(b)});
-$("soVTabs").addEventListener("click",async e=>{const b=e.target.closest("[data-prep-off]"),v=vos.find(x=>x.id===soOpen);if(!b||!v||b.disabled||!soPrepOff(v)||!soOnline())return;const now=new Date().toISOString(),back=soPaid(v)<=0,q=vos.find(x=>soCanJoin(x,v));
-  if(!await askConfirm("Preparing ကို ဖျက်မလား?",soPrepBy(v)+"\n"+(q?`ဒီ item တွေကို ${soLbl(q)} (Quotation) ထဲ ပြန်ပေါင်းပါမယ်။ ${v.no||""} ကို ဒီ Quotation အတွက် သိမ်းထားပြီး တခြား Customer မှာ မသုံးပါ။`:back?`Quotation ပြန်ဖြစ်ပြီး Unfinished ထဲက ထွက်ပါမယ်။ ${v.no||""} ကို တခြားဘောက်ချာမှာ မသုံးပါ။ ပြန် Create invoice လုပ်ရင် ဒီနံပါတ်ပဲ ပြန်ရပါမယ်။`:"ငွေ မှတ်ထားလို့ Unfinished ထဲမှာပဲ ဆက်ရှိပါမယ်။"),"Yes"))return;
-  b.disabled=true;try{if(q){const r=await soTogether([q.id,v.id],([a,c])=>{if((c?.deliveries||[]).length)throw new Error("given");if(!soCanJoin(a,c))throw new Error("changed");return{set:[soJoin(a,c,{updatedAt:now,updatedBy:me.id||null})],del:c.id}});
-      const n=r.set[0];if(soOpen===v.id&&!$("soView").hidden)openSoView(n);await soPrepShow(n);toast(`✓ ${soLbl(n)} ထဲ ပြန်ပေါင်းပြီး`);return}
-    const n=await soChange(v.id,c=>{if((c.deliveries||[]).length)throw new Error("given");const{prep,...r}=c;return{...r,updatedAt:now,updatedBy:me.id||null}});await soPrepShow(n);toast(soStage(n)==="pre"?"✓ Quotation ပြန်ဖြစ်ပါပြီ":"✓ Preparing ဖျက်ပြီး")}
-  catch(x){toast(x?.message==="given"?"ပစ္စည်း ပေးထားပြီးမို့ ဖျက်လို့ မရပါ":x?.message==="changed"?"ဘောက်ချာ ပြောင်းသွားလို့ ပြန်စမ်းကြည့်ပါ":"သိမ်းမရပါ")}finally{b.disabled=false}});
 /* the voucher keeps its paper layout and is scaled down to fit the dialog */
 function soFit(){const p=$("soPrev"),box=p.parentElement;if(!box||$("soView").hidden)return;const W=p.offsetWidth||760,k=Math.min(1,(box.clientWidth-28)/W);
   p.style.transform=`scale(${k})`;p.style.marginLeft=Math.max(0,(box.clientWidth-28-W*k)/2)+"px";box.style.height=Math.ceil(p.scrollHeight*k+28)+"px"}
