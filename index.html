@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796109668"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796109983"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12099,7 +12099,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  soKindSync();renderSoLines();$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+  soKindSync();renderSoLines();$("soDlg").hidden=false;soKindFit();soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
    takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
 var soKind="inv";
@@ -12109,6 +12109,11 @@ function soKindSync(){const on=soKindOn();$("soKindW").hidden=!on;$("soDlg").cla
   $("soKindW").querySelectorAll("[data-so-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.soKind===soKind));
   if(on)$("soNoTxt").textContent=soKind==="quo"?"":"(new)";soSyncTot()}
 $("soKindW").addEventListener("click",e=>{const b=e.target.closest("[data-so-kind]");if(!b)return;soKind=b.dataset.soKind;soKindSync()});
+/* the two buttons end where the SO No / Date block ends (its place moves with the window and the form's scrollbar) */
+function soKindFit(){const w=$("soKindW"),h=w.parentElement;if(w.hidden||$("soDlg").hidden)return;
+  const gap=h.getBoundingClientRect().right-parseFloat(getComputedStyle(h).paddingRight)-document.querySelector("#soForm .vo-no").getBoundingClientRect().right;w.style.marginRight=Math.max(0,gap)+"px"}
+addEventListener("resize",soKindFit);
+if(window.ResizeObserver)new ResizeObserver(soKindFit).observe(document.querySelector("#soForm .vo-edit"));
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
