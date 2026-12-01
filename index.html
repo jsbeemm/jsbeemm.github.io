@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796104265"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796104481"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -977,8 +977,6 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 #soVBody[data-vtab="vo"] #soDelForm,#soVBody[data-vtab="vo"] #soDelList,#soVBody[data-vtab="vo"] #soPayForm,#soVBody[data-vtab="vo"] #soPayList,
 #soVBody[data-vtab="del"] #soPayForm,#soVBody[data-vtab="del"] #soPayList,#soVBody[data-vtab="del"] #soPays,#soVBody[data-vtab="del"] .so-preview,
 #soVBody[data-vtab="pay"] #soDelForm,#soVBody[data-vtab="pay"] #soDelList,#soVBody[data-vtab="pay"] #soPays,#soVBody[data-vtab="pay"] .so-preview{display:none!important}
-#soVBody[data-vtab="prep"] :is(#soDelForm,#soDelList,#soPayForm,#soPayList,#soPays,.so-preview),#soVBody:not([data-vtab="prep"]) #soPrepBox{display:none!important}
-.so-prep p{margin:0}.so-prep .ex-card{display:grid;gap:12px;max-width:520px}.so-prep .so-rbtns .btn{margin:0;min-width:0}
 #soVBody[data-vtab="vo"] #soPays{display:none!important}#soVBody:not([data-vtab="del"]) #soRetBox,#soVBody:not([data-vtab="pay"]) #soCrBox{display:none!important}
 .so-retbox .ac-h{margin:14px 0 6px}.so-retbox .ac-h:first-child{margin-top:0}.so-rtbl input{width:76px;margin:0;text-align:right}.so-rit{display:flex;align-items:center;gap:10px}.so-rph{flex:none;width:48px;height:48px;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--sunk);overflow:hidden;display:grid;place-items:center;cursor:zoom-in}.so-rph img{width:100%;height:100%;object-fit:cover;display:block}.so-rph0{cursor:default;font-size:20px}.so-rtbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:left}.so-rtbl th.ex-r{text-align:right}.so-rtbl th{white-space:normal;line-height:1.25;vertical-align:bottom}.so-rtbl th.ex-r,.so-rtbl td.ex-r{padding-left:8px}
 .so-dtbl .so-rcol,.so-dtbl .so-rcol b,.so-dtbl th.so-rcol>small{color:#d93636}.so-dtbl .so-dheld{font-weight:600;padding-left:12px;padding-right:12px}.so-dcol small.so-dnote{white-space:normal}
@@ -2997,7 +2995,6 @@ span.star-ic{cursor:default}
         <p class="so-pover" id="soPOver" role="status" hidden></p>
         <button type="button" class="btn" id="soPSave">Save payment</button><button type="button" class="btn ghost" id="soPCancel">Cancel</button></div>
       <div class="so-pays" id="soPays"></div>
-      <div class="so-prep" id="soPrepBox"></div>
       <div class="so-dellist" id="soDelList"></div>
       <div class="so-retbox" id="soRetBox"></div>
       <div class="so-retbox" id="soCrBox"></div>
@@ -12551,8 +12548,8 @@ async function renderSoView(v){$("soViewT").textContent=soNoTx(v)||"Quotation";$
     if(vBrand(v)!=="mb"&&soBal(v)<=0&&soPEdit==null&&!soPayMulti)$("soPayForm").hidden=true;
   if(vBrand(v)!=="mb")$("soPayList").insertAdjacentHTML("afterbegin",soPayMultiHtml(v));
   if(vBrand(v)!=="mb"&&soBal(v)>0&&soCanEdit(v)){const cc=soCrSrc(v).reduce((a,x)=>a+soCredit(x),0);if(cc>0)$("soPayList").insertAdjacentHTML("afterbegin",`<button type="button" class="chip so-pm-open so-cruse" data-so-cruse>↪ ဒီ Customer ရဲ့ ပိုငွေ ${fmt(cc)} ကို ဒီ voucher မှာ နှုတ်ရန်</button>`)}   /* above Net Amount */
-  {const js=vBrand(v)!=="mb",n=(v.deliveries||[]).length;if(!js||(soVTab==="prep"&&!v.prep))soVTab="vo";$("soPrepBox").innerHTML=js&&v.prep?soPrepHtml(v):"";
-   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button>${v.prep?`<button type="button" class="chip" data-vtab="prep">🧰 Preparing <small>✓</small></button>`:soPrepOk(v)&&soStage(v)!=="pre"?`<button type="button" class="chip so-pgo" data-prep-on>🧰 Prepare Goods</button>`:""}<button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}`:"";soPayPlace();
+  {const js=vBrand(v)!=="mb",n=(v.deliveries||[]).length;if(!js)soVTab="vo";
+   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button>${soPrepOff(v)?`<button type="button" class="chip so-pgo" data-prep-off title="${esc(soPrepBy(v))}">Cancel preparing</button>`:soPrepOk(v)&&soStage(v)!=="pre"?`<button type="button" class="chip so-pgo" data-prep-on>🧰 Prepare Goods</button>`:""}<button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}`:"";soPayPlace();
    if(!js||!soRetOk(v))soDRet=false;soRetDraw(js?v:null);$("soDelList").innerHTML=js?soDelListHtml(v):"";if(js&&!soDelEntry(v))$("soDelForm").hidden=true;$("soDelList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);soVTabSet(soVTab)}
   /* only the latest draw lands (a slower earlier one, e.g. waiting for photos, must not cover it) */
   const seq=++soViewSeq,rc=$("soPaper").value==="RC";let html;try{html=soIsLabel()?soLabelHtml(v,$("soPaper").value):rc?soRcHtml(v):await soHtml(v)}catch(x){console.error(x);html=`<p class="so-ld">Voucher ပြလို့ မရပါ — ပြန်နှိပ်ကြည့်ပါ</p>`}if(seq!==soViewSeq)return;
@@ -12561,13 +12558,12 @@ async function renderSoView(v){$("soViewT").textContent=soNoTx(v)||"Quotation";$
   p.style.width=W+"px";p.style.padding=rc?"10px":Math.round(W*.05)+"px";p.style.minHeight="";   /* as tall as the voucher, no empty paper below */
   p.innerHTML=html;soFit();soPrepShare(v)}
 var soViewSeq=0;
-/* 🧰 Prepare Goods, before anything is given: the voucher gets its invoice number, is Unfinished, and can be printed. Its
-   Preparing tab says who and when. It can be cancelled until something is given: with no money in either, the voucher is a
+/* 🧰 Prepare Goods, before anything is given: the voucher gets its invoice number, is Unfinished, and can be printed.
+   "Cancel preparing" (it says who and when) is there until something is given: with no money in either, the voucher is a
    Quotation again. */
 const soPrepOk=v=>vBrand(v)==="js"&&!v.prep&&!soDelivered(v)&&!(v.deliveries||[]).length;
-function soPrepHtml(v){const p=v.prep;
-  return`<div class="ex-card"><p><b>🧰 Preparing</b><br><small class="ex-c"><span translate="no">${esc(p.byName||nameOf(p.by))}</span> · ${esc(soDate(localDay(p.at)))} ${esc(fmtTime(soAtHM(p.at)))}</small></p>
-    ${(v.deliveries||[]).length?"":`<div class="so-rbtns"><button type="button" class="btn ghost" data-prep-off>Cancel preparing</button></div>`}</div>`}
+const soPrepOff=v=>vBrand(v)==="js"&&!!v.prep&&!(v.deliveries||[]).length;
+const soPrepBy=v=>{const p=v.prep;return p?`🧰 Preparing · ${p.byName||nameOf(p.by)} · ${soDate(localDay(p.at))} ${fmtTime(soAtHM(p.at))}`:""};
 /* drawn again, and the list beside goes to where the voucher is now */
 async function soPrepShow(n){if(soTab!=="all"){const pre=soStage(n)==="pre";if(pre!==(soTab==="pre"))soTab=pre?"pre":"unfin"}renderSo();if(soOpen===n.id&&!$("soView").hidden)await renderSoView(n)}
 async function soPrepGo(b){const v=vos.find(x=>x.id===soOpen);if(!v||b.disabled||!soPrepOk(v))return;const now=new Date().toISOString(),by=me.id||null;b.disabled=true;
@@ -12576,8 +12572,8 @@ async function soPrepGo(b){const v=vos.find(x=>x.id===soOpen);if(!v||b.disabled|
   catch(x){toast("သိမ်းမရပါ")}finally{b.disabled=false}}
 $("soPrepBtn").addEventListener("click",()=>soPrepGo($("soPrepBtn")));
 $("soVTabs").addEventListener("click",e=>{const b=e.target.closest("[data-prep-on]");if(b)soPrepGo(b)});
-$("soPrepBox").addEventListener("click",async e=>{const b=e.target.closest("[data-prep-off]"),v=vos.find(x=>x.id===soOpen);if(!b||!v||b.disabled)return;const now=new Date().toISOString(),back=soPaid(v)<=0;
-  if(!await askConfirm("Preparing ကို ဖျက်မလား?",back?`Quotation ပြန်ဖြစ်ပြီး Unfinished ထဲက ထွက်ပါမယ်။ ${v.no||""} ကို တခြားဘောက်ချာမှာ မသုံးပါ။ ပြန် Prepare Goods လုပ်ရင် ဒီနံပါတ်ပဲ ပြန်ရပါမယ်။`:"ငွေ မှတ်ထားလို့ Unfinished ထဲမှာပဲ ဆက်ရှိပါမယ်။","Cancel preparing"))return;
+$("soVTabs").addEventListener("click",async e=>{const b=e.target.closest("[data-prep-off]"),v=vos.find(x=>x.id===soOpen);if(!b||!v||b.disabled||!soPrepOff(v))return;const now=new Date().toISOString(),back=soPaid(v)<=0;
+  if(!await askConfirm("Preparing ကို ဖျက်မလား?",soPrepBy(v)+"\n"+(back?`Quotation ပြန်ဖြစ်ပြီး Unfinished ထဲက ထွက်ပါမယ်။ ${v.no||""} ကို တခြားဘောက်ချာမှာ မသုံးပါ။ ပြန် Prepare Goods လုပ်ရင် ဒီနံပါတ်ပဲ ပြန်ရပါမယ်။`:"ငွေ မှတ်ထားလို့ Unfinished ထဲမှာပဲ ဆက်ရှိပါမယ်။"),"Yes"))return;
   b.disabled=true;try{const n=await soChange(v.id,c=>{if((c.deliveries||[]).length)throw new Error("given");const{prep,...r}=c;return{...r,updatedAt:now,updatedBy:me.id||null}});await soPrepShow(n);toast(soStage(n)==="pre"?"✓ Quotation ပြန်ဖြစ်ပါပြီ":"✓ Preparing ဖျက်ပြီး")}
   catch(x){toast(x?.message==="given"?"ပစ္စည်း ပေးထားပြီးမို့ ဖျက်လို့ မရပါ":"သိမ်းမရပါ")}finally{b.disabled=false}});
 /* the voucher keeps its paper layout and is scaled down to fit the dialog */
