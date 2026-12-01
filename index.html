@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796130831"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796130942"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1484,6 +1484,9 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .pur-ied{display:inline-flex;align-items:center;gap:3px;height:28px;min-width:28px;padding:0 6px;border:0;border-radius:14px;background:none;color:var(--muted);cursor:pointer;font:inherit}
 .pur-ied svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pur-ied small{font-size:11px}
 .pur-ied:hover{color:var(--accent);background:var(--accent-soft)}.pur-ied:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Purchase: the pencils are at the right end of the row, one under another (a code is before its pencil) */
+#purHits .pur-one{grid-template-columns:44px minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto}#purHits .so-fam{grid-template-columns:44px minmax(0,1fr)}#purHits .so-fam .pur-fn{flex-wrap:nowrap}#purHits .so-fam .pur-fn>span:first-child{flex:1;min-width:0}
+.pur-pens{flex:0 1 auto;max-width:55%;display:flex;flex-wrap:wrap;justify-content:flex-end}#purHits .pur-ied{flex-direction:row-reverse}
 @media (max-width:700px){.pur-vo .vo-meta{grid-template-columns:1fr}.pur-vo .vo-no{justify-content:start}
   .pur-tbl thead{display:none}.pur-tbl,.pur-tbl tbody#purLines{display:block;width:100%}
   .pur-tbl tbody#purLines tr{display:grid;width:100%;grid-template-columns:22px 44px minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"no pic desc desc end" "qty qty price price amt";gap:6px;align-items:center;border-bottom:1px solid #c98b6a;padding:8px 0}
@@ -7622,11 +7625,11 @@ function renderPurPick(){const q=pdNorm($("purPickQ").value),inQ=items.filter(i=
   $("purHits").innerHTML=m.length?m.map(i=>{const k=soFamKey(i),fam=fm.get(k)||purOptsOf(i);
     if(fam.length>1){if(seen.has(k))return"";seen.add(k);const its=[...new Set(fam.map(o=>o.it))],on=fam.some(o=>purLines.some(l=>purOptOn(o,l)));
       return`<div class="so-hit so-phit so-fam${on?" on":""}">${img(its.find(x=>x.photo)?.photo)}
-        <span><span class="pur-fn"><span data-t="${esc(soFamName(k,its))}"></span>${its.map(it=>purEdBtn(it,its.length>1)).join("")}</span><span class="so-uchips">${fam.map(o=>{const q=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k);
+        <span><span class="pur-fn"><span data-t="${esc(soFamName(k,its))}"></span>${(h=>h?`<span class="pur-pens">${h}</span>`:"")(its.map(it=>purEdBtn(it,its.length>1)).join(""))}</span><span class="so-uchips">${fam.map(o=>{const q=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k);
           return`<button type="button" class="chip so-uchip${q!=null?" on":""}" data-pur-it="${esc(o.it.id)}" data-pur-u="${o.k}" title="${esc(purOptName(o))} · ${esc(o.it.code||"")}">${esc(o.label||o.un||"—")}${lp!==""?` <b>${fmt(lp)}</b>`:""}${q?` × ${q}`:""}</button>`}).join("")}</span></span></div>`}
     const o=fam[0],n=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k);
     return`<div class="so-hit so-phit pur-one${n!=null?" on":""}" data-pur-it="${esc(o.it.id)}" data-pur-u="${o.k}" role="button" tabindex="0">${img(o.it.photo)}
-      <span><span class="pur-fn"><span data-t="${esc(o.it.name||"")}"></span>${purEdBtn(o.it,false)}</span><code>${esc(o.it.code||"")}</code>${o.label||o.un?` <small class="so-pu">${esc(o.label||o.un)}</small>`:""}</span><b>${lp!==""?fmt(lp):""}</b>${n?`<span class="so-pn">× ${n}</span>`:""}</div>`}).join("")
+      <span><span class="pur-fn"><span data-t="${esc(o.it.name||"")}"></span></span><code>${esc(o.it.code||"")}</code>${o.label||o.un?` <small class="so-pu">${esc(o.label||o.un)}</small>`:""}</span><b>${lp!==""?fmt(lp):""}</b>${n?`<span class="so-pn">× ${n}</span>`:""}${purEdBtn(o.it,false)}</div>`}).join("")
     :`<p class="side-help">မတွေ့ပါ</p>`;
   $("purHits").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("purAddItem").addEventListener("click",()=>{initItems();purPickCat="";$("purPickQ").value="";$("purNewIt").hidden=!can("items.edit");renderPurPick();$("purPickDlg").hidden=false;$("purPickQ").focus()});
