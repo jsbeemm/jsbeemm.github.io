@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796107736"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796108495"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1106,7 +1106,6 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 @media (max-width:600px){#soView .pv-head .so-foot>#soPrepBtn:not([hidden]){order:8;flex:1 0 100%}}
 /* wide: the tools stay on one row, the customer is cut with … (not with Mr.Bee's + Payment, there is no room) */
 @media (min-width:1200px){#soView:not(:has(#soPayBtn:not([hidden]))) .pv-head .so-foot{flex:1 0 auto;flex-wrap:nowrap}#soView:not(:has(#soPayBtn:not([hidden]))) .pv-head>b.so-vt{flex:0 1 auto;min-width:0}#soView #soViewT{flex:none}}
-.so-vtabs .so-pgo{color:var(--accent);border-color:var(--accent);font-weight:600}
 .so-sel{display:contents}
 .so-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.so-paper{display:inline-flex;align-items:center;gap:6px;font-size:13px}.so-paper select{width:auto;padding:5px 8px}
 .so-payform{display:grid;grid-template-columns:1fr 1fr 1fr auto auto;gap:8px;align-items:end;margin-bottom:10px}
@@ -11752,7 +11751,7 @@ function soNo(d,b="js"){const pre=(b==="mb"?"MB":"JS")+d.slice(2,4)+SO_MON[Numbe
 const soDate=d=>{const[y,m,dd]=String(d||"").split("-");return y?`${Number(dd)}-${MONTHS[Number(m)-1]}-${y}`:""};
 /* ---- a voucher's stage. A new voucher starts as a Quotation ("pre": nothing given, nothing paid; its prices may still change) and can be printed or saved
    straight away. "🚚 Delivered" records what is given (all of it, or part); money goes in with "+ Payment". Once either has
-   happened, or it is being prepared ("🧰 Preparing"), it is Unfinished; given in full and paid in full, it is Finished. Vouchers from before this (no "pre" mark)
+   happened, or its invoice was created ("prep"), it is Unfinished; given in full and paid in full, it is Finished. Vouchers from before this (no "pre" mark)
    and vouchers made from an order count as given. ---- */
 /* Mr.Bee vouchers (distribution sales, customers' order vouchers) are handed over with the goods: nothing is left to give, only money */
 function soGivenArr(v){const ls=v.lines||[];if(!v.pre||vBrand(v)==="mb")return ls.map(l=>Number(l.qty||0));
@@ -11763,7 +11762,7 @@ const soLeftAll=v=>soLeftArr(v).reduce((s,x)=>s+x,0);
 const soDelivered=v=>soLeftAll(v)<=0;
 /* the debt list on a voucher (အကြွေးစာရင်း) leaves out Quotations: nothing given, nothing paid yet */
 function soStage(v){const del=soDelivered(v),paid=soPaid(v);if(del&&soBal(v)<=0&&!soConfPend(v))return"fin";if(!del&&paid<=0&&!(v.deliveries||[]).length&&!v.prep)return"pre";return"unf"}
-/* a Quotation has no invoice number. It gets one when it stops being one (preparing, money in, or goods given), as it is saved;
+/* a Quotation has no invoice number. It gets one when it stops being one (its invoice created, money in, or goods given), as it is saved;
    "force": just before that, when the number is written somewhere. One that becomes a Quotation again keeps its number unseen
    (a paper may carry it): no other voucher takes it, and the same one comes back. */
 function soNum(v,force=false){if(vBrand(v)!=="js")return v;
@@ -11802,8 +11801,7 @@ function soChips(v,noBal=false){const left=soLeftAll(v),all=(v.lines||[]).reduce
   if(soStage(v)==="fin")return`<span class="conf-chip ok">✓ Finished</span>${crc}`;
   if(soStage(v)==="pre")return crc;   /* a Quotation: nothing is owed yet */
   /* only what is still owed shows: goods still to give, money still to get */
-  return(v.prep&&left>0&&!(v.deliveries||[]).length?`<span class="conf-chip">🧰 Preparing</span>`:"")
-    +(left>0?`<span class="conf-chip">📦 ပစ္စည်းပေးရန်ကျန် ${poNum(left)}</span>`:"")
+  return(left>0?`<span class="conf-chip">📦 ပစ္စည်းပေးရန်ကျန် ${poNum(left)}</span>`:"")
     +(b>0&&!noBal?`<span class="conf-chip">💵 ငွေရရန်ကျန် ${fmt(b)}</span>`:"")+crc
     +(soConfPend(v)?`<span class="conf-chip">⏳ Waiting for approval</span>`:"")}
 /* the status and the deliveries, above the voucher on its page */
@@ -12542,7 +12540,7 @@ async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),cr
     ${v.note?`<div class="vo-note">Note: ${esc(v.note)}</div>`:""}
     ${opics.filter(g=>g.urls.length).map(g=>`<div class="vo-opics">${g.no?`<b class="vo-opno">${esc(g.no)}</b>`:""}${g.urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`).join("")}
     ${soHoldHtml(v)}${sign?SO_SIGN:""}</div>`}
-/* at the foot of a JS voucher with no money in and nothing given yet (a Quotation, or one only being prepared): how long its
+/* at the foot of a JS voucher with no money in and nothing given yet (a Quotation, or an invoice just created): how long its
    prices hold. It goes as soon as a payment or a delivery is recorded. "Show price note" turns it off for that voucher, kept on it
    (noHold), so it is left out wherever the voucher is printed or shared from. */
 const soHold=v=>vBrand(v)==="js"&&!soDelivered(v)&&!(v.deliveries||[]).length&&soPaid(v)<=0&&soBal(v)>0;
@@ -12591,7 +12589,7 @@ async function renderSoView(v){$("soViewT").textContent=soLbl(v);$("soViewC").te
   if(vBrand(v)!=="mb")$("soPayList").insertAdjacentHTML("afterbegin",soPayMultiHtml(v));
   if(vBrand(v)!=="mb"&&soBal(v)>0&&soCanEdit(v)){const cc=soCrSrc(v).reduce((a,x)=>a+soCredit(x),0);if(cc>0)$("soPayList").insertAdjacentHTML("afterbegin",`<button type="button" class="chip so-pm-open so-cruse" data-so-cruse>↪ ဒီ Customer ရဲ့ ပိုငွေ ${fmt(cc)} ကို ဒီ voucher မှာ နှုတ်ရန်</button>`)}   /* above Net Amount */
   {const js=vBrand(v)!=="mb",n=(v.deliveries||[]).length;if(!js)soVTab="vo";
-   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button>${soPrepOk(v)&&soStage(v)!=="pre"?`<button type="button" class="chip so-pgo" data-prep-on>🧰 Prepare Goods</button>`:""}<button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}${soHold(v)?`<label class="so-owechk"><input type="checkbox" id="soHoldChk" ${v.noHold?"":"checked"}> Show price note</label>`:""}`:"";soPayPlace();
+   $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button><button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}${soHold(v)?`<label class="so-owechk"><input type="checkbox" id="soHoldChk" ${v.noHold?"":"checked"}> Show price note</label>`:""}`:"";soPayPlace();
    if(!js||!soRetOk(v))soDRet=false;soRetDraw(js?v:null);$("soDelList").innerHTML=js?soDelListHtml(v):"";if(js&&!soDelEntry(v))$("soDelForm").hidden=true;$("soDelList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);soVTabSet(soVTab)}
   /* only the latest draw lands (a slower earlier one, e.g. waiting for photos, must not cover it) */
   const seq=++soViewSeq,rc=$("soPaper").value==="RC";let html;try{html=soIsLabel()?soLabelHtml(v,$("soPaper").value):rc?soRcHtml(v):await soHtml(v)}catch(x){console.error(x);html=`<p class="so-ld">Voucher ပြလို့ မရပါ — ပြန်နှိပ်ကြည့်ပါ</p>`}if(seq!==soViewSeq)return;
@@ -12659,17 +12657,11 @@ $("soInvBox").addEventListener("click",async e=>{const v=vos.find(x=>x.id===soIn
     if(soOpen===v.id&&!$("soView").hidden){if(n.id!==v.id)openSoView(n);await soPrepShow(n)}else renderSo();
     toast(`🧾 ${n.no} — Invoice${more?` · ကျန်တာ ${more.so||"Quotation"} မှာ`:""}`,more?5000:undefined)}
   catch(x){me0.busy=false;toast(x?.message==="changed"?"Quotation ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":"သိမ်းမရပါ",4000);const w=vos.find(y=>y.id===v.id);if(soInv===me0&&w){soInvSync(w);if(soInv)soInvDraw(w);soHeadSync(w)}}});
-/* 🧰 being prepared, before anything is given: the voucher has its invoice number, is Unfinished, and can be printed. One with its
-   number already (money came in first) is marked by "Prepare Goods". */
+/* "prep" (who and when): its invoice was created, so it is an invoice even with no money in and nothing given yet */
 const soPrepOk=v=>vBrand(v)==="js"&&!v.prep&&!soDelivered(v)&&!(v.deliveries||[]).length;
 /* drawn again, and the list beside goes to where the voucher is now */
 async function soPrepShow(n){if(soTab!=="all"){const pre=soStage(n)==="pre";if(pre!==(soTab==="pre"))soTab=pre?"pre":"unfin"}renderSo();if(soOpen===n.id&&!$("soView").hidden)await renderSoView(n)}
-async function soPrepGo(b){const v=vos.find(x=>x.id===soOpen);if(!v||b.disabled||!soPrepOk(v)||soStage(v)==="pre"||!soOnline())return;const now=new Date().toISOString(),by=me.id||null;b.disabled=true;
-  try{const n=await soChange(v.id,c=>c.prep?c:{...c,prep:{at:now,by,byName:me.name||""},updatedAt:now,updatedBy:by});
-    if(soOpen===n.id)soVTabSet("vo");await soPrepShow(n);toast(`🧰 ${n.no} — Preparing`)}
-  catch(x){toast("သိမ်းမရပါ")}finally{b.disabled=false}}
 $("soPrepBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v&&soStage(v)==="pre"&&soPrepOk(v)){soVTabSet("vo");soInvOpen(v)}});
-$("soVTabs").addEventListener("click",e=>{const b=e.target.closest("[data-prep-on]");if(b)soPrepGo(b)});
 /* the voucher keeps its paper layout and is scaled down to fit the dialog */
 function soFit(){const p=$("soPrev"),box=p.parentElement;if(!box||$("soView").hidden)return;const W=p.offsetWidth||760,k=Math.min(1,(box.clientWidth-28)/W);
   p.style.transform=`scale(${k})`;p.style.marginLeft=Math.max(0,(box.clientWidth-28-W*k)/2)+"px";box.style.height=Math.ceil(p.scrollHeight*k+28)+"px"}
