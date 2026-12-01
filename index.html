@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796116374"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796121888"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1398,7 +1398,8 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .inv-mvl{display:grid;gap:6px}.inv-mvi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.inv-mvq{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.inv-mvi.in .inv-mvq{color:var(--mint)}.inv-mvi.out .inv-mvq{color:var(--accent)}.inv-mvq small{font-weight:400;color:var(--muted)}
 .trn-row{width:100%;margin:0;min-height:0;font:inherit;color:inherit;text-align:left}.trn-row:hover{border-color:var(--accent)}.trn-row .rd-hd small{flex:none}
 .trn-pg,.trn-prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px}.trn-l{font-size:13px;font-weight:600;white-space:nowrap}.trn-prog .trn-n,.trn-pg .trn-n{text-align:right}.trn-bar{display:block;min-width:0;height:10px;border-radius:999px;background:var(--sunk);overflow:hidden}.trn-prog .trn-bar{height:14px}
-.trn-bar i{display:block;height:100%;border-radius:999px;background:var(--accent);transition:width .25s ease}.trn-bar i.full{background:var(--mint)}.trn-n{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.trn-n b{color:var(--ink)}
+/* the colours belong to the whole bar: what is done uncovers them, red first and green at the end */
+.trn-bar i{display:block;height:100%;background:linear-gradient(90deg,#E53935,#FF9800 50%,#34C759);clip-path:inset(0 calc(100% - var(--done)) 0 0 round 999px)}.trn-n{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.trn-n b{color:var(--ink)}
 .trn-prog{position:sticky;top:0;z-index:5;padding:10px 0;margin-bottom:6px;background:var(--bg)}
 .trn-hd>span{display:grid;gap:2px;min-width:0}.trn-hd b{font-size:17px;overflow-wrap:anywhere}.trn-hd small{font-size:13px;color:var(--muted)}.trn-more{margin:10px 0 0;color:var(--accent);border-color:var(--accent);font-weight:600}
 .trn-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.trn-tools input{flex:1 1 240px;max-width:420px;min-width:0;height:44px;min-height:0;margin:0;box-sizing:border-box}
@@ -8804,7 +8805,7 @@ const TRN_DAY=10;
 function trnDay(user){const today=todayISO();let left=0,d=0;for(const t of trns.filter(x=>sameId(x.user,user))){const ok=trnOks(t);
     for(const x of t.items||[]){const a=ok[x.oid],now=!!a?.at&&localDay(a.at)===today;if(now)d++;if(!a||now)left++}}
   return left?{d,n:Math.min(TRN_DAY,left)}:null}
-const trnLine=(name,d,n,txt,done)=>`<span class="trn-l">${name}</span><span class="trn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Math.min(d,n)}" aria-label="${name}"><i class="${done?"full":""}" style="width:${n?Math.min(100,d/n*100):0}%"></i></span><span class="trn-n"><b>${d}</b> / ${n}${txt}${done?" ✓":""}</span>`;
+const trnLine=(name,d,n,txt,done)=>`<span class="trn-l">${name}</span><span class="trn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Math.min(d,n)}" aria-label="${name}"><i style="--done:${n?Math.min(100,d/n*100):0}%"></i></span><span class="trn-n"><b>${d}</b> / ${n}${txt}${done?" ✓":""}</span>`;
 const trnBar=t=>{const x=trnStat(t),g=trnDay(t.user);return trnLine("Total",x.d,x.n,` · ${x.p}%`,x.p===100)+(g?trnLine("Daily goal",g.d,g.n,"",g.d>=g.n):"")};
 function trnHome(){const ok=trnCan();$("goTrn").hidden=!ok;if(!ok)return;const L=trns.filter(trnMine),tot=L.reduce((a,t)=>{const x=trnStat(t);return{n:a.n+x.n,d:a.d+x.d}},{n:0,d:0});
   $("homeTrnN").textContent=L.length?`${tot.d} / ${tot.n} approved${(g=>g?` · Daily goal ${g.d} / ${g.n}${g.d>=g.n?" ✓":""}`:"")(trnDay(me.id))}`:trns.length?`${new Set(trns.map(t=>canonId(t.user))).size} staff`:"Message on cake"}
@@ -10284,6 +10285,7 @@ function syncSaleBrand(){document.querySelectorAll("#saleBrands [data-brand]").f
   if(view==="sale")$("pageTitle").innerHTML=saleBrand==="js"?"JS <span>Bakery Supply</span>":"Mr.Bee <span>Bakery</span>";
   /* cake orders are Mr.Bee's only */
   $("goOrders").hidden=saleBrand==="js";$("goSo").hidden=false;
+  {const js=saleBrand==="js",p=$("goPos"),v=$("goSo");if((p.previousElementSibling===v)!==js)js?p.before(v):p.after(v)}   /* JS: Vouchers come first; Mr.Bee: after POS */
   {const t=todayISO(),mine=vos.filter(soMine),td=mine.filter(v=>v.date===t),owed=mine.filter(v=>soBal(v)>0&&soStage(v)!=="pre").length;$("homeSoN").textContent=soLoaded?`Today ${td.length} · ${owed} unpaid`:""}
   const n=items.filter(i=>i.price>0).length;$("homeItemsN").textContent=itLoaded?`${items.length} items · ${n} for JS sale`:"";}
 $("saleBrands").addEventListener("click",e=>{const b=e.target.closest("[data-brand]");if(b)setSaleBrand(b.dataset.brand)});
