@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796126992"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796127789"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2087,12 +2087,19 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goTodo"><span class="ht-ic" aria-hidden="true">✅</span><b>To-do list</b><small id="homeTodoN"></small></button>
       <button type="button" class="home-tile" id="goPur" hidden><span class="ht-ic" aria-hidden="true">🛒</span><b>Purchase</b><small id="homePurN"></small></button>
       <button type="button" class="home-tile" id="goPE"><span class="ht-ic" aria-hidden="true">🧾</span><b>Expense</b><small id="homePEN"></small></button>
-      <button type="button" class="home-tile" id="goProd"><span class="ht-ic" aria-hidden="true">🥐</span><b>Bakery Products</b><small id="homeProdN"></small></button>
-      <button type="button" class="home-tile" id="goItems"><span class="ht-ic" aria-hidden="true">🧺</span><b>Raw Material</b><small id="homeItemsN"></small></button>
       <button type="button" class="home-tile" id="goInv" hidden><span class="ht-ic" aria-hidden="true">🗃️</span><b>Inventory</b><small id="homeInvN">Opening · Location</small></button>
       <button type="button" class="home-tile" id="goRd" hidden><span class="ht-ic" aria-hidden="true">🧪</span><b>R&amp;D Testing Record</b><small id="homeRdN"></small></button>
-      <button type="button" class="home-tile" id="goPt"><span class="ht-ic" aria-hidden="true">🤝</span><b>Customers &amp; Suppliers</b><small id="homePtN"></small></button>
       <button type="button" class="home-tile" id="goRcv" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b><small id="homeRcvN"></small></button>
+      <button type="button" class="home-tile" id="goMd"><span class="ht-ic" aria-hidden="true">📚</span><b>Master Data</b><small id="homeMdN"></small></button>
+    </div>
+  </section>
+
+  <!-- MASTER DATA: the lists not needed every day: Bakery Products · Raw Material · Customers & Suppliers -->
+  <section id="viewMd" hidden>
+    <div class="home-grid">
+      <button type="button" class="home-tile" id="goProd"><span class="ht-ic" aria-hidden="true">🥐</span><b>Bakery Products</b><small id="homeProdN"></small></button>
+      <button type="button" class="home-tile" id="goItems"><span class="ht-ic" aria-hidden="true">🧺</span><b>Raw Material</b><small id="homeItemsN"></small></button>
+      <button type="button" class="home-tile" id="goPt"><span class="ht-ic" aria-hidden="true">🤝</span><b>Customers &amp; Suppliers</b><small id="homePtN"></small></button>
     </div>
   </section>
 
@@ -6837,7 +6844,7 @@ async function moveOwnerTodos(u){if(todosMoved||!db||!claudeId)return;todosMoved
 /* ---------- Home: Cake Orders · Purchase Requisition ---------- */
 var view="home";
 /* Home has no line under its title */
-const PAGES={home:["<span>Home</span>",""],orders:["<span>Orders</span>",""],
+const PAGES={home:["<span>Home</span>",""],md:["Master <span>Data</span>",""],orders:["<span>Orders</span>",""],
   prod:["Bakery <span>Products</span>",""],pt:["Customers <span>&amp; Suppliers</span>",""],sale:["<span>Sale</span>",""],pos:["<span>POS</span>",""],todo:["To-do <span>list</span>",""],mytodo:["My <span>to-do list</span>",""],pr:["To Buy <span>List</span>","ဝယ်ရန် ပစ္စည်း တောင်းခံစာ"],ex:["<span>Expense</span>",""],
   biz:["Business <span>Expense</span>","Admin only"],rcv:["Goods <span>Received</span>","ပစ္စည်းရောက် · weight, ပုံ, package"],pe:["<span>Expense</span>",""],pur:["<span>Purchase</span>","Raw Material ဝယ်ယူမှု"],inv:["<span>Inventory</span>",""],trn:["<span>Training</span>",""],rd:["R&amp;D <span>Testing Record</span>","ထုတ်ပြီး ရက်အလိုက် စစ်ချက် · 1–5"],items:["Raw <span>Material</span>",""],so:["<span>Vouchers</span>",""]};
 function go(v){
@@ -6855,7 +6862,7 @@ function go(v){
   if(v==="pt"&&isProdRole())v="home";   /* Customers & Suppliers: not for Production staff */
   if(v==="ex"||v==="biz"){if(exKind!=="all"){exDetail=null;exTab="list"}exKind="all";$("exList").innerHTML="";$("exReport").innerHTML=""}
   view=v;
-  $("viewHome").hidden=v!=="home";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
+  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
   if(v==="orders")showTab("list");else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
@@ -6863,7 +6870,7 @@ function go(v){
   document.body.classList.toggle("off-home",v!=="home");
   $("posMode").hidden=true;   /* POS shows its Sell / Return switch again when it draws */
   $("headRight").hidden=v!=="home";$("settingsPanel").hidden=true;   /* Settings and the shared-data status live on Home only */
-  if(v==="home"||v==="pe"||v==="todo"||v==="sale")renderHome();if(v==="pos")renderPos();if(v==="mytodo")renderTd();if(v==="pr")renderPR();if(v==="ex"||v==="biz")renderEx();if(v==="prod")renderPd();if(v==="pt")renderPt();if(v==="rcv")renderRcv();if(v==="items"||v==="sale"||v==="pos"||v==="so")initItems();if(v==="items"){if(can("admin"))initInv();renderItems()}if(v==="so"||v==="sale"||v==="pos")initSo();if(v==="so")renderSo();if(v==="pur"){initItems();initPur();initPt();renderPur()}if(v==="inv"){initItems();initInv();renderInv()}if(v==="trn")renderTrn();if(v==="rd"){initRd();$("rdForm").hidden=true;rdEdit=null;renderRd()}
+  if(v==="home"||v==="md"||v==="pe"||v==="todo"||v==="sale")renderHome();if(v==="pos")renderPos();if(v==="mytodo")renderTd();if(v==="pr")renderPR();if(v==="ex"||v==="biz")renderEx();if(v==="prod")renderPd();if(v==="pt")renderPt();if(v==="rcv")renderRcv();if(v==="items"||v==="sale"||v==="pos"||v==="so")initItems();if(v==="items"){if(can("admin"))initInv();renderItems()}if(v==="so"||v==="sale"||v==="pos")initSo();if(v==="so")renderSo();if(v==="pur"){initItems();initPur();initPt();renderPur()}if(v==="inv"){initItems();initInv();renderInv()}if(v==="trn")renderTrn();if(v==="rd"){initRd();$("rdForm").hidden=true;rdEdit=null;renderRd()}
   syncNewBtns();scrollTo({top:0});placeHome();requestAnimationFrame(placeHome);
 }
 function renderHome(){
@@ -6915,7 +6922,7 @@ function renderHome(){
   $("homeProdN").textContent=pds.length?`${pds.length} products`:"";
   {const c=pts.filter(p=>p.type==="customer"||p.type==="js").length,sp=pts.filter(p=>p.type==="supplier").length;$("homePtN").textContent=pts.length?`${c} customers${can("admin")?` · ${sp} suppliers`:""}`:""}
   $("goEx").hidden=!canSeeEx();$("goBiz").hidden=!can("admin");
-  $("goPt").hidden=isProdRole();
+  $("goPt").hidden=isProdRole();$("homeMdN").textContent=`Products · Items${isProdRole()?"":" · Contacts"}`;
   const mo=todayISO().slice(0,7),inMo=r=>(r.date||"").slice(0,7)===mo;
   $("homePEN").textContent=can("admin")?`This month · ${fmtSums(curSums(bxs.concat(exs).filter(inMo),r=>Number(r.amount||0)))}`:"";
   if(can("admin")){$("homeExN").textContent=`This month · ${fmtSums(curSums(exs.filter(inMo),r=>Number(r.amount||0)))}`;$("homeBizN").textContent=`This month · ${fmtSums(curSums(bxs.filter(inMo),r=>Number(r.amount||0)))}`}
@@ -6952,8 +6959,8 @@ $("notiPop").addEventListener("click",async e=>{if(!e.target.closest("#notiReloa
   try{await Promise.race([autoDraft(),new Promise(r=>setTimeout(r,3000))])}catch(x){}location.reload()});
 document.addEventListener("click",e=>{if(!$("notiPop").hidden&&!e.target.closest("#notiPop,#notiBtn,#notiHBtn"))$("notiPop").hidden=true});
 document.addEventListener("app-new",notiSync);
-/* Back goes up one level: a page inside To-do list or Purchase & Expense returns there, anything else to Home */
-const BACK_TO={pr:"todo",mytodo:"todo",trn:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
+/* Back goes up one level: a page inside To-do list, Master Data or Sale returns there, anything else to Home */
+const BACK_TO={prod:"md",items:"md",pt:"md",pr:"todo",mytodo:"todo",trn:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
 /* every pop-up panel gets the same ‹ Back on the left of its title; it does what its ✕ did */
 const BACK_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 /* (the Order preview, Print setup and the Voucher keep their ✕ on the right instead) */
@@ -9170,6 +9177,7 @@ $("pdCats").addEventListener("click",e=>{const b=e.target.closest("[data-pdcat]"
 $("pdQ").addEventListener("input",e=>{pdQ=e.target.value;renderPd()});
 $("pdList").addEventListener("click",e=>{if(!can("admin"))return;const c=e.target.closest("[data-pd]");if(c)openPdForm(pds.find(p=>p.id===c.dataset.pd))});
 $("pdList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-pd]"))e.target.click()});
+$("goMd").addEventListener("click",()=>go("md"));
 $("goProd").addEventListener("click",()=>go("prod"));
 $("pdNewBtn").addEventListener("click",()=>openPdForm(null));
 /* Retail prices from an Excel sheet: wherever a cell holds a product ID, the cell two to its right is the new Retail price
@@ -9539,7 +9547,7 @@ function initPd(){
   db.doc("meta/cakeFlavors").onSnapshot(s=>{applyFlavors(s.exists?s.data().list||null:null);flavorsChanged()},()=>{});
   pdCol=db.collection("products");
   /* prices of tagged Birthday Cakes feed the Cake Orders form and POS, so those redraw too */
-  pdCol.onSnapshot(s=>{pds=s.docs.map(d=>({...d.data(),id:d.id}));renderPd();if(view==="home")renderHome();if(view==="pos")renderPos();if(!$("viewNew").hidden){renderSizes();updateReceipt()}},()=>{pdCol=null});
+  pdCol.onSnapshot(s=>{pds=s.docs.map(d=>({...d.data(),id:d.id}));renderPd();if(view==="home"||view==="md")renderHome();if(view==="pos")renderPos();if(!$("viewNew").hidden){renderSizes();updateReceipt()}},()=>{pdCol=null});
   db.doc("meta/prodCats").onSnapshot(s=>{pdCatsDoc=s.exists?s.data().list||null:null;renderPd()},()=>{});
 }
 
@@ -9692,7 +9700,7 @@ $("ptDel").addEventListener("click",async()=>{const p=ptEditing;if(!p||!can("adm
 function initPt(){
   if(!db){pts=ptLocalLoad();return}
   ptCol=db.collection("parties");
-  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));renderPt();if(view==="home")renderHome()},()=>{ptCol=null});
+  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));renderPt();if(view==="home"||view==="md")renderHome()},()=>{ptCol=null});
 }
 
 /* ---------- My to-do list: each signed-in person's own list (collection "todos", one doc per item, owner = their account).
@@ -10900,7 +10908,7 @@ function initItems(){
   if(itCol)return;itCol=db.collection("items");
   db.doc("meta/itemCats").onSnapshot(s=>{itCatsDoc=s.exists?s.data().list||null:null;if(!$("itCatDlg").hidden)renderItCats()},()=>{});
   itCol.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));itLoaded=true;
-    if(view==="items"||!$("purPickDlg").hidden||!$("soPickDlg").hidden)renderItems();if(view==="inv")renderInv();if(!$("unitDlg").hidden)renderUnits();if(view==="pos"&&saleBrand==="js")renderPos();if(view==="sale"||view==="home")syncSaleBrand();if(typeof soOpen!=="undefined"&&soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}},()=>{itCol=null});
+    if(view==="items"||!$("purPickDlg").hidden||!$("soPickDlg").hidden)renderItems();if(view==="inv")renderInv();if(!$("unitDlg").hidden)renderUnits();if(view==="pos"&&saleBrand==="js")renderPos();if(view==="sale"||view==="home"||view==="md")syncSaleBrand();if(typeof soOpen!=="undefined"&&soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}},()=>{itCol=null});
 }
 /* ---- Raw Material categories: each with its sub categories. The shop's list is kept in meta/itemCats; until it is first
    changed, this starting list is used. Categories or sub categories that items use but the list lacks still show. ---- */
