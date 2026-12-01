@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796129179"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796129441"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1527,9 +1527,9 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .par-nm{font-size:14px;overflow-wrap:anywhere}.par-of,.par-sh,.par-cu{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}.par-cu{grid-column:1/-1}
 .pur-hl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.pur-hl:first-of-type{border-top:0}.pur-hl .rcv-thumbs{flex-basis:100%}
 .pur-bal{margin:8px 0 0;text-align:right}
-@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-vtools{margin-left:auto;display:inline-flex;gap:6px}.pur-vtools .btn{width:auto;min-height:0;height:32px;padding:0 12px;margin:0;font-size:13px}.pur-vpills{margin:0 0 10px}
+@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-vtools{margin-left:auto;display:inline-flex;gap:6px}.pur-vtools .btn,.prq-actions.pur-vacts .btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:0;min-height:0;height:48px;margin:0;padding:0}.pur-vacts .pur-vdel{color:var(--accent)}.prq-actions.pur-vacts{gap:6px}.pur-vpills{margin:0 0 10px}
 .pur-prevw{margin-bottom:12px}#purPrev{width:812px;padding:40px;transform-origin:0 0;background:#fff;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.pur-tl{display:none}.pur-vtools .btn{width:38px;padding:0;justify-content:center;font-size:16px}
+
 .pur-sec h4{margin:0 0 6px;font-size:14.5px}.pur-sec p{margin:4px 0;font-size:13.5px}
 .pur-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
 .pur-btns .pa-addw{margin-right:auto;cursor:pointer}#paPhs:empty{display:none}
@@ -8157,14 +8157,15 @@ const purChkHtml=p=>purChks(p).map(r=>`<section class="pur-sec pur-chkd"><div cl
 const purCanArr=p=>canPur()&&purArrState(p)!=="full"&&!p.short;
 function renderPurView(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purView").hidden=true;return}
   $("purViewNo").textContent=p.no||"";const ed=purCanEdit(p),del=purCanDel(p),vt=purVTab,x0=$("purBody").querySelector(".so-dtw")?.scrollLeft||0;
+  const ic=id=>$(id).innerHTML.trim();   /* the Order preview's icons */
   const tb=(k,t)=>`<button type="button" class="chip" data-pvt="${k}" aria-pressed="${vt===k}">${t}</button>`,n=v=>` <small>${v}</small>`;
   const tabs=`<div class="chips so-vtabs pur-vtabs">${tb("vo","📄 Voucher")}${tb("pay","💵 Payment"+n(purGPays(p).length))}${tb("arr","📦 Goods received"+n(purArrs(p).length))}${
-    vt==="vo"?`<span class="pur-vtools"><button type="button" class="btn ghost" data-pvx="print" title="Print">🖨<span class="pur-tl"> Print</span></button><button type="button" class="btn ghost" data-pvx="img" title="Save image">⬇<span class="pur-tl"> Save</span></button><button type="button" class="btn ghost" data-pvx="share" title="Share">↗<span class="pur-tl"> Share</span></button></span>`
+    vt==="vo"?`<span class="pur-vtools"><button type="button" class="btn ghost" data-pvx="print" aria-label="Print" title="Print">${ic("pvPrint")}</button><button type="button" class="btn ghost" data-pvx="share" aria-label="Share" title="Share">${ic("pvShare")}</button><button type="button" class="btn" data-pvx="img" aria-label="Save image" title="Save image">${ic("pvSave")}</button></span>`
     :vt==="pay"&&purCanReq(p)?`<button type="button" class="btn ghost pur-vadd" data-pv-req>💸 Payment request</button>`
     :vt==="arr"&&purCanArr(p)?`<button type="button" class="btn ghost pur-vadd" data-pv-arr>+ Goods received</button>`:""}</div>`;
   $("purBody").innerHTML=tabs+(vt==="pay"?purPayTabHtml(p):vt==="arr"?purArrTabHtml(p)
     :`<div class="so-preview pur-prevw"><div id="purPrev">${purVoHtml(p)}</div></div>
-    ${ed||del?`<div class="prq-actions">${del?`<button type="button" class="btn ghost" data-pa="del">Delete</button>`:""}${ed?`<button type="button" class="btn" data-pa="edit">Edit</button>`:""}</div>`:""}`);
+    ${ed||del?`<div class="prq-actions pur-vacts">${del?`<button type="button" class="btn ghost pur-vdel" data-pa="del" aria-label="Delete" title="Delete">${ic("pvDel")}</button>`:""}${ed?`<button type="button" class="btn ghost" data-pa="edit" aria-label="Edit" title="Edit">${ic("pvEdit")}</button>`:""}</div>`:""}`);
   $("purBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);const w=$("purBody").querySelector(".so-dtw");if(w)w.scrollLeft=x0;
   if(vt!=="vo")return;
   requestAnimationFrame(purFit);$("purPrev").querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",purFit,{once:true})});purPrepShare(p)}
