@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796042405"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796099240"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12435,7 +12435,6 @@ const SO_CSS=`.vo{--vc:#B4572A;font-family:"Noto Sans Myanmar","Padauk","Myanmar
 .vo-top{display:flex;align-items:center;justify-content:center;gap:14px}.vo-top img{width:78px;height:78px;object-fit:contain}
 .vo-hbox{display:inline-block}.vo-top img.vo-head{width:auto;height:80px;display:block}.vo-hbox p{margin:2px 0 0 21.2%;font:18px Georgia,serif;color:#7B3410;letter-spacing:.5px}
 .vo-shop{flex:none;text-align:left}.vo-shop h1{margin:0;font:600 30px/1.1 Georgia,"Times New Roman",serif;color:var(--vc)}.vo-shop p{margin:4px 0 0;font:18px Georgia,serif;color:var(--vc);letter-spacing:.5px}
-.vo-quo{margin-top:10px;text-align:center;font:700 18px Georgia,serif;letter-spacing:.12em;color:var(--vc)}
 .vo-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 18px;margin-top:10px;align-items:start}
 .vo-meta h3{margin:0 0 2px;font:15px Georgia,serif;color:var(--vc)}.vo-cust b{font-size:14px;display:block}.vo-dl{text-align:center}
 .vo-no{display:grid;grid-template-columns:auto auto;justify-content:end;align-content:start;gap:4px 10px;text-align:left;color:#3b2a20}.vo-no .k{text-align:right;color:var(--vc)}
@@ -12465,7 +12464,7 @@ async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),cr
   const oweSum=owe.reduce((s,x)=>s+soBal(x),0),E=soOweEnd(v,oweSum),sh=SO_SHOP[vBrand(v)];
   return`<div class="vo">
     ${sh.head?`<div class="vo-top"><div class="vo-hbox"><img class="vo-head" src="${sh.head}" alt="${esc(sh.name)}"><p>${sh.ph}</p></div></div>`:`<div class="vo-top"><img src="${sh.img}" alt=""><div class="vo-shop"><h1>${sh.name}</h1><p>${sh.ph}</p></div></div>`}
-    ${soStage(v)==="pre"?`<div class="vo-quo">QUOTATION</div>`:""}<div class="vo-meta">
+    <div class="vo-meta">
       <div class="vo-cust"><h3>Customer</h3><b>${esc(v.customer||"")}</b>${v.phone?`<div>${esc(v.phone)}</div>`:""}</div>
       <div class="vo-dl">${soDelivOf(v)?`<h3>Delivery Info</h3><div>${esc(soDelivOf(v)).replace(/\n/g,"<br>")}</div>`:""}</div>
       <div class="vo-no"><span class="k">SO No#</span><span>${esc(v.no)}</span>${v.channel?`<span class="k">Channel#</span><span>${esc(v.channel)}</span>`:""}<span class="k">Date</span><span>${esc(soDate(v.date))}</span>${v.orderFor?`<span class="k">Order for</span><span>${esc(v.orderFor)}</span>`:""}${v.mode?`<span class="k">Pickup / Delivery</span><span>${esc(v.mode)}</span>`:""}</div>
@@ -12660,7 +12659,7 @@ $("soPayList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* ---- paper: A5 or A4 (both portrait), or an 80 mm thermal receipt ---- */
 const soRc=()=>$("soPaper").value==="RC";
 const SO_RC_CSS=`.vr{font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;color:#000;background:#fff;font-size:12px;line-height:1.35;width:100%}
-.vr .c{text-align:center}.vr .r{text-align:right}.vr .b{font-weight:700}.vr .sh{font-size:17px;font-weight:700;line-height:1.2}.vr .sm{font-size:11px}.vr .vr-quo{margin-top:6px;font-size:14px;letter-spacing:.08em}
+.vr .c{text-align:center}.vr .r{text-align:right}.vr .b{font-weight:700}.vr .sh{font-size:17px;font-weight:700;line-height:1.2}.vr .sm{font-size:11px}
 /* labels right-aligned, their values left-aligned beside them, the block at the right */
 .vr .meta{margin:6px 0;display:grid;grid-template-columns:auto auto;justify-content:end;gap:1px 6px}.vr .meta .k{text-align:right}.vr .two{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.vr .two>div:last-child{text-align:right}
 .vr table{width:100%;border-collapse:collapse;margin-top:4px}.vr th{font-weight:700;text-align:left;border-bottom:1px solid #000;padding:3px 0}
@@ -12675,7 +12674,7 @@ document.head.insertAdjacentHTML("beforeend",`<style id="soRcCss">${SO_RC_CSS}</
 function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const owe=v.custId&&soOweOn(v)?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soBal(x)>0&&soStage(x)!=="pre"):[],oweSum=owe.reduce((s,x)=>s+soBal(x),0),E=soOweEnd(v,oweSum),sh=SO_SHOP[vBrand(v)];
   return`<div class="vr">
-    <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>${soStage(v)==="pre"?`<div class="c b vr-quo">QUOTATION</div>`:""}
+    <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>
     <div class="sm meta"><span class="k">SO No#</span><span>${esc(v.no)}</span>${v.channel?`<span class="k">Channel#</span><span>${esc(v.channel)}</span>`:""}<span class="k">Date</span><span>${esc(soDate(v.date))}</span>${v.orderFor?`<span class="k">Order for</span><span>${esc(v.orderFor)}</span>`:""}${v.mode?`<span class="k">Pickup / Delivery</span><span>${esc(v.mode)}</span>`:""}</div>
     <div class="two sm"><div>${esc(v.customer||"")}${v.phone?`<br>${esc(v.phone)}`:""}</div><div>${esc(soDelivOf(v)).replace(/\n/g,"<br>")}</div></div>
     <table><thead><tr><th class="q">Qty</th><th>Description</th><th class="a">AMOUNT</th></tr></thead><tbody>
