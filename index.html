@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796131371"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796186782"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11959,9 +11959,11 @@ const soNosHtml=v=>vBrand(v)!=="js"?`<span class="k">SO No#</span><span>${esc(v.
   :`${v.so?`<span class="k">SO No</span><span>${esc(v.so)}</span>`:""}<span class="k">Invoice No</span><span>${esc(soNoTx(v))}</span>`;
 /* one voucher changed as it is saved now (someone else may have just changed it) */
 async function soChange(id,fn){let n;
-  if(db&&typeof db.runTransaction==="function"&&navigator.onLine!==false){const ref=db.collection("jsSales").doc(id);
-    await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)throw new Error("gone");n=soNum({...fn({...d.data(),id})});const x={...n};delete x.id;tx.set(ref,x)})}
-  else{const v=vos.find(x=>x.id===id);if(!v)throw new Error("gone");n=soNum({...fn({...v})});await saveSo(n)}
+  let tx=db&&typeof db.runTransaction==="function"&&navigator.onLine!==false;
+  if(tx){const ref=db.collection("jsSales").doc(id);
+    try{await db.runTransaction(async t=>{const d=await t.get(ref);if(!d.exists)throw new Error("gone");n=soNum({...fn({...d.data(),id})});const x={...n};delete x.id;t.set(ref,x)})}
+    catch(e){if(!/unavailable|deadline|offline/i.test(`${e?.code} ${e?.message}`))throw e;console.warn("No transaction, saved the ordinary way",e);tx=false}}
+  if(!tx){const v=vos.find(x=>x.id===id);if(!v)throw new Error("gone");n=soNum({...fn({...v})});await saveSo(n)}
   const k=vos.findIndex(x=>x.id===id);if(k>=0)vos[k]=n;return n}
 /* several vouchers changed together. fn gets them as they are saved now and gives {set:[...], del:id}; it may run more than once.
    Firebase: one transaction. Claude's database has none: one after another, and what was saved is put back if a later one fails
@@ -13025,8 +13027,11 @@ $("soPayList").addEventListener("click",e=>{const v=vos.find(x=>x.id===soOpen);i
   if(e.target.closest("[data-so-pmulti]")){if($("soPayForm").hidden)soNpOk="";soNpPay(v).then(n=>{if(!n||soOpen!==n.id||$("soView").hidden)return;soPayMulti=new Set(soPayMates(n).map(x=>x.id));renderSoView(n).then(()=>soPayOpen(n,true))});return}
   if(e.target.closest("[data-so-pmoff]")){soPayClose(v)}
 });
-$("soVTabs").addEventListener("change",async e=>{if(e.target.id!=="soHoldChk")return;const id=soOpen,on=e.target.checked;e.target.disabled=true;let n;
-  try{n=await soChange(id,c=>{const{noHold,...r}=c;return{...r,...(on?{}:{noHold:true}),updatedAt:new Date().toISOString(),updatedBy:me.id||null}})}catch(x){toast("သိမ်းမရပါ");n=vos.find(x=>x.id===id)}
+/* the price note on or off: that one field only, without a transaction, so it is saved like any other change (also offline) */
+$("soVTabs").addEventListener("change",async e=>{if(e.target.id!=="soHoldChk")return;const id=soOpen,on=e.target.checked,v=vos.find(x=>x.id===id);if(!v)return;e.target.disabled=true;let n;
+  const patch={noHold:!on,updatedAt:new Date().toISOString(),updatedBy:me.id||null};
+  try{if(db)await db.collection("jsSales").doc(id).update(patch);else await saveSo({...v,...patch});n={...vos.find(x=>x.id===id)||v,...patch};const k=vos.findIndex(x=>x.id===id);if(k>=0)vos[k]=n}
+  catch(x){console.error("Price note not saved",x);toast(`သိမ်းမရပါ (${x?.code||x?.message||x})`,6000);n=vos.find(x=>x.id===id)}
   if(n&&soOpen===id&&!$("soView").hidden)await renderSoView(n)});
 $("soVTabs").addEventListener("change",e=>{if(e.target.id!=="soOweChk")return;soShowOwe=e.target.checked;const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)});
 $("soVTabs").addEventListener("click",e=>{if(!e.target.closest("[data-so-padd]"))return;const v=vos.find(x=>x.id===soOpen);if(!v)return;soNpOk="";soNpPay(v).then(n=>{if(n&&soOpen===n.id&&!$("soView").hidden)soPayOpen(n,true)})});
