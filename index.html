@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796188603"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796193881"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -764,7 +764,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 /* All / Delivery: beside the ✕ in the title row */
 #slipPart,#rcvRcSize{flex:none;width:auto;height:36px;min-height:0;margin:0 0 0 auto;padding:0 8px;box-sizing:border-box}
 #printArea .pr-solo{margin-top:0;padding-top:0}
-#printArea.roll{width:72mm}.slip-paper:has(#printArea.roll){width:auto;padding:3mm}#slipDlg .pv-head{flex-wrap:nowrap;gap:8px}#slipDlg .pv-head>b{white-space:nowrap}#slipPart{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.pr-solo .pr-cuthead{margin-top:0}
+#printArea.roll{width:72mm}#printArea.land{width:5.35in}.slip-paper:has(#printArea.land){width:5.85in}.slip-paper:has(#printArea.roll){width:auto;padding:3mm}#slipDlg .pv-head{flex-wrap:nowrap;gap:8px}#slipDlg .pv-head>b{white-space:nowrap}#slipPart{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.pr-solo .pr-cuthead{margin-top:0}
 .slip-bar{flex-wrap:wrap}
 .slip-bar label{display:flex;align-items:center;gap:8px;flex:1 1 260px;color:var(--ink)}
 .slip-bar input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--accent)}
@@ -2434,7 +2434,7 @@ span.star-ic{cursor:default}
       </div>
 <div class="editor" id="slipDlg" hidden role="dialog" aria-modal="true" aria-label="Print setup">
   <div class="ed-panel slip-panel">
-    <div class="ed-tools pv-head"><b>🖨 Print setup</b><select id="slipPart" aria-label="What to print" hidden><option value="all">All</option><option value="deli">Delivery · Order paper</option><option value="deliRc">Delivery · Receipt</option></select><button type="button" class="x-close" id="slipClose" aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>🖨 Print setup</b><select id="slipPart" aria-label="What to print" hidden><option value="all">All</option><option value="deli" title="Order paper">Delivery · Portrait</option><option value="deliL" title="Order paper">Delivery · Landscape</option><option value="deliRc">Delivery · Receipt</option></select><button type="button" class="x-close" id="slipClose" aria-label="ပိတ်ရန်">✕</button></div>
     <div class="ed-sub slip-bar" id="slipOpBar"><span class="slip-which" id="slipWhich"></span><label>ပုံ အကြည်/အဖျော့ <input type="range" id="slipOp" min="5" max="100" step="5" value="35" aria-label="ပုံ အကြည်/အဖျော့"><output id="slipOpVal">35%</output></label></div>
     <div class="ed-stage slip-stage"><div class="slip-paper" id="slipPaper"></div></div>
     <div class="ed-foot">
@@ -5368,7 +5368,7 @@ const printColor=iso=>PRINT_COLORS[Number((iso||"").slice(8,10))%10]||"#000";
 const loadLib=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 /* photo transparency on the slip (5–100 %), remembered on this device */
 let slipOp=35;try{const v=Number(localStorage.getItem("cakeSlipOp"));if(v>=5&&v<=100)slipOp=v}catch(e){}
-let slipOrder=null,slipDeli=false,slipRoll=false;   /* slipDeli: Print setup is set to the delivery copy only; slipRoll: on the receipt roll */
+let slipOrder=null,slipDeli=false,slipRoll=false,slipLand=false;   /* slipDeli: Print setup is set to the delivery copy only; slipRoll: on the receipt roll; slipLand: the order paper turned sideways */
 const slipTo=o=>o.delivery==="delivery"&&!!(o.recvName||o.name||o.recvPhone||o.phone||o.addr);   /* has a delivery copy */
 /* tap a photo on the slip to pick it: the slider then sets that photo alone; tap it again (or "All photos") to set them all */
 let slipPick=-1;
@@ -5394,7 +5394,7 @@ $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipP
 async function printOrder(o){
   if(!o)return;
   o=await ensureNo(o);if(!o)return;
-  slipDeli=slipRoll=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
+  slipDeli=slipRoll=slipLand=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
   await layoutSlip(o);
   slipOrder=o;slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
   slipBar();
@@ -5407,7 +5407,7 @@ function slipNoSync(){const o=slipOrder;$("slipNoBox").hidden=true;$("slipNoBtn"
 const slipBar=()=>{$("slipOpBar").hidden=!$("printArea").querySelector(".pr-pic")};
 /* All, or the delivery copy only: for Print and for the JPEG */
 $("slipPart").addEventListener("change",async()=>{const o=slipOrder,B=["slipPart","slipPrint","slipGo","slipNoOk"];if(!o)return;
-  slipDeli=$("slipPart").value!=="all";slipRoll=$("slipPart").value==="deliRc";slipNoSync();B.forEach(x=>$(x).disabled=true);
+  slipDeli=$("slipPart").value!=="all";slipRoll=$("slipPart").value==="deliRc";slipLand=$("slipPart").value==="deliL";slipNoSync();B.forEach(x=>$(x).disabled=true);
   try{await layoutSlip(o);if(slipOrder===o){pickSlipPic(-1);slipBar();fitSlip()}}finally{B.forEach(x=>$(x).disabled=false)}});
 /* on a narrow phone the 4" sheet is scaled down to fit the width, so the whole slip is visible */
 function fitSlip(){const p=$("slipPaper");if($("slipDlg").hidden)return;p.style.zoom="";
@@ -5457,9 +5457,10 @@ $("pvNoOk").addEventListener("click",async()=>{const o=pvOrder&&orders.find(x=>x
 /* Print: straight to the printer, with the slip as set here (photo transparency included). Some viewers (e.g. inside an
    app) do not let a page open the print dialog: if none opens, say so and point to Save JPEG */
 $("slipPrint").addEventListener("click",()=>{let opened=false;const mark=()=>{opened=true};addEventListener("beforeprint",mark,{once:true});
-  const roll=$("printArea").classList.contains("roll");closeSlip();   /* the slip goes back to the page body, where the print styles show it alone on the page */
+  const roll=$("printArea").classList.contains("roll");   /* the slip goes back to the page body, where the print styles show it alone on the page */
   /* the receipt roll: the paper set on the printer, not the order paper */
-  if(roll){document.getElementById("rollPage")?.remove();document.head.insertAdjacentHTML("beforeend",`<style id="rollPage">@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}</style>`);setTimeout(()=>document.getElementById("rollPage")?.remove(),60000)}
+  const land=$("printArea").classList.contains("land");closeSlip();
+  if(roll||land){document.getElementById("rollPage")?.remove();document.head.insertAdjacentHTML("beforeend",`<style id="rollPage">${roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}"}</style>`);setTimeout(()=>document.getElementById("rollPage")?.remove(),60000)}
   setTimeout(()=>{try{window.print()}catch(e){}},50);
   setTimeout(()=>{removeEventListener("beforeprint",mark);if(!opened)toast(tr("ဒီနေရာကနေ Printer ခေါ်လို့ မရပါ — JPEG သိမ်းပြီး Print ထုတ်ပါ"),6000)},1500)});
 /* the slip's content, shared by the print slip and the live summary beside the order form (live: full-colour photos,
@@ -5536,13 +5537,13 @@ async function layoutSlip(o){
   el.style.setProperty("--pc",printColor(o.date));
   el.innerHTML=slipHTML(o);
   /* the delivery copy on the receipt roll: as wide as the roll, black (a thermal printer turns colours into dots), as long as it needs */
-  el.classList.toggle("roll",slipDeli&&slipRoll);
+  el.classList.toggle("roll",slipDeli&&slipRoll);el.classList.toggle("land",slipDeli&&slipLand);
   if(slipDeli&&slipRoll){el.style.setProperty("--pc","#000");el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.setProperty("--tz","1.25");return}const pics=el.querySelectorAll(".pr-pic");
   /* wait for photos; spare room at the bottom goes to bigger photos (3–4 photos move to a 2 × 2 grid),
      then the slip is shrunk if it is still taller than the printable area (3.5" × 5.6") */
   await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
   /* a little less than the 5.6" the paper has: printed text runs a touch taller than on screen, and a sliver over made a second, empty sheet */
-  const room=Math.floor(5.6*96)-12,measure=()=>{el.classList.add("measure");const h=el.scrollHeight;el.classList.remove("measure");return h};
+  const room=Math.floor((el.classList.contains("land")?3.75:5.6)*96)-12,measure=()=>{el.classList.add("measure");const h=el.scrollHeight;el.classList.remove("measure");return h};
   el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.removeProperty("--tz");
   const pb=el.querySelector(".pr-pics"),base=Math.round(1.1*96);
   /* spare room goes first to the photos (at most 2" high), then to bigger text (all but the order number, up to 1.7×) */
@@ -5585,9 +5586,9 @@ async function exportSlip(o){
       new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),40000))]);
     step="jpeg";
     el.classList.remove("measure");
-    const DPI=384,page=roll?shot:document.createElement("canvas");if(!roll){page.width=4*DPI;page.height=Math.round(5.85*DPI);
+    const DPI=384,page=roll?shot:document.createElement("canvas");const land=el.classList.contains("land"),PW=land?5.85:4,PH=land?4:5.85;if(!roll){page.width=Math.round(PW*DPI);page.height=Math.round(PH*DPI);
     const pg=page.getContext("2d");pg.fillStyle="#fff";pg.fillRect(0,0,page.width,page.height);
-    const k=Math.min(3.5*DPI/shot.width,5.6*DPI/shot.height);                             /* fill the paper inside the margins */
+    const k=Math.min((PW-.5)*DPI/shot.width,(PH-.25)*DPI/shot.height);                             /* fill the paper inside the margins */
     pg.drawImage(shot,.25*DPI,.25*DPI,shot.width*k,shot.height*k)}
     let blob=await new Promise(r=>page.toBlob(r,"image/jpeg",.92));
     if(!blob)blob=await (await fetch(page.toDataURL("image/jpeg",.92))).blob();
@@ -10674,7 +10675,7 @@ function receiptHTML(s){const money=n=>Number(n||0).toLocaleString("en-US"),row=
     ${s.total<0?row("Refund to customer",-s.total,"pr-tot"):row("Total",s.total,"pr-tot")}
     ${s.total<0?row(s.pay,-s.total):row(s.pay,s.paid||s.total)}${s.change?row("Change",s.change):""}
     <div class="rc-thanks">Thank you!</div>`}
-async function printSale(s){if(!s)return;const el=$("printArea");el.classList.remove("roll");
+async function printSale(s){if(!s)return;const el=$("printArea");el.classList.remove("roll","land");
   el.style.setProperty("--pc","#222");el.style.zoom="";el.style.removeProperty("--ph");el.style.minHeight="";
   el.innerHTML=receiptHTML(s);el.classList.add("rc");
   try{await exportSlip({no:s.no,name:s.customer||"receipt"})}finally{el.classList.remove("rc")}}
