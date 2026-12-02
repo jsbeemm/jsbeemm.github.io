@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796217993"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796218157"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9987,7 +9987,7 @@ function rcvRefresh(){renderRcv();rcvSelSync();renderRcvRc();renderPur();purAuto
 async function rcvLocalPhotos(){const ids=rcvs.flatMap(r=>[...(r.photos||[]),...(r.packages||[]).flatMap(p=>[...(p.photos||[]),...(p.items||[]).map(i=>i.photo)])])
     .filter(id=>id&&String(id).startsWith("local:")&&!urlCache[id]);
   for(const id of ids){try{const b=await idbDo("readonly",s=>s.get(id));if(b)urlCache[id]=await blobToData(b)}catch(e){}}if(ids.length)rcvRefresh()}
-function nextRcvNo(){const d=todayISO().replace(/-/g,"").slice(2),pre=`GR${d}-`,n=rcvs.filter(r=>String(r.no||"").startsWith(pre)).map(r=>Number(r.no.slice(pre.length))||0);
+function nextRcvNo(){const d=todayISO().replace(/-/g,"").slice(2),pre=`GR${d}-`,n=[...rcvs.map(r=>r.no),...rcvs.flatMap(r=>(r.grB||[]).map(b=>b.gno))].filter(x=>String(x||"").startsWith(pre)).map(x=>Number(String(x).slice(pre.length))||0);
   return pre+String((n.length?Math.max(...n):0)+1).padStart(2,"0")}
 const rcvItemCount=r=>(r.packages||[]).reduce((a,p)=>a+(p.items||[]).length,0);
 
@@ -10016,7 +10016,7 @@ function rcvBs(r){if(r.grB)return r.grB;const C=r.chk||[];if(!C.length)return[];
 const rcvLeft=(r,c,i)=>{const k=rcvCKey(c,i);return Math.max(0,invR3((Number(c.qty)||0)-rcvBs(r).reduce((a,b)=>a+(Number(b.q?.[k])||0),0)))};
 /* one batch, as a record of its own for the Goods Received window and its paper */
 function rcvBRec(r,j){const b=rcvBs(r)[j];if(!b)return null;const C=r.chk||[];
-  return{id:`${r.id}#${j}`,no:j?`${r.no}-${j+1}`:r.no,at:b.at,date:r.date,purId:r.purId,supplier:r.supplier,gate:r.gate,
+  const v=rcvFv(r);return{id:`${r.id}#${j}`,no:b.gno||(j?`${r.no}-${j+1}`:r.no),hd:b.g?[v.sup,v.gate].filter(Boolean).join(" · ")||r.no:"",at:b.at,date:r.date,purId:r.purId,supplier:r.supplier,gate:r.gate,
     chk:C.map((c,i)=>({c,k:rcvCKey(c,i)})).filter(x=>x.k in(b.q||{})).map(({c,k})=>({name:c.name,photo:c.photo,unit:c.unit,qty:b.q[k],k,...(b.got?.[k]!=null?{got:b.got[k]}:{}),...(b.note?.[k]?{note:b.note[k]}:{})})),
     chkAt:b.chkAt||null,chkStaff:b.chkStaff||"",apprBy:b.apprBy||"",chkTime:b.chkTime||"",_r:r.id,_j:j}}
 /* the quantities typed in the sheet, until they are sent: {record: {item: qty}}, kept on this device */
@@ -10063,9 +10063,15 @@ function rcvFHead(all,inf,act){const opts=(k,label)=>{const vals=k==="date"?[...
   return`<thead><tr><th class="gr-ck"></th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th>${th("gr-nm","Item",txt("item","Item"))}${th("r","Qty")}${th("r","Qty to check",`<select class="gr-f" data-gf="chk" aria-label="Filter Qty to check"><option value="">All</option>${[["wait","ကျန်သေး"],["done","အကုန်ပို့ပြီး"]].map(([k,n])=>`<option value="${k}" ${rcvF.chk===k?"selected":""}>${n}</option>`).join("")}</select>`)}${th("gr-note","Note",txt("note","Note"))}${th("","Date",opts("date","Date"))}${th("gr-sup","Supplier",opts("sup","Supplier"))}${th("gr-sup","Gate / Logistic",opts("gate","Gate / Logistic"))}${th("","By",opts("by","By"))}${inf?th("gr-inf","Arrival",txt("arr","Arrival")):""}${act?`<th class="gr-act"></th>`:""}</tr></thead>`}
 /* the page shown: "all" (the sheet) or "gr" (the GRs as cards, like the orders) */
 let rcvTab="all",rcvBOpen=[];   /* rcvBOpen: the batches in the Goods Received window, [[record, batch]] */
-function rcvCardsDraw(){const L=rcvs.flatMap(r=>rcvBs(r).map((b,j)=>({r,j,at:b.at||""}))).sort((a,b)=>b.at.localeCompare(a.at));
-  $("rcvCards").innerHTML=L.length?L.map(({r,j,at})=>{const v=rcvFv(r),d=new Date(localDay(at)+"T00:00"),ok=!isNaN(d);
-    return`<article class="order rcv-card" data-rcv-card="${esc(r.id)}" data-j="${j}" tabindex="0" role="button"><div class="o-main"><div class="o-head"><div class="o-who"><span class="o-name" data-t="${esc(v.sup)}"></span>${v.gate?`<span class="rcv-gate">🚌 <span data-t="${esc(v.gate)}"></span></span>`:""}</div><span class="o-nowrap"><span class="o-no" translate="no">${esc((j?`${r.no}-${j+1}`:r.no)||"—")}</span></span><div class="o-when">${ok?`<div class="cal"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span></div>`:""}</div></div></div></article>`}).join("")
+/* the Goods Received papers: [{key, no, at, list: [[record, batch]], sup: [], gate: []}], newest first */
+var rcvDocs=[],rcvOpenG="";
+function rcvDocsOf(){const M=new Map();
+  for(const r of rcvs)rcvBs(r).forEach((b,j)=>{const key=b.g||`${r.id}#${j}`;let d=M.get(key);if(!d)M.set(key,d={key,no:b.gno||(j?`${r.no}-${j+1}`:r.no),at:b.at||"",list:[],sup:[],gate:[]});
+    d.list.push([r.id,j]);const v=rcvFv(r);if(v.sup&&!d.sup.includes(v.sup))d.sup.push(v.sup);if(v.gate&&!d.gate.includes(v.gate))d.gate.push(v.gate)});
+  return[...M.values()].sort((a,b)=>b.at.localeCompare(a.at))}
+function rcvCardsDraw(){const L=rcvDocs=rcvDocsOf();
+  $("rcvCards").innerHTML=L.length?L.map((D,x)=>{const d=new Date(localDay(D.at)+"T00:00"),ok=!isNaN(d);
+    return`<article class="order rcv-card" data-rcv-card="${x}" data-g="${esc(D.key)}" tabindex="0" role="button"><div class="o-main"><div class="o-head"><div class="o-who"><span class="o-name" data-t="${esc(D.sup.join(" · "))}"></span>${D.gate.length?`<span class="rcv-gate">🚌 <span data-t="${esc(D.gate.join(" · "))}"></span></span>`:""}</div><span class="o-nowrap"><span class="o-no" translate="no">${esc(D.no||"—")}</span></span><div class="o-when">${ok?`<div class="cal"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span></div>`:""}</div></div></div></article>`}).join("")
     :`<div class="prq-empty">No goods received yet.</div>`;
   $("rcvCards").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);rcvCardMark()}
 function rcvTabSync(){$("rcvTabs").querySelectorAll("[data-rcv-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rcvTab===rcvTab)));$("rcvGrWrap").hidden=rcvTab!=="gr";$("rcvAll").hidden=rcvTab==="gr";rcvDock()}
@@ -10081,10 +10087,10 @@ function rcvPaneFit(){if(!rcvDocked())return;const bar=$("botBar"),bb=bar&&!bar.
   $("rcvRcDlg").style.height=Math.max(320,Math.round(innerHeight-top-bb-16))+"px";rcvRcFit()}
 addEventListener("resize",()=>{if(!$("viewRcv").hidden)rcvDock()});addEventListener("scroll",()=>{if(rcvDocked()&&!$("viewRcv").hidden)rcvPaneFit()},{passive:true});
 /* the card shown on the right is marked */
-function rcvCardMark(){const on=!$("rcvRcDlg").hidden&&rcvBOpen.length===1?rcvBOpen[0]:null;
-  $("rcvCards").querySelectorAll("[data-rcv-card]").forEach(c=>c.setAttribute("aria-current",String(!!on&&c.dataset.rcvCard===on[0]&&Number(c.dataset.j)===on[1])))}
+function rcvCardMark(){const on=$("rcvRcDlg").hidden?"":rcvOpenG;
+  $("rcvCards").querySelectorAll("[data-rcv-card]").forEach(c=>c.setAttribute("aria-current",String(!!on&&c.dataset.g===on)))}
 $("rcvRcDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-dlg]"))setTimeout(rcvCardMark)});
-const rcvCardOpen=el=>{const id=el.dataset.rcvCard;if(!rcvs.some(r=>r.id===id))return;rcvBOpen=[[id,Number(el.dataset.j)||0]];rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;rcvPaneFit();renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0;rcvCardMark()};
+const rcvCardOpen=el=>{const D=rcvDocs[Number(el.dataset.rcvCard)];if(!D)return;rcvBOpen=D.list;rcvOpenG=D.key;rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;rcvPaneFit();renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0;rcvCardMark()};
 $("rcvCards").addEventListener("click",e=>{const c=e.target.closest("[data-rcv-card]");if(c)rcvCardOpen(c)});
 $("rcvCards").addEventListener("keydown",e=>{const c=e.target.closest?.("[data-rcv-card]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();rcvCardOpen(c)}});
 function renderRcv(){
@@ -10145,10 +10151,10 @@ const rcvRcPaperOf=()=>$("rcvRcSize").value;
 /* the ticked items of each record */
 const rcvRcRows=L=>L.map(r=>({r,I:rcvRcItems(r)}));
 function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[paper],pic=sheet&&A.some(a=>a.I.some(x=>x.photo)),n=pic?4:3;return`<div class="vr${sheet?` vg vg-${paper}`:""}">
-    <div class="c sh">Goods Received</div>
+    <div class="c sh">Goods Received</div>${(a=>a.length===1&&a[0]?`<div class="sm meta"><span class="k">GR No.</span><span>${esc(a[0])}</span></div>`:"")([...new Set(L.map(r=>r.no))])}
     <div class="sm meta"><span class="k">Date</span><span>${esc(soDate(todayISO()))}</span></div>
     <table class="gr-t"><thead><tr>${pic?`<th class="gr-pic"></th>`:""}<th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th></tr></thead>${A.map(({r,I})=>`<tbody>
-      <tr class="gr-h"><td colspan="${n}">${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}</td></tr>
+      <tr class="gr-h"><td colspan="${n}">${r.hd?esc(r.hd):`${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}`}</td></tr>
       ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt=""${paper==="OP"?` style="opacity:${rcvRcOp/100}"`:""}>`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
     ${rcvSign(L)}</div>`}
 /* the photos themselves, for Print and the picture (a frame cannot wait for them the way the page does) → the one for an id */
@@ -10181,7 +10187,7 @@ $("rcvRcSize").addEventListener("change",()=>{try{localStorage.setItem("cakeGrPa
 /* the ticked records still to be counted: every item of each (a record is saved whole), who checked, who approved, the time */
 let rcvGc={chk:"",appr:"",time:""};
 function rcvGcDraw(L){const E=L.filter(rcvEntry),F=$("rcvGcForm");F.hidden=!E.length;if(!E.length){F.innerHTML="";return}
-  F.innerHTML=`<table class="ex-tbl rcv-cnt grc-t"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Checked qty</th><th>Note</th></tr></thead>${E.map(r=>{const D=rcvDr[r.id];return`<tbody data-gc-r="${esc(r.id)}"><tr class="grc-h"><td colspan="4"><b translate="no">${esc(r.no||"")}</b> <small>${esc(soDate(localDay(r.at)||r.date))}</small></td></tr>${r.chk.map((c,i)=>{const k=rcvCKey(c,i);return`<tr><td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r"><input type="number" inputmode="decimal" min="0" step="any" enterkeyhint="next" data-gc-q="${esc(k)}" value="${esc(String(D?.v[k]??""))}" placeholder="0" aria-label="Checked qty · ${esc(c.name)}"></td><td><input type="text" class="grc-n" maxlength="300" data-gc-n="${esc(k)}" value="${esc(String(D?.n[k]??c.note??""))}" aria-label="Note · ${esc(c.name)}" autocomplete="off"></td></tr>`}).join("")}</tbody>`}).join("")}</table>
+  F.innerHTML=`<table class="ex-tbl rcv-cnt grc-t"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Checked qty</th><th>Note</th></tr></thead>${E.map(r=>{const D=rcvDr[r.id];return`<tbody data-gc-r="${esc(r.id)}"><tr class="grc-h"><td colspan="4">${r.hd?`<b>${esc(r.hd)}</b>`:`<b translate="no">${esc(r.no||"")}</b> <small>${esc(soDate(localDay(r.at)||r.date))}</small>`}</td></tr>${r.chk.map((c,i)=>{const k=rcvCKey(c,i);return`<tr><td data-t="${esc(c.name)}"></td><td class="r">${rcvQtyTxt(c)}</td><td class="r"><input type="number" inputmode="decimal" min="0" step="any" enterkeyhint="next" data-gc-q="${esc(k)}" value="${esc(String(D?.v[k]??""))}" placeholder="0" aria-label="Checked qty · ${esc(c.name)}"></td><td><input type="text" class="grc-n" maxlength="300" data-gc-n="${esc(k)}" value="${esc(String(D?.n[k]??c.note??""))}" aria-label="Note · ${esc(c.name)}" autocomplete="off"></td></tr>`}).join("")}</tbody>`}).join("")}</table>
     <div class="so-dmeta so-dstaff grc-staff"><div class="prf"><span>စစ်</span><select id="rcvGcChk" aria-label="စစ်">${soStaffOpts(rcvGc.chk)}</select></div><div class="prf"><span>Approved by</span><select id="rcvGcAppr" aria-label="Approved by">${soStaffOpts(rcvGc.appr)}</select></div><div class="prf"><span>Time</span><input type="time" id="rcvGcTime" value="${esc(rcvGc.time)}" aria-label="Time"></div></div>
     <div class="grc-save"><button type="button" class="btn" id="rcvGcSave">Save</button></div>`;
   F.querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
@@ -10206,16 +10212,16 @@ async function rcvBSave(p,v,nt,extra){const r=rcvs.find(x=>x.id===p._r),B=r?rcvB
   const n={...r,grB:B,updatedAt:now,updatedBy:me.id||null};rcvDrBusy.add(p.id);
   try{await saveRcv(n);const j=rcvs.findIndex(x=>x.id===n.id);if(j>=0)rcvs[j]=n;delete rcvDr[p.id];rcvDrStore()}finally{rcvDrBusy.delete(p.id)}}
 $("rcvRcBtn").addEventListener("click",async()=>{const btn=$("rcvRcBtn"),L=rcvs.filter(r=>rcvSel.has(r.id));if(btn.disabled||!L.length)return;document.activeElement?.blur();btn.disabled=true;
-  const made=[];let bad=0;
+  const made=[],now=new Date().toISOString(),g="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),gno=nextRcvNo();let bad=0;
   try{for(const r of L){const C=r.chk||[],K=rcvKeys(r),q={};
       C.forEach((c,i)=>{if(!rcvHas(r.id,K[i]))return;const k=rcvCKey(c,i),t=String(rcvTq[r.id]?.[k]??"").trim(),n=t===""?rcvLeft(r,c,i):Number(t);if(n>0)q[k]=n});
       if(!Object.keys(q).length)continue;
-      const now=new Date().toISOString(),B=[...rcvBs(r),{at:now,by:me.id||null,byName:me.name||"",q,got:{},note:{}}],n={...r,grB:B,updatedAt:now,updatedBy:me.id||null};
+      const B=[...rcvBs(r),{g,gno,at:now,by:me.id||null,byName:me.name||"",q,got:{},note:{}}],n={...r,grB:B,updatedAt:now,updatedBy:me.id||null};
       try{await saveRcv(n);const j=rcvs.findIndex(x=>x.id===n.id);if(j>=0)rcvs[j]=n;made.push([r.id,B.length-1]);for(const k of Object.keys(q))delete rcvTq[r.id]?.[k];rcvSel.delete(r.id)}catch(e){bad++}}}
   finally{btn.disabled=false}
   rcvTqStore();rcvRefresh();
   if(bad)toast("Goods Received ထဲ ထည့်မရပါ"+(bad>1?` (${bad} GR)`:""));else if(!made.length)toast("ပို့စရာ Qty မကျန်ပါ");
-  if(!made.length)return;rcvDock();rcvBOpen=made;rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
+  if(!made.length)return;rcvDock();rcvBOpen=made;rcvOpenG=g;rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
 const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize","rcvRcOp"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
 $("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;const paper=rcvRcPaperOf(),S=GR_PAPERS[paper];rcvRcBusy(true);
   try{const src=await rcvRcPhotos(L,paper),f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${S?S.w-2*S.m:Math.round(82*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
