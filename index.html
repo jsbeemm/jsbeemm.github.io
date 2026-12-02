@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796216530"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796216681"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10064,7 +10064,7 @@ function renderRcv(){
   const fa=document.activeElement,fk=fa?.dataset?.rcvCk,fi=fa?.dataset?.rcvIt,fr=fa?.closest?.("[data-rcv]")?.dataset.rcv,ff=fa?.dataset?.gf;let fs=null;if(ff!=null&&fa.type==="search")try{fs=[fa.selectionStart,fa.selectionEnd]}catch(e){}
   rcvShown=list.map(r=>r.id);
   /* where it came from, its weight and packages: only when one of those there has them (what is sent to be checked has none) */
-  const L=$("rcvList"),x0=L.scrollLeft,y0=L.scrollTop,inf=all.some(r=>!rcvOnlyChk(r)),act=all.some(r=>rcvOnlyChk(r)&&(rcvFixes(r)||rcvCanEdit(r)));
+  const L=$("rcvList"),x0=L.scrollLeft,y0=L.scrollTop,inf=all.some(r=>!rcvOnlyChk(r)),act=false   /* no Edit / Delete column */;
   const cols=11+(inf?1:0)+(act?1:0);
   L.innerHTML=all.length?`<table class="gr-x">${rcvFHead(all,inf,act)}${shown.map(({r,J})=>rcvSheet(r,inf,act,J)).join("")||`<tbody><tr><td class="gr-none" colspan="${cols}">No match.</td></tr></tbody>`}</table>`
     :`<div class="prq-empty">No goods received yet.</div>`;
