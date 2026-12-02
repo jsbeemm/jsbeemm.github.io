@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796216681"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796216979"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10046,7 +10046,7 @@ function rcvFHead(all,inf,act){const opts=(k,label)=>{const vals=k==="date"?[...
   return`<thead><tr><th class="gr-ck"></th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th>${th("gr-nm","Item",txt("item","Item"))}${th("r","Qty")}${th("r","Checked qty",`<select class="gr-f" data-gf="chk" aria-label="Filter Checked qty"><option value="">All</option>${[["wait","မစစ်ရသေး"],["done","စစ်ပြီး"],["diff","Qty ကွာ"]].map(([k,n])=>`<option value="${k}" ${rcvF.chk===k?"selected":""}>${n}</option>`).join("")}</select>`)}${th("gr-note","Note",txt("note","Note"))}${th("","Date",opts("date","Date"))}${th("gr-sup","Supplier",opts("sup","Supplier"))}${th("gr-sup","Gate / Logistic",opts("gate","Gate / Logistic"))}${th("","By",opts("by","By"))}${inf?th("gr-inf","Arrival",txt("arr","Arrival")):""}${act?`<th class="gr-act"></th>`:""}</tr></thead>`}
 /* the page shown: "all" (the sheet) or "gr" (the GRs as cards, like the orders) */
 let rcvTab="all",rcvOne=null;   /* rcvOne: the GR a card opened in the Goods Received window (instead of the ticked ones) */
-function rcvCardsDraw(){const L=rcvs.slice().sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+function rcvCardsDraw(){const L=rcvs.filter(r=>(r.grIn||[]).length).sort((a,b)=>(b.grInAt||b.at||"").localeCompare(a.grInAt||a.at||""));
   $("rcvCards").innerHTML=L.length?L.map(r=>{const v=rcvFv(r),iso=rcvPur(r)?.date||r.date||"",d=new Date(iso+"T00:00"),ok=!isNaN(d);
     return`<article class="order rcv-card" data-rcv-card="${esc(r.id)}" tabindex="0" role="button"><div class="o-main"><div class="o-head"><div class="o-who"><span class="o-name" data-t="${esc(v.sup)}"></span>${v.gate?`<span class="rcv-gate">🚌 <span data-t="${esc(v.gate)}"></span></span>`:""}</div><span class="o-nowrap"><span class="o-no" translate="no">${esc(r.no||"—")}</span></span><div class="o-when">${ok?`<div class="cal"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span></div>`:""}</div></div></div></article>`}).join("")
     :`<div class="prq-empty">No goods received yet.</div>`;
@@ -10112,7 +10112,7 @@ const GR_PAPERS={A5:{w:559,h:794,m:30,page:"A5 portrait;margin:8mm"},A4:{w:794,h
 let rcvRcOp=100;try{const v=Number(localStorage.getItem("cakeGrOp"));if(v>=5&&v<=100)rcvRcOp=v}catch(e){}
 const rcvRcPaperOf=()=>$("rcvRcSize").value;
 /* the ticked items of each record */
-const rcvRcRows=L=>L.map(r=>{const K=rcvKeys(r);return{r,I:rcvRcItems(r).filter((x,i)=>rcvHas(r.id,K[i]))}});
+const rcvRcRows=L=>L.map(r=>{const K=rcvKeys(r);return{r,I:rcvRcItems(r).filter((x,i)=>rcvOne?(r.grIn||[]).includes(K[i]):rcvHas(r.id,K[i]))}});
 function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[paper],pic=sheet&&A.some(a=>a.I.some(x=>x.photo)),n=pic?4:3;return`<div class="vr${sheet?` vg vg-${paper}`:""}">
     <div class="c sh">Goods Received</div>
     <div class="sm meta"><span class="k">Date</span><span>${esc(soDate(todayISO()))}</span></div>
@@ -10168,7 +10168,12 @@ $("rcvGcForm").addEventListener("click",async e=>{const b=e.target.closest("#rcv
   else if(miss){const c=miss.r.chk[miss.m],k=rcvCKey(c,miss.m);toast(`${ok?`✓ ${ok} GR သိမ်းပြီး · `:""}${miss.r.no} · ${c.name} — Checked qty ဖြည့်ပါ (မရောက်ရင် 0)`,5000);
     [...$("rcvGcForm").querySelectorAll("[data-gc-q]")].find(x=>x.dataset.gcQ===String(k)&&x.closest("[data-gc-r]").dataset.gcR===miss.r.id)?.focus()}
   else if(ok)toast("✓ သိမ်းပြီး")});
-$("rcvRcBtn").addEventListener("click",()=>{rcvOne=null;if(!rcvRcList().length)return;rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
+async function rcvGrIn(L){const now=new Date().toISOString();let bad=0;
+  for(const r of L){const K=rcvKeys(r),had=r.grIn||[],add=K.filter(k=>rcvHas(r.id,k)&&!had.includes(k));if(!add.length)continue;
+    const n={...r,grIn:[...had,...add],grInAt:now,grInBy:me.id||null,grInByName:me.name||"",updatedAt:now,updatedBy:me.id||null};
+    try{await saveRcv(n);const j=rcvs.findIndex(x=>x.id===n.id);if(j>=0)rcvs[j]=n}catch(e){bad++}}
+  if(bad)toast("Goods Received ထဲ ထည့်မရပါ"+(bad>1?` (${bad} GR)`:""))}
+$("rcvRcBtn").addEventListener("click",()=>{rcvOne=null;if(!rcvRcList().length)return;rcvGrIn(rcvRcList());rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
 const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize","rcvRcOp"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
 $("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;const paper=rcvRcPaperOf(),S=GR_PAPERS[paper];rcvRcBusy(true);
   try{const src=await rcvRcPhotos(L,paper),f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${S?S.w-2*S.m:Math.round(82*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
