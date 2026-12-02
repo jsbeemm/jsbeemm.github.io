@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796193881"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796212103"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10002,8 +10002,6 @@ function zoomPhoto(id){$("lightImg").src=photoUrl(id);$("lbTip").hidden=true;$("
 
 /* ---- list: a sheet, one row for each item; what belongs to the whole record is one cell beside its items ---- */
 const rcvAt=iso=>iso&&soAtHM(iso)?`<span>${esc(soDate(localDay(iso)))}</span> <span>${esc(fmtTime(soAtHM(iso)))}</span>`:"";
-const rcvStat=r=>rcvTodo(r)?`<span class="pur-pill wait">${rcvOnlyChk(r)?"🔎 Check arrival":"Items to record"}</span>`
-  :(r.chk||[]).some(rcvDiff)?`<span class="pur-pill no">✓ Qty ကွာ</span>`:`<span class="pur-pill ok">${r.chkAt?"✓ Checked":"✓ Recorded"}</span>`;
 function rcvSheet(r,inf,act){const np=(r.packages||[]).length,ni=rcvItemCount(r),only=rcvOnlyChk(r);
   const ent=rcvEntry(r),D=ent?rcvDr[r.id]:null;
   const I=(r.chk||[]).length?r.chk.map((c,i)=>({name:c.name,photo:c.photo,qty:rcvQtyTxt(c),ck:ent?rcvCKey(c,i):null,got:c.got==null?"–":`<b class="${rcvDiff(c)?"rcv-diff":"gr-same"}">${esc(poNum(c.got))}</b>`,note:c.note||""}))
@@ -10013,7 +10011,7 @@ function rcvSheet(r,inf,act){const np=(r.packages||[]).length,ni=rcvItemCount(r)
   const n=I.length,td=(c,h)=>`<td class="${c}"${n>1?` rowspan="${n}"`:""}>${h}</td>`,ph0=(r.photos||[])[0];
   const row=(x,i)=>{const ph=x.photo||(i===0&&!(r.chk||[]).length?ph0:"");
     return`<td class="gr-ck gr-ic">${K[i]==null?"":`<label class="rcv-ck"><input type="checkbox" data-rcv-it="${esc(K[i])}" ${rcvHas(r.id,K[i])?"checked":""} aria-label="Select ${esc(x.name)}"></label>`}</td><td class="gr-ph">${ph?(im=>only?`<button type="button" class="gr-zm" data-gr-zoom="${esc(ph)}" aria-label="Photo · ${esc(x.name)}">${im}</button>`:im)(`<img src="${esc(photoUrl(ph))}" alt="" loading="lazy">`):""}</td><td class="gr-nm">${x.name?`<span data-t="${esc(x.name)}"></span>`:`<small>Item မမှတ်ရသေးပါ</small>`}</td><td class="r">${x.qty}</td>${x.ck!=null?`<td class="r gr-ent"><input type="number" inputmode="decimal" min="0" step="any" enterkeyhint="next" data-gr-q="${esc(x.ck)}" value="${esc(String(D?.v[x.ck]??""))}" aria-label="Checked qty · ${esc(x.name)}"></td><td class="gr-note gr-ent"><textarea rows="1" maxlength="300" data-gr-n="${esc(x.ck)}" aria-label="Note · ${esc(x.name)}">${esc(D?.n[x.ck]??"")}</textarea></td>`:`<td class="r">${x.got}</td><td class="gr-note">${x.note?`<span data-t="${esc(x.note)}"></span>`:""}</td>`}`};
-  const end=td("",rcvStat(r))+td("gr-at",rcvAt(r.at))+td("gr-at",`<span translate="no">${esc(rcvWho(r))}</span> <small>${esc(r.module||"")}</small>`)
+  const end=td("gr-at",rcvAt(r.at))+td("gr-at",`<span translate="no">${esc(rcvWho(r))}</span> <small>${esc(r.module||"")}</small>`)
     +td("gr-at",r.chkAt?`<span translate="no">${esc(r.chkByName||nameOf(r.chkBy))}</span> <small>${rcvAt(r.chkAt)}</small>`:"")
     +(inf?td("gr-inf",only?"":[[r.city?`📍 ${esc(r.city)}`:"",r.gate?`🚌 ${esc(r.gate)}`:"",r.supplier?`<span data-t="${esc(r.supplier)}"></span>`:""].filter(Boolean).join(" · "),
       `<small>${r.weight!=null?`⚖️ ${esc(String(r.weight))} ${esc(r.wtUnit||"kg")} · `:""}${np} package${np===1?"":"s"} · ${ni} item${ni===1?"":"s"}</small>`].filter(Boolean).join("<br>")):"")
@@ -10031,7 +10029,7 @@ function renderRcv(){
   const fa=document.activeElement,fk=fa?.dataset?.rcvCk,fi=fa?.dataset?.rcvIt,fr=fa?.closest?.("[data-rcv]")?.dataset.rcv;rcvShown=list.map(r=>r.id);
   /* where it came from, its weight and packages: only when one of those shown has them (what is sent to be checked has none) */
   const L=$("rcvList"),x0=L.scrollLeft,y0=L.scrollTop,inf=list.some(r=>!rcvOnlyChk(r)),act=list.some(r=>rcvOnlyChk(r)&&(rcvFixes(r)||rcvCanEdit(r)));
-  L.innerHTML=list.length?`<table class="gr-x"><thead><tr><th class="gr-ck"></th><th>GR No.</th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th><th class="gr-nm">Item</th><th class="r">Qty</th><th class="r">Checked qty</th><th class="gr-note">Note</th><th>Status</th><th>Date</th><th>By</th><th>Checked by</th>${inf?`<th class="gr-inf">Arrival</th>`:""}${act?`<th class="gr-act"></th>`:""}</tr></thead>${list.map(r=>rcvSheet(r,inf,act)).join("")}</table>`
+  L.innerHTML=list.length?`<table class="gr-x"><thead><tr><th class="gr-ck"></th><th>GR No.</th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th><th class="gr-nm">Item</th><th class="r">Qty</th><th class="r">Checked qty</th><th class="gr-note">Note</th><th>Date</th><th>By</th><th>Checked by</th>${inf?`<th class="gr-inf">Arrival</th>`:""}${act?`<th class="gr-act"></th>`:""}</tr></thead>${list.map(r=>rcvSheet(r,inf,act)).join("")}</table>`
     :`<div class="prq-empty">${q?"No match.":"No goods received yet. Tap “+ New arrival”."}</div>`;
   $("rcvList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
   $("rcvList").querySelectorAll("[data-gr-n]").forEach(t=>{if(t.value)rcvNGrow(t)});
