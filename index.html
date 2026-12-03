@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796288842"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796300158"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10202,10 +10202,14 @@ const rcvGxOf=p=>{const x=rcvGx[p.id]||{},m=(t,o)=>Object.fromEntries(p.chk.map(
 const rcvGxSum=(p,t)=>{const x=rcvGx[p.id]?.[t==="wt"?"w":"f"]||{};return invR3(p.chk.reduce((a,c)=>a+(rcvGxNum(c.k in x?x[c.k]:c[t])||0),0))};
 /* ကားခ of each item of the GR, the way the Allocation Calculator shares it out of the Total ကားခ:
    an item with its own ကားခ typed keeps it; an item with a weight takes weight ÷ weight of the Total ကားခ
-   (the items' weights added together when every item has one, else the Total weight); what is left is shared by Qty.
+   (the items' weights added together when every item has one, else the Total weight); what is left is shared by Qty
+   in the base unit (Total_Unit: 2 ct of 24 pc = 48 pc).
    → {"batch|item": ကားခ}; nothing when there is no Total ကားခ */
+/* how much of its base unit one of a GR item is (1 ct = 24 pc), from the item its purchase line is of; 1 when that is not known */
+function rcvBaseF(p,c){const P=purs.find(x=>x.id===p.purId);if(!P)return 1;const K=purChkKeys(P),i=(P.lines||[]).findIndex((l,j)=>purChkIs(c,l,K[j])),l=P.lines?.[i],it=l&&items.find(x=>x.id===l.iid);
+  if(!it)return 1;const f=itBaseOf(c.unit||l.unit,it.units||[],it.unit);return f>0?f:1}
 function rcvGcAlloc(E){const C=rcvGxNum("tf"in rcvGxT?rcvGxT.tf:E.find(p=>p.totFee!=null)?.totFee),W0=rcvGxNum("tw"in rcvGxT?rcvGxT.tw:E.find(p=>p.totWt!=null)?.totWt),A={};if(!(C>0))return A;
-  const I=E.flatMap(p=>{const x=rcvGx[p.id]||{};return p.chk.map(c=>({id:p.id+"|"+c.k,u:Number(c.qty)||0,w:rcvGxNum(x.w&&c.k in x.w?x.w[c.k]:c.wt),f:rcvGxNum(x.f&&c.k in x.f?x.f[c.k]:c.fee)}))}),J=I.filter(i=>i.f==null);
+  const I=E.flatMap(p=>{const x=rcvGx[p.id]||{};return p.chk.map(c=>({id:p.id+"|"+c.k,u:(Number(c.qty)||0)*rcvBaseF(p,c),w:rcvGxNum(x.w&&c.k in x.w?x.w[c.k]:c.wt),f:rcvGxNum(x.f&&c.k in x.f?x.f[c.k]:c.fee)}))}),J=I.filter(i=>i.f==null);
   const base=J.length&&J.every(i=>i.w>0)?J.reduce((a,i)=>a+i.w,0):W0||J.reduce((a,i)=>a+(i.w>0?i.w:0),0);
   let fixed=0,U=0;for(const i of I){if(i.f!=null)A[i.id]=i.f;else if(i.w>0&&base>0)A[i.id]=i.w/base*C;else{U+=i.u;continue}fixed+=A[i.id]}
   for(const i of I)if(!(i.id in A))A[i.id]=U>0?Math.max(0,C-fixed)*i.u/U:0;return A}
