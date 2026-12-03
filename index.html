@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796301549"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796301956"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10029,7 +10029,7 @@ const rcvLeft=(r,c,i)=>{const k=rcvCKey(c,i);return Math.max(0,invR3((Number(c.q
 const rcvBChks=b=>b.chks||(b.chkAt&&b.got?[{at:b.chkAt,got:b.got,chkStaff:b.chkStaff||"",apprBy:b.apprBy||"",chkTime:b.chkTime||""}]:[]);
 /* one batch, as a record of its own for the Goods Received window and its paper */
 function rcvBRec(r,j){const b=rcvBs(r)[j];if(!b)return null;const C=r.chk||[];
-  const v=rcvFv(r);return{id:`${r.id}#${j}`,no:b.gno||(j?`${r.no}-${j+1}`:r.no),hd:b.g?[v.sup,v.gate].filter(Boolean).join(" · ")||r.no:"",at:b.at,date:r.date,purId:r.purId,supplier:r.supplier,gate:r.gate,
+  const v=rcvFv(r);return{id:`${r.id}#${j}`,no:b.gno||(j?`${r.no}-${j+1}`:r.no),hd:b.g?[v.sup,b.grGate??v.gate].filter(Boolean).join(" · ")||r.no:"",at:b.at,date:r.date,purId:r.purId,supplier:r.supplier,gate:r.gate,
     chks:rcvBChks(b),chk:C.map((c,i)=>({c,k:rcvCKey(c,i)})).filter(x=>x.k in(b.q||{})).map(({c,k})=>{const H=rcvBChks(b),done=invR3(H.reduce((a,h)=>a+(Number(h.got?.[k])||0),0)),left=H.length?Math.max(0,invR3((Number(b.q[k])||0)-done)):Number(b.q[k])||0;return{name:c.name,photo:c.photo,unit:c.unit,qty:b.q[k],k,done,left,...(H.length&&left<=0?{got:done}:{}),...(b.note?.[k]?{note:b.note[k]}:{}),...(b.wt?.[k]!=null?{wt:b.wt[k]}:{}),...(b.fee?.[k]!=null?{fee:b.fee[k]}:{})}}),
     totWt:b.totWt??null,totFee:b.totFee??null,wtU:b.wtU||"kg",grGate:b.grGate??null,
     chkAt:b.chkAt||null,chkStaff:b.chkStaff||"",apprBy:b.apprBy||"",chkTime:b.chkTime||"",_r:r.id,_j:j}}
@@ -10081,7 +10081,8 @@ let rcvTab="all",rcvBOpen=[];   /* rcvBOpen: the batches in the Goods Received w
 var rcvDocs=[],rcvOpenG="";
 function rcvDocsOf(){const M=new Map();
   for(const r of rcvs)rcvBs(r).forEach((b,j)=>{const key=b.g||`${r.id}#${j}`;let d=M.get(key);if(!d)M.set(key,d={key,no:b.gno||(j?`${r.no}-${j+1}`:r.no),at:b.at||"",list:[],sup:[],gate:[]});
-    d.list.push([r.id,j]);const v=rcvFv(r);if(v.sup&&!d.sup.includes(v.sup))d.sup.push(v.sup);if(v.gate&&!d.gate.includes(v.gate))d.gate.push(v.gate)});
+    d.list.push([r.id,j]);const v=rcvFv(r),g=b.grGate??v.gate;   /* the gate it came by, as chosen in the Goods Received window; else the invoice's */
+    if(v.sup&&!d.sup.includes(v.sup))d.sup.push(v.sup);if(g&&!d.gate.includes(g))d.gate.push(g)});
   return[...M.values()].sort((a,b)=>b.at.localeCompare(a.at))}
 function rcvCardsDraw(){const L=rcvDocs=rcvDocsOf();
   $("rcvCards").innerHTML=L.length?L.map((D,x)=>{const d=new Date(localDay(D.at)+"T00:00"),ok=!isNaN(d);
