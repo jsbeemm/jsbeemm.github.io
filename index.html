@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796277435"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796277840"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2723,7 +2723,7 @@ span.star-ic{cursor:default}
 <!-- Goods Received → the receipt of the ticked ones -->
 <div class="editor" id="rcvRcDlg" hidden role="dialog" aria-modal="true" aria-label="📦 Goods Received">
   <div class="ed-panel side-panel">
-    <div class="ed-tools pv-head"><b>📦 Goods Received</b><span class="grc-acts"><select id="rcvRcSize" aria-label="Paper"><option value="RC">Receipt 88mm</option><option value="A5">A5</option><option value="A4">A4</option><option value="OP">Order paper</option></select><button type="button" class="btn ghost pv-ic" id="rcvRcPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button><button type="button" class="btn pv-ic" id="rcvRcSave" aria-label="Save image" title="Save image"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></button></span><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📦 Goods Received</b><span class="grc-acts"><select id="rcvRcSize" aria-label="Paper"><option value="RC">Receipt 88mm</option><option value="A5">A5</option><option value="A4">A4</option><option value="OP">Order paper</option></select><button type="button" class="btn ghost pv-ic" id="rcvRcPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></span><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <div class="ed-sub slip-bar" id="rcvRcOpBar" hidden><label>ပုံ အကြည်/အဖျော့ <input type="range" id="rcvRcOp" min="5" max="100" step="5" value="100" aria-label="ပုံ အကြည်/အဖျော့"><output id="rcvRcOpVal">100%</output></label></div>
     <div class="side-body grc-body"><div class="grc-form" id="rcvGcForm" hidden></div><div class="grc-paper" id="rcvRcPaper" translate="no"></div></div>
   </div>
@@ -10228,7 +10228,7 @@ $("rcvRcBtn").addEventListener("click",async()=>{const btn=$("rcvRcBtn"),L=rcvs.
   rcvTqStore();rcvRefresh();
   if(bad)toast("Goods Received ထဲ ထည့်မရပါ"+(bad>1?` (${bad} GR)`:""));else if(!made.length)toast("ပို့စရာ Qty မကျန်ပါ");
   if(!made.length)return;rcvDock();rcvBOpen=made;rcvOpenG=g;rcvGc={chk:"",appr:"",time:""};$("rcvRcDlg").classList.remove("pv");$("rcvRcDlg").hidden=false;renderRcvRc();$("rcvRcPaper").parentNode.scrollTop=0});
-const rcvRcBusy=on=>["rcvRcSave","rcvRcPrint","rcvRcSize","rcvRcOp"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
+const rcvRcBusy=on=>["rcvRcPrint","rcvRcSize","rcvRcOp"].forEach(id=>$(id).disabled=on),RCV_NO_PIC="ပုံတချို့ မဖွင့်နိုင်လို့ မပါပါ";
 $("rcvRcPrint").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length)return;
   if(!$("rcvRcDlg").classList.contains("pv")){$("rcvRcDlg").classList.add("pv");rcvRcFit();$("rcvRcPaper").parentNode.scrollTop=0;return}const paper=rcvRcPaperOf(),S=GR_PAPERS[paper];rcvRcBusy(true);
   try{const src=await rcvRcPhotos(L,paper),f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${S?S.w-2*S.m:Math.round(82*96/25.4)}px;height:2000px;border:0`;document.body.appendChild(f);
@@ -10246,7 +10246,7 @@ function rcvMakeImage(L,paper="RC"){const S=GR_PAPERS[paper],job=soImgBusy.then(
       const shot=await html2canvas(box,{scale,backgroundColor:"#ffffff",useCORS:true,logging:false});return await new Promise(r=>shot.toBlob(r,"image/jpeg",.95))}
     finally{box.innerHTML="";box.style.padding="0"}});
   soImgBusy=job.catch(()=>{});return job}
-$("rcvRcSave").addEventListener("click",async()=>{const L=rcvRcList();if(!L.length||$("rcvRcSave").disabled)return;rcvRcBusy(true);
+$("rcvRcSave")?.addEventListener("click",async()=>{const L=rcvRcList();if(!L.length||$("rcvRcSave").disabled)return;rcvRcBusy(true);
   try{const blob=await rcvMakeImage(L,rcvRcPaperOf());if(!blob)throw 0;await saveFile(blob,`Goods Received ${todayISO()}.jpg`,"ပုံ")}catch(x){toast("ပုံ သိမ်းမရပါ")}finally{rcvRcBusy(false)}});
 $("rcvList").addEventListener("click",e=>{if(e.target.closest(".rcv-ck"))return;const f=e.target.closest(".gr-ent");if(f){if(e.target===f)f.firstChild.focus();return}
   const c=e.target.closest("[data-rcv]"),r=c&&rcvs.find(x=>x.id===c.dataset.rcv);if(r&&!rcvOnlyChk(r))openRcvDet(r.id)});
