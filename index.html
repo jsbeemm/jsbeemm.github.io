@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796302351"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796302870"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6590,7 +6590,7 @@ $("ordXlBtn").addEventListener("click",()=>{if(can("excel"))exportExcel()});
    opens the share sheet, because phones only allow it straight after a tap */
 let bsFiles=[],bsUrls=[],bsRun=0,bsAt=0,bsMax=0,bsNoShare=false,bsLast=0;   /* bsLast: how many the last Share took (↺ sends them again) */   /* bsMax: pictures per Share (fewer after a refusal); bsNoShare: Share refused even for one, so Save all */
 /* Chrome on Android shares at most 10 files (about 50 MB) at a time: more pictures go in groups, one Share tap each */
-const BS_MAX=/Android/i.test(navigator.userAgent)?10:500;
+const BS_AND=/Android/i.test(navigator.userAgent),BS_MAX=BS_AND?10:500;
 function bsPart(){const out=[];let size=0;for(let i=bsAt;i<bsFiles.length&&out.length<(bsMax||BS_MAX);i++){if(out.length&&size+bsFiles[i].size>40e6)break;out.push(bsFiles[i]);size+=bsFiles[i].size}return out}
 function bsBtn(){const n=bsPart().length;$("bsGo").textContent=bsAt>=bsFiles.length&&bsFiles.length?"Done":bsFiles.length>n||bsAt?`Share ${bsAt+1}–${bsAt+n} / ${bsFiles.length}`:"Share";
   $("bsBack").hidden=!bsLast;$("bsSave").hidden=!(bsMax&&bsMax<BS_MAX&&!bsNoShare&&bsAt<bsFiles.length);
@@ -6611,8 +6611,9 @@ $("ordShareBtn").addEventListener("click",async()=>{
     catch(x){if(run!==bsRun)return;fail++}}
   if(run!==bsRun)return;
   if(!bsFiles.length){$("bsMsg").textContent="ပုံ မလုပ်နိုင်ပါ — ပြန်စမ်းကြည့်ပါ";return}
-  bsAt=0;bsMax=BS_MAX;bsNoShare=false;const share=!!navigator.canShare?.({files:bsPart()});
-  $("bsMsg").textContent=`ပုံ ${bsFiles.length} ပုံ အဆင်သင့်ဖြစ်ပါပြီ`+(fail?` (${fail} ပုံ မရပါ)`:"")+(share?" — Share နှိပ်ပြီး Viber ကို ရွေးပါ":" — Save all နှိပ်ပြီး Viber ထဲက ပုံရွေး၍ ပို့ပါ");
+  /* Android shares one picture at a time at best: more than one are saved instead, then picked together in Photos and shared from there */
+  bsAt=0;bsMax=BS_MAX;bsNoShare=BS_AND&&bsFiles.length>1;const share=!bsNoShare&&!!navigator.canShare?.({files:bsPart()});
+  $("bsMsg").textContent=`ပုံ ${bsFiles.length} ပုံ အဆင်သင့်ဖြစ်ပါပြီ`+(fail?` (${fail} ပုံ မရပါ)`:"")+(share?" — Share နှိပ်ပြီး Viber ကို ရွေးပါ":BS_AND?" — Save all နှိပ်ပြီး ဖုန်းထဲသိမ်းပါ၊ ပြီးရင် Photos ထဲမှာ ပုံတွေ ရွေးပြီး Share ပါ":" — Save all နှိပ်ပြီး Viber ထဲက ပုံရွေး၍ ပို့ပါ");
   bsAt=0;if(share)bsBtn();else $("bsGo").textContent="Save all";$("bsGo").disabled=false});
 $("bsGo").addEventListener("click",async()=>{if(!bsFiles.length)return;if(bsAt>=bsFiles.length){bsClose();return}const fs=bsFiles.slice();
   const part=bsPart();
@@ -6620,6 +6621,7 @@ $("bsGo").addEventListener("click",async()=>{if(!bsFiles.length)return;if(bsAt>=
       if(bsAt>=bsFiles.length){bsClose();return}
       bsBtn();$("bsMsg").textContent=`ပုံ ${bsAt} ပုံ ပို့ပြီး — ကျန် ${bsFiles.length-bsAt} ပုံအတွက် Share ထပ်နှိပ်ပါ`}
     catch(x){/* Android often says "cancelled" even after the pictures went to Viber: on to the next ones; ↺ sends these again if they did not go */
+      if(x?.name==="AbortError"&&!BS_AND)return;
       if(x?.name==="AbortError"){bsLast=part.length;bsAt+=part.length;bsBtn();
         $("bsMsg").textContent=(bsAt>=bsFiles.length?`ပုံ ${bsFiles.length} ပုံလုံး ပြီးပါပြီ`:`ပုံ ${bsAt} ပုံ ပြီး — ကျန် ${bsFiles.length-bsAt} ပုံအတွက် Share ထပ်နှိပ်ပါ`)+` (ခုနက ${part.length} ပုံ မရောက်ရင် ↺ ပြန်ပို့ နှိပ်ပါ)`;return}
       /* refused (NotAllowedError): the phone takes fewer at a time, so the next tap sends half as many; refused for a single one, Share is not allowed here at all */
