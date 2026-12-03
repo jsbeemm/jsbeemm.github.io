@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796277007"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796277179"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3512,20 +3512,23 @@ async function claimNo(no,orderId){
 var noFixing=false;
 async function confirmPendingNos(){
   if(noFixing||!db||typeof db.runTransaction!=="function"||navigator.onLine===false)return;
-  const mine=orders.filter(o=>o.noPending&&o.status!=="cancel"&&(o.createdBy??null)===(me.id||null));if(!mine.length)return;
+  const mine=orders.filter(o=>o.noPending&&o.status!=="cancel");if(!mine.length)return;
   noFixing=true;
-  try{for(const o of mine){
-    let c=await claimNo(o.no,o.id);if(c==="offline")break;
-    if(c==="ok"){await patchOrder(o.id,{noPending:false});continue}
+  try{for(const o0 of mine){try{
+    const still=()=>orders.find(x=>x.id===o0.id&&x.noPending&&x.no===o0.no),o=still();if(!o)continue;
+    let c=o.no?await claimNo(o.no,o.id):"ok";if(c==="offline"||c==="busy")continue;
+    if(c==="ok"){if(still())await patchOrder(o.id,{noPending:false});continue}
     let n=nextNo(),tries=0;while(tries++<30){if(n!==o.no){c=await claimNo(n,o.id);if(c==="ok"||c==="offline")break}n=incNo(n)}
-    if(c!=="ok")break;
+    if(c!=="ok"||!still())continue;
     await patchOrder(o.id,{no:n,noPending:false,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
       history:addHist(o,"edit",[`Order No ${o.no} → ${n} (offline ဖြစ်နေတုန်း ${o.no} ကို အခြား Order က ယူထားလို့)`])});
     await saveLastNo(n);
-    toast(`⚠️ ${o.name||""} ရဲ့ Order နံပါတ် ${o.no} ကို အခြား Order က အရင်ယူထားလို့ ${n} လို့ ပြောင်းလိုက်ပါတယ် — ရေးထား / Print ထားတဲ့ နံပါတ်ကို ပြင်ပေးပါ`,12000)}}
-  catch(e){}finally{noFixing=false}
+    toast(`⚠️ ${o.name||""} ရဲ့ Order နံပါတ် ${o.no} ကို အခြား Order က အရင်ယူထားလို့ ${n} လို့ ပြောင်းလိုက်ပါတယ် — ရေးထား / Print ထားတဲ့ နံပါတ်ကို ပြင်ပေးပါ`,12000)}catch(e){}}}
+  finally{noFixing=false}
 }
 addEventListener("online",()=>setTimeout(confirmPendingNos,3000));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(confirmPendingNos,1500)});
+setInterval(()=>{if(document.visibilityState==="visible"&&orders.some(o=>o.noPending))confirmPendingNos()},60e3);
 function releaseNo(no,orderId){
   if(!db||!no)return;const ref=db.doc("nos/"+no);
   ref.get().then(s=>{if(s.exists&&s.data().order===orderId)return ref.delete()}).catch(()=>{});
