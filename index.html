@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796284736"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796284845"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10158,12 +10158,12 @@ let rcvRcOp=100;try{const v=Number(localStorage.getItem("cakeGrOp"));if(v>=5&&v<
 const rcvRcPaperOf=()=>$("rcvRcSize").value;
 /* the ticked items of each record */
 const rcvRcRows=L=>L.map(r=>({r,I:rcvRcItems(r)}));
-function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[paper],pic=sheet&&A.some(a=>a.I.some(x=>x.photo)),n=pic?4:3;return`<div class="vr${sheet?` vg vg-${paper}`:""}">
+function rcvRcHtml(L,paper,src=photoUrl){const A=rcvRcRows(L),sheet=!!GR_PAPERS[paper],pic=sheet&&A.some(a=>a.I.some(x=>x.photo)),n=pic?5:4;return`<div class="vr${sheet?` vg vg-${paper}`:""}">
     <div class="c sh">Goods Received</div>${(a=>a.length===1&&a[0]?`<div class="sm meta"><span class="k">GR No.</span><span>${esc(a[0])}</span></div>`:"")([...new Set(L.map(r=>r.no))])}
     <div class="sm meta"><span class="k">Date</span><span>${esc(soDate(todayISO()))}</span></div>
-    <table class="gr-t"><thead><tr>${pic?`<th class="gr-pic"></th>`:""}<th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th></tr></thead>${A.map(({r,I})=>`<tbody>
+    <table class="gr-t"><thead><tr>${pic?`<th class="gr-pic"></th>`:""}<th>Description</th><th class="a">Qty</th><th class="a">ရောက်</th><th class="a">Weight</th></tr></thead>${A.map(({r,I})=>`<tbody>
       ${r.hd?"":`<tr class="gr-h"><td colspan="${n}">${esc(r.no||"")} · ${esc(soDate(localDay(r.at)||r.date))}</td></tr>`}
-      ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt=""${paper==="OP"?` style="opacity:${rcvRcOp/100}"`:""}>`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
+      ${I.map(x=>{const u=pic&&x.photo?src(x.photo):"";return`<tr>${pic?`<td class="gr-pic">${u?`<img src="${esc(u)}" alt=""${paper==="OP"?` style="opacity:${rcvRcOp/100}"`:""}>`:""}</td>`:""}<td>${esc(x.name||"")}${x.note?`<div class="gr-n">Note: ${esc(x.note)}</div>`:""}</td><td class="a">${x.qty}</td><td class="a">${x.got==null?`<i class="gr-b"></i>`:esc(x.got)}</td><td class="a"><i class="gr-b"></i></td></tr>`}).join("")||`<tr><td colspan="${n}">Item မမှတ်ရသေးပါ</td></tr>`}</tbody>`).join("")}</table>
     ${rcvSign(L)}</div>`}
 /* the photos themselves, for Print and the picture (a frame cannot wait for them the way the page does) → the one for an id */
 async function rcvRcPhotos(L,paper){const P={},ids=GR_PAPERS[paper]?[...new Set(rcvRcRows(L).flatMap(a=>a.I.map(x=>x.photo)).filter(Boolean))]:[];
