@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796383686"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796383787"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5373,6 +5373,12 @@ redoReasonForm.addEventListener("submit",event=>{
 });
 const previewFinishOrder=()=>pvOrder&&orders.find(x=>x.id===pvOrder.id);
 const canFinishDeco=o=>!!(o?.deco?.startAt&&!o.deco.endAt&&(decoCanAct(o)||helpFinish(o)));
+function needsRedoReason(o){
+  if(!o?.deco?.redo||!/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(o.time||""))return false;
+  const pickup=Date.parse(`${o.date}T${o.time}:00+06:30`);
+  const started=Date.parse(o.deco.redoStartedAt||o.deco.startAt||"");
+  return started>pickup;
+}
 $("pvFinish").addEventListener("click",()=>{
   const o=previewFinishOrder();if(!canFinishDeco(o))return;
   pvFinishSelection=null;
@@ -5380,7 +5386,7 @@ $("pvFinish").addEventListener("click",()=>{
     pvFinishSelection={id:o.id,startAt:o.deco.startAt,reason};
     $("pvFinishIn").click();
   };
-  if(o.deco.redo)askRedoReason("Choose photo",pick);else pick(null);
+  if(needsRedoReason(o))askRedoReason("Choose photo",pick);else pick(null);
 });
 async function finishPreviewDeco(o,file,reason){
   const live=previewFinishOrder();
@@ -5400,7 +5406,7 @@ $("pvFinishIn").addEventListener("change",async e=>{
 /* Finish without a photo (the phone's camera is poor; the photo comes later from another phone) */
 $("pvFinishLater").addEventListener("click",async()=>{
   const o=previewFinishOrder();if(!canFinishDeco(o))return;
-  if(o.deco.redo){askRedoReason("Finish (photo later)",reason=>finishPreviewDeco(o,null,reason));return}
+  if(needsRedoReason(o)){askRedoReason("Finish (photo later)",reason=>finishPreviewDeco(o,null,reason));return}
   if(!await askConfirm(`Finish ${o.no} without a photo?`,"The order is set Ready now. Add the finished-cake photo later with “Add finish photo” in this preview (any decorator or Admin can add it).","Finish"))return;
   await finishPreviewDeco(o,null,null);
 });
@@ -6122,7 +6128,8 @@ async function decoStart(o){
   /* redecorating a finished cake carries on from its whole decorating time; the new finish photo replaces the old one */
   const before=o.deco?(o.deco.endAt?decoSecs(o.deco):prevSecsOf(o.deco)):0,what=redo?"Redecorating":"Started decorating";
   const cr=decoCarry(o.deco,me.id,before);
-  const patch={deco:{by:me.id||null,startAt:now,prevSecs:cr.prevSecs,prior:cr.prior,prevMins:null,endAt:null,photo:null,pausedAt:null,redo,...(o.deco?.helpers?.length?{helpers:o.deco.helpers}:{}),...(o.deco?.help?{help:o.deco.help}:{})},updatedAt:now,updatedBy:me.id||null,history:addHist(o,"deco",[what])};
+  const redoStartedAt=redo?(o.deco?.redo&&!o.deco.endAt?o.deco.redoStartedAt||o.deco.startAt||now:now):null;
+  const patch={deco:{by:me.id||null,startAt:now,prevSecs:cr.prevSecs,prior:cr.prior,prevMins:null,endAt:null,photo:null,pausedAt:null,redo,redoStartedAt,...(o.deco?.helpers?.length?{helpers:o.deco.helpers}:{}),...(o.deco?.help?{help:o.deco.help}:{})},updatedAt:now,updatedBy:me.id||null,history:addHist(o,"deco",[what])};
   /* a new (or, when redecorating, a ready) order moves to "Preparing" when decorating starts */
   /* there is no "Preparing" any more: a cake being decorated stays Pending Order (a Ready cake redecorated goes back to it) */
   /* a cake already asked for delivery keeps that status while it is redecorated */
@@ -6136,7 +6143,7 @@ async function decoStart(o){
 const finishingDecos=new Set();
 async function decoFinish(o,file,reason){
   if(finishingDecos.has(o.id))return;
-  if(o.deco?.redo&&!reason){
+  if(needsRedoReason(o)&&!reason){
     askRedoReason("Finish",chosen=>{
       const live=orders.find(x=>x.id===o.id);
       if(canFinishDeco(live)&&live.deco.startAt===o.deco.startAt)decoFinish(live,file,chosen);
@@ -6148,7 +6155,7 @@ async function decoFinish(o,file,reason){
     const s=file?await storePhoto(await shrinkImage(file)):null,now=new Date().toISOString(),d={...(o.deco||{}),endAt:now,photo:s?s.id:null};
     Object.assign(d,closeAllHelp(d,now));   /* anyone still helping stops with the finish */
     const ch=[`Finished decorating · ${fmtDur(decoMins(d))}${file?"":" · photo later"}`];
-    if(d.redo&&reason){
+    if(needsRedoReason(o)&&reason){
       d.redoReason=reason;
       const labels={color:"Color မှား",design:"Design မှား",bumped:"ကိတ်ထိမိလို့ ပြန်ပြင်",other:"Other"};
       ch.push(`Redecorate reason: ${labels[reason.code]}${reason.who?` · ${reason.who}`:reason.message?` · ${reason.message}`:""}`);
