@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796302870"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796356128"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -452,7 +452,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .prt-chk input{width:16px;height:16px;margin:0;accent-color:#2F7D6A}
 .prt-st{display:inline-block;margin:6px 0 2px;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;color:#fff;background:#D64545}.prt-st.on{background:#2E9E6A}
 .ed-foot .pv-prt{margin:0;align-self:center;white-space:nowrap}
-@media (max-width:600px){.ed-foot .pv-prt{order:-1;flex-basis:100%;justify-content:center;box-sizing:border-box;min-height:40px}#preview .pv-hist{padding-inline:9px}}   /* phones: History, Voucher, Edit and Delete on one row */
+@media (max-width:600px){.ed-foot .pv-prt{order:-1;flex-basis:100%;justify-content:center;box-sizing:border-box;min-height:40px}#preview .pv-hist{padding-inline:9px}.ed-foot.two-prt .pv-prt{flex-basis:calc(50% - 4px)}}   /* phones: History, Voucher, Edit and Delete on one row */
 .print-nag{font-weight:700;font-size:14.5px;cursor:pointer}
 .print-nag .link{margin-left:8px;font-weight:700}
 /* cake count: − [ 10 ] + */
@@ -2408,6 +2408,8 @@ span.star-ic{cursor:default}
       <span class="pv-timer" id="pvTimer" hidden></span>   <!-- order number + decorating time, while that cake is being decorated -->
       <span class="ed-count" id="pvNote"></span>
       <!-- ticked by hand once the slip has really been printed (the same tick as on the order card) -->
+      <!-- ticked once the order is confirmed with the customer: only then can it be printed -->
+      <label class="prt-chk pv-prt" id="pvCfmBox" hidden><input type="checkbox" id="pvConfirmed"><span id="pvCfmT"></span></label>
       <label class="prt-chk pv-prt" id="pvPrtBox" hidden><input type="checkbox" id="pvPrinted"><span id="pvPrtT"></span></label>
       <!-- icon-only buttons; the name shows on hover and is read out by screen readers -->
       <button type="button" class="btn ghost pv-ic" id="pvPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
@@ -3442,7 +3444,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["deco","printed","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["deco","confirmed","printed","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -5175,11 +5177,19 @@ async function openPreview(o,fromForm=false,only=false){const run=++pvRun;
   {const live=orders.find(x=>x.id===o.id),n=live?.history?.length||0;$("pvHist").hidden=fromForm||!n;$("pvHist").textContent=`🕘 History (${n})`}
 }
 /* "Print ပြီး" in the preview footer: a saved order that is not cancelled (decorators: only orders they took) */
-function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id),box=$("pvPrtBox");
-  box.hidden=!(o&&o.status!=="cancel"&&printShown(o));if(box.hidden)return;
+function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id),box=$("pvPrtBox"),cb=$("pvCfmBox"),show=!!(o&&o.status!=="cancel"&&printShown(o)),cf=isCfm(o);
+  /* Print waits for "Confirmed" */
+  if(o){$("pvPrint").disabled=!cf;$("pvPrint").title=cf?"Print":"Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်"}
+  cb.hidden=!show;box.hidden=!show||!cf;box.parentElement.classList.toggle("two-prt",!cb.hidden&&!box.hidden);if(!show)return;
+  $("pvConfirmed").checked=cf;$("pvConfirmed").disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
+  $("pvCfmT").textContent=cf?"Confirmed":"Confirm မဖြစ်သေးပါ";
+  cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";if(box.hidden)return;
   $("pvPrinted").checked=!!o.printed;$("pvPrinted").disabled=!can("orders.printed");box.classList.toggle("on",!!o.printed);
   $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":"🖨 Print မထုတ်ရသေး";
   box.title=o.printed?.at?fmtDate(localDay(o.printed.at))+" "+new Date(o.printed.at).toTimeString().slice(0,5):""}
+$("pvConfirmed").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvConfirmed");if(!o)return;
+  if(!can("orders.printed")){c.checked=!c.checked;toast("Confirmed ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
+  try{await patchOrder(o.id,{confirmed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
 $("pvPrinted").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvPrinted");if(!o)return;
   if(!can("orders.printed")){c.checked=!c.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
   try{await patchOrder(o.id,{printed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
@@ -5396,6 +5406,7 @@ $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipP
 /* Print first shows the slip live; the transparency is set there, then the slip is saved as a JPEG */
 async function printOrder(o){
   if(!o)return;
+  if(!isCfm(orders.find(x=>x.id===o.id)||o)){toast("Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်",4000);return}
   o=await ensureNo(o);if(!o)return;
   slipDeli=slipRoll=slipLand=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
   await layoutSlip(o);
@@ -5733,7 +5744,7 @@ function render(){
         <!-- as on the order preview: customer, then the order number, then the date and time -->
         <div class="o-head"><div class="o-who"><span class="o-name">${esc(o.name)}${o.channel?`<span class="ch">${esc(chLabel(o))}</span>`:""}</span><span class="o-ph">☎ ${phHtml(o.phone)}</span></div>
         <!-- the order number (or "—" until the first print), with "not printed yet" right under it -->
-        <span class="o-nowrap"><span class="o-no${o.no?"":" o-nono"}" title="${o.no?"":"Print လုပ်ရင် Order နံပါတ် ရပါမယ်"}">${esc(o.no||"—")}</span>${o.status!=="cancel"&&printShown(o)&&!o.printed?`<small class="o-prt">Print မထုတ်ရသေး</small>`:""}</span>
+        <span class="o-nowrap"><span class="o-no${o.no?"":" o-nono"}" title="${o.no?"":"Print လုပ်ရင် Order နံပါတ် ရပါမယ်"}">${esc(o.no||"—")}</span>${o.status!=="cancel"&&printShown(o)&&!o.printed?`<small class="o-prt">${isCfm(o)?"Print မထုတ်ရသေး":"Confirm မဖြစ်သေးပါ"}</small>`:""}</span>
         <!-- the date and time, with Delivery / call if early / send a photo right under it -->
         <div class="o-when"><div class="cal ${dd===0&&isOpen(o)?"today":""} ${dd<0&&isOpen(o)?"late":""}"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span><span class="t">${fmtTime(o.time)}</span></div></div></div>
         <!-- Delivery / call if early / send a photo: one line each, as wide as their words, on the right under the number and date -->
@@ -5836,6 +5847,8 @@ const dueNotified=new Set();
 const needPrint=o=>!o.printed&&o.status!=="cancel"&&o.status!=="done"&&(o.date||"")>=todayISO()&&printShown(o);
 /* "Print ပြီး / Print မထုတ်ရသေး": a decorator sees it only on the orders they took themselves */
 function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
+/* confirmed with the customer (ticked by hand); an order already printed counts as confirmed */
+const isCfm=o=>!!(o?.confirmed||o?.printed);
 var pvFormMode=false;
 function renderPrintNag(){const el=$("printNag");if(!el)return;
   const np=can("orders.printed")?orders.filter(needPrint).length:0;   /* only those who tick "Print ပြီး" (Admin, Sale) are reminded */if(!np)npF=false;
