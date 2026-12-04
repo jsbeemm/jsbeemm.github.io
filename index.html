@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796356723"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796381839"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2013,7 +2013,7 @@ span.star-ic{cursor:default}
           <label class="f" id="chOtherWrap" style="margin:0 0 12px" hidden><span>ဘယ်သူ့ Account ကနေ လာသလဲ <b>*</b></span><input id="fChOther" placeholder="ဥပမာ – Ma Hla ၏ Personal Messenger"></label>
           <div class="row">
             <!-- Bakery products order: the small Customer button beside Name picks a Mr.Bee customer (fills in name, phone, channel) -->
-            <div class="f bak-namew"><label class="f" style="margin:0"><span>အမည် <b>*</b><button type="button" class="bak-pickb" id="bakPickBtn" hidden>👥 Customer</button></span><input id="fName" required></label>
+            <div class="f bak-namew"><label class="f" style="margin:0"><span>အမည် <b id="fNameRequired">*</b><button type="button" class="bak-pickb" id="bakPickBtn" hidden>👥 Customer</button></span><input id="fName" required></label>
               <span class="bak-chip" id="bakChip" hidden></span>
               <div class="bak-pop" id="bakPop" hidden><input type="search" id="bakPopQ" placeholder="Customer ရှာရန်" autocomplete="off"><div class="bak-popl" id="bakPopL"></div></div></div>
             <label class="f"><span>ဖုန်းနံပါတ် <b>*</b></span><input id="fPhone" type="tel" inputmode="tel" placeholder="09xxxxxxxxx" required><button type="button" class="ph-add" data-ph-add="fPhone">+ ဖုန်း နောက်တစ်လုံး</button></label>
@@ -3450,10 +3450,11 @@ const ORDER_KEEP=["deco","confirmed","printed","noPending","reqDeliAt","deliBy",
    A form field left empty this time (in the old order, not in the new one) is removed. */
 const ORDER_LIVE=[...ORDER_KEEP,"status"];
 const fieldDel=()=>(col&&window.firebase?.firestore?.FieldValue?.delete?.())??null;
-async function saveOrder(o,prev){
+async function saveOrder(o,prev,resetPrint=false){
   if(prev&&orders.some(x=>x.id===o.id)){const patch={};
     for(const[k,v]of Object.entries(o))if(!ORDER_LIVE.includes(k))patch[k]=v;
     for(const k of Object.keys(prev))if(!(k in o)&&!ORDER_LIVE.includes(k)&&k!=="id")patch[k]=fieldDel();
+    if(resetPrint){patch.confirmed=null;patch.printed=null}
     await patchOrder(o.id,patch);newFlavorTodos(o).catch(()=>{});return}
   if(col){await col.doc(o.id).set(o)}
   else{const i=orders.findIndex(x=>x.id===o.id);if(i>=0)orders[i]=o;else orders.push(o);localSave();render()}
@@ -3972,7 +3973,12 @@ function syncRadioSelects(){RSEL.forEach(([sid,gid,name,ph])=>{const sel=$(sid),
 const SHAPE_SIGN={circle:"◯",square:"◻",rect:"▭",heart:"♡",custom:"✦"};
 RSEL.forEach(([sid,gid,name])=>$(sid).addEventListener("change",e=>{const r=$(gid).querySelector(`input[name="${name}"][value="${CSS.escape(e.target.value)}"]`);
   if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event("change",{bubbles:true}))}}));
-function updateReceipt(){syncShapeAvail();setTimeout(syncSaveBtn);setTimeout(syncRadioSelects);
+const orderNeedsName=channel=>channel!=="Walk-in";
+function updateReceipt(){
+  const nameRequired=orderNeedsName($("fChannel").value);
+  $("fName").required=nameRequired;
+  $("fNameRequired").hidden=!nameRequired;
+  syncShapeAvail();setTimeout(syncSaveBtn);setTimeout(syncRadioSelects);
   const f=readForm(),{lines,total}=price(f);
   /* an order being edited names its saved copy (selfId), so with a changed number that copy is not counted as another order */
   const live=slipHTML({...f,selfId:editingId||null,total,no:$("fNo").value.trim().toUpperCase(),previewPhotos:formPhotos.map(p=>p.url)},true);
@@ -4549,7 +4555,7 @@ function discardFreshPhotos(){formPhotos.forEach(p=>{if(p.fresh&&p.id)deletePhot
 
 function resetForm(keepFresh){
   if(!keepFresh)discardFreshPhotos();formPhotos=[];renderPhotos();
-  editingId=null;draftId=null;$("draftBtn").hidden=false;$("form").reset();buildOpts();setCharges([]);setPayments([]);syncRecv();
+  editingId=null;draftId=null;editWasPrinted=false;$("draftBtn").hidden=false;$("form").reset();buildOpts();setCharges([]);setPayments([]);syncRecv();
   minDate=todayISO();
   setDate("");setTime("");             /* date and time start empty: staff pick them for every order */
   $("rTitle").textContent="အော်ဒါအသစ်";noTouched=false;$("fNo").value="";$("noField").hidden=true;$("saveBtn").textContent="အော်ဒါ သိမ်းမည်";
@@ -4582,7 +4588,7 @@ async function renameSameCust(prev,o){
 $("fDesignNew").addEventListener("change",()=>{if($("fDesignNew").checked)$("fDesignGiven").checked=false;syncDcWho()});
 $("fDesignGiven").addEventListener("change",()=>{if($("fDesignGiven").checked){$("fDesignNew").checked=false;syncDcWho()}});
 function fillForm(o){
-  discardFreshPhotos();editingId=o.id;
+  discardFreshPhotos();editingId=o.id;editWasPrinted=!!o.printed;
   $("fName").value=o.name;$("fPhone").value=o.phone;
   const sk=shapeKey(o.shape);document.querySelectorAll('input[name="fShape"]').forEach(i=>i.checked=i.value===sk);
   $("fShapeCustom").value=o.shapeCustom||(sk==="custom"&&!SHAPES.some(x=>x.k===o.shape)?o.shape:"");
@@ -4617,9 +4623,10 @@ function fillForm(o){
   document.querySelectorAll(`input[name="fDeliv"]`).forEach(i=>i.checked=i.value===(o.delivery||"pickup"));$("fCallEarly").checked=!!o.callEarly;$("fSendPhoto").checked=!!o.sendPhoto;$("fWithVoucher").checked=!!o.withVoucher;$("fNoCollect").checked=!!o.noCollect;
   $("rTitle").textContent="အော်ဒါ ပြင်ဆင်ရန်";noTouched=false;$("fNo").value=o.no||"";$("noField").hidden=!o.no;$("saveBtn").textContent="ပြင်ဆင်ချက် သိမ်းမည်";
   $("draftBtn").hidden=true;   /* drafts are for new orders only */
-  editSnap=null;setTimeout(()=>{if(editingId===o.id)editSnap=formSig()},60);
+  editSnap=null;
   setKind(o.kind,o.items,o.custId);
   $("formErr").hidden=true;updateReceipt();checkNo();syncResetBtn();
+  editSnap=formSig();syncSaveBtn();
 }
 /* the same customer orders again: a new order with only the customer, channel and delivery details copied (the cake is picked fresh) */
 function orderAgain(o){
@@ -4770,7 +4777,7 @@ function goToField(els){
 /* every item the order still needs; each remembers its field, so the page can scroll to the first one */
 function formMissing(f){
   const miss=[],at=[],need=(cond,label,id)=>{if(cond){miss.push(label);at.push($(id))}};
-  need(!f.name,"အမည်","fName");need(!f.phone,"ဖုန်းနံပါတ်","fPhone");need(!f.channel,"Channel","fChannel");need(f.channel==="Others"&&!f.chOther,"Others Account","fChOther");
+  need(orderNeedsName(f.channel)&&!f.name,"အမည်","fName");need(!f.phone,"ဖုန်းနံပါတ်","fPhone");need(!f.channel,"Channel","fChannel");need(f.channel==="Others"&&!f.chOther,"Others Account","fChOther");
   need(!f.date,"နေ့စွဲ","fDatePick");need(!f.delivery,"Pickup / Delivery","fDelivOpts");need(!f.time,"အချိန်",$("fTime").value==="special"?"fTimeSpecial":"fTime");
   if(f.delivery==="delivery"){need(!f.recvName,"လက်ခံမည့်သူ အမည်","fRecvName");need(!f.recvPhone,"လက်ခံမည့်သူ ဖုန်း","fRecvPhone");need(!f.addr,"လိပ်စာ","fAddr");
     /* the delivery charge must be written (0 when delivery is free) */
@@ -4809,16 +4816,23 @@ function formMissing(f){
   return{miss,at};
 }
 /* Save looks faded until everything needed is filled in */
-function syncSaveBtn(){try{const off=formMissing(readForm()).miss.length>0;$("saveBtn").classList.toggle("dim",off);$("previewBtn").classList.toggle("dim",off)}catch(e){}}
+const editHasChanges=()=>editSnap!==null&&formSig()!==editSnap;
+const printEditPending=()=>!!editingId&&editWasPrinted&&!editHasChanges();
+function syncSaveBtn(){try{
+  const unchanged=printEditPending(),off=unchanged||formMissing(readForm()).miss.length>0;
+  $("saveBtn").classList.toggle("dim",off);$("previewBtn").classList.toggle("dim",off);
+  $("saveBtn").disabled=formSaving||unchanged;$("previewBtn").disabled=formSaving||unchanged;
+}catch(e){}}
 $("form").addEventListener("change",syncSaveBtn);
 /* while an order is being saved, Save / Order preview / "Save order & image" are locked, so the same order is never saved twice */
 var formSaving=false;
 const SAVING_MSG="Order သိမ်းနေဆဲပါ — ခဏစောင့်ပါ";
-function setFormSaving(on){formSaving=on;$("saveBtn").disabled=on;$("previewBtn").disabled=on;$("pvSaveAll").disabled=on}
+function setFormSaving(on){formSaving=on;syncSaveBtn();$("pvSaveAll").disabled=on}
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();
   if(formSaving){toast(SAVING_MSG);return}
   if($("chargeList").querySelector(".charge[data-busy]")){toast("ပုံတင်နေဆဲပါ");return}
+  if(printEditPending())return;
   const f=readForm(),err=$("formErr");
   const {miss,at}=formMissing(f);
   /* a missing time is marked on the field itself too */
@@ -4834,9 +4848,11 @@ $("form").addEventListener("submit",async e=>{
   if(prev&&needsDecoOk(prev)&&!editOkForMe(prev,true)){err.textContent=`${nameOf(prev.deco.by)} က decorate လုပ်နေလို့ သူ ခွင့်ပြုမှ ပြင်လို့ရပါမယ်။ Edit ကို ပြန်နှိပ်ပြီး ခွင့်တောင်းပါ။`;err.hidden=false;return}
   const id=editingId||("o"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const now=new Date().toISOString();
-  /* what the form does not hold (decorating, Print ပြီး, delivery request, pick-up, cancel details) stays as it was */
+  /* Preserve workflow fields unless a saved edit requires a new confirmation and print. */
   const kept=prev?Object.fromEntries(ORDER_KEEP.filter(k=>prev[k]!==undefined).map(k=>[k,prev[k]])):{};
   const o={...kept,...f,id,total,no,status:prev?.status||"new",createdAt:prev?.createdAt||now,createdBy:prev?(prev.createdBy??null):me.id||null,updatedAt:now};
+  const resetPrint=!!prev?.printed&&editHasChanges();
+  if(resetPrint){o.confirmed=null;o.printed=null}
   /* who took it, who last changed it, and what each edit changed */
   if(prev){const ch=diffOrder(prev,o);o.history=ch.length?addHist(prev,"edit",ch):(prev.history||[]);o.updatedBy=ch.length?me.id||null:(prev.updatedBy??null)}
   else{o.history=addHist(null,"create");o.updatedBy=null}
@@ -4849,7 +4865,7 @@ $("form").addEventListener("submit",async e=>{
       if(c==="offline")o.noPending=true;else if(c==="ok")delete o.noPending;
       else{err.textContent=c==="busy"?`${no} ကို အခြားတစ်ယောက် ယခု သိမ်းနေပါသည်။ ခဏနေ ပြန်နှိပ်ပါ (သို့) နံပါတ်အသစ် ရေးပါ။`:noUsedMsg(no,id);
         err.hidden=false;if(c==="taken"&&!noTouched){$("fNo").value=nextNo();checkNo()}goToField([$("fNo")]);return}}
-    const prevNo=prev?.no;await saveOrder(o,prev);
+    const prevNo=prev?.no;await saveOrder(o,prev,resetPrint);
     /* the customer's name or phone changed: offer to change the other orders with the same old name and phone too */
     if(prev&&(prev.name!==o.name||prev.phone!==o.phone))await renameSameCust(prev,o);
     /* the old number is free again once an order moves to a new one */
@@ -5183,9 +5199,9 @@ function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvO
   cb.hidden=!show;box.hidden=!show||!cf;box.parentElement.classList.toggle("two-prt",!cb.hidden&&!box.hidden);if(!show)return;
   $("pvConfirmed").checked=cf;$("pvConfirmed").disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
   $("pvCfmT").textContent=cf?"Confirmed":"Confirm မဖြစ်သေးပါ";
-  cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";if(box.hidden)return;
+  cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";
   $("pvPrinted").checked=!!o.printed;$("pvPrinted").disabled=!can("orders.printed");box.classList.toggle("on",!!o.printed);
-  $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":"🖨 Print မထုတ်ရသေး";
+  $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":`🖨 ${unprintedLabel(o)}`;
   box.title=o.printed?.at?fmtDate(localDay(o.printed.at))+" "+new Date(o.printed.at).toTimeString().slice(0,5):""}
 $("pvConfirmed").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvConfirmed");if(!o)return;
   if(!can("orders.printed")){c.checked=!c.checked;toast("Confirmed ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
@@ -5667,6 +5683,7 @@ async function saveFile(blob,name,what,isImage=true){
 $("pvSave").addEventListener("click",async()=>{if(!pvBlob)return;try{await saveFile(pvBlob,pvName,"ပုံ")}catch(e){}});
 $("previewBtn").addEventListener("click",()=>{
   if(formSaving){toast(SAVING_MSG);return}
+  if(printEditPending())return;
   const f=readForm(),{total}=price(f);
   /* like Save: until the order is complete, a tap lists what is still missing instead of opening the preview */
   const {miss,at}=formMissing(f);
@@ -5744,7 +5761,7 @@ function render(){
         <!-- as on the order preview: customer, then the order number, then the date and time -->
         <div class="o-head"><div class="o-who"><span class="o-name">${esc(o.name)}${o.channel?`<span class="ch">${esc(chLabel(o))}</span>`:""}</span><span class="o-ph">☎ ${phHtml(o.phone)}</span></div>
         <!-- the order number (or "—" until the first print), with "not printed yet" right under it -->
-        <span class="o-nowrap"><span class="o-no${o.no?"":" o-nono"}" title="${o.no?"":"Print လုပ်ရင် Order နံပါတ် ရပါမယ်"}">${esc(o.no||"—")}</span>${o.status!=="cancel"&&printShown(o)&&!o.printed?`<small class="o-prt">${isCfm(o)?"Print မထုတ်ရသေး":"Confirm မဖြစ်သေးပါ"}</small>`:""}</span>
+        <span class="o-nowrap"><span class="o-no${o.no?"":" o-nono"}" title="${o.no?"":"Print လုပ်ရင် Order နံပါတ် ရပါမယ်"}">${esc(o.no||"—")}</span>${o.status!=="cancel"&&printShown(o)&&!o.printed?`<small class="o-prt">${unprintedLabel(o)}</small>`:""}</span>
         <!-- the date and time, with Delivery / call if early / send a photo right under it -->
         <div class="o-when"><div class="cal ${dd===0&&isOpen(o)?"today":""} ${dd<0&&isOpen(o)?"late":""}"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span><span class="t">${fmtTime(o.time)}</span></div></div></div>
         <!-- Delivery / call if early / send a photo: one line each, as wide as their words, on the right under the number and date -->
@@ -5849,11 +5866,19 @@ const needPrint=o=>!o.printed&&o.status!=="cancel"&&o.status!=="done"&&(o.date||
 function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
 /* confirmed with the customer (ticked by hand); an order already printed counts as confirmed */
 const isCfm=o=>!!(o?.confirmed||o?.printed);
+/* New orders omit printed. Clearing a previous print sets it to null. */
+const needsReprint=o=>o.printed===null;
+const unprintedLabel=o=>needsReprint(o)?"Print ပြန်ထုတ်ပါ":isCfm(o)?"Print မထုတ်ရသေး":"Confirm မဖြစ်သေးပါ";
 var pvFormMode=false;
 function renderPrintNag(){const el=$("printNag");if(!el)return;
-  const np=can("orders.printed")?orders.filter(needPrint).length:0;   /* only those who tick "Print ပြီး" (Admin, Sale) are reminded */if(!np)npF=false;
-  el.hidden=!np||document.body.classList.contains("locked");
-  el.innerHTML=np?`<div class="due-h"><span>🖨 Print မထုတ်ရသေးတဲ့ order ${np} ခု ရှိပါတယ်</span></div>`:""}
+  const pending=can("orders.printed")?orders.filter(needPrint):[];
+  const reprint=pending.filter(needsReprint).length, firstPrint=pending.length-reprint;
+  if(!pending.length)npF=false;
+  el.hidden=!pending.length||document.body.classList.contains("locked");
+  const labels=[];
+  if(firstPrint)labels.push(`Print မထုတ်ရသေးတဲ့ order ${firstPrint} ခု ရှိပါတယ်`);
+  if(reprint)labels.push(`Order ${reprint} ခုကို Print ပြန်ထုတ်ပါ`);
+  el.innerHTML=labels.length?`<div class="due-h"><span>🖨 ${labels.join(" · ")}</span></div>`:""}
 function renderDue(){renderPrintNag();renderTdNag();
   const el=$("dueBar");if(!el)return;
   const list=orders.map(o=>({o,d:dueInfo(o)})).filter(x=>x.d).sort((a,b)=>a.d.mins-b.d.mins);
@@ -6139,7 +6164,7 @@ $("orders").addEventListener("click",async e=>{
 $("orders").addEventListener("change",e=>{const g=e.target.closest(".qp-g");if(!g)return;const a=g.closest(".qp").querySelector(".qp-a");a.value=g.checked?g.dataset.total:"";a.readOnly=g.checked});
 /* ---------- tabs / toast ---------- */
 /* ---------- leaving an order being edited with unsaved changes asks first: save / don't save / keep editing ---------- */
-var editSnap=null,draftSnap=null,afterSave=null,lastSavedId=null,lastSavedOrder=null;
+var editSnap=null,editWasPrinted=false,draftSnap=null,afterSave=null,lastSavedId=null,lastSavedOrder=null;
 /* an order is given its number when it is first printed: the next free number, claimed so no two phones get the same one
    (offline: given now and confirmed once back online, like any number given offline) */
 async function ensureNo(o){if(!o?.id)return o;const live=orders.find(x=>x.id===o.id)||o;if(live.no)return live;
@@ -6156,7 +6181,7 @@ function guardLeave(cont){
   if($("viewNew").hidden)return false;
   const fresh=!editingId;
   if(fresh){if(!canWriteOrders()||formEmpty(readForm()))return false;const sg=formSig();if(draftId?draftSnap!==null&&sg===draftSnap:blankSig!==null&&sg===blankSig)return false}
-  else if(editSnap===null||formSig()===editSnap)return false;
+  else if(!editHasChanges())return false;
   // Same simple Yes / No question for a new order and for an edited one
   $("leaveT").textContent="Do you want to save the changes?";
   $("leaveSave").textContent="Yes";$("leaveDrop").textContent="No";
