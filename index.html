@@ -1,24 +1,32 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796399121"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796399564"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report-list{margin-top:10px}
-.cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(101px,1.25fr) minmax(108px,1.45fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(154px,1.25fr) minmax(108px,1.45fr) minmax(92px,.8fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-head{font-weight:700;font-size:.85rem}
 .cake-report-row small{display:block;font-size:.75rem}
 .cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
 .cake-report-photo img{width:100%;height:100%;object-fit:cover}
 .cake-report-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;margin:0}
-.cake-report-time input{min-width:0;width:108px;max-width:100%;min-height:44px;padding:5px;font-size:16px}
+.cake-report-time input{min-width:0;box-sizing:border-box;width:150px;max-width:100%;min-height:44px;padding:5px 9px;font-size:16px}
 
 .cake-report-time [role=status]{flex-basis:100%}
 .cake-report-rework{min-width:0;overflow-wrap:anywhere}
 .cake-report-rework ul{margin:0;padding-inline-start:1em}
 .cake-report-rework li+li{margin-top:4px}
-.cake-report-rework-title{display:none}
+.cake-report-rework-title,.cake-report-complaint-title{display:none}
+.cake-report-pickup{align-self:start}
+.cake-report-dot{display:block;width:12px;height:12px;margin-bottom:5px;border-radius:50%;background:#7b828a}
+.cake-report-dot[data-timing="early"]{background:#188454}
+.cake-report-dot[data-timing="on-time"]{background:#2468bd}
+.cake-report-dot[data-timing="late"]{background:#c46b13}
+.cake-report-complaint label{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.cake-report-complaint input{width:19px;height:19px}
 @media(max-width:560px){
-  .cake-report-row{grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(99px,1.25fr);gap:4px;padding-inline:3px}
-  .cake-report-head :last-child{display:none}
+  .cake-report-row{grid-template-columns:minmax(50px,1fr) minmax(42px,.8fr) minmax(44px,.75fr) minmax(132px,1.25fr);gap:4px;padding-inline:3px}
+  .cake-report-head span:nth-child(n+5){display:none}
   .cake-report-rework{grid-column:1/-1;padding-top:4px}
-  .cake-report-rework-title{display:block;font-size:.8rem;font-weight:700}
+  .cake-report-rework-title,.cake-report-complaint-title{display:block;font-size:.8rem;font-weight:700}
+  .cake-report-complaint{grid-column:1/-1;display:flex;align-items:center;gap:8px}
   .cake-report-photo{width:44px;height:44px}
 }
 </style>
@@ -3486,7 +3494,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["deco","confirmed","printed","reportFinishedTime","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["deco","confirmed","printed","reportFinishedTime","reportCustomerComplaint","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -11218,17 +11226,36 @@ function syncCakeReportRework(){
     if(cell.reworkHtml!==html){cell.innerHTML=html;cell.reworkHtml=html}
   });
 }
+const cakeTimingLabels={early:"စောပြီး", "on-time":"အချိန်မီ", late:"Pickup ချိန်ကျော်ပြီး", pending:"အချိန် မပြည့်စုံသေးပါ"};
+function cakeReportTiming(pickup,finished){
+  const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  if(!clock.test(pickup||"")||!clock.test(finished||""))return "pending";
+  const mins=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
+  const lead=mins(pickup)-mins(finished);
+  return lead>=15?"early":lead>=0?"on-time":"late";
+}
+function setCakeReportDot(dot,pickup,time){
+  if(!dot)return;
+  const timing=cakeReportTiming(pickup,time);
+  dot.dataset.timing=timing;
+  dot.title=cakeTimingLabels[timing];
+  dot.setAttribute("aria-label",dot.title);
+}
 function renderCakeReport(){
   const list=canViewCakeReport()?cakeReportOrders(orders,posRepDate,posRepTo):[],editable=canEditCakeReport(),multi=posRepDate!==posRepTo;
-  $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span><span>Reworking after pickup time</span></div>
+  $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span><span>Reworking after pickup time</span><span>Customer complaint</span></div>
     ${list.map(o=>{
       const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=o.reportFinishedTime||"";
+      const timing=cakeReportTiming(o.time,time),timingLabel=cakeTimingLabels[timing];
       return`<article class="cake-report-row">
-        <div><span>${esc(fmtTime(o.time))}</span>${multi?`<small>${esc(fmtDate(o.date))}</small>`:""}</div>
+        <div class="cake-report-pickup"><span class="cake-report-dot" role="img" data-timing="${timing}" title="${timingLabel}" aria-label="${timingLabel}"></span><span>${esc(fmtTime(o.time))}</span>${multi?`<small>${esc(fmtDate(o.date))}</small>`:""}</div>
         <div><b>${esc(label)}</b></div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
         <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span><div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div></div>
+        <div class="cake-report-complaint"><span class="cake-report-complaint-title">Customer complaint</span>
+          <label><input type="checkbox" data-cake-complaint="${esc(o.id)}" aria-label="Customer complaint ${esc(label)}" ${o.reportCustomerComplaint?"checked":""} ${editable?"":"disabled"}></label><small role="status"></small>
+        </div>
       </article>`;
     }).join("")}</div>`:`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`;
 }
@@ -11445,24 +11472,33 @@ $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("
   try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.matches("[data-sale]"))openSaleDet(sales.find(s=>s.id===e.target.dataset.sale));else if(e.target.matches("[data-cake-o],[data-rep-pay],[data-rep-prod],[data-rep-ret]"))e.target.click()});
 $("posRepBody").addEventListener("change",async event=>{
-  const input=event.target.closest("input[data-cake-finish]");
+  const input=event.target.closest("input[data-cake-finish],input[data-cake-complaint]");
   if(!input||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
-  const o=orders.find(order=>order.id===input.dataset.cakeFinish);
+  const complaint=input.dataset.cakeComplaint!==undefined;
+  const o=orders.find(order=>order.id===(complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
-  const time=input.value,previous=input.dataset.savedTime;
-  if(time===previous||time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return;
-  const status=input.parentElement.querySelector("[role=status]");
+  const field=complaint?"reportCustomerComplaint":"reportFinishedTime";
+  const previous=complaint?!!o.reportCustomerComplaint:input.dataset.savedTime;
+  const value=complaint?input.checked:input.value;
+  if(value===previous||(!complaint&&value&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)))return;
+  const status=input.closest(complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]");
+  const patch={[field]:complaint?value:value||null};
   input.disabled=true;status.textContent="သိမ်းနေပါတယ်";
   try{
-    if(col)await patchOrder(o.id,{reportFinishedTime:time||null});
+    if(col)await patchOrder(o.id,patch);
     else{
-      const update={...o,reportFinishedTime:time||null};
-      localStorage.setItem("cakeOrders",JSON.stringify(orders.map(row=>row.id===o.id?update:row)));
-      o.reportFinishedTime=update.reportFinishedTime;
+      localStorage.setItem("cakeOrders",JSON.stringify(orders.map(row=>row.id===o.id?{...row,...patch}:row)));
+      Object.assign(o,patch);
     }
-    input.dataset.savedTime=time;status.textContent="သိမ်းပြီး";
-  }catch(error){input.value=previous;status.textContent="သိမ်းမရပါ။ ပြန်ရွေးပါ";}
-  finally{input.disabled=false}
+    if(!complaint){
+      input.dataset.savedTime=value;
+      setCakeReportDot(input.closest(".cake-report-row").querySelector(".cake-report-dot"),o.time,value);
+    }
+    status.textContent="သိမ်းပြီး";
+  }catch(error){
+    if(complaint)input.checked=previous;else input.value=previous;
+    status.textContent="သိမ်းမရပါ။ ပြန်ရွေးပါ";
+  }finally{input.disabled=false}
 });
 $("posRepBody").addEventListener("click",async e=>{
   const photo=e.target.closest("[data-cake-photo]");
