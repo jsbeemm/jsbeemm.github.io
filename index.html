@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402576"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402613"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-score-bars{display:grid;gap:8px;margin:12px 0}
@@ -11299,7 +11299,7 @@ function cakeOrderScore(o){
   }
   const bonus=(o.reportNewDesign?15:0)+(o.reportNewTechnique?30:0);
   const deduction=(o.reportReworkDeduct?3:0)+(o.reportComplaintDeduct?5:0);
-  return {net:base===null?null:Math.max(0,base-deduction),bonus,deduction};
+  return {net:base===null?null:base-deduction,bonus,deduction};
 }
 function cakeScoreOwner(o){
   const initial=(o.history||[]).find(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
@@ -11319,7 +11319,7 @@ function cakeScoreGroups(list,key){
 }
 function cakeScoreBar(label,score,day=""){
   const pct=score.scored?Math.round(100*score.points/(15*score.scored)):null;
-  const content=`<b>${esc(label)}</b><span>${pct===null?"—":pct+"%"} · ${score.scored}/${score.count} scored</span>${pct===null?"":`<progress class="cake-score-track" max="100" value="${pct}" aria-label="KPI after deductions"></progress>`}<span class="cake-score-mark">Bonus +${score.bonus} · ဖြတ်မှတ် −${score.deduction}</span>`;
+  const content=`<b>${esc(label)}</b><span>${pct===null?"—":pct+"%"} · ${score.scored}/${score.count} scored</span>${pct===null?"":`<progress class="cake-score-track" max="100" value="${Math.max(0,pct)}" aria-label="KPI after deductions ${pct}%"></progress>`}<span class="cake-score-mark">Bonus +${score.bonus} · ဖြတ်မှတ် −${score.deduction}</span>`;
   return day?`<button type="button" class="cake-score-bar" data-cake-score-day="${esc(day)}" aria-expanded="${cakeReportDay===day}">${content}</button>`:`<div class="cake-score-bar">${content}</div>`;
 }
 function syncCakeReportScores(){
