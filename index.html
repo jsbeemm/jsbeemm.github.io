@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796396904"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796397231"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report-list{margin-top:10px}
 .cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(101px,1.6fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-head{font-weight:700;font-size:.85rem}
@@ -8,7 +8,7 @@
 .cake-report-photo img{width:100%;height:100%;object-fit:cover}
 .cake-report-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;margin:0}
 .cake-report-time input{min-width:0;width:108px;max-width:100%;min-height:44px;padding:5px;font-size:16px}
-.cake-report-time .btn{min-height:44px;padding:5px 10px}
+
 .cake-report-time [role=status]{flex-basis:100%}
 @media(max-width:420px){.cake-report-row{gap:4px;padding-inline:3px}.cake-report-photo{width:44px;height:44px}}
 </style>
@@ -7089,7 +7089,7 @@ function renderHome(){
    /* the POS / Sales report tiles count the shop picked on the Sale page */
    const bs=ts.filter(x=>brandOf(x)===saleBrand),bamt=bs.reduce((a,x)=>a+Number(x.total||0),0);
    $("homePosN").textContent=`Today · ${bs.length} sale${bs.length===1?"":"s"}`;$("homeSaleRepTitle").textContent=saleBrand==="mb"?"Report":"Sales report";
-   $("homeSaleRepN").textContent=saleBrand==="mb"?"Order report · Sale report":`Today · ${fmt(bamt)}`;
+   $("homeSaleRepN").textContent=saleBrand==="mb"?[canViewCakeReport()?"Order report":"",can("sales.report")?"Sale report":""].filter(Boolean).join(" · "):`Today · ${fmt(bamt)}`;
    const mb=ts.filter(x=>brandOf(x)==="mb"),js=ts.filter(x=>brandOf(x)==="js"),sum=l=>l.reduce((a,x)=>a+Number(x.total||0),0);
    $("homeSaleN").textContent=`${open} open order${open===1?"":"s"} · Today ${fmt(sum(mb))}`;
    $("homeSaleJsN").textContent=`Today · ${js.length} sale${js.length===1?"":"s"} · ${fmt(sum(js))}`;
@@ -7097,7 +7097,7 @@ function renderHome(){
   syncSaleBrand();
   /* the account owner sees how much money is waiting for their confirmation */
   /* Sales report: people allowed in Accounts ("View sales report"), plus anyone with money waiting for their confirmation */
-  $("goSaleRep").hidden=!can("sales.report");
+  $("goSaleRep").hidden=!can("sales.report")&&(saleBrand!=="mb"||!canViewCakeReport());
   ["goSale","goSaleJs","goSaleRep"].forEach(id=>{const t=$(id);t.classList.remove("glow");t.querySelector(".ht-badge")?.remove()});
   /* decorators work on cake orders only, so JS is not shown to them */
   $("goSaleJs").hidden=!!db&&myRole()==="decoration"&&!can("js.sale");   /* a decorator sees JS only when an Admin ticked it for them */
@@ -10878,6 +10878,8 @@ function renderPos(){
   document.body.classList.toggle("cake-report",hub||cakeReport);
   $("posSell").hidden=posTab!=="sell";
   $("posReportModules").hidden=!hub;
+  $("goOrderReport").hidden=!canViewCakeReport();
+  $("goSalesModule").hidden=!can("sales.report");
   $("posRep").hidden=!report;
   renderPosCartBtn();
   $("posMode").hidden=posTab!=="sell";
@@ -11164,8 +11166,10 @@ function cakeReportOrders(list,from,to){
     .sort((a,b)=>[a.date,timeWord(a.time)||!a.time?"24:00":a.time,a.no||"",a.id].join("|")
       .localeCompare([b.date,timeWord(b.time)||!b.time?"24:00":b.time,b.no||"",b.id].join("|")));
 }
+const canEditCakeReport=()=>["admin","staff"].includes(myRole());
+const canViewCakeReport=()=>canEditCakeReport()||myRole()==="decoration";
 function renderCakeReport(){
-  const list=cakeReportOrders(orders,posRepDate,posRepTo),admin=can("admin"),multi=posRepDate!==posRepTo;
+  const list=canViewCakeReport()?cakeReportOrders(orders,posRepDate,posRepTo):[],editable=canEditCakeReport(),multi=posRepDate!==posRepTo;
   $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span></div>
     ${list.map(o=>{
       const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=o.reportFinishedTime||"";
@@ -11173,7 +11177,7 @@ function renderCakeReport(){
         <div><span>${esc(fmtTime(o.time))}</span>${multi?`<small>${esc(fmtDate(o.date))}</small>`:""}</div>
         <div><b>${esc(label)}</b></div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
-        ${admin?`<form class="cake-report-time" data-cake-finish="${esc(o.id)}"><input type="time" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><button type="submit" class="btn ghost">Save</button><small role="status"></small></form>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
+        ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
       </article>`;
     }).join("")}</div>`:`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`;
 }
@@ -11389,16 +11393,15 @@ $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
   try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.matches("[data-sale]"))openSaleDet(sales.find(s=>s.id===e.target.dataset.sale));else if(e.target.matches("[data-cake-o],[data-rep-pay],[data-rep-prod],[data-rep-ret]"))e.target.click()});
-$("posRepBody").addEventListener("submit",async event=>{
-  const form=event.target.closest("[data-cake-finish]");if(!form)return;
-  event.preventDefault();
-  if(!can("admin")||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
-  const o=orders.find(order=>order.id===form.dataset.cakeFinish);
-  if(!o||o.status==="cancel"||isBak(o))return;
-  const input=form.querySelector("input"),button=form.querySelector("button"),status=form.querySelector("[role=status]");
-  const time=input.value;
-  if(time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return;
-  input.disabled=button.disabled=true;
+$("posRepBody").addEventListener("change",async event=>{
+  const input=event.target.closest("input[data-cake-finish]");
+  if(!input||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
+  const o=orders.find(order=>order.id===input.dataset.cakeFinish);
+  if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
+  const time=input.value,previous=input.dataset.savedTime;
+  if(time===previous||time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return;
+  const status=input.parentElement.querySelector("[role=status]");
+  input.disabled=true;status.textContent="သိမ်းနေပါတယ်";
   try{
     if(col)await patchOrder(o.id,{reportFinishedTime:time||null});
     else{
@@ -11406,13 +11409,19 @@ $("posRepBody").addEventListener("submit",async event=>{
       localStorage.setItem("cakeOrders",JSON.stringify(orders.map(row=>row.id===o.id?update:row)));
       o.reportFinishedTime=update.reportFinishedTime;
     }
-    status.textContent="သိမ်းပြီး";
-  }catch(error){status.textContent="သိမ်းမရပါ"}
-  finally{input.disabled=button.disabled=false}
+    input.dataset.savedTime=time;status.textContent="သိမ်းပြီး";
+  }catch(error){input.value=previous;status.textContent="သိမ်းမရပါ။ ပြန်ရွေးပါ";}
+  finally{input.disabled=false}
 });
 $("posRepBody").addEventListener("click",async e=>{
   const photo=e.target.closest("[data-cake-photo]");
-  if(photo){const o=orders.find(order=>order.id===photo.dataset.cakePhoto);if(o)openPreview(o);return}
+  if(photo){
+    const o=orders.find(order=>order.id===photo.dataset.cakePhoto);
+    if(!o||!canViewCakeReport())return;
+    if(canEditCakeReport())openPreview(o);
+    else{const id=o.deco?.photo||o.photos?.[0];if(id)zoomPhoto(id)}
+    return;
+  }
   const rt=e.target.closest("[data-rep-ret]");if(rt){posRepRet=rt.dataset.repRet;posRepPay=posRepProd=null;renderPosRep();scrollTo({top:0});return}
   if(e.target.closest("[data-oth-all]")){othAllTime=!othAllTime;renderPosRep();return}
   const ol=e.target.closest("[data-oth-link]");if(ol){if(!can("admin"))return;initItems();othKey=ol.dataset.othLink;const all=othAll(othKey);if(!all.length)return;
@@ -11431,14 +11440,14 @@ $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 function openReportModule(module){
-  if(!can("sales.report"))return;
+  if(module==="orders"?!canViewCakeReport():!can("sales.report"))return;
   posReportModule=module;posTab="report";
   posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
 }
 $("goSaleRep").addEventListener("click",()=>{
-  if(!can("sales.report"))return;
   if(saleBrand==="js"){openReportModule("sales");return}
+  if(!canViewCakeReport()&&!can("sales.report"))return;
   posTab="reports";go("pos");
 });
 $("goOrderReport").addEventListener("click",()=>openReportModule("orders"));
