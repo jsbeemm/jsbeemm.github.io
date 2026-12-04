@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796401902"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402512"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-score-bars{display:grid;gap:8px;margin:12px 0}
@@ -3113,7 +3113,7 @@ span.star-ic{cursor:default}
       <option value="bumped">ကိတ်ထိမိလို့ ပြန်ပြင်</option>
       <option value="other">Other</option>
     </select></label>
-    <div id="redoReasonBumped" hidden><label class="prf"><span>ကိတ်ထိမိသူ <b aria-hidden="true">*</b></span><input id="redoReasonWho" type="text" autocomplete="off"></label></div>
+    <div id="redoReasonBumped" hidden><label class="prf"><span>ကိတ်ထိမိသူ <b aria-hidden="true">*</b></span><select id="redoReasonWho"></select></label></div>
     <div id="redoReasonOther" hidden><label class="prf"><span>အကြောင်းပြချက် ရေးပါ <b aria-hidden="true">*</b></span><textarea id="redoReasonMessage" rows="3"></textarea></label></div>
     <p id="redoReasonError" role="alert" hidden></p>
     <div class="cfm-btns"><button type="button" class="btn ghost" id="redoReasonCancel">Cancel</button><button type="submit" class="btn" id="redoReasonContinue" disabled>Continue</button></div>
@@ -5397,8 +5397,21 @@ function redecorateReason(code,who,message){
 }
 const redoReasonDialog=$("redoReasonDlg"),redoReasonForm=$("redoReasonForm");
 let redoReasonAction=null,pvFinishSelection=null;
+function fillRedoReasonWho(){
+  const list=Object.entries(accounts).filter(([,account])=>account?.name&&!account.deleted&&account.status!=="disabled")
+    .sort((a,b)=>a[1].name.localeCompare(b[1].name));
+  const users=list.map(([id,account])=>`<option value="acct:${esc(id)}">${esc(account.name)}</option>`).join("");
+  const local=!db&&!list.length?`<option value="local-user">ဒီစက် (Local user)</option>`:"";
+  $("redoReasonWho").innerHTML=`<option value="">ကိတ်ထိမိသူ ရွေးပါ</option><option value="customer">Customer</option>${users||local?`<optgroup label="Users">${users}${local}</optgroup>`:""}`;
+}
 function readRedoReason(){
-  return redecorateReason($("redoReasonKind").value,$("redoReasonWho").value,$("redoReasonMessage").value);
+  const kind=$("redoReasonKind").value,who=$("redoReasonWho");
+  const reason=redecorateReason(kind,who.value?who.selectedOptions[0]?.textContent||"":"",$("redoReasonMessage").value);
+  if(reason?.code==="bumped"){
+    reason.whoType=who.value==="customer"?"customer":"user";
+    if(who.value.startsWith("acct:"))reason.whoId=who.value;
+  }
+  return reason;
 }
 function syncRedoReason(){
   const kind=$("redoReasonKind").value;
@@ -5412,10 +5425,11 @@ function syncRedoReason(){
 function askRedoReason(buttonText,action){
   if(redoReasonDialog.open)return;
   redoReasonAction=action;
-  redoReasonForm.reset();syncRedoReason();$("redoReasonContinue").textContent=buttonText;
+  fillRedoReasonWho();redoReasonForm.reset();syncRedoReason();$("redoReasonContinue").textContent=buttonText;
   redoReasonDialog.showModal();
 }
 $("redoReasonKind").addEventListener("change",syncRedoReason);
+$("redoReasonWho").addEventListener("change",syncRedoReason);
 redoReasonForm.addEventListener("input",syncRedoReason);
 $("redoReasonCancel").addEventListener("click",()=>redoReasonDialog.close());
 redoReasonDialog.addEventListener("close",()=>{redoReasonAction=null});
