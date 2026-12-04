@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402764"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796403077"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-score-bars{display:grid;gap:8px;margin:12px 0}
@@ -5858,11 +5858,11 @@ function render(){
     ...(["admin","staff"].includes(myRole())?[{k:"accepted",n:"Today's accepted orders",f:o=>localDay(o.createdAt)===t}]:[])];
   if(!DF.some(x=>x.k===dateF))dateF="all";
   /* row 2 — status, counted inside the chosen dates (cancelled orders show under All only) */
-  /* "Need to print": open orders whose slip is not printed yet (the same ones the 🖨 reminder counts) */
+  /* Confirm and print are separate stages for open orders. */
   const SF=[{k:"all",n:"All",f:()=>true},...STATUS.filter(s=>s.k!=="cancel").flatMap(s=>[
     /* "Pending to deliver": delivery orders not yet Done whose cake is decorated (Bakery Products have nothing to decorate), listed just above Requested delivery */
     ...(s.k==="deli_req"?[{k:"todeliver",n:"Pending to deliver",f:o=>o.delivery==="delivery"&&o.status!=="done"&&o.status!=="cancel"&&(isBak(o)||decoSt(o)==="done")}]:[]),
-    {k:s.k,n:s.n,f:o=>o.status===s.k}]),{k:"print",n:"Need to print",f:needPrint}];
+    {k:s.k,n:s.n,f:o=>o.status===s.k}]),{k:"confirm",n:"Need to confirm",f:needConfirm},{k:"print",n:"Need to print",f:needPrint}];
   const inDates=orders.filter(DF.find(x=>x.k===dateF).f);
   /* each row starts with a small label so the two rows (dates / status) read apart */
   /* "Today's accepted orders" is its own button beside the date dropdown (Admin and Sale); tapping it again goes back to All dates */
@@ -5965,9 +5965,11 @@ $("chFilter").addEventListener("change",render);
 /* the "not yet printed" note: show only those orders / show all again */
 var npF=false;
 /* a tap anywhere on the bar shows the unprinted orders */
-$("printNag").addEventListener("click",()=>{
-  /* opens Orders on Status "Need to print" (all dates) */
-  npF=false;dateF="all";statusF="print";if(view!=="orders")go("orders");else{showTab("list");render()}});
+$("printNag").addEventListener("click",event=>{
+  const target=event.target.closest("[data-print-filter]");
+  npF=false;dateF="all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
+  if(view!=="orders")go("orders");else{showTab("list");render()}
+});
 /* the chosen sort is remembered on this device */
 try{const s=localStorage.getItem("cakeSort");if(s&&[...$("sortSel").options].some(o=>o.value===s))$("sortSel").value=s}catch(e){}
 $("sortSel").addEventListener("change",()=>{try{localStorage.setItem("cakeSort",$("sortSel").value)}catch(e){}render()});
@@ -6007,7 +6009,9 @@ const dueWarn=o=>{const d=dueInfo(o);return d?`<div class="due-warn ${d.late?"la
 const dueNotified=new Set();
 /* not printed yet: today's and later orders, still open (not Done / cancelled), whose slip is not ticked as printed.
    Shown at the top of every page like the pending-order alert; "ပြရန်" opens Orders with only those, tapping again shows all */
-const needPrint=o=>!o.printed&&o.status!=="cancel"&&o.status!=="done"&&(o.date||"")>=todayISO()&&printShown(o);
+const needsPrintAction=o=>!o.printed&&o.status!=="cancel"&&o.status!=="done"&&(o.date||"")>=todayISO()&&printShown(o);
+const needConfirm=o=>needsPrintAction(o)&&!isCfm(o);
+const needPrint=o=>needsPrintAction(o)&&isCfm(o);
 /* "Print ပြီး / Print မထုတ်ရသေး": a decorator sees it only on the orders they took themselves */
 function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
 /* confirmed with the customer (ticked by hand); an order already printed counts as confirmed */
@@ -6017,16 +6021,16 @@ const needsReprint=o=>o.printed===null;
 const unprintedLabel=o=>!isCfm(o)?"Confirm မဖြစ်သေးပါ":needsReprint(o)?"Print ပြန်ထုတ်ပါ":"Print မထုတ်ရသေး";
 var pvFormMode=false;
 function renderPrintNag(){const el=$("printNag");if(!el)return;
-  const pending=can("orders.printed")?orders.filter(needPrint):[];
+  const pending=can("orders.printed")?orders.filter(needsPrintAction):[];
   const confirmed=pending.filter(isCfm);
   const awaitingConfirmation=pending.length-confirmed.length;
   const reprint=confirmed.filter(needsReprint).length, firstPrint=confirmed.length-reprint;
   if(!pending.length)npF=false;
   el.hidden=!pending.length||document.body.classList.contains("locked");
   const labels=[];
-  if(firstPrint)labels.push(`Print မထုတ်ရသေးတဲ့ order ${firstPrint} ခု ရှိပါတယ်`);
-  if(awaitingConfirmation)labels.push(`Confirm မဖြစ်သေးတဲ့ order ${awaitingConfirmation} ခု ရှိပါတယ်`);
-  if(reprint)labels.push(`Order ${reprint} ခုကို Print ပြန်ထုတ်ပါ`);
+  if(firstPrint)labels.push(`<span data-print-filter="print">Print မထုတ်ရသေးတဲ့ order ${firstPrint} ခု ရှိပါတယ်</span>`);
+  if(awaitingConfirmation)labels.push(`<span data-print-filter="confirm">Confirm မဖြစ်သေးတဲ့ order ${awaitingConfirmation} ခု ရှိပါတယ်</span>`);
+  if(reprint)labels.push(`<span data-print-filter="print">Order ${reprint} ခုကို Print ပြန်ထုတ်ပါ</span>`);
   el.innerHTML=labels.length?`<div class="due-h"><span>🖨 ${labels.join(" · ")}</span></div>`:""}
 function renderDue(){renderPrintNag();renderTdNag();
   const el=$("dueBar");if(!el)return;
