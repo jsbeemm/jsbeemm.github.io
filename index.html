@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402701"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796402764"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-score-bars{display:grid;gap:8px;margin:12px 0}
@@ -9,7 +9,10 @@ button.cake-score-bar{min-height:44px;cursor:pointer}
 button.cake-score-bar[aria-expanded=true]{border-color:var(--accent)}
 .cake-score-track{flex:1 0 80px;min-width:60px;height:7px;max-width:160px;accent-color:#188454}
 .cake-score-mark{color:#6c4d28;font-variant-numeric:tabular-nums}
-.cake-report-review{display:flex;align-items:center;gap:6px;min-height:44px;font-size:.8rem}
+.cake-report-rework-line{display:flex;align-items:center;gap:8px}
+.cake-report-rework-line [data-cake-rework]{flex:1;min-width:0}
+.cake-report-review{display:flex;flex:none;align-items:center;gap:4px;min-height:44px;font-size:.8rem;white-space:nowrap}
+.cake-report-review[hidden],.cake-report-row [role=status]:empty{display:none}
 .cake-report-review input{width:18px;height:18px;flex:none}
 .cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(154px,1.25fr) minmax(86px,.85fr) minmax(68px,.7fr) minmax(72px,.75fr) minmax(108px,1.45fr) minmax(92px,.8fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-head{font-weight:700;font-size:.85rem}
@@ -11247,6 +11250,8 @@ function syncCakeReportRework(){
     if(!order)return;
     const html=cakeReportReworkHtml(order);
     if(cell.reworkHtml!==html){cell.innerHTML=html;cell.reworkHtml=html}
+    const review=cell.parentElement.querySelector(".cake-report-review");
+    if(review)review.hidden=html==="—"&&!order.reportReworkDeduct;
   });
 }
 const cakeReportChecks=[
@@ -11331,8 +11336,11 @@ function renderCakeReport(){
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
         ${cakeReportExtraHtml(o,editable,label)}
-        <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span><div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div>
-          ${(cakeReportReworks(o).length||o.reportReworkDeduct)?`<label class="cake-report-review"><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}>−3</label><small role="status"></small>`:""}
+        <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span>
+          <div class="cake-report-rework-line">
+            <label class="cake-report-review" ${(cakeReportReworks(o).length||o.reportReworkDeduct)?"":"hidden"}><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" aria-label="Reworking after pickup time ${esc(label)} · −3" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}>−3</label>
+            <div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div>
+          </div><small role="status"></small>
         </div>
         <div class="cake-report-complaint"><span class="cake-report-complaint-title">Customer complaint</span>
           <label><input type="checkbox" data-cake-complaint="${esc(o.id)}" aria-label="Customer complaint ${esc(label)} · −5" ${o.reportComplaintDeduct?"checked":""} ${admin?"":"disabled"}></label>${o.reportCustomerComplaint&&!o.reportComplaintDeduct?`<small>Admin စစ်ဆေးရန်</small>`:""}<small role="status"></small>
@@ -11572,7 +11580,7 @@ $("posRepBody").addEventListener("change",async event=>{
   const status=input.closest(review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]");
   const patch={[field]:isCheck?value:value?(quality?Number(value):value):null};
   if(complaint)patch.reportCustomerComplaint=value;
-  input.disabled=true;status.textContent="သိမ်းနေပါတယ်";
+  input.disabled=true;status.textContent="";
   try{
     if(col)await patchOrder(o.id,patch);
     else{
@@ -11581,7 +11589,7 @@ $("posRepBody").addEventListener("change",async event=>{
     }
     if(extra)input.dataset.savedValue=String(value);
     else if(!isCheck)input.dataset.savedTime=value;
-    status.textContent="သိမ်းပြီး";
+    status.textContent="";
     syncCakeReportScores();
   }catch(error){
     if(isCheck)input.checked=previous;else input.value=previous;
