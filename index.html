@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796397231"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796399121"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report-list{margin-top:10px}
-.cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(101px,1.6fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(101px,1.25fr) minmax(108px,1.45fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-head{font-weight:700;font-size:.85rem}
 .cake-report-row small{display:block;font-size:.75rem}
 .cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
@@ -10,7 +10,17 @@
 .cake-report-time input{min-width:0;width:108px;max-width:100%;min-height:44px;padding:5px;font-size:16px}
 
 .cake-report-time [role=status]{flex-basis:100%}
-@media(max-width:420px){.cake-report-row{gap:4px;padding-inline:3px}.cake-report-photo{width:44px;height:44px}}
+.cake-report-rework{min-width:0;overflow-wrap:anywhere}
+.cake-report-rework ul{margin:0;padding-inline-start:1em}
+.cake-report-rework li+li{margin-top:4px}
+.cake-report-rework-title{display:none}
+@media(max-width:560px){
+  .cake-report-row{grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(99px,1.25fr);gap:4px;padding-inline:3px}
+  .cake-report-head :last-child{display:none}
+  .cake-report-rework{grid-column:1/-1;padding-top:4px}
+  .cake-report-rework-title{display:block;font-size:.8rem;font-weight:700}
+  .cake-report-photo{width:44px;height:44px}
+}
 </style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5350,6 +5360,11 @@ $("pvReset").addEventListener("click",async()=>{const o=pvOrder&&orders.find(x=>
 $("pvCancel").addEventListener("click",async()=>{const o=pvOrder&&(orders.find(x=>x.id===pvOrder.id)||pvOrder);if(!o||!decoCanAct(o))return;
   if(!decoIsMine(o)&&!await askConfirm(`Cancel decorating ${o.no}?`,`${nameOf(o.deco.by)} is decorating this cake. It goes back to Pending Order; the time so far is kept for Resume decorating.`,"Cancel decorating"))return;
   if(await decoCancel(o))$("preview").hidden=true});
+function redoReasonText(reason){
+  const labels={color:"Color မှား",design:"Design မှား",bumped:"ကိတ်ထိမိလို့ ပြန်ပြင်",other:"Other"};
+  const label=labels[reason.code];
+  return label?[label,reason.who||reason.message].filter(Boolean).join(" · "):"";
+}
 function redecorateReason(code,who,message){
   if(code==="color"||code==="design")return {code};
   if(code==="bumped"&&who.trim())return {code,who:who.trim()};
@@ -5797,6 +5812,7 @@ function render(){
   editReqWatch();
   if(view==="home")renderHome();
   renderDrafts();renderDue();
+  if(view==="pos"&&saleBrand==="mb"&&posTab==="report"&&posReportModule==="orders")syncCakeReportRework();
   const t=todayISO();
 
   /* row 1 — when: Today · Tomorrow · Select date (From–To) · All */
@@ -6173,13 +6189,13 @@ async function decoFinish(o,file,reason){
     const ch=[`Finished decorating · ${fmtDur(decoMins(d))}${file?"":" · photo later"}`];
     if(needsRedoReason(o)&&reason){
       d.redoReason=reason;
-      const labels={color:"Color မှား",design:"Design မှား",bumped:"ကိတ်ထိမိလို့ ပြန်ပြင်",other:"Other"};
-      ch.push(`Redecorate reason: ${labels[reason.code]}${reason.who?` · ${reason.who}`:reason.message?` · ${reason.message}`:""}`);
+      ch.push(`Redecorate reason: ${redoReasonText(reason)}`);
     }
     const patch={deco:d,updatedAt:now,updatedBy:me.id||null};
     /* a finished cake waits for pickup / delivery */
     if(o.status==="new"||o.status==="baking"){patch.status="ready";ch.push(`${statusName(o.status)} → ${statusName("ready")}`)}
     patch.history=addHist(o,"deco",ch);
+    if(needsRedoReason(o)&&reason)patch.history[patch.history.length-1].lateRedoReason=reason;
     await patchOrder(o.id,patch);toast(`${o.no} — Order is ${readyName(o).toLowerCase()}${seeDecoTime()?` · decorated in ${fmtDur(decoMins(d))}`:""}`,5000);
     return patch;
   }catch(x){toast("သိမ်းမရပါ။ ပြန်ကြိုးစားပါ")}finally{finishingDecos.delete(o.id)}
@@ -11168,9 +11184,43 @@ function cakeReportOrders(list,from,to){
 }
 const canEditCakeReport=()=>["admin","staff"].includes(myRole());
 const canViewCakeReport=()=>canEditCakeReport()||myRole()==="decoration";
+function cakeReportReworks(o){
+  const prefix="Redecorate reason: ",entries=[];
+  let start="";
+  for(const entry of o.history||[]){
+    if(entry.act!=="deco")continue;
+    const changes=Array.isArray(entry.changes)?entry.changes:[];
+    if(changes.some(change=>typeof change==="string"&&/^(Started decorating|Decorating reset)/.test(change)))start="";
+    if(changes.includes("Redecorating"))start=start||entry.at;
+    if(!changes.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")))continue;
+    const prior=changes.find(change=>typeof change==="string"&&change.startsWith(prefix));
+    const reason=entry.lateRedoReason?redoReasonText(entry.lateRedoReason):
+      prior&&needsRedoReason({...o,deco:{redo:true,startAt:start}})?prior.slice(prefix.length):"";
+    if(reason)entries.push({reason,by:entry.by});
+    start="";
+  }
+  if(!entries.length&&o.deco?.endAt&&o.deco.redoReason&&needsRedoReason(o)){
+    const reason=redoReasonText(o.deco.redoReason);
+    if(reason)entries.push({reason,by:o.deco.by});
+  }
+  return entries;
+}
+function cakeReportReworkHtml(o){
+  const entries=cakeReportReworks(o);
+  return entries.length?`<ul>${entries.map(({reason,by})=>`<li>${esc(reason)}${by?`<small>${esc(nameOf(by))}</small>`:""}</li>`).join("")}</ul>`:"—";
+}
+function syncCakeReportRework(){
+  const byId=new Map(orders.map(o=>[o.id,o]));
+  $("posRepBody").querySelectorAll("[data-cake-rework]").forEach(cell=>{
+    const order=byId.get(cell.dataset.cakeRework);
+    if(!order)return;
+    const html=cakeReportReworkHtml(order);
+    if(cell.reworkHtml!==html){cell.innerHTML=html;cell.reworkHtml=html}
+  });
+}
 function renderCakeReport(){
   const list=canViewCakeReport()?cakeReportOrders(orders,posRepDate,posRepTo):[],editable=canEditCakeReport(),multi=posRepDate!==posRepTo;
-  $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span></div>
+  $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span><span>Reworking after pickup time</span></div>
     ${list.map(o=>{
       const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=o.reportFinishedTime||"";
       return`<article class="cake-report-row">
@@ -11178,6 +11228,7 @@ function renderCakeReport(){
         <div><b>${esc(label)}</b></div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
+        <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span><div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div></div>
       </article>`;
     }).join("")}</div>`:`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`;
 }
