@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796381839"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796383686"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2428,7 +2428,7 @@ span.star-ic{cursor:default}
       <!-- the decorator's part is done and a helper finishes the cake: the decorator's time stops here -->
       <!-- one "🤝 <name> finishes" button per helper: the decorator picks who finishes the cake -->
       <span id="pvHandOver" class="pv-ho" hidden></span>
-      <label class="btn" id="pvFinish" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Finish + photo</span><input type="file" accept="image/*" id="pvFinishIn" hidden></label>
+      <button type="button" class="btn" id="pvFinish" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Finish + photo</span></button><input type="file" accept="image/*" id="pvFinishIn" hidden>
       <!-- finish now, photo later; and adding that photo afterwards -->
       <button type="button" class="btn ghost" id="pvFinishLater" hidden>✓ Finish (photo later)</button>
       <label class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span><input type="file" accept="image/*" id="pvAddPhotoIn" hidden></label>
@@ -3053,6 +3053,22 @@ span.star-ic{cursor:default}
     </form>
   </div>
       </div>
+<dialog id="redoReasonDlg" aria-labelledby="redoReasonTitle" style="box-sizing:border-box;width:min(380px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:16px;background:var(--surface);color:var(--ink)">
+  <form id="redoReasonForm" class="cfm-box" style="box-sizing:border-box;width:100%">
+    <h3 id="redoReasonTitle">Redecorate လုပ်ရတဲ့ အကြောင်းပြချက်</h3>
+    <label class="prf"><span>အကြောင်းပြချက်</span><select id="redoReasonKind" required>
+      <option value="">အကြောင်းပြချက် ရွေးပါ</option>
+      <option value="color">Color မှား</option>
+      <option value="design">Design မှား</option>
+      <option value="bumped">ကိတ်ထိမိလို့ ပြန်ပြင်</option>
+      <option value="other">Other</option>
+    </select></label>
+    <div id="redoReasonBumped" hidden><label class="prf"><span>ကိတ်ထိမိသူ <b aria-hidden="true">*</b></span><input id="redoReasonWho" type="text" autocomplete="off"></label></div>
+    <div id="redoReasonOther" hidden><label class="prf"><span>အကြောင်းပြချက် ရေးပါ <b aria-hidden="true">*</b></span><textarea id="redoReasonMessage" rows="3"></textarea></label></div>
+    <p id="redoReasonError" role="alert" hidden></p>
+    <div class="cfm-btns"><button type="button" class="btn ghost" id="redoReasonCancel">Cancel</button><button type="submit" class="btn" id="redoReasonContinue" disabled>Continue</button></div>
+  </form>
+</dialog>
 <div class="editor" id="leaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="leaveT" style="z-index:50"><div class="cfm-box"><h3 id="leaveT">Do you want to save the changes?</h3><p hidden></p><div class="cfm-btns leave-btns"><button type="button" class="btn ghost" id="leaveStay" hidden>ဆက်ပြင်မည်</button><button type="button" class="btn ghost danger-t" id="leaveDrop">No</button><button type="button" class="btn" id="leaveSave">Yes</button></div></div></div>
 <div class="editor" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsT" style="z-index:50"><div class="cfm-box"><h3 id="bsT">Preview ပုံများ Share</h3><p id="bsMsg"></p><div class="bs-thumbs" id="bsThumbs"></div><div class="cfm-btns"><button type="button" class="btn ghost" id="bsNo">Cancel</button><button type="button" class="btn ghost" id="bsBack" hidden>↺ ပြန်ပို့</button><button type="button" class="btn ghost" id="bsSave" hidden>Save all</button><button type="button" class="btn" id="bsGo" disabled>Share</button></div></div></div>
 <div class="editor" id="ereqDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ereqT" style="z-index:60"><div class="cfm-box"><h3 id="ereqT">Order ပြင်ခွင့် တောင်းနေပါတယ်</h3><p id="ereqMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="ereqNo">ခွင့်မပြုပါ</button><button type="button" class="btn" id="ereqYes">ခွင့်ပြုမည်</button></div></div></div>
@@ -5318,18 +5334,76 @@ $("pvReset").addEventListener("click",async()=>{const o=pvOrder&&orders.find(x=>
 $("pvCancel").addEventListener("click",async()=>{const o=pvOrder&&(orders.find(x=>x.id===pvOrder.id)||pvOrder);if(!o||!decoCanAct(o))return;
   if(!decoIsMine(o)&&!await askConfirm(`Cancel decorating ${o.no}?`,`${nameOf(o.deco.by)} is decorating this cake. It goes back to Pending Order; the time so far is kept for Resume decorating.`,"Cancel decorating"))return;
   if(await decoCancel(o))$("preview").hidden=true});
-$("pvFinishIn").addEventListener("change",async e=>{const f=e.target.files?.[0];e.target.value="";
-  const o=pvOrder&&(orders.find(x=>x.id===pvOrder.id)||pvOrder);if(!o||!f||!(decoCanAct(o)||helpFinish(o)))return;
-  /* an Admin finishing someone else's decorating confirms after picking the photo (a helper finishing does not) */
+function redecorateReason(code,who,message){
+  if(code==="color"||code==="design")return {code};
+  if(code==="bumped"&&who.trim())return {code,who:who.trim()};
+  if(code==="other"&&message.trim())return {code,message:message.trim()};
+  return null;
+}
+const redoReasonDialog=$("redoReasonDlg"),redoReasonForm=$("redoReasonForm");
+let redoReasonAction=null,pvFinishSelection=null;
+function readRedoReason(){
+  return redecorateReason($("redoReasonKind").value,$("redoReasonWho").value,$("redoReasonMessage").value);
+}
+function syncRedoReason(){
+  const kind=$("redoReasonKind").value;
+  $("redoReasonBumped").hidden=kind!=="bumped";
+  $("redoReasonOther").hidden=kind!=="other";
+  $("redoReasonWho").required=kind==="bumped";
+  $("redoReasonMessage").required=kind==="other";
+  $("redoReasonContinue").disabled=!readRedoReason();
+  $("redoReasonError").hidden=true;
+}
+function askRedoReason(buttonText,action){
+  if(redoReasonDialog.open)return;
+  redoReasonAction=action;
+  redoReasonForm.reset();syncRedoReason();$("redoReasonContinue").textContent=buttonText;
+  redoReasonDialog.showModal();
+}
+$("redoReasonKind").addEventListener("change",syncRedoReason);
+redoReasonForm.addEventListener("input",syncRedoReason);
+$("redoReasonCancel").addEventListener("click",()=>redoReasonDialog.close());
+redoReasonDialog.addEventListener("close",()=>{redoReasonAction=null});
+redoReasonForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const reason=readRedoReason();
+  if(!reason){const error=$("redoReasonError");error.textContent="အကြောင်းပြချက်ကို အပြည့်အစုံ ဖြည့်ပါ";error.hidden=false;return}
+  const action=redoReasonAction;
+  redoReasonAction=null;redoReasonDialog.close();action?.(reason);
+});
+const previewFinishOrder=()=>pvOrder&&orders.find(x=>x.id===pvOrder.id);
+const canFinishDeco=o=>!!(o?.deco?.startAt&&!o.deco.endAt&&(decoCanAct(o)||helpFinish(o)));
+$("pvFinish").addEventListener("click",()=>{
+  const o=previewFinishOrder();if(!canFinishDeco(o))return;
+  pvFinishSelection=null;
+  const pick=reason=>{
+    pvFinishSelection={id:o.id,startAt:o.deco.startAt,reason};
+    $("pvFinishIn").click();
+  };
+  if(o.deco.redo)askRedoReason("Choose photo",pick);else pick(null);
+});
+async function finishPreviewDeco(o,file,reason){
+  const live=previewFinishOrder();
+  if(!canFinishDeco(live)||live.id!==o.id||live.deco.startAt!==o.deco.startAt)return;
+  $("pvFinish").hidden=$("pvFinishLater").hidden=true;
+  const patch=await decoFinish(live,file,reason);
+  if(patch&&pvOrder?.id===o.id){$("preview").hidden=true;pvOrder=null}else syncPvFinish();
+}
+$("pvFinishIn").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];e.target.value="";
+  const selection=pvFinishSelection;pvFinishSelection=null;
+  const o=previewFinishOrder();
+  if(!file||!canFinishDeco(o)||selection?.id!==o.id||selection.startAt!==o.deco.startAt)return;
   if(!decoIsMine(o)&&!helpFinish(o)&&!await askConfirm(`Finish decorating ${o.no}?`,`${nameOf(o.deco.by)} is decorating this cake. The photo you picked becomes the finished-cake photo and the order is set Ready.`,"Finish"))return;
-  $("pvFinish").hidden=true;const patch=await decoFinish(o,f);
-  /* finished: the preview closes (the photo shows on the order card) */
-  if(patch){$("preview").hidden=true;pvOrder=null}else syncPvFinish()});
+  await finishPreviewDeco(o,file,selection.reason);
+});
 /* Finish without a photo (the phone's camera is poor; the photo comes later from another phone) */
-$("pvFinishLater").addEventListener("click",async()=>{const o=pvOrder&&(orders.find(x=>x.id===pvOrder.id)||pvOrder);if(!o||!(decoCanAct(o)||helpFinish(o)))return;
+$("pvFinishLater").addEventListener("click",async()=>{
+  const o=previewFinishOrder();if(!canFinishDeco(o))return;
+  if(o.deco.redo){askRedoReason("Finish (photo later)",reason=>finishPreviewDeco(o,null,reason));return}
   if(!await askConfirm(`Finish ${o.no} without a photo?`,"The order is set Ready now. Add the finished-cake photo later with “Add finish photo” in this preview (any decorator or Admin can add it).","Finish"))return;
-  $("pvFinish").hidden=$("pvFinishLater").hidden=true;const patch=await decoFinish(o,null);
-  if(patch){$("preview").hidden=true;pvOrder=null}else syncPvFinish()});
+  await finishPreviewDeco(o,null,null);
+});
 /* the finished-cake photo added afterwards, by anyone who decorates (or an Admin) */
 function syncPvAddPhoto(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   $("pvAddPhoto").hidden=!(o&&o.deco?.endAt&&!o.deco.photo&&(can("orders.decorate")||can("admin")))}
@@ -5868,15 +5942,18 @@ function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
 const isCfm=o=>!!(o?.confirmed||o?.printed);
 /* New orders omit printed. Clearing a previous print sets it to null. */
 const needsReprint=o=>o.printed===null;
-const unprintedLabel=o=>needsReprint(o)?"Print ပြန်ထုတ်ပါ":isCfm(o)?"Print မထုတ်ရသေး":"Confirm မဖြစ်သေးပါ";
+const unprintedLabel=o=>!isCfm(o)?"Confirm မဖြစ်သေးပါ":needsReprint(o)?"Print ပြန်ထုတ်ပါ":"Print မထုတ်ရသေး";
 var pvFormMode=false;
 function renderPrintNag(){const el=$("printNag");if(!el)return;
   const pending=can("orders.printed")?orders.filter(needPrint):[];
-  const reprint=pending.filter(needsReprint).length, firstPrint=pending.length-reprint;
+  const confirmed=pending.filter(isCfm);
+  const awaitingConfirmation=pending.length-confirmed.length;
+  const reprint=confirmed.filter(needsReprint).length, firstPrint=confirmed.length-reprint;
   if(!pending.length)npF=false;
   el.hidden=!pending.length||document.body.classList.contains("locked");
   const labels=[];
   if(firstPrint)labels.push(`Print မထုတ်ရသေးတဲ့ order ${firstPrint} ခု ရှိပါတယ်`);
+  if(awaitingConfirmation)labels.push(`Confirm မဖြစ်သေးတဲ့ order ${awaitingConfirmation} ခု ရှိပါတယ်`);
   if(reprint)labels.push(`Order ${reprint} ခုကို Print ပြန်ထုတ်ပါ`);
   el.innerHTML=labels.length?`<div class="due-h"><span>🖨 ${labels.join(" · ")}</span></div>`:""}
 function renderDue(){renderPrintNag();renderTdNag();
@@ -6041,7 +6118,7 @@ function decoReopen(){if(decoReopened||performance.now()>20000||!db||!me.id||vie
   const l=myLiveDecos();if(l.length!==1)return;decoReopened=true;openPreview(l[0]);toast(`${l[0].no} — Decorating လုပ်နေဆဲပါ`,4000)}
 setInterval(()=>{decoReopen();if(!$("viewHome").hidden)decoRemSync()},1500);
 async function decoStart(o){
-  const now=new Date().toISOString(),redo=!!o.deco?.endAt||o.status==="ready"||o.status==="deli_req";   /* a Ready cake is redecorated, even if it was set Ready by hand */
+  const now=new Date().toISOString(),redo=!!(o.deco?.endAt||o.deco?.redo)||o.status==="ready"||o.status==="deli_req";   /* a Ready cake is redecorated, even if it was set Ready by hand */
   /* redecorating a finished cake carries on from its whole decorating time; the new finish photo replaces the old one */
   const before=o.deco?(o.deco.endAt?decoSecs(o.deco):prevSecsOf(o.deco)):0,what=redo?"Redecorating":"Started decorating";
   const cr=decoCarry(o.deco,me.id,before);
@@ -6056,20 +6133,33 @@ async function decoStart(o){
   catch(x){toast("သိမ်းမရပါ")}
 }
 /* file null: finished now, the photo is added later (taken on another phone, maybe added from another account) */
-async function decoFinish(o,file){
+const finishingDecos=new Set();
+async function decoFinish(o,file,reason){
+  if(finishingDecos.has(o.id))return;
+  if(o.deco?.redo&&!reason){
+    askRedoReason("Finish",chosen=>{
+      const live=orders.find(x=>x.id===o.id);
+      if(canFinishDeco(live)&&live.deco.startAt===o.deco.startAt)decoFinish(live,file,chosen);
+    });return;
+  }
   if(file&&!canStore()){toast("ဒီစာမျက်နှာမှာ ဓာတ်ပုံတင်ခွင့် မရှိပါ",4000);return}
-  if(file)toast("Uploading photo…",15000);
+  finishingDecos.add(o.id);if(file)toast("Uploading photo…",15000);
   try{
     const s=file?await storePhoto(await shrinkImage(file)):null,now=new Date().toISOString(),d={...(o.deco||{}),endAt:now,photo:s?s.id:null};
     Object.assign(d,closeAllHelp(d,now));   /* anyone still helping stops with the finish */
     const ch=[`Finished decorating · ${fmtDur(decoMins(d))}${file?"":" · photo later"}`];
+    if(d.redo&&reason){
+      d.redoReason=reason;
+      const labels={color:"Color မှား",design:"Design မှား",bumped:"ကိတ်ထိမိလို့ ပြန်ပြင်",other:"Other"};
+      ch.push(`Redecorate reason: ${labels[reason.code]}${reason.who?` · ${reason.who}`:reason.message?` · ${reason.message}`:""}`);
+    }
     const patch={deco:d,updatedAt:now,updatedBy:me.id||null};
     /* a finished cake waits for pickup / delivery */
     if(o.status==="new"||o.status==="baking"){patch.status="ready";ch.push(`${statusName(o.status)} → ${statusName("ready")}`)}
     patch.history=addHist(o,"deco",ch);
     await patchOrder(o.id,patch);toast(`${o.no} — Order is ${readyName(o).toLowerCase()}${seeDecoTime()?` · decorated in ${fmtDur(decoMins(d))}`:""}`,5000);
     return patch;
-  }catch(x){toast("ပုံတင်မရပါ။ ပြန်ကြိုးစားပါ")}
+  }catch(x){toast("သိမ်းမရပါ။ ပြန်ကြိုးစားပါ")}finally{finishingDecos.delete(o.id)}
 }
 /* the cancel reason survives re-draws while it is being typed; Enter confirms */
 $("orders").addEventListener("input",e=>{if(e.target.matches("[data-cancel-why]"))cancelDraft=e.target.value});
