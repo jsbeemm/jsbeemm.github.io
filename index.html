@@ -1,5 +1,17 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796383787"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796396904"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+.cake-report-list{margin-top:10px}
+.cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(101px,1.6fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-head{font-weight:700;font-size:.85rem}
+.cake-report-row small{display:block;font-size:.75rem}
+.cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
+.cake-report-photo img{width:100%;height:100%;object-fit:cover}
+.cake-report-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;margin:0}
+.cake-report-time input{min-width:0;width:108px;max-width:100%;min-height:44px;padding:5px;font-size:16px}
+.cake-report-time .btn{min-height:44px;padding:5px 10px}
+.cake-report-time [role=status]{flex-basis:100%}
+@media(max-width:420px){.cake-report-row{gap:4px;padding-inline:3px}.cake-report-photo{width:44px;height:44px}}
+</style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2115,7 +2127,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goOrders"><span class="ht-ic" aria-hidden="true">🎂</span><b>Orders</b><small id="homeOrdersN"></small></button>
       <button type="button" class="home-tile" id="goPos"><span class="ht-ic" aria-hidden="true">🧾</span><b>POS</b><small id="homePosN"></small></button>
       <button type="button" class="home-tile" id="goSo" hidden><span class="ht-ic" aria-hidden="true">📄</span><b>Vouchers</b><small id="homeSoN"></small></button>
-      <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b>Sales report</b><small id="homeSaleRepN"></small></button>
+      <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
     </div>
   </section>
   <!-- ITEMS: every raw item (Items Excel). Those with a Selling Price (JS price) are sold at JS Bakery Supply;
@@ -2149,6 +2161,10 @@ span.star-ic{cursor:default}
       <div class="pos-top"><label class="pos-cust"><span>Customer</span><select id="posCustSel" aria-label="Customer"></select><small id="posTierNote"></small></label><div class="pos-qw"><input type="search" id="posQ" placeholder="Search or scan barcode" aria-label="Search or scan" autocomplete="off"><button type="button" class="o-ic pos-scan" id="posScanBtn" aria-label="Scan barcode with camera" title="Scan barcode with camera">📷</button></div></div>
       <div class="chips pd-cats" id="posCats"></div>
       <div class="pos-grid" id="posGrid"></div>
+    </div>
+    <div class="home-grid" id="posReportModules" hidden>
+      <button type="button" class="home-tile" id="goOrderReport"><span class="ht-ic" aria-hidden="true">🎂</span><b>Order report</b></button>
+      <button type="button" class="home-tile" id="goSalesModule"><span class="ht-ic" aria-hidden="true">📊</span><b>Sale report</b></button>
     </div>
     <div id="posRep" hidden><div class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><div id="posRepBody"></div></div>
     <button type="button" class="fab pos-cart-btn" id="posCartBtn">🛒 0</button>
@@ -3460,7 +3476,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["deco","confirmed","printed","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["deco","confirmed","printed","reportFinishedTime","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -7031,6 +7047,7 @@ function go(v){
   if(v==="pt"&&isProdRole())v="home";   /* Customers & Suppliers: not for Production staff */
   if(v==="ex"||v==="biz"){if(exKind!=="all"){exDetail=null;exTab="list"}exKind="all";$("exList").innerHTML="";$("exReport").innerHTML=""}
   view=v;
+  if(v!=="pos")document.body.classList.remove("cake-report");
   $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
@@ -7071,7 +7088,8 @@ function renderHome(){
   {const t=todayISO(),ts=sales.filter(x=>x.date===t),amt=ts.reduce((a,x)=>a+Number(x.total||0),0);
    /* the POS / Sales report tiles count the shop picked on the Sale page */
    const bs=ts.filter(x=>brandOf(x)===saleBrand),bamt=bs.reduce((a,x)=>a+Number(x.total||0),0);
-   $("homePosN").textContent=`Today · ${bs.length} sale${bs.length===1?"":"s"}`;$("homeSaleRepN").textContent=`Today · ${fmt(bamt)}`;
+   $("homePosN").textContent=`Today · ${bs.length} sale${bs.length===1?"":"s"}`;$("homeSaleRepTitle").textContent=saleBrand==="mb"?"Report":"Sales report";
+   $("homeSaleRepN").textContent=saleBrand==="mb"?"Order report · Sale report":`Today · ${fmt(bamt)}`;
    const mb=ts.filter(x=>brandOf(x)==="mb"),js=ts.filter(x=>brandOf(x)==="js"),sum=l=>l.reduce((a,x)=>a+Number(x.total||0),0);
    $("homeSaleN").textContent=`${open} open order${open===1?"":"s"} · Today ${fmt(sum(mb))}`;
    $("homeSaleJsN").textContent=`Today · ${js.length} sale${js.length===1?"":"s"} · ${fmt(sum(js))}`;
@@ -7136,7 +7154,7 @@ const BACK_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6
 document.querySelectorAll(".editor .pv-head").forEach(h=>{const x=h.querySelector(".x-close");if(!x||h.closest("#preview,#slipDlg,#soView,#purPickDlg"))return;
   const b=document.createElement("button");b.type="button";b.className="back-btn dlg-back";b.setAttribute("aria-label","Back");b.title="Back";b.innerHTML=BACK_SVG;
   b.addEventListener("click",()=>x.click());h.prepend(b);x.classList.add("x-hid")});
-$("backBtn").addEventListener("click",()=>{if(view==="trn"&&trnBack())return;if(view==="orders"&&!$("viewNew").hidden){showTab("list");return}go(view==="inv"&&invTaskCur?"todo":BACK_TO[view]||"home")});
+$("backBtn").addEventListener("click",()=>{if(view==="pos"&&saleBrand==="mb"&&posTab==="report"){posTab="reports";renderPos();scrollTo({top:0});return}if(view==="trn"&&trnBack())return;if(view==="orders"&&!$("viewNew").hidden){showTab("list");return}go(view==="inv"&&invTaskCur?"todo":BACK_TO[view]||"home")});
 /* an Admin opening Orders starts on Today · Status All */
 $("goOrders").addEventListener("click",()=>{if(db&&can("admin")){dateF="today";statusF="all";npF=false}go("orders")});
 $("goPR").addEventListener("click",()=>go("pr"));
@@ -10856,11 +10874,17 @@ $("posSzRows").addEventListener("click",e=>{const b=e.target.closest("[data-szq]
 function renderPos(){
   if(!$("viewPos")||$("viewPos").hidden)return;
   document.querySelectorAll("[data-pos-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.posTab===posTab));
-  $("posSell").hidden=posTab!=="sell";$("posRep").hidden=posTab!=="report";renderPosCartBtn();
+  const hub=posTab==="reports",report=posTab==="report",cakeReport=report&&saleBrand==="mb"&&posReportModule==="orders";
+  document.body.classList.toggle("cake-report",hub||cakeReport);
+  $("posSell").hidden=posTab!=="sell";
+  $("posReportModules").hidden=!hub;
+  $("posRep").hidden=!report;
+  renderPosCartBtn();
   $("posMode").hidden=posTab!=="sell";
   /* the POS tile opens Sell and the Sales report tile opens the report, so the Sell / Daily report switch is not shown */
-  $("pageTitle").innerHTML=posTab==="report"?"Sales <span>report</span>":PAGES.pos[0];
-  $("pageSub").textContent=BRAND_N[saleBrand];$("pageSub").hidden=false;
+  $("pageTitle").innerHTML=hub?"Report":cakeReport?"Order <span>report</span>":report?(saleBrand==="mb"?"Sale <span>report</span>":"Sales <span>report</span>"):PAGES.pos[0];
+  $("pageSub").textContent=BRAND_N[saleBrand];$("pageSub").hidden=hub||cakeReport;
+  if(hub)return;
   if(posTab==="report"){renderPosRep();return}
   posFillCust();
   /* walk-in returns are made from the invoice in Sales report, so "↩ Return" is offered only with a customer chosen */
@@ -11134,10 +11158,31 @@ function confChip(s){const md=confMode(s.pay,s.at,true);if(!md||!Number(s.total|
   if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(saleOwner(s)))} to confirm</span>`;
   return`<span class="conf-chip">⏳ ${md==="two"&&!s.sconf?"Seller":"Closing"} to confirm</span>`}
 /* a payment method's line opens its detail: the POS sales and cake order payments taken that way on the day */
-var posRepPay=null,posRepProd=null,posRepRet=null;
+var posRepPay=null,posRepProd=null,posRepRet=null,posReportModule="sales";
+function cakeReportOrders(list,from,to){
+  return list.filter(o=>!isBak(o)&&o.status!=="cancel"&&o.date&&o.date>=from&&o.date<=to)
+    .sort((a,b)=>[a.date,timeWord(a.time)||!a.time?"24:00":a.time,a.no||"",a.id].join("|")
+      .localeCompare([b.date,timeWord(b.time)||!b.time?"24:00":b.time,b.no||"",b.id].join("|")));
+}
+function renderCakeReport(){
+  const list=cakeReportOrders(orders,posRepDate,posRepTo),admin=can("admin"),multi=posRepDate!==posRepTo;
+  $("posRepBody").innerHTML=list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span></div>
+    ${list.map(o=>{
+      const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=o.reportFinishedTime||"";
+      return`<article class="cake-report-row">
+        <div><span>${esc(fmtTime(o.time))}</span>${multi?`<small>${esc(fmtDate(o.date))}</small>`:""}</div>
+        <div><b>${esc(label)}</b></div>
+        <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
+        ${admin?`<form class="cake-report-time" data-cake-finish="${esc(o.id)}"><input type="time" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><button type="submit" class="btn ghost">Save</button><small role="status"></small></form>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
+      </article>`;
+    }).join("")}</div>`:`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`;
+}
 function renderPosRep(){
-  $("posRepDateBox").innerHTML=dateSelect("",posRepDate,"From","",false,todayISO());
-  $("posRepToBox").innerHTML=dateSelect("",posRepTo,"To",posRepDate,false,todayISO());
+  const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
+  const maxDate=cakeReport?"":todayISO();
+  $("posRepDateBox").innerHTML=dateSelect("",posRepDate,"From","",false,maxDate);
+  $("posRepToBox").innerHTML=dateSelect("",posRepTo,"To",posRepDate,false,maxDate);
+  if(cakeReport){renderCakeReport();return}
   const inRng=d=>!!d&&d>=posRepDate&&d<=posRepTo,multi=posRepTo!==posRepDate;
   const day=sales.filter(s=>inRng(s.date)&&brandOf(s)===saleBrand).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   const sum=k=>day.reduce((s,x)=>s+Number(x[k]||0),0),gross=sum("sub"),disc=sum("discount"),net=sum("total");
@@ -11344,7 +11389,30 @@ $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
   try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.matches("[data-sale]"))openSaleDet(sales.find(s=>s.id===e.target.dataset.sale));else if(e.target.matches("[data-cake-o],[data-rep-pay],[data-rep-prod],[data-rep-ret]"))e.target.click()});
+$("posRepBody").addEventListener("submit",async event=>{
+  const form=event.target.closest("[data-cake-finish]");if(!form)return;
+  event.preventDefault();
+  if(!can("admin")||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
+  const o=orders.find(order=>order.id===form.dataset.cakeFinish);
+  if(!o||o.status==="cancel"||isBak(o))return;
+  const input=form.querySelector("input"),button=form.querySelector("button"),status=form.querySelector("[role=status]");
+  const time=input.value;
+  if(time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return;
+  input.disabled=button.disabled=true;
+  try{
+    if(col)await patchOrder(o.id,{reportFinishedTime:time||null});
+    else{
+      const update={...o,reportFinishedTime:time||null};
+      localStorage.setItem("cakeOrders",JSON.stringify(orders.map(row=>row.id===o.id?update:row)));
+      o.reportFinishedTime=update.reportFinishedTime;
+    }
+    status.textContent="သိမ်းပြီး";
+  }catch(error){status.textContent="သိမ်းမရပါ"}
+  finally{input.disabled=button.disabled=false}
+});
 $("posRepBody").addEventListener("click",async e=>{
+  const photo=e.target.closest("[data-cake-photo]");
+  if(photo){const o=orders.find(order=>order.id===photo.dataset.cakePhoto);if(o)openPreview(o);return}
   const rt=e.target.closest("[data-rep-ret]");if(rt){posRepRet=rt.dataset.repRet;posRepPay=posRepProd=null;renderPosRep();scrollTo({top:0});return}
   if(e.target.closest("[data-oth-all]")){othAllTime=!othAllTime;renderPosRep();return}
   const ol=e.target.closest("[data-oth-link]");if(ol){if(!can("admin"))return;initItems();othKey=ol.dataset.othLink;const all=othAll(othKey);if(!all.length)return;
@@ -11362,7 +11430,19 @@ $("goSale").addEventListener("click",()=>{setSaleBrand("mb");go("sale")});
 $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
-$("goSaleRep").addEventListener("click",()=>{if(!can("sales.report"))return;posTab="report";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;go("pos")});
+function openReportModule(module){
+  if(!can("sales.report"))return;
+  posReportModule=module;posTab="report";
+  posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
+  go("pos");
+}
+$("goSaleRep").addEventListener("click",()=>{
+  if(!can("sales.report"))return;
+  if(saleBrand==="js"){openReportModule("sales");return}
+  posTab="reports";go("pos");
+});
+$("goOrderReport").addEventListener("click",()=>openReportModule("orders"));
+$("goSalesModule").addEventListener("click",()=>openReportModule("sales"));
 /* ---------- Items: the raw items list (collection "items", one doc per Short Code), brought in from the Items Excel by an Admin.
    Loaded the first time Sale, POS or Items is opened. ---------- */
 var items=[],itCol=null,itLoaded=false,itQ="",itCat="",itJs=false,itOk="",itLast=false;
