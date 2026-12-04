@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796403077"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796403471"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-score-bars{display:grid;gap:8px;margin:12px 0}
@@ -26,6 +26,7 @@ button.cake-score-bar[aria-expanded=true]{border-color:var(--accent)}
 .cake-report-rework{min-width:0;overflow-wrap:anywhere}
 .cake-report-rework ul{margin:0;padding-inline-start:1em}
 .cake-report-rework li+li{margin-top:4px}
+.redo-reason-edit{display:block;min-height:36px;width:auto;max-width:100%;margin-top:3px;padding:4px 8px;font-size:.78rem}
 .cake-report-rework-title,.cake-report-complaint-title,.cake-report-extra-title{display:none}
 .cake-report-complaint label,.cake-report-extra label{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
 .cake-report-complaint input,.cake-report-extra input{width:19px;height:19px}
@@ -5418,10 +5419,24 @@ function syncRedoReason(){
   $("redoReasonContinue").disabled=!readRedoReason();
   $("redoReasonError").hidden=true;
 }
-function askRedoReason(buttonText,action){
+function askRedoReason(buttonText,action,initial=null){
   if(redoReasonDialog.open)return;
   redoReasonAction=action;
-  fillRedoReasonWho();redoReasonForm.reset();syncRedoReason();$("redoReasonContinue").textContent=buttonText;
+  fillRedoReasonWho();redoReasonForm.reset();
+  $("redoReasonTitle").textContent=initial?"Redecorate အကြောင်းပြချက် ပြင်ရန်":"Redecorate လုပ်ရတဲ့ အကြောင်းပြချက်";
+  if(initial){
+    $("redoReasonKind").value=initial.code;
+    $("redoReasonMessage").value=initial.message||"";
+    if(initial.code==="bumped"&&initial.who){
+      const select=$("redoReasonWho");
+      const existing=[...select.options].find(option=>initial.whoId?option.value===initial.whoId:
+        initial.whoType==="customer"?option.value==="customer":option.textContent.trim()===initial.who);
+      const value=existing?.value||initial.whoId||"previous-user";
+      if(!existing)select.add(new Option(initial.who,value));
+      select.value=value;
+    }
+  }
+  syncRedoReason();$("redoReasonContinue").textContent=buttonText;
   redoReasonDialog.showModal();
 }
 $("redoReasonKind").addEventListener("change",syncRedoReason);
@@ -7039,14 +7054,22 @@ $("logoutBtn").addEventListener("click",()=>{session=null;try{localStorage.remov
 document.addEventListener("click",e=>{const b=e.target.closest("[data-close-dlg]");if(b)b.closest(".editor").hidden=true});
 function openHistory(o){
   if(!o)return;
-  const h=[...(o.history||[])].reverse();
+  const history=o.history||[],h=[...history].reverse();
+  const reworks=new Map(cakeReportReworks(o).map(entry=>[entry.index,entry]));
+  $("histList").dataset.redoOrder=o.id;
   $("histTitle").textContent=`${o.no} · Edit history`;
   resolveNames(h.map(x=>x.by));
-  $("histList").innerHTML=h.map(x=>`<li class="${esc(x.act)}"><div class="h-top"><b>${esc(ACT[x.act]||x.act)}</b><span class="by" data-uid="${esc(x.by||"")}"></span><span>${fmtStamp(x.at)}</span></div>${(x.changes||[]).length?`<ul>${x.changes.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}</li>`).join("")
+  $("histList").innerHTML=h.map((x,i)=>`<li class="${esc(x.act)}"><div class="h-top"><b>${esc(ACT[x.act]||x.act)}</b><span class="by" data-uid="${esc(x.by||"")}"></span><span>${fmtStamp(x.at)}</span></div>${(x.changes||[]).length?`<ul>${x.changes.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}${redoReasonEditButton(o,reworks.get(history.length-1-i))}</li>`).join("")
     ||`<li>မှတ်တမ်း မရှိသေးပါ (ဒီ feature မထည့်ခင်က အော်ဒါ)</li>`;
   $("histList").querySelectorAll(".by").forEach(s=>s.textContent="by "+nameOf(s.dataset.uid||null));
+  const previous=reworks.get(-1);
+  if(previous)$("histList").insertAdjacentHTML("beforeend",`<li>${esc(previous.reason)}${redoReasonEditButton(o,previous)}</li>`);
   $("histDlg").hidden=false;
 }
+$("histList").addEventListener("click",event=>{
+  const button=event.target.closest("[data-edit-redo-reason]");
+  if(button)editSavedRedoReason(button);
+});
 async function initUsers(){
   userNs=null;claudeId=fbDeviceId();me.canEdit=true;
   if(userNs){const v=await userNs.me();claudeId=v.id;claudeName=v.name||"";me={...me,isOwner:v.isOwner,canEdit:v.canEdit}}
@@ -11225,7 +11248,7 @@ const canViewCakeReport=()=>canEditCakeReport()||myRole()==="decoration";
 function cakeReportReworks(o){
   const prefix="Redecorate reason: ",entries=[];
   let start="";
-  for(const entry of o.history||[]){
+  for(const [index,entry] of (o.history||[]).entries()){
     if(entry.act!=="deco")continue;
     const changes=Array.isArray(entry.changes)?entry.changes:[];
     if(changes.some(change=>typeof change==="string"&&/^(Started decorating|Decorating reset)/.test(change)))start="";
@@ -11234,18 +11257,67 @@ function cakeReportReworks(o){
     const prior=changes.find(change=>typeof change==="string"&&change.startsWith(prefix));
     const reason=entry.lateRedoReason?redoReasonText(entry.lateRedoReason):
       prior&&needsRedoReason({...o,deco:{redo:true,startAt:start}})?prior.slice(prefix.length):"";
-    if(reason)entries.push({reason,by:entry.by});
+    if(reason)entries.push({reason,by:entry.by,index,at:entry.at,details:entry.lateRedoReason});
     start="";
   }
   if(!entries.length&&o.deco?.endAt&&o.deco.redoReason&&needsRedoReason(o)){
     const reason=redoReasonText(o.deco.redoReason);
-    if(reason)entries.push({reason,by:o.deco.by});
+    if(reason)entries.push({reason,by:o.deco.by,index:-1,at:o.deco.endAt,details:o.deco.redoReason});
   }
   return entries;
 }
+const canEditRedoReason=entry=>myRole()==="admin"||(myRole()==="decoration"&&sameId(entry.by,me.id));
+function redoReasonEditButton(o,entry){
+  return entry&&canEditRedoReason(entry)?`<button type="button" class="btn ghost redo-reason-edit" data-edit-redo-reason="${esc(o.id)}" data-redo-index="${entry.index}">Edit reason</button>`:"";
+}
 function cakeReportReworkHtml(o){
   const entries=cakeReportReworks(o);
-  return entries.length?`<ul>${entries.map(({reason,by})=>`<li>${esc(reason)}${by?`<small>${esc(nameOf(by))}</small>`:""}</li>`).join("")}</ul>`:"—";
+  return entries.length?`<ul>${entries.map(entry=>`<li>${esc(entry.reason)}${entry.by?`<small>${esc(nameOf(entry.by))}</small>`:""}${redoReasonEditButton(o,entry)}</li>`).join("")}</ul>`:"—";
+}
+function previousRedoDetails(entry){
+  if(entry.details)return entry.details;
+  for(const code of ["color","design","bumped","other"]){
+    const label=redoReasonText({code});
+    if(entry.reason===label)return {code};
+    if(entry.reason.startsWith(label+" · ")){
+      const detail=entry.reason.slice(label.length+3);
+      if(code==="bumped")return {code,who:detail};
+      if(code==="other")return {code,message:detail};
+    }
+  }
+  return {code:"other",message:entry.reason};
+}
+function editSavedRedoReason(button){
+  const id=button.dataset.editRedoReason,index=Number(button.dataset.redoIndex);
+  const order=orders.find(o=>o.id===id),entry=order&&cakeReportReworks(order).find(x=>x.index===index);
+  if(!entry||!canEditRedoReason(entry))return;
+  askRedoReason("Save reason",async reason=>{
+    const live=orders.find(o=>o.id===id);
+    const current=live&&cakeReportReworks(live).find(x=>x.at===entry.at&&x.by===entry.by&&x.reason===entry.reason);
+    if(!current||!canEditRedoReason(current)){toast("အကြောင်းပြချက် ပြောင်းသွားပါပြီ။ ပြန်ဖွင့်ပြီး စစ်ပါ");return}
+    const text=redoReasonText(reason);
+    if(text===current.reason&&JSON.stringify(reason)===JSON.stringify(current.details))return;
+    let history=live.history||[];
+    const patch={};
+    if(current.index>=0){
+      history=history.map((item,i)=>i===current.index?{...item,lateRedoReason:reason,changes:[
+        ...(item.changes||[]).filter(change=>typeof change!=="string"||!change.startsWith("Redecorate reason: ")),
+        "Redecorate reason: "+text
+      ]}:item);
+    }
+    const latestFinish=(live.history||[]).map(item=>item.act==="deco"&&!!item.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating"))).lastIndexOf(true);
+    if(live.deco?.endAt&&live.deco.redoReason&&(current.index<0||current.index===latestFinish)){
+      patch.deco={...live.deco,redoReason:reason};
+    }
+    patch.history=addHist({...live,history},"deco",[`Redecorate reason edited: ${current.reason} → ${text}`]);
+    try{
+      await patchOrder(id,patch);
+      const result={...live,...patch};
+      if($("histDlg").hidden||$("histList").dataset.redoOrder!==id)syncCakeReportRework();
+      else openHistory(result);
+      if(pvOrder?.id===id)$("pvHist").textContent=`🕘 History (${patch.history.length})`;
+    }catch(e){toast("အကြောင်းပြချက် သိမ်းမရပါ။ ပြန်ကြိုးစားပါ")}
+  },previousRedoDetails(entry));
 }
 function syncCakeReportRework(){
   const byId=new Map(orders.map(o=>[o.id,o]));
@@ -11342,7 +11414,7 @@ function renderCakeReport(){
         ${cakeReportExtraHtml(o,editable,label)}
         <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span>
           <div class="cake-report-rework-line">
-            <label class="cake-report-review" ${(cakeReportReworks(o).length||o.reportReworkDeduct)?"":"hidden"}><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" aria-label="Reworking after pickup time ${esc(label)} · −3" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}>−3</label>
+            <label class="cake-report-review" ${(cakeReportReworks(o).length||o.reportReworkDeduct)?"":"hidden"}><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" aria-label="Apply reworking deduction for ${esc(label)}" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}></label>
             <div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div>
           </div><small role="status"></small>
         </div>
@@ -11601,6 +11673,8 @@ $("posRepBody").addEventListener("change",async event=>{
   }finally{input.disabled=false}
 });
 $("posRepBody").addEventListener("click",async e=>{
+  const editReason=e.target.closest("[data-edit-redo-reason]");
+  if(editReason){editSavedRedoReason(editReason);return}
   const day=e.target.closest("[data-cake-score-day]");
   if(day){
     const date=day.dataset.cakeScoreDay;
