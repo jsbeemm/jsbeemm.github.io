@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796448852"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796449167"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11395,6 +11395,7 @@ const cakeReportChecks=[
   ["reportNewDesign","New design"],
   ["reportNewTechnique","New Technique"]
 ];
+const cakeReportNewDesignEligible=o=>!!(o.designNew&&!o.designGiven);
 function cakeReportExtraHtml(o,editable,label){
   const stored=o.reportDecorationQuality;
   const quality=Number.isInteger(stored)&&stored>=0&&stored<=5?stored:null;
@@ -11403,9 +11404,9 @@ function cakeReportExtraHtml(o,editable,label){
     <span class="cake-report-extra-title">Decoration quality</span>
     ${editable?`<select ${identity} data-cake-report-field="reportDecorationQuality" data-saved-value="${quality??""}" aria-label="Decoration quality ${esc(label)}"><option value="">—</option>${[5,4,3,2,1,0].map(score=>`<option value="${score}" ${score===quality?"selected":""}>${score}</option>`).join("")}</select>`:`<span>${quality??"—"}</span>`}
     <small role="status"></small>
-  </div>${cakeReportChecks.map(([field,title])=>`<div class="cake-report-extra" data-report-extra="${field}">
+  </div>${cakeReportChecks.map(([field,title])=>cakeReportNewDesignEligible(o)?`<div class="cake-report-extra" data-report-extra="${field}">
     <span class="cake-report-extra-title">${title}</span><label><input type="checkbox" ${identity} data-cake-report-field="${field}" data-saved-value="${Boolean(o[field])}" aria-label="${title} ${esc(label)}" ${o[field]?"checked":""} ${editable?"":"disabled"}></label><small role="status"></small>
-  </div>`).join("")}`;
+  </div>`:`<div aria-hidden="true"></div>`).join("")}`;
 }
 function cakeComplaintPoints(o){
   const deduction=o.reportComplaintDeduct;
@@ -11438,7 +11439,7 @@ function cakeScoreGroups(list,key){
     const g=groups.get(k),score=cakeOrderScore(o);
 
     if(score!==null){g.points+=score;g.scored++}
-    if(!o.reportKpiExcluded){
+    if(!o.reportKpiExcluded&&cakeReportNewDesignEligible(o)){
       if(o.reportNewDesign)g.newDesign++;
       if(o.reportNewTechnique)g.newTechnique++;
     }
@@ -11719,6 +11720,7 @@ async function saveCakeReportField(input){
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
+  if(cakeReportChecks.some(([field])=>field===extra)&&!cakeReportNewDesignEligible(o))return;
   if(review&&!o.reportReworkDeduct&&!cakeReportReworks(o).length)return;
   const field=review||extra||(complaint?"reportComplaintDeduct":"reportFinishedTime");
   const previous=complaint?input.dataset.savedValue:extra?(isCheck?input.dataset.savedValue==="true":input.dataset.savedValue):isCheck?!!o[field]:input.dataset.savedTime;
