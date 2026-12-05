@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796447174"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796447944"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -12,7 +12,7 @@
 .cake-score-track::-webkit-progress-bar{background:#e5e5e5;border-radius:999px}
 .cake-score-track::-webkit-progress-value{background:linear-gradient(#89e017,#58a700);border-radius:999px}
 .cake-score-track::-moz-progress-bar{background:linear-gradient(#89e017,#58a700);border-radius:999px}
-.cake-score-percent{font-weight:700;font-variant-numeric:tabular-nums}
+.cake-score-design{display:block;margin:3px 10px 0}.cake-score-percent{font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:460px){.cake-score-bars section{gap:6px}.cake-score-bars section>b,.cake-score-bar{font-size:.8rem}}
 .cake-report-rework-line{display:flex;align-items:center;gap:8px}
 .cake-report-rework-line [data-cake-rework]{flex:1;min-width:0}
@@ -11419,9 +11419,8 @@ function cakeOrderScore(o){
     const lead=mins(o.time)-mins(finishedTime)+(Number.isFinite(dayShift)?dayShift:0);
     base=(lead>=15?10:lead>=0?8:lead>=-10?5:0)+quality;
   }
-  const creativity=(o.reportNewDesign?10:0)+(o.reportNewTechnique?10:0);
   const deduction=(o.reportReworkDeduct?3:0)+cakeComplaintPoints(o);
-  return base===null?null:base+creativity-deduction;
+  return base===null?null:base-deduction;
 }
 function cakeScoreOwner(o){
   const initial=(o.history||[]).find(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
@@ -11431,10 +11430,14 @@ function cakeScoreGroups(list,key){
   const groups=new Map();
   for(const o of list){
     const k=key(o);
-    if(!groups.has(k))groups.set(k,{points:0,scored:0});
+    if(!groups.has(k))groups.set(k,{points:0,scored:0,newDesign:0,newTechnique:0});
     const g=groups.get(k),score=cakeOrderScore(o);
 
     if(score!==null){g.points+=score;g.scored++}
+    if(!o.reportKpiExcluded){
+      if(o.reportNewDesign)g.newDesign++;
+      if(o.reportNewTechnique)g.newTechnique++;
+    }
 
   }
   return groups;
@@ -11442,7 +11445,7 @@ function cakeScoreGroups(list,key){
 function cakeScoreBar(label,score){
   const pct=score.scored?Math.round(100*score.points/(15*score.scored)):null;
   const content=`<b>${esc(label)}</b><progress class="cake-score-track" max="100" value="${Math.min(100,Math.max(0,pct??0))}" aria-label="KPI ${pct===null?"—":pct+"%"}"></progress><span class="cake-score-percent">${pct===null?"—":pct+"%"}</span>`;
-  return `<div class="cake-score-bar">${content}</div>`;
+  return `<div><div class="cake-score-bar">${content}</div><small class="cake-score-design">New design: ${score.newDesign} · New Technique: ${score.newTechnique}</small></div>`;
 }
 function syncCakeReportScores(){
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
@@ -11471,7 +11474,7 @@ function renderCakeReport(){
       const complaint=cakeComplaintPoints(o);
       return`<article class="cake-report-row">
         <div>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
-        <div><b>${esc(label)}</b>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
+        <div><b>${esc(label)}</b>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${o.designNew?"<small>Design အသစ်</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
         ${cakeReportExtraHtml(o,editable,label)}
