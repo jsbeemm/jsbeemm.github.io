@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796462276"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796462550"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11464,12 +11464,15 @@ function cakeComplaintPoints(o){
   const deduction=o.reportComplaintDeduct;
   return deduction===10?10:deduction===5||deduction===true?5:0;
 }
+function cakeReportFinishedDate(o){
+  return (o.reportFinishedTime==null?o.deco?.photoCapturedAt?.slice(0,10):"")||o.date;
+}
 function cakeReportLeadMinutes(o){
   const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
   const time=cakeReportFinishedTime(o);
   if(!clock.test(o.time||"")||!clock.test(time))return null;
   const mins=value=>Number(value.slice(0,2))*60+Number(value.slice(3));
-  const capturedDay=o.reportFinishedTime==null?o.deco?.photoCapturedAt?.slice(0,10):"";
+  const capturedDay=cakeReportFinishedDate(o);
   const shift=capturedDay&&o.date?(Date.parse(o.date)-Date.parse(capturedDay))/60000:0;
   return mins(o.time)-mins(time)+(Number.isFinite(shift)?shift:0);
 }
@@ -11481,7 +11484,9 @@ function cakeOrderScore(o){
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
   let base=null;
   if(lead!==null&&Number.isInteger(quality)&&quality>=0&&quality<=5){
-    base=(lead>=15?10:lead>=0?8:lead>=-10?5:0)+quality;
+    const sameDayLate=lead<0&&!!o.createdAt&&localDay(o.createdAt)===cakeReportFinishedDate(o);
+    const timing=lead>=15?10:lead>=0?8:sameDayLate?7:lead>=-10?5:0;
+    base=timing+quality;
   }
   const deduction=(o.reportReworkDeduct?3:0)+cakeComplaintPoints(o);
   return base===null?null:base-deduction;
