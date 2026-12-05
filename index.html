@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796459922"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796460948"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
 .cake-score-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .cake-score-bars section{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;gap:6px 10px}
 .cake-score-bars section>b{padding-block:10px}
-.cake-score-items{min-width:0;display:grid;gap:4px}
+.cake-score-bars section>.cake-score-items:only-child{grid-column:1/-1}.cake-score-items{min-width:0;display:grid;gap:4px}
 .cake-score-bar{width:100%;min-height:44px;display:grid;grid-template-columns:minmax(0,max-content) minmax(16px,1fr) max-content;align-items:center;gap:clamp(4px,1vw,12px);padding:6px clamp(4px,1vw,12px);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;text-align:start}
 .cake-score-bar>b{overflow-wrap:anywhere}.cake-score-track{appearance:none;width:100%;min-width:0;height:14px;border:0;border-radius:999px;background:#e5e5e5;color:#58a700}
 .cake-score-track::-webkit-progress-bar{background:#e5e5e5;border-radius:999px}
@@ -11536,7 +11536,7 @@ function syncCakeReportScores(freshOrder){
   const overall=cakeScoreGroups(mine.filter(o=>o.date>=posRepDate&&o.date<=posRepTo),()=>0).get(0);
   const ordered=groups=>[...groups].sort(([a],[b])=>a.localeCompare(b));
   const html=`<section><b>Monthly score</b><div class="cake-score-items">${ordered(monthly).map(([m,g])=>cakeScoreBar(m,g)).join("")||"<small>—</small>"}</div></section>
-    <section><b>Overall score</b><div class="cake-score-items">${overall?cakeScoreBar(overallDate,overall):`<small>${esc(overallDate)} · —</small>`}</div></section>`;
+    <section aria-label="Overall score"><div class="cake-score-items">${overall?cakeScoreBar(overallDate,overall):`<small>${esc(overallDate)} · —</small>`}</div></section>`;
   if(box.scoreHtml!==html){box.innerHTML=html;box.scoreHtml=html}
   const byId=new Map(all.map(o=>[o.id,o]));
   $("posRepBody").querySelectorAll("[data-cake-late]").forEach(el=>{
