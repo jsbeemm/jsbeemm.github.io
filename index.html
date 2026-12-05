@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796450544"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796450799"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2485,6 +2485,7 @@ span.star-ic{cursor:default}
       <!-- finish now, photo later; and adding that photo afterwards -->
       <button type="button" class="btn ghost" id="pvFinishLater" hidden>✓ Finish (photo later)</button>
       <label class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span><input type="file" accept="image/*" id="pvAddPhotoIn" hidden></label>
+      <button type="button" class="btn ghost" id="pvDeletePhoto" hidden>Delete finish photo</button>
     </div>
   </div>
       </div>
@@ -5551,20 +5552,21 @@ function cakeReportFinishedTime(o){
   return o.reportFinishedTime??(o.deco?.photoCapturedAt?.slice(11,16)||"");
 }
 const canAddFinishPhoto=o=>!!(o&&!isBak(o)&&o.status!=="cancel"&&decoSt(o)==="done"&&(!db||myAcct()));
-const finishPhotoUploads=new Set();
+const finishPhotoChanges=new Set();
 function syncPvAddPhoto(){
   const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   const button=$("pvAddPhoto");
-  button.hidden=!canAddFinishPhoto(o)||finishPhotoUploads.has(o.id);
+  button.hidden=!canAddFinishPhoto(o)||finishPhotoChanges.has(o.id);
+  $("pvDeletePhoto").hidden=button.hidden||!o?.deco?.photo;
   button.querySelector("span").textContent=o?.deco?.photo?"Replace finish photo":"Add finish photo";
 }
 $("pvAddPhotoIn").addEventListener("change",async e=>{
   const f=e.target.files?.[0];e.target.value="";
   const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
-  if(!f||!canAddFinishPhoto(o)||finishPhotoUploads.has(o.id))return;
+  if(!f||!canAddFinishPhoto(o)||finishPhotoChanges.has(o.id))return;
   if(!canStore()){toast("ပုံတင်စနစ် အဆင်သင့်မဖြစ်သေးပါ။ ပြန်ကြိုးစားပါ");return}
   const oldPhoto=o.deco?.photo,start=o.deco?.startAt,end=o.deco?.endAt;
-  finishPhotoUploads.add(o.id);syncPvAddPhoto();toast("Uploading photo…",15000);
+  finishPhotoChanges.add(o.id);syncPvAddPhoto();toast("Uploading photo…",15000);
   try{
     const capturedAt=await finishPhotoCaptureTime(f),saved=await storePhoto(await shrinkImage(f));
     const live=orders.find(x=>x.id===o.id);
@@ -5580,7 +5582,27 @@ $("pvAddPhotoIn").addEventListener("change",async e=>{
     toast([live.no,change,...(capturedAt||live.reportFinishedTime?[]:["ပုံရိုက်ချိန် မတွေ့ပါ"])].filter(Boolean).join(" · "));
     if(!$("preview").hidden&&pvOrder?.id===live.id&&!pvFormMode)openPreview({...live,...patch});
   }catch(error){toast("ပုံတင်မရပါ။ ပြန်ကြိုးစားပါ")}
-  finally{finishPhotoUploads.delete(o.id);syncPvAddPhoto()}
+  finally{finishPhotoChanges.delete(o.id);syncPvAddPhoto()}
+});
+$("pvDeletePhoto").addEventListener("click",async()=>{
+  const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
+  if(!canAddFinishPhoto(o)||!o.deco?.photo||finishPhotoChanges.has(o.id))return;
+  const photo=o.deco.photo;
+  if(!await askConfirm("Delete finish photo?","ဒီ order ရဲ့ ပြီးပုံကို ဖယ်ရှားပါမယ်။","Delete photo"))return;
+  const live=orders.find(x=>x.id===o.id);
+  if(!canAddFinishPhoto(live)||live.deco?.photo!==photo||finishPhotoChanges.has(o.id))return;
+  finishPhotoChanges.add(o.id);syncPvAddPhoto();
+  try{
+    const now=new Date().toISOString();
+    const patch={
+      deco:{...live.deco,photo:null,photoAt:null,photoBy:null,photoCapturedAt:null},
+      updatedAt:now,updatedBy:me.id||null,history:addHist(live,"deco",["Finish photo deleted"])
+    };
+    await patchOrder(live.id,patch);
+    toast("Finish photo deleted");
+    if(!$("preview").hidden&&pvOrder?.id===live.id&&!pvFormMode)openPreview({...live,...patch});
+  }catch(error){toast("ပုံဖယ်ရှားမရပါ။ ပြန်ကြိုးစားပါ")}
+  finally{finishPhotoChanges.delete(o.id);syncPvAddPhoto()}
 });
 $("pvClose").addEventListener("click",()=>{
   /* the preview of an order being edited: closing it asks Save / Don’t save when there are unsaved changes */
