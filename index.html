@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796447944"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796448084"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2032,7 +2032,8 @@ span.star-ic{cursor:default}
 
         <!-- design code / note, message and design photos have their own frame under the cake -->
         <fieldset id="designSet">
-          <legend>Design</legend>
+          <legend>Design <span aria-hidden="true">*</span></legend>
+          <small>Design Code ဖြည့်ပါ၊ သို့မဟုတ် Design အသစ် / Design ပေးထား တစ်ခုကို ရွေးပါ။</small>
           <!-- order: design code, then the design note, then the design photos, then the cake message -->
           <div class="dc-row"><label class="f" style="margin-top:12px;max-width:220px"><span>Design Code</span><input id="fDesign" placeholder="ဥပမာ – D-012" autocapitalize="characters"></label>
             <!-- a design made for the first time -->
@@ -4859,6 +4860,7 @@ function formMissing(f){
   if(sk==="cupcake"&&cupOn()){const raw=readCups(true);need(f.qty<1,"Cupcake အရေအတွက်","qtyWrap");need(raw.some(l=>l.qty&&!l.typed),"Cupcake ဈေးနှုန်း","qtyWrap")}
   else if(sk==="cupcake")need(f.qty<1,"Cupcake အရေအတွက်","fQty");   /* no minimum: any number from 1 */else if(!hasTiers(f.cakeType))need(!f.size,"Cake size","optSize");
   if(!sk&&!hasTiers(f.cakeType))need(!f.flavor,"ကိတ်သား","optFlavor");if(sk!=="cupcake")need(!f.shape,"ပုံသဏ္ဌာန်","optShape");
+  need(!String(f.design||"").trim()&&!f.designNew&&!f.designGiven,"Design Code / Design အသစ် / Design ပေးထား (အနည်းဆုံး ၁ ခု)","designSet");
   /* every cake carries a message (cupcakes and Wedding Cakes excepted); write "-" when the customer wants none */
   if(msgNeeded(f))need(!String(f.msg||"").trim(),"ကိတ်ပေါ်ရေးမည့်စာ","fMsg");
   need(!!sk&&!f.cupItems&&!!f.sizeName&&!f.basePrice,"ကိတ်ဈေးနှုန်း","fPrice");
