@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796448509"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796448852"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5924,10 +5924,11 @@ function render(){
   if(view==="pos"&&saleBrand==="mb"&&posTab==="report"&&posReportModule==="orders"){syncCakeReportRework();syncCakeReportScores()}
   const t=todayISO();
 
-  /* row 1 — when: Today · Tomorrow · Select date (From–To) · All */
-  const tmr=(()=>{const d=new Date(t+"T00:00");d.setDate(d.getDate()+1);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();
+  /* row 1 — when: Yesterday · Today · Tomorrow · Select date (From–To) · All */
+  const offsetDate=(days)=>{const d=new Date(t+"T00:00");d.setDate(d.getDate()+days);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+  const yesterday=offsetDate(-1),tmr=offsetDate(1);
   const rf=readDate($("fFrom").firstChild),rt=readDate($("fTo").firstChild);
-  const DF=[{k:"all",n:"All dates",f:()=>true},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
+  const DF=[{k:"all",n:"All dates",f:()=>true},{k:"yesterday",n:"Yesterday",f:o=>o.date===yesterday},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
     {k:"range",n:"Select date",f:o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt)},
     /* orders taken today (whatever their cake date) — for Admin and Sale only */
     ...(["admin","staff"].includes(myRole())?[{k:"accepted",n:"Today's accepted orders",f:o=>localDay(o.createdAt)===t}]:[])];
