@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796445475"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796445993"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-report-types{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;border:0;padding:0}.cake-report-types label{display:inline-flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}
@@ -11662,9 +11662,8 @@ $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
   try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.matches("[data-sale]"))openSaleDet(sales.find(s=>s.id===e.target.dataset.sale));else if(e.target.matches("[data-cake-o],[data-rep-pay],[data-rep-prod],[data-rep-ret]"))e.target.click()});
-$("posRepBody").addEventListener("change",async event=>{
-  const input=event.target.closest("input[data-cake-finish],select[data-cake-complaint],[data-cake-report-field],input[data-cake-review]");
-  if(!input||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
+async function saveCakeReportField(input){
+  if(!input||input.disabled||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
   const complaint=input.dataset.cakeComplaint!==undefined,extra=input.dataset.cakeReportField,review=input.dataset.cakeReview;
   if((complaint||review)&&myRole()!=="admin")return;
   if(review&&review!=="reportReworkDeduct")return;
@@ -11697,6 +11696,20 @@ $("posRepBody").addEventListener("change",async event=>{
     if(isCheck)input.checked=previous;else input.value=previous;
     status.textContent="သိမ်းမရပါ။ ပြန်ရွေးပါ";
   }finally{input.disabled=false}
+}
+$("posRepBody").addEventListener("change",event=>{
+  const input=event.target.closest("input[data-cake-finish],select[data-cake-complaint],[data-cake-report-field],input[data-cake-review]");
+  // A native time field can emit change before all its segments are edited.
+  if(input?.matches("[data-cake-finish]")&&input===document.activeElement)return;
+  saveCakeReportField(input);
+});
+$("posRepBody").addEventListener("focusout",event=>{
+  if(event.target.matches("input[data-cake-finish]"))saveCakeReportField(event.target);
+});
+$("posRepBody").addEventListener("keydown",event=>{
+  if(event.key!=="Enter"||!event.target.matches("input[data-cake-finish]"))return;
+  event.preventDefault();
+  event.target.blur();
 });
 $("posRepBody").addEventListener("click",async e=>{
   const editReason=e.target.closest("[data-edit-redo-reason]");
