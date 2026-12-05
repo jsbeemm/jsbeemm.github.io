@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796452070"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796452243"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -16,7 +16,7 @@
 @media(max-width:760px){.cake-score-bars section{grid-template-columns:minmax(0,1fr);gap:4px}.cake-score-bars section>b{padding-block:0}}
 @media(max-width:460px){.cake-score-bars{gap:8px}.cake-score-bars section>b,.cake-score-bar{font-size:.8rem}.cake-score-bar{grid-template-columns:minmax(0,1fr) max-content}.cake-score-bar>b{overflow-wrap:anywhere}.cake-score-track{grid-area:2/1/3/-1;height:10px}.cake-score-percent{grid-area:1/2}}
 .cake-report-rework-line{display:flex;align-items:center;gap:8px}
-.cake-report-rework-line [data-cake-rework]{flex:1;min-width:0}
+.cake-report-rework-content{flex:1;min-width:0}
 .cake-report-review{display:flex;flex:none;align-items:center;gap:4px;min-height:44px;font-size:.8rem;white-space:nowrap}
 .cake-report-review[hidden],.cake-report-row [role=status]:empty{display:none}
 .cake-report-review input{width:18px;height:18px;flex:none}
@@ -11437,8 +11437,8 @@ function syncCakeReportRework(){
     if(!order)return;
     const html=cakeReportReworkHtml(order);
     if(cell.reworkHtml!==html){cell.innerHTML=html;cell.reworkHtml=html}
-    const review=cell.parentElement.querySelector(".cake-report-review");
-    if(review)review.hidden=html==="—"&&!order.reportReworkDeduct;
+    const review=cell.closest(".cake-report-rework-line").querySelector(".cake-report-review");
+    if(review)review.hidden=!cakeReportCanReview(order);
   });
 }
 const cakeReportChecks=[
@@ -11534,7 +11534,11 @@ function syncCakeReportScores(freshOrder){
   const byId=new Map(all.map(o=>[o.id,o]));
   $("posRepBody").querySelectorAll("[data-cake-late]").forEach(el=>{
     const o=freshOrder?.id===el.dataset.cakeLate?freshOrder:byId.get(el.dataset.cakeLate);
-    if(o)el.hidden=!(cakeReportLeadMinutes(o)<-15);
+    if(o){
+      el.hidden=!(cakeReportLeadMinutes(o)<-15);
+      const review=el.closest(".cake-report-rework-line").querySelector(".cake-report-review");
+      review.hidden=!cakeReportCanReview(o);
+    }
   });
   $("posRepBody").querySelectorAll("[data-cake-order-score]").forEach(el=>{
     const o=byId.get(el.dataset.cakeOrderScore);if(!o)return;
@@ -11549,6 +11553,9 @@ function cakeReportDecoratorNames(o){
   const names=[...new Set(ids.map(canonId).filter(Boolean))].map(nameOf);
   if(!names.length&&o.reportDecoratedBy)names.push(nameOf(o.reportDecoratedBy));
   return names.join(", ")||"—";
+}
+function cakeReportCanReview(o){
+  return !!(o.reportReworkDeduct||cakeReportReworks(o).length||cakeReportLeadMinutes(o)<-15);
 }
 function cakeReportLateHtml(o,editable){
   const reason=o.reportLateReason||"",note=o.reportLateNote||"";
@@ -11573,10 +11580,12 @@ function renderCakeReport(){
         ${cakeReportExtraHtml(o,editable,label)}
         <div class="cake-report-rework"><span class="cake-report-rework-title">Late/Rework reason</span>
           <div class="cake-report-rework-line">
-            <label class="cake-report-review" ${(cakeReportReworks(o).length||o.reportReworkDeduct)?"":"hidden"}><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" aria-label="Apply reworking deduction for ${esc(label)}" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}></label>
-            <div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div>
+            <label class="cake-report-review" ${cakeReportCanReview(o)?"":"hidden"}><input type="checkbox" data-cake-review="reportReworkDeduct" data-cake-report-id="${esc(o.id)}" aria-label="Apply late or rework deduction for ${esc(label)}" ${o.reportReworkDeduct?"checked":""} ${admin?"":"disabled"}></label>
+            <div class="cake-report-rework-content">
+              <div data-cake-rework="${esc(o.id)}">${cakeReportReworkHtml(o)}</div>
+              ${cakeReportLateHtml(o,editable)}
+            </div>
           </div><small role="status"></small>
-          ${cakeReportLateHtml(o,editable)}
         </div>
         <div class="cake-report-complaint"><span class="cake-report-complaint-title">Customer complaint</span>
           ${admin?`<select data-cake-complaint="${esc(o.id)}" data-saved-value="${complaint||""}" aria-label="Customer complaint ${esc(label)}">
@@ -11825,7 +11834,7 @@ async function saveCakeReportField(input){
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
   if(cakeReportChecks.some(([field])=>field===extra)&&!cakeReportNewDesignEligible(o))return;
-  if(review&&!o.reportReworkDeduct&&!cakeReportReworks(o).length)return;
+  if(review&&!cakeReportCanReview(o))return;
   const field=review||extra||(complaint?"reportComplaintDeduct":"reportFinishedTime");
   const previous=complaint?input.dataset.savedValue:extra?(isCheck?input.dataset.savedValue==="true":input.dataset.savedValue):isCheck?!!o[field]:input.dataset.savedTime;
   const value=isCheck?input.checked:input.value;
@@ -11834,7 +11843,7 @@ async function saveCakeReportField(input){
   if(lateField&&!(cakeReportLeadMinutes(o)<-15)){input.value=previous;return}
   if(extra==="reportLateReason"&&value&&!Object.hasOwn(cakeLateReasons,value)){input.value=previous;return}
   if(value&&!isCheck&&!lateField&&!(complaint?/^(5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
-  const status=(extra==="reportKpiExcluded"?input.parentElement.nextElementSibling:input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
+  const status=(extra==="reportKpiExcluded"?input.parentElement.nextElementSibling:review?input.closest(".cake-report-rework").querySelector(":scope > [role=status]"):input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
   const patch={[field]:isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
   if(complaint)patch.reportCustomerComplaint=!!value;
   input.disabled=true;status.textContent="";
