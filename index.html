@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796446604"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796447174"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -8,8 +8,6 @@
 .cake-score-bars section>b{padding-block:10px}
 .cake-score-items{min-width:0;display:grid;gap:4px}
 .cake-score-bar{width:100%;min-height:44px;display:grid;grid-template-columns:max-content minmax(16px,1fr) max-content;align-items:center;gap:clamp(4px,1vw,12px);padding:6px clamp(4px,1vw,12px);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;text-align:start}
-button.cake-score-bar{cursor:pointer}
-button.cake-score-bar[aria-expanded=true]{border-color:var(--accent)}
 .cake-score-track{appearance:none;width:100%;min-width:0;height:14px;border:0;border-radius:999px;background:#e5e5e5;color:#58a700}
 .cake-score-track::-webkit-progress-bar{background:#e5e5e5;border-radius:999px}
 .cake-score-track::-webkit-progress-value{background:linear-gradient(#89e017,#58a700);border-radius:999px}
@@ -5550,11 +5548,11 @@ async function finishPhotoCaptureTime(file){
 function cakeReportFinishedTime(o){
   return o.reportFinishedTime??(o.deco?.photoCapturedAt?.slice(11,16)||"");
 }
+const canAddFinishPhoto=o=>!!(o?.deco?.endAt&&!o.deco.photo&&canStore()&&(!db||myAcct()));
 function syncPvAddPhoto(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
-  $("pvAddPhoto").hidden=!(o&&o.deco?.endAt&&!o.deco.photo&&(can("orders.decorate")||can("admin")))}
+  $("pvAddPhoto").hidden=!canAddFinishPhoto(o)}
 $("pvAddPhotoIn").addEventListener("change",async e=>{const f=e.target.files?.[0];e.target.value="";
-  const o=pvOrder&&orders.find(x=>x.id===pvOrder.id);if(!o||!f||!o.deco?.endAt)return;
-  if(!canStore()){toast("ဒီစာမျက်နှာမှာ ဓာတ်ပုံတင်ခွင့် မရှိပါ",4000);return}
+  const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);if(!f||!canAddFinishPhoto(o))return;
   $("pvAddPhoto").hidden=true;toast("Uploading photo…",15000);
   try{const capturedAt=await finishPhotoCaptureTime(f),s=await storePhoto(await shrinkImage(f)),now=new Date().toISOString();
     const patch={deco:{...o.deco,photo:s.id,photoBy:me.id||null,photoAt:now,...(capturedAt?{photoCapturedAt:capturedAt}:{})},updatedAt:now,updatedBy:me.id||null,history:addHist(o,"deco",["Finish photo added"])};
@@ -11405,7 +11403,6 @@ function cakeReportExtraHtml(o,editable,label){
     <span class="cake-report-extra-title">${title}</span><label><input type="checkbox" ${identity} data-cake-report-field="${field}" data-saved-value="${Boolean(o[field])}" aria-label="${title} ${esc(label)}" ${o[field]?"checked":""} ${editable?"":"disabled"}></label><small role="status"></small>
   </div>`).join("")}`;
 }
-let cakeReportDay="";
 function cakeComplaintPoints(o){
   const deduction=o.reportComplaintDeduct;
   return deduction===10?10:deduction===5||deduction===true?5:0;
@@ -11442,10 +11439,10 @@ function cakeScoreGroups(list,key){
   }
   return groups;
 }
-function cakeScoreBar(label,score,day=""){
+function cakeScoreBar(label,score){
   const pct=score.scored?Math.round(100*score.points/(15*score.scored)):null;
   const content=`<b>${esc(label)}</b><progress class="cake-score-track" max="100" value="${Math.min(100,Math.max(0,pct??0))}" aria-label="KPI ${pct===null?"—":pct+"%"}"></progress><span class="cake-score-percent">${pct===null?"—":pct+"%"}</span>`;
-  return day?`<button type="button" class="cake-score-bar" data-cake-score-day="${esc(day)}" aria-expanded="${cakeReportDay===day}">${content}</button>`:`<div class="cake-score-bar">${content}</div>`;
+  return `<div class="cake-score-bar">${content}</div>`;
 }
 function syncCakeReportScores(){
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
@@ -11456,7 +11453,7 @@ function syncCakeReportScores(){
   const daily=cakeScoreGroups(mine.filter(o=>o.date>=posRepDate&&o.date<=posRepTo),o=>o.date);
   const ordered=groups=>[...groups].sort(([a],[b])=>a.localeCompare(b));
   const html=`<section><b>Monthly score</b><div class="cake-score-items">${ordered(monthly).map(([m,g])=>cakeScoreBar(m,g)).join("")||"<small>—</small>"}</div></section>
-    <section><b>Daily score</b><div class="cake-score-items">${ordered(daily).map(([d,g])=>cakeScoreBar(fmtDate(d),g,d)).join("")||"<small>—</small>"}</div></section>`;
+    <section><b>Daily score</b><div class="cake-score-items">${ordered(daily).map(([d,g])=>cakeScoreBar(fmtDate(d),g)).join("")||"<small>—</small>"}</div></section>`;
   if(box.scoreHtml!==html){box.innerHTML=html;box.scoreHtml=html}
   const byId=new Map(all.map(o=>[o.id,o]));
   $("posRepBody").querySelectorAll("[data-cake-order-score]").forEach(el=>{
@@ -11466,15 +11463,14 @@ function syncCakeReportScores(){
   });
 }
 function renderCakeReport(){
-  if(cakeReportDay<posRepDate||cakeReportDay>posRepTo)cakeReportDay="";
-  const selected=cakeReportDay&&canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
-  const list=selected?cakeReportOrders(orders,cakeReportDay,cakeReportDay).filter(o=>myRole()!=="decoration"||sameId(cakeScoreOwner(o),me.id)):[];
+  const selected=canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
+  const list=selected?cakeReportOrders(orders,posRepDate,posRepTo).filter(o=>myRole()!=="decoration"||sameId(cakeScoreOwner(o),me.id)):[];
   $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no. / Message on cake</span><span>Order photo</span><span>ပြီးချိန်</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Reworking after pickup time</span><span>Customer complaint</span></div>
     ${list.map(o=>{
       const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=cakeReportFinishedTime(o);
       const complaint=cakeComplaintPoints(o);
       return`<article class="cake-report-row">
-        <div>${esc(fmtTime(o.time))}</div>
+        <div>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
         <div><b>${esc(label)}</b>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
@@ -11759,13 +11755,6 @@ $("posRepBody").addEventListener("keydown",event=>{
 $("posRepBody").addEventListener("click",async e=>{
   const editReason=e.target.closest("[data-edit-redo-reason]");
   if(editReason){editSavedRedoReason(editReason);return}
-  const day=e.target.closest("[data-cake-score-day]");
-  if(day){
-    const date=day.dataset.cakeScoreDay;
-    cakeReportDay=cakeReportDay===date?"":date;renderCakeReport();
-    [...$("posRepBody").querySelectorAll("[data-cake-score-day]")].find(button=>button.dataset.cakeScoreDay===date)?.focus({preventScroll:true});
-    return;
-  }
   const photo=e.target.closest("[data-cake-photo]");
   if(photo){
     const o=orders.find(order=>order.id===photo.dataset.cakePhoto);
@@ -11793,7 +11782,7 @@ $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 function openReportModule(module){
   if(module==="orders"?!canViewCakeReport():!can("sales.report"))return;
-  posReportModule=module;posTab="report";cakeReportDay="";
+  posReportModule=module;posTab="report";
   posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
 }
