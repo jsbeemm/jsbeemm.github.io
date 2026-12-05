@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796461053"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796461120"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11567,7 +11567,7 @@ function cakeReportCanReview(o){
 function cakeReportLateHtml(o,editable){
   const reason=o.reportLateReason||"",note=o.reportLateNote||"";
   const field=(key,value)=>`data-cake-report-field="${key}" data-cake-report-id="${esc(o.id)}" data-saved-value="${esc(value)}"`;
-  return `<div class="cake-report-late" data-cake-late="${esc(o.id)}" ${cakeReportLeadMinutes(o)<-15?"":"hidden"}>${editable?`<label><small>နောက်ကျရတဲ့ အကြောင်းပြချက်</small><select ${field("reportLateReason",reason)}><option value="">— ရွေးပါ —</option>${Object.entries(cakeLateReasons).map(([key,text])=>`<option value="${key}" ${reason===key?"selected":""}>${esc(text)}</option>`).join("")}</select></label><label><small>အသေးစိတ်</small><textarea rows="2" maxlength="500" ${field("reportLateNote",note)}>${esc(note)}</textarea></label><small role="status"></small>`:`<small>${esc(cakeLateReasons[reason]||"နောက်ကျရတဲ့ အကြောင်းပြချက် စစ်ဆေးရန်")}</small>${note?`<small>${esc(note)}</small>`:""}`}</div>`;
+  return `<div class="cake-report-late" data-cake-late="${esc(o.id)}" ${cakeReportLeadMinutes(o)<-15?"":"hidden"}>${editable?`<label><small>နောက်ကျရတဲ့ အကြောင်းပြချက်</small><select ${field("reportLateReason",reason)}><option value="">— ရွေးပါ —</option>${Object.entries(cakeLateReasons).map(([key,text])=>`<option value="${key}" ${reason===key?"selected":""}>${esc(text)}</option>`).join("")}</select></label><label data-cake-late-detail ${reason==="other"?"":"hidden"}><small>အသေးစိတ်</small><textarea rows="2" maxlength="500" ${field("reportLateNote",note)}>${esc(note)}</textarea></label><small role="status"></small>`:`<small>${esc(cakeLateReasons[reason]||"နောက်ကျရတဲ့ အကြောင်းပြချက် စစ်ဆေးရန်")}</small>${reason==="other"&&note?`<small>${esc(note)}</small>`:""}`}</div>`;
 }
 function renderCakeReport(){
   const selected=canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
@@ -11849,6 +11849,7 @@ async function saveCakeReportField(input){
   const lateField=extra==="reportLateReason"||extra==="reportLateNote";
   if(lateField&&!(cakeReportLeadMinutes(o)<-15)){input.value=previous;return}
   if(extra==="reportLateReason"&&value&&!Object.hasOwn(cakeLateReasons,value)){input.value=previous;return}
+  if(extra==="reportLateReason")input.closest(".cake-report-late").querySelector("[data-cake-late-detail]").hidden=value!=="other";
   if(value&&!isCheck&&!lateField&&!(complaint?/^(5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
   const status=(extra==="reportKpiExcluded"?input.parentElement.nextElementSibling:review?input.closest(".cake-report-rework").querySelector(":scope > [role=status]"):input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
   const patch={[field]:isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
@@ -11868,7 +11869,10 @@ async function saveCakeReportField(input){
   }catch(error){
     if(isCheck)input.checked=previous;else input.value=previous;
     status.textContent="သိမ်းမရပါ။ ပြန်ရွေးပါ";
-  }finally{input.disabled=false}
+  }finally{
+    input.disabled=false;
+    if(extra==="reportLateReason")input.closest(".cake-report-late").querySelector("[data-cake-late-detail]").hidden=input.value!=="other";
+  }
 }
 $("posRepBody").addEventListener("change",event=>{
   const input=event.target.closest("input[data-cake-finish],select[data-cake-complaint],[data-cake-report-field],input[data-cake-review]");
