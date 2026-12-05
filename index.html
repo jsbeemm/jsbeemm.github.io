@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796451104"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796451189"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3515,7 +3515,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["reportKpiExcluded","deco","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["reportAdminOnly","reportKpiExcluded","deco","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -11463,6 +11463,7 @@ function cakeComplaintPoints(o){
 }
 function cakeOrderScore(o){
   if(o.reportKpiExcluded)return null;
+  if(o.reportAdminOnly)return 0;
   const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
   const mins=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
   const finishedTime=cakeReportFinishedTime(o),quality=o.reportDecorationQuality;
@@ -11477,6 +11478,16 @@ function cakeOrderScore(o){
   return base===null?null:base-deduction;
 }
 function cakeScoreOwner(o){
+  if(o.reportAdminOnly){
+    const isDecorator=id=>{
+      const account=canonId(id);
+      return account&&(String(account).startsWith("acct:")?accounts[account.slice(5)]?.role:roleOf(account))==="decoration";
+    };
+    const started=(o.history||[]).find(entry=>entry.act==="deco"&&isDecorator(entry.by)&&entry.changes?.includes("Started decorating"));
+    if(started)return started.by;
+    const assigned=[o.deco?.by,...(o.deco?.prior||[]).map(entry=>entry.by)].find(isDecorator);
+    if(assigned)return assigned;
+  }
   const initial=(o.history||[]).find(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
   return initial?.by||((o.deco?.endAt&&!o.deco.redo)?o.deco.by:null);
 }
@@ -11491,7 +11502,7 @@ function cakeScoreGroups(list,key){
     const score=cakeOrderScore(o);
     if(score===null)continue;
     g.points+=score;
-    if(cakeReportNewDesignEligible(o)){
+    if(!o.reportAdminOnly&&cakeReportNewDesignEligible(o)){
       if(o.reportNewDesign)g.newDesign++;
       if(o.reportNewTechnique)g.newTechnique++;
     }
@@ -11533,7 +11544,7 @@ function renderCakeReport(){
           <div><small>Pickup time</small>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
           <div><small>Finish time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}</div>
         </div>
-        <div>${editable?`<button type="button" class="link" data-cake-o="${esc(o.id)}"><b>${esc(label)}</b></button>`:`<b>${esc(label)}</b>`}${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${o.designNew?"<small>Design အသစ်</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
+        <div>${editable?`<button type="button" class="link" data-cake-o="${esc(o.id)}"><b>${esc(label)}</b></button>`:`<b>${esc(label)}</b>`}${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${o.designNew?"<small>Design အသစ်</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}${admin?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportAdminOnly" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportAdminOnly}" ${o.reportAdminOnly?"checked":""}> Admin တစ်ယောက်တည်းလုပ်</label><small role="status"></small>`:o.reportAdminOnly?"<small>Admin တစ်ယောက်တည်းလုပ်</small>":""}</div>
         <div class="cake-report-photos">${[["Order photo",o.photos?.[0]],["Finished photo",o.deco?.photo]].map(([title,id])=>`<div><small>${title}</small>${id?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(id)}" aria-label="${title} ${esc(label)}"><img src="${esc(photoUrl(id))}" alt="" loading="lazy"></button>`:"—"}</div>`).join("")}</div>
         ${cakeReportExtraHtml(o,editable,label)}
         <div class="cake-report-rework"><span class="cake-report-rework-title">Reworking after pickup time</span>
@@ -11782,9 +11793,9 @@ $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.ta
 async function saveCakeReportField(input){
   if(!input||input.disabled||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
   const complaint=input.dataset.cakeComplaint!==undefined,extra=input.dataset.cakeReportField,review=input.dataset.cakeReview;
-  if((complaint||review)&&myRole()!=="admin")return;
+  if((complaint||review||extra==="reportAdminOnly")&&myRole()!=="admin")return;
   if(review&&review!=="reportReworkDeduct")return;
-  if(extra&&extra!=="reportDecorationQuality"&&extra!=="reportKpiExcluded"&&!cakeReportChecks.some(([field])=>field===extra))return;
+  if(extra&&extra!=="reportDecorationQuality"&&extra!=="reportKpiExcluded"&&extra!=="reportAdminOnly"&&!cakeReportChecks.some(([field])=>field===extra))return;
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
@@ -11795,7 +11806,7 @@ async function saveCakeReportField(input){
   const value=isCheck?input.checked:input.value;
   if(value===previous)return;
   if(value&&!isCheck&&!(complaint?/^(5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
-  const status=(extra==="reportKpiExcluded"?input.parentElement.parentElement:input.closest(review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time")).querySelector("[role=status]");
+  const status=(extra==="reportKpiExcluded"||extra==="reportAdminOnly"?input.parentElement.nextElementSibling:input.closest(review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
   const patch={[field]:isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
   if(complaint)patch.reportCustomerComplaint=!!value;
   input.disabled=true;status.textContent="";
