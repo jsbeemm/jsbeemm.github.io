@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796461891"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796462276"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11473,8 +11473,10 @@ function cakeReportLeadMinutes(o){
   const shift=capturedDay&&o.date?(Date.parse(o.date)-Date.parse(capturedDay))/60000:0;
   return mins(o.time)-mins(time)+(Number.isFinite(shift)?shift:0);
 }
+const cakeKpiFirstDate="2026-12-01",cakeKpiScoringStart="2026-12-06";
 function cakeOrderScore(o){
-  if(o.reportKpiExcluded)return null;
+  if(o.reportKpiExcluded||!o.date||o.date<cakeKpiFirstDate)return null;
+  if(o.date<cakeKpiScoringStart)return 15;
   if(o.reportAdminOnly)return 0;
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
   let base=null;
@@ -11502,7 +11504,7 @@ function cakeScoreOwner(o){
 function cakeScoreGroups(list,key){
   const groups=new Map();
   for(const o of list){
-    if(o.reportKpiExcluded)continue;
+    if(o.reportKpiExcluded||!o.date||o.date<cakeKpiFirstDate)continue;
     const k=key(o);
     if(!groups.has(k))groups.set(k,{points:0,total:0,newDesign:0,newTechnique:0});
     const g=groups.get(k);
