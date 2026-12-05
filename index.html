@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796444833"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796445475"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 .cake-report-types{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0;border:0;padding:0}.cake-report-types label{display:inline-flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}
@@ -23,7 +23,7 @@ button.cake-score-bar[aria-expanded=true]{border-color:var(--accent)}
 .cake-report-review input{width:18px;height:18px;flex:none}
 .cake-report-row{display:grid;grid-template-columns:minmax(54px,1fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(154px,1.25fr) minmax(86px,.85fr) minmax(68px,.7fr) minmax(72px,.75fr) minmax(108px,1.45fr) minmax(92px,.8fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-head{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:700;font-size:.85rem}
-.cake-report-row small{display:block;font-size:.75rem}
+.cake-report-message{overflow-wrap:anywhere;white-space:pre-wrap}.cake-report-row small{display:block;font-size:.75rem}
 .cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
 .cake-report-photo img{width:100%;height:100%;object-fit:cover}
 .cake-report-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;margin:0}
@@ -11376,9 +11376,9 @@ function cakeOrderScore(o){
     const lead=mins(o.time)-mins(o.reportFinishedTime);
     base=(lead>=15?10:lead>=0?8:lead>=-10?5:0)+quality;
   }
-  const bonus=(o.reportNewDesign?15:0)+(o.reportNewTechnique?30:0);
+  const creativity=(o.reportNewDesign?10:0)+(o.reportNewTechnique?10:0);
   const deduction=(o.reportReworkDeduct?3:0)+cakeComplaintPoints(o);
-  return {net:base===null?null:base-deduction,bonus,deduction};
+  return base===null?null:base+creativity-deduction;
 }
 function cakeScoreOwner(o){
   const initial=(o.history||[]).find(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
@@ -11388,17 +11388,17 @@ function cakeScoreGroups(list,key){
   const groups=new Map();
   for(const o of list){
     const k=key(o);
-    if(!groups.has(k))groups.set(k,{count:0,points:0,scored:0,bonus:0,deduction:0});
+    if(!groups.has(k))groups.set(k,{points:0,scored:0});
     const g=groups.get(k),score=cakeOrderScore(o);
-    g.count++;
-    if(score.net!==null){g.points+=score.net;g.scored++}
-    g.bonus+=score.bonus;g.deduction+=score.deduction;
+
+    if(score!==null){g.points+=score;g.scored++}
+
   }
   return groups;
 }
 function cakeScoreBar(label,score,day=""){
   const pct=score.scored?Math.round(100*score.points/(15*score.scored)):null;
-  const content=`<b>${esc(label)}</b><progress class="cake-score-track" max="100" value="${Math.max(0,pct??0)}" aria-label="KPI ${pct===null?"—":pct+"%"}"></progress><span class="cake-score-percent">${pct===null?"—":pct+"%"}</span>`;
+  const content=`<b>${esc(label)}</b><progress class="cake-score-track" max="100" value="${Math.min(100,Math.max(0,pct??0))}" aria-label="KPI ${pct===null?"—":pct+"%"}"></progress><span class="cake-score-percent">${pct===null?"—":pct+"%"}</span>`;
   return day?`<button type="button" class="cake-score-bar" data-cake-score-day="${esc(day)}" aria-expanded="${cakeReportDay===day}">${content}</button>`:`<div class="cake-score-bar">${content}</div>`;
 }
 function syncCakeReportScores(){
@@ -11416,20 +11416,20 @@ function syncCakeReportScores(){
   $("posRepBody").querySelectorAll("[data-cake-order-score]").forEach(el=>{
     const o=byId.get(el.dataset.cakeOrderScore);if(!o)return;
     const score=cakeOrderScore(o);
-    el.textContent=`${score.net===null?"စစ်ဆေးရန်":score.net+"/15"} · Bonus +${score.bonus} · ဖြတ်မှတ် −${score.deduction}`;
+    el.textContent=score===null?"စစ်ဆေးရန်":score+"/15";
   });
 }
 function renderCakeReport(){
   if(cakeReportDay<posRepDate||cakeReportDay>posRepTo)cakeReportDay="";
   const selected=cakeReportDay&&canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
   const list=selected?cakeReportOrders(orders,cakeReportDay,cakeReportDay).filter(o=>matchesCakeReportType(o)&&(myRole()!=="decoration"||sameId(cakeScoreOwner(o),me.id))):[];
-  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no.</span><span>Order photo</span><span>ပြီးချိန်</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Reworking after pickup time</span><span>Customer complaint</span></div>
+  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time</span><span>Order no. / Message on cake</span><span>Order photo</span><span>ပြီးချိန်</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Reworking after pickup time</span><span>Customer complaint</span></div>
     ${list.map(o=>{
       const photoId=o.deco?.photo||o.photos?.[0],src=photoId?photoUrl(photoId):"",label=o.no||"—",time=o.reportFinishedTime||"";
       const complaint=cakeComplaintPoints(o);
       return`<article class="cake-report-row">
         <div>${esc(fmtTime(o.time))}</div>
-        <div><b>${esc(label)}</b><small data-cake-order-score="${esc(o.id)}"></small></div>
+        <div><b>${esc(label)}</b>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}<small data-cake-order-score="${esc(o.id)}"></small></div>
         <div>${src?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(o.id)}" aria-label="Order photo ${esc(label)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`:"—"}</div>
         ${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}
         ${cakeReportExtraHtml(o,editable,label)}
