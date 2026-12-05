@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796462550"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796462999"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11447,7 +11447,7 @@ const cakeReportChecks=[
   ["reportNewDesign","New design"],
   ["reportNewTechnique","New Technique"]
 ];
-const cakeReportNewDesignEligible=o=>!!(o.designNew&&!o.designGiven);
+const cakeReportCheckEligible=(o,field)=>field==="reportNewDesign"?!!(o.designGiven||o.designNew):!!(o.designNew&&!o.designGiven);
 function cakeReportExtraHtml(o,editable,label){
   const stored=o.reportDecorationQuality;
   const quality=Number.isInteger(stored)&&stored>=0&&stored<=5?stored:null;
@@ -11456,7 +11456,7 @@ function cakeReportExtraHtml(o,editable,label){
     <span class="cake-report-extra-title">Decoration quality</span>
     ${editable?`<select ${identity} data-cake-report-field="reportDecorationQuality" data-saved-value="${quality??""}" aria-label="Decoration quality ${esc(label)}"><option value="">—</option>${[5,4,3,2,1,0].map(score=>`<option value="${score}" ${score===quality?"selected":""}>${score}</option>`).join("")}</select>`:`<span>${quality??"—"}</span>`}
     <small role="status"></small>
-  </div>${cakeReportChecks.map(([field,title])=>cakeReportNewDesignEligible(o)?`<div class="cake-report-extra" data-report-extra="${field}">
+  </div>${cakeReportChecks.map(([field,title])=>cakeReportCheckEligible(o,field)?`<div class="cake-report-extra" data-report-extra="${field}">
     <span class="cake-report-extra-title">${title}</span><label><input type="checkbox" ${identity} data-cake-report-field="${field}" data-saved-value="${Boolean(o[field])}" aria-label="${title} ${esc(label)}" ${o[field]?"checked":""} ${editable?"":"disabled"}></label><small role="status"></small>
   </div>`:`<div aria-hidden="true"></div>`).join("")}`;
 }
@@ -11517,9 +11517,9 @@ function cakeScoreGroups(list,key){
     const score=cakeOrderScore(o);
     if(score===null)continue;
     g.points+=score;
-    if(!o.reportAdminOnly&&cakeReportNewDesignEligible(o)){
-      if(o.reportNewDesign)g.newDesign++;
-      if(o.reportNewTechnique)g.newTechnique++;
+    if(!o.reportAdminOnly){
+      if(o.reportNewDesign&&cakeReportCheckEligible(o,"reportNewDesign"))g.newDesign++;
+      if(o.reportNewTechnique&&cakeReportCheckEligible(o,"reportNewTechnique"))g.newTechnique++;
     }
   }
   return groups;
@@ -11618,7 +11618,7 @@ function renderCakeReport(){
           <div><small>Pickup time</small>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
           <div><small>Finish time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}</div>
         </div>
-        <div>${editable?`<button type="button" class="link" data-cake-o="${esc(o.id)}"><b>${esc(label)}</b></button>`:`<b>${esc(label)}</b>`}${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${o.designNew?"<small>Design အသစ်</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
+        <div>${editable?`<button type="button" class="link" data-cake-o="${esc(o.id)}"><b>${esc(label)}</b></button>`:`<b>${esc(label)}</b>`}${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div class="cake-report-photos">${[["Order photo",o.photos?.[0]],["Finished photo",o.deco?.photo]].map(([title,id])=>`<div><small>${title}</small>${id?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(id)}" aria-label="${title} ${esc(label)}"><img src="${esc(photoUrl(id))}" alt="" loading="lazy"></button>`:"—"}</div>`).join("")}</div>
         <div class="cake-report-decorator"><small>Decorated by</small>${esc(cakeReportDecoratorNames(o))}</div>
         ${cakeReportExtraHtml(o,editable,label)}
@@ -11878,7 +11878,7 @@ async function saveCakeReportField(input){
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
-  if(cakeReportChecks.some(([field])=>field===extra)&&!cakeReportNewDesignEligible(o))return;
+  if(cakeReportChecks.some(([field])=>field===extra)&&!cakeReportCheckEligible(o,extra))return;
   if(review&&!cakeReportCanReview(o))return;
   const field=review||extra||(complaint?"reportComplaintDeduct":"reportFinishedTime");
   const previous=complaint?input.dataset.savedValue:extra?(isCheck?input.dataset.savedValue==="true":input.dataset.savedValue):isCheck?!!o[field]:input.dataset.savedTime;
