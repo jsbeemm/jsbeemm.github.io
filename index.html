@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796450799"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796450933"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3792,6 +3792,7 @@ function readForm(){
 const weddingCode=()=>(typeof pds!=="undefined"&&pds.find(p=>/wedding\s*cake/i.test(p.name||""))?.code)||"";
 /* decorators see each cake by its decorating stage (colour + a small label) instead of the order status box */
 const decoView=()=>!!db&&myRole()==="decoration";
+const completedCakePhotoId=o=>!isBak(o)&&o.status!=="cancel"&&decoSt(o)==="done"?(o.deco?.photo||""):"";
 const decoSt=o=>o.deco?.endAt||o.status==="ready"||o.status==="deli_req"||o.status==="done"?"done":(o.deco?.startAt||helpersOf(o).some(h=>!h.endAt))?"run":"pending";
 const ctOf=o=>o.cakeType==="wedding"?"wedding":o.cakeType==="tier"||o.cakeType==="custom"&&o.tierN?"tier":o.cakeType==="custom"?"custom":"std";
 const ctLbl=o=>({tier:"Tiered cake",custom:"Customized",wedding:"Wedding Cake"})[ctOf(o)]||"";
@@ -4983,7 +4984,7 @@ async function buildPreview(o){
 async function buildSlipPreview(o){
   if(!window.html2canvas)await loadLib("lib/html2canvas-1.4.1.min.js");
   try{await Promise.all([document.fonts.load(`400 16px "Noto Sans Myanmar"`),document.fonts.load(`700 16px "Noto Sans Myanmar"`),document.fonts.load(`500 16px "IBM Plex Mono"`)])}catch(e){}
-  const fin=o.deco?.endAt&&o.deco.photo?photoUrl(o.deco.photo):"";
+  const finishPhoto=completedCakePhotoId(o),fin=finishPhoto?photoUrl(finishPhoto):"";
   const pics=[...(o.previewPhotos||(o.photos||[]).map(photoUrl)).filter(Boolean),...(fin?[fin]:[])];
   const el=document.createElement("div");el.className="live-slip pv-shot";
   el.innerHTML=slipHTML({...o,previewPhotos:pics},true);document.body.append(el);
@@ -5161,7 +5162,7 @@ async function buildPreviewCanvas(o){
   };
   /* design photos — loaded first so the card width can follow their shape; with none the card is text only */
   /* the finished-cake photo (from "Finish + photo") joins the design photos in the preview, as the last picture */
-  const fin=o.deco?.endAt&&o.deco.photo?photoUrl(o.deco.photo):"";
+  const finishPhoto=completedCakePhotoId(o),fin=finishPhoto?photoUrl(finishPhoto):"";
   /* a tiered / wedding cake's drawing joins the photos as one more picture (so up to 3 design photos then) */
   const tierSvg=hasTiers(ctOf(o))&&tiersOf(o).length?tiersSvg(tiersOf(o),o.shape):"";
   const srcs=[...(o.previewPhotos||(o.photos||[]).map(photoUrl)).filter(Boolean),...(fin?[fin]:[])];   /* every photo */
@@ -6048,7 +6049,7 @@ function render(){
         ${ds?`<span class="ds-pill">${{pending:"Pending",run:"Decorating",done:"Done"}[ds]}</span>`:""}<select class="status ${st.c}" data-status="${o.id}" aria-label="အခြေအနေ" ${can("orders.status")?"":"disabled"}>${STATUS.filter(s=>s.k!=="deli_req"||o.delivery==="delivery").map(s=>`<option value="${s.k}" ${s.k===o.status?"selected":""} ${s.k!==o.status&&(!canSetStatus(s.k)||s.k==="deli_req"&&o.status!=="ready")?"disabled":""}>${s.k==="deli_req"&&o.status!=="deli_req"?"Request delivery":s.k==="ready"?readyName(o):s.k==="baking"&&o.deco?.by?esc(`Preparing by ${nameOf(o.deco.by)}${!o.deco.startAt&&!o.deco.endAt&&prevSecsOf(o.deco)>0?" · Paused":""}`):s.n}</option>`).join("")}</select>${o.status==="deli_req"?`<span class="st-at">${o.reqDeliAt?`Requested ${fmtStamp(o.reqDeliAt)}`:""}${o.deliBy?` · 🚚 ${esc(o.deliBy)}`:""}${can("orders.status")?` <button type="button" class="link st-cancel" data-deli-cancel="${o.id}">Cancel</button> <button type="button" class="link st-cancel" data-deli-picked="${o.id}">✓ Picked up</button>`:""}</span>`:o.status==="done"&&o.pickedUpAt?`<span class="st-at">🚚 Picked up ${fmtStamp(o.pickedUpAt)}${o.deliBy?` · ${esc(o.deliBy)}`:""}</span>`:o.status==="cancel"&&o.cancelReason?`<span class="st-at st-why">Reason: ${esc(o.cancelReason)}</span>`:""}
         <!-- "Start decorating" sits right under the status (computer); on phones the whole decorating block sits here, above the status and Print -->
         <div class="deco-side ${o.deco?.startAt?"":"ds-start"}">${decoBlock(o)}</div>
-        ${o.deco?.endAt&&o.deco.photo?`<button type="button" class="deco-pic" data-zoom="${esc(photoUrl(o.deco.photo))}" aria-label="Finished cake photo" title="Finished cake"><img src="${esc(photoUrl(o.deco.photo))}" alt="Finished cake" loading="lazy"></button>`:""}
+        ${completedCakePhotoId(o)?`<button type="button" class="deco-pic" data-zoom="${esc(photoUrl(o.deco.photo))}" aria-label="Finished cake photo" title="Finished cake"><img src="${esc(photoUrl(o.deco.photo))}" alt="Finished cake" loading="lazy"></button>`:""}
         <div class="money-box"><div class="tot">စုစုပေါင်း ${fmt(o.total)}</div><div class="bal ${bal?"owe":"paid"}">${bal?`<small>ကျန်ငွေ</small>${fmt(bal)}`:"✓ ငွေချေပြီး"}</div></div>
         <div class="o-actions">${pendingPay===o.id
           ?`<span class="qp">${qpPaysHtml(o)}${!bal?"":`${dateSelect("qp-d",todayISO(),"ပေးသည့်နေ့","",false,todayISO())}<select class="qp-m" aria-label="ငွေပေးချေနည်း"><option value="">ငွေပေးချေနည်း ရွေးပါ</option>${pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("")}</select><input type="number" class="qp-a" min="0" step="500" placeholder="ကျန် ${bal.toLocaleString("en-US")}" aria-label="ပမာဏ">${gOwe.length>1&&gOwe.some(x=>x.id===o.id)?`<label class="qp-all"><input type="checkbox" class="qp-g" data-total="${gBal}"><span>${esc(`အော်ဒါ ${gOwe.length} ခုလုံး ပေါင်းရှင်းမည် (${gOwe.map(x=>x.no).join(" + ")}) — ${gBal.toLocaleString("en-US")} Ks`)}</span></label>`:""}`}<span class="qp-btns">${bal?`<button class="link" data-qp-save="${o.id}">သိမ်းမည်</button>`:""}<button class="link${bal?"":" qp-close"}" data-qp-no>ပိတ်ရန်</button></span></span>`
@@ -6273,7 +6274,7 @@ function decoBlock(o){if(isBak(o))return"";   /* bakery products are not decorat
   if(d.startAt)return`<div class="deco run">${BRUSH}<div class="deco-txt"><span><b>${isRedo(o)?"Redecorating":"Decorating"}</b> – <span data-uid="${esc(d.by||"")}"></span>${d.handedAt?(d.handedTo?` · <span data-uid="${esc(d.handedTo)}"></span> finishing`:" · helper finishing"):""}</span>${decoView()?"":`<small>Started ${fmtStamp(d.startAt)}${seeDecoTime()?` · <b class="deco-live" data-since="${esc(d.startAt)}" data-handed="${esc(d.handedAt||"")}" data-prev="${prevSecsOf(d)}">${fmtClock(decoSecs(d))}</b>`:""}</small>`}${helpLine(o)}${priorLine(o)}</div>
     ${me2&&(decoMineLive(o)||helpFinish(o))?`<label class="btn deco-btn"><svg class="bi-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Finish + photo</span><input type="file" accept="image/*" data-deco-fin="${esc(o.id)}" hidden></label><button type="button" class="link" data-deco-undo="${esc(o.id)}" ${decoMineLive(o)?"":"hidden"}>Cancel</button>`:""}</div>`;
   /* paused (the decorator closed the preview, or cancelled a start): only Admins see that it is paused, by whom and since when */
-  if(prevSecsOf(d)>0&&o.status!=="ready"&&can("admin"))return`<div class="deco paused"><span class="deco-pause-ic" aria-hidden="true">⏸</span><div class="deco-txt"><span><b>Decorating paused</b>${d.by?` – <span data-uid="${esc(d.by)}"></span>`:""}</span><small>${d.pausedAt?`Paused ${fmtStamp(d.pausedAt)}`:"Paused"}${seeDecoTime()?` · ${fmtClock(prevSecsOf(d))} so far`:""}</small></div>
+  if(prevSecsOf(d)>0&&decoSt(o)!=="done"&&can("admin"))return`<div class="deco paused"><span class="deco-pause-ic" aria-hidden="true">⏸</span><div class="deco-txt"><span><b>Decorating paused</b>${d.by?` – <span data-uid="${esc(d.by)}"></span>`:""}</span><small>${d.pausedAt?`Paused ${fmtStamp(d.pausedAt)}`:"Paused"}${seeDecoTime()?` · ${fmtClock(prevSecsOf(d))} so far`:""}</small></div>
     </div>`;
   /* Start / Resume decorating and Redecorate are in the order preview (tap the card to open it);
      someone helping before decorating starts (e.g. the topper) shows here */
