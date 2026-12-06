@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796544503"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796546822"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6972,7 +6972,7 @@ async function exportExcel(){
     ws["!freeze"]={xSplit:0,ySplit:1};
     /* money columns show thousands separators */
     XL_COLS.forEach((c,ci)=>{if(!list.some(o=>typeof c[1](o)==="number"))return;
-      for(let r=1;r<rows.length;r++){const cell=ws[XLSX.utils.encode_cell({r,c:ci})];if(cell)cell.z="#,##0"}});
+      for(let r=1;r<rows.length;r++){const cell=ws[XLSX.utils.encode_cell({r,c:ci})];if(cell)cell.z=person?"#,##0.###":"#,##0"}});
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Orders");
     const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
     const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
@@ -7617,7 +7617,7 @@ function renderEx(){
     const sum=curSums(its,isP?r=>exShareOf(r,d.k):r=>Number(r.amount||0));
     $("exReport").innerHTML=`<div class="ex-rep ex-dl">
       ${selfOnly?"":`<button type="button" class="ex-back" data-ex-back>‹ Back to report</button>`}
-      <div class="ex-card ex-big"><small>${isP?"👥 ":"💳 "}${esc(isP?exPName(d.k):pmLabel(d.k))} · ${esc(label)} · ${its.length} item${its.length===1?"":"s"}</small><b>${fmtSums(sum)}</b>${isP?`<small>${selfOnly?"Your":"Their"} share — each expense is split evenly between the people on it</small>`:""}</div>
+      <div class="ex-card ex-big"><small>${isP?"👥 ":"💳 "}${esc(isP?exPName(d.k):pmLabel(d.k))} · ${esc(label)} · ${its.length} item${its.length===1?"":"s"}</small><b>${fmtSums(sum)}</b>${isP?`<small>${selfOnly?"Your":"Their"} share — each expense is split evenly between the people on it</small>`:""}${isP&&its.length?`<button type="button" class="chip ex-xl" data-ex-xl>📤 Export Excel</button>`:""}</div>
       ${its.length?`<div class="ex-list">${its.map(r=>exItemHtml(r,{share:isP?d.k:null})).join("")}</div>`:`<div class="prq-empty">Nothing for ${esc(label)}.</div>`}
     </div>`;
     exFillDesc($("exReport"));return}
@@ -7638,31 +7638,36 @@ function renderEx(){
 }
 /* Excel report of the period shown: a Summary sheet (each person's share, not shared, by payment method)
    and an Expenses sheet (every expense, with each person's share in a column of their own) */
-async function exExcel(){const list=exInRange(),label=exLabel();if(!list.length){toast("ထုတ်စရာ မရှိပါ");return}
+async function exExcel(){
+  const person=exDetail?.t==="person"?exDetail.k:null,all=exInRange(),label=exLabel();
+  if(!canSeeEx()&&(!person||myPerson()?.id!==person))return;
+  const list=person?all.filter(r=>(r.shared||[]).includes(person)):all;
+  if(!list.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
   try{await loadLib("lib/xlsx-0.18.5.full.min.js");
     const biz=exBiz(),money=(ws,rows,cols)=>{for(let r=1;r<rows.length;r++)cols.forEach(c=>{const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&typeof cell.v==="number")cell.z="#,##0"})};
     const rnd=n=>Math.round(Number(n)||0);
     /* one row per currency, so amounts in different currencies are never added together */
-    const sumRows=(name,its,val)=>{const m=curSums(its,val),ks=Object.keys(m);return(ks.length?ks:["MMK"]).map(c=>[name,its.filter(r=>exCur(r)===c).length,rnd(m[c]||0),c])};
-    const S=[[`${biz?"Business":"Personal"} expense report`,label],[],["Total","Items","Amount","Currency"],...sumRows("Total",list,r=>Number(r.amount||0))];
-    if(!biz){S.push([],["Shared with — each person's share","Items","Share","Currency"]);
+    const sumRows=(name,its,val)=>{const m=curSums(its,val),ks=Object.keys(m);return(ks.length?ks:["MMK"]).map(c=>[name,its.filter(r=>exCur(r)===c).length,person?Number(m[c]||0):rnd(m[c]||0),c])};
+    const S=person?[["Expense share",exPName(person)],["Date filter",label],[],["Person","Items","Share","Currency"],...sumRows(exPName(person),list,r=>exShareOf(r,person))]:[[`${biz?"Business":"Personal"} expense report`,label],[],["Total","Items","Amount","Currency"],...sumRows("Total",list,r=>Number(r.amount||0))];
+    if(!biz&&!person){S.push([],["Shared with — each person's share","Items","Share","Currency"]);
       for(const p of exPpl()){const its=list.filter(r=>(r.shared||[]).includes(p.id));if(p.hidden&&!its.length)continue;S.push(...sumRows(p.name,its,r=>exShareOf(r,p.id)))}
       const ns=list.filter(r=>!(r.shared||[]).length);if(ns.length)S.push(...sumRows("Not shared",ns,r=>Number(r.amount||0)))}
-    S.push([],["By payment method","Items","Amount","Currency"]);
-    for(const p of [...new Set(list.map(r=>r.pay).filter(Boolean))])S.push(...sumRows(pmLabel(p),list.filter(r=>r.pay===p),r=>Number(r.amount||0)));
+    S.push([],["By payment method","Items",person?"Share":"Amount","Currency"]);
+    for(const p of [...new Set(list.map(r=>r.pay).filter(Boolean))])S.push(...sumRows(pmLabel(p),list.filter(r=>r.pay===p),person?r=>exShareOf(r,person):r=>Number(r.amount||0)));
     const ws1=XLSX.utils.aoa_to_sheet(S);ws1["!cols"]=[{wch:34},{wch:10},{wch:14},{wch:10}];money(ws1,S,[2]);
-    const ppl=biz?[]:exPpl().filter(p=>list.some(r=>(r.shared||[]).includes(p.id)));
+    const ppl=person?[{id:person,name:exPName(person)+" share"}]:biz?[]:exPpl().filter(p=>list.some(r=>(r.shared||[]).includes(p.id)));
     const H=["Date","Description","Amount","Currency","Payment method",...(biz?[]:["Shared with",...ppl.map(p=>p.name)])];
     const E=[H,...list.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(r=>[r.date||"",r.desc||"",rnd(r.amount),exCur(r),pmLabel(r.pay||""),
-      ...(biz?[]:[(r.shared||[]).map(exPName).join(", "),...ppl.map(p=>(r.shared||[]).includes(p.id)?rnd(exShareOf(r,p.id)):"")])])];
+      ...(biz?[]:[(r.shared||[]).map(exPName).join(", "),...ppl.map(p=>(r.shared||[]).includes(p.id)?person?exShareOf(r,p.id):rnd(exShareOf(r,p.id)):"")])])];
     const ws2=XLSX.utils.aoa_to_sheet(E);ws2["!cols"]=[12,36,12,9,16,...(biz?[]:[26,...ppl.map(()=>12)])].map(w=>({wch:w}));
     ws2["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:E.length-1,c:H.length-1}})};
     money(ws2,E,[2,...ppl.map((_,i)=>6+i)]);
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws1,"Summary");XLSX.utils.book_append_sheet(wb,ws2,"Expenses");
     const blob=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
     const tag=label.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-");
-    await saveFile(blob,`${biz?"business":"personal"}-expenses-${tag||todayISO()}.xlsx`,"Excel",false)}
+    const personTag=person?exPName(person).replace(/[<>:"/\\|?*]/g,"-").trim():"";
+    await saveFile(blob,`${personTag|| (biz?"business":"personal")}-expenses-${tag||todayISO()}.xlsx`,"Excel",false)}
   catch(x){if(x?.code==="declined")return;toast("Excel မထုတ်နိုင်ပါ — ပြန်စမ်းကြည့်ပါ",4000)}}
 $("exReport").addEventListener("click",e=>{
   if(e.target.closest("[data-ex-xl]")){exExcel();return}
@@ -7676,7 +7681,7 @@ function exPeopleChecks(sel){
 }
 function openExForm(r){
   if(!can("admin"))return;exEditing=r||null;
-  const k0=r?exKindOf(r):(exKind==="all"?"":exKind);$("exKindSel").value=k0;$("exKindSel").disabled=exKind!=="all";
+  const k0=r?exKindOf(r):(exKind==="all"?"personal":exKind);$("exKindSel").value=k0;$("exKindSel").disabled=exKind!=="all";
   $("exFormTitle").textContent=(r?"Edit ":"New ")+"expense";
   /* today or an earlier day — never a future date */
   $("exDateBox").innerHTML=dateSelect("ex-date",r?.date||todayISO(),"Date","",false,todayISO());
@@ -7686,7 +7691,8 @@ function openExForm(r){
   const em=pmFor("expense"),pays=em.concat(r?.pay&&!em.includes(r.pay)?[r.pay]:[]);
   $("exPay").innerHTML=`<option value="">— ရွေးပါ —</option>`+pays.map(p=>`<option value="${esc(p)}" ${p===(r?.pay||(em.includes(EX_DEFAULT_PAY)?EX_DEFAULT_PAY:""))?"selected":""}>${esc(pmLabel(p))}</option>`).join("");
   exAmtLabel();
-  $("exPeople").innerHTML=exPeopleChecks(r?.shared||[]);$("exPeopleW").hidden=exFormKind()!=="personal";
+  const meili=!r&&k0==="personal"?exPpl().find(p=>!p.hidden&&(p.id==="Meili"||p.name?.trim().toLowerCase()==="meili")):null;
+  $("exPeople").innerHTML=exPeopleChecks(r?r.shared||[]:meili?[meili.id]:[]);$("exPeopleW").hidden=exFormKind()!=="personal";
   $("exSplitW").hidden=true;$("exSplitRows").innerHTML="";
   $("exDlg").hidden=false;$("exDesc").focus();
   updateExSplit();
