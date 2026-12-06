@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796543465"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796544503"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6153,6 +6153,7 @@ $("chFilter").addEventListener("change",render);
 var npF=false;
 /* a tap anywhere on the bar shows the unprinted orders */
 $("printNag").addEventListener("click",event=>{
+  if(event.target.closest("[data-pay-nag]")){go("todo");$("todoConf").scrollIntoView({block:"nearest"});return}
   const target=event.target.closest("[data-print-filter]");
   npF=false;dateF=liveOrderStart?"recent":"all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
   if(view!=="orders")go("orders");else{showTab("list");render()}
@@ -6207,18 +6208,20 @@ const isCfm=o=>!!(o?.confirmed||o?.printed);
 const needsReprint=o=>o.printed===null;
 const unprintedLabel=o=>!isCfm(o)?"Confirm မဖြစ်သေးပါ":needsReprint(o)?"Print ပြန်ထုတ်ပါ":"Print မထုတ်ရသေး";
 var pvFormMode=false;
-function renderPrintNag(){const el=$("printNag");if(!el)return;
+function renderPrintNag(paymentCount=confEntries().filter(eMine).length){const el=$("printNag");if(!el)return;
   const pending=can("orders.printed")?orders.filter(needsPrintAction):[];
   const confirmed=pending.filter(isCfm);
   const awaitingConfirmation=pending.length-confirmed.length;
   const reprint=confirmed.filter(needsReprint).length, firstPrint=confirmed.length-reprint;
   if(!pending.length)npF=false;
-  el.hidden=!pending.length||document.body.classList.contains("locked");
+  el.hidden=(!pending.length&&!paymentCount)||document.body.classList.contains("locked");
   const labels=[];
   if(firstPrint)labels.push(`<span data-print-filter="print">Print မထုတ်ရသေးတဲ့ order ${firstPrint} ခု ရှိပါတယ်</span>`);
   if(awaitingConfirmation)labels.push(`<span data-print-filter="confirm">Confirm မဖြစ်သေးတဲ့ order ${awaitingConfirmation} ခု ရှိပါတယ်</span>`);
   if(reprint)labels.push(`<span data-print-filter="print">Order ${reprint} ခုကို Print ပြန်ထုတ်ပါ</span>`);
-  el.innerHTML=labels.length?`<div class="due-h"><span>🖨 ${labels.join(" · ")}</span></div>`:""}
+  const print=labels.length?`<span>🖨 ${labels.join(" · ")}</span>`:"";
+  const payments=paymentCount?`<button type="button" class="btn" data-pay-nag>💳 ငွေစစ်ရန် ${paymentCount} ခု</button>`:"";
+  el.innerHTML=print||payments?`<div class="due-h">${print}${payments}</div>`:""}
 function renderDue(){renderPrintNag();renderTdNag();
   const el=$("dueBar");if(!el)return;
   const list=orders.map(o=>({o,d:dueInfo(o)})).filter(x=>x.d).sort((a,b)=>a.d.mins-b.d.mins);
@@ -7321,6 +7324,7 @@ function renderHome(){
   {const n=rcvs.filter(rcvTodo).length,t=rcvs.filter(r=>r.date===todayISO()).length;$("homeRcvN").textContent=`Today ${t}${n?` · ${n} to unpack`:""}`}
   /* anyone (Admins too) with an open To Buy item or task assigned to them sees the tiles light up */
   const mine=prs.filter(r=>!r.done&&isMyPR(r)).length,myConf=confEntries().filter(eMine);
+  renderPrintNag(myConf.length);
   const tdN=tds.filter(t=>!t.done&&(tdPendingReview(t)?tdIsOwner(t):tdMine(t)||(t.owner===ADMIN_TD&&can("admin")))).length;
   [["goPR",mine],["goTodo",mine+tdN],["goMyTodo",tdN]].forEach(([id,k])=>{const t=$(id);t.classList.toggle("glow",k>0);t.querySelector(".ht-badge")?.remove();
     if(k)t.insertAdjacentHTML("beforeend",`<span class="ht-badge">${k} assigned to you</span>`)});
@@ -12824,7 +12828,7 @@ const soTierPrice=(pp,t)=>t==="w"&&pp.w>0?pp.w:t==="f"&&pp.f>0?pp.f:pp.r;
 function initSo(){initSoDrafts();initPo();
   if(!db){if(!soLoaded){try{vos=JSON.parse(localStorage.getItem("cakeJsSales")||"[]")}catch(e){vos=[]}soLoaded=true}return}
   if(soCol)return;soCol=db.collection("jsSales");
-  soCol.onSnapshot(s=>{vos=s.docs.map(d=>({...d.data(),id:d.id}));soLoaded=true;if(view==="so")renderSo();if(view==="items"&&itLast&&itOk==="todo")renderItems();if(view==="home")renderHome();if(view==="sale")syncSaleBrand();if(view==="pos"&&posTab==="report")renderPos();
+  soCol.onSnapshot(s=>{vos=s.docs.map(d=>({...d.data(),id:d.id}));soLoaded=true;renderPrintNag();if(view==="so")renderSo();if(view==="items"&&itLast&&itOk==="todo")renderItems();if(view==="home")renderHome();if(view==="sale")syncSaleBrand();if(view==="pos"&&posTab==="report")renderPos();
     if(!$("soDlg").hidden)soSyncTot();
     if(soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}
     if(poOpen&&!$("poView").hidden){const p=pos.find(x=>x.id===poOpen);if(p)renderPoView(p)}},()=>{soCol=null});
@@ -14296,7 +14300,7 @@ $("soShareBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===so
 function initSales(){
   if(!db){try{sales=JSON.parse(localStorage.getItem("cakeSales")||"[]")}catch(e){sales=[]}return}
   if(saleCol)return;saleCol=db.collection("sales");
-  saleCol.onSnapshot(s=>{sales=s.docs.map(d=>({...d.data(),id:d.id}));renderPos();if(view==="home"||view==="sale")renderHome()},()=>{saleCol=null});
+  saleCol.onSnapshot(s=>{sales=s.docs.map(d=>({...d.data(),id:d.id}));renderPrintNag();renderPos();if(view==="home"||view==="sale")renderHome()},()=>{saleCol=null});
 }
 
 /* ---------- amounts show thousands commas while typing (5,000). Every number box in the app is money, so each one becomes a
