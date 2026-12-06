@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796550157"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796550280"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6769,7 +6769,7 @@ const ROLES=[{k:"admin",n:"Admin"},{k:"staff",n:"Sale"},{k:"baking",n:"Productio
    accounts are written only by the artifact's Owner/Editors (db rule), so nobody can approve themselves.
    Passwords are never stored — only a salted PBKDF2 hash; the signed-in user is remembered on this device. */
 const PERMS=[["orders.add","Add & edit orders"],["orders.pay","Record payments"],["orders.status","Change order status"],["orders.delete","Delete / cancel orders"],
-  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["items.check","Raw Material Unit / ဈေး စစ်ဆေးခွင့် (✓ စစ်ပြီး)"],["inv.count","Inventory စစ်ချက် ရေးခွင့် (Count sheet)"],["pt.edit","Customers ထည့် / ပြင် (Supplier မပါ၊ ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
+  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["sales.closing","Approve Cash / Kpay(MML) closing"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["items.check","Raw Material Unit / ဈေး စစ်ဆေးခွင့် (✓ စစ်ပြီး)"],["inv.count","Inventory စစ်ချက် ရေးခွင့် (Count sheet)"],["pt.edit","Customers ထည့် / ပြင် (Supplier မပါ၊ ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
 const ROLE_PERMS={admin:PERMS.map(p=>p[0]),staff:["orders.add","orders.pay","orders.status","orders.print","orders.printed","orders.report","sales.report","excel","pr.request","customers.add","po.add"],
   baking:["orders.print","pr.request"],decoration:["orders.add","orders.print","orders.decorate","pr.request"],viewer:["orders.print"]};
 const permsFor=r=>Object.fromEntries(PERMS.map(([k])=>[k,(ROLE_PERMS[r]||[]).includes(k)]));
@@ -7351,7 +7351,7 @@ function renderHome(){
   syncSaleBrand();
   /* the account owner sees how much money is waiting for their confirmation */
   /* Sales report: people allowed in Accounts ("View sales report"), plus anyone with money waiting for their confirmation */
-  $("goSaleRep").hidden=!can("sales.report")&&(saleBrand!=="mb"||!canViewCakeReport());
+  $("goSaleRep").hidden=!canOpenSalesReport()&&(saleBrand!=="mb"||!canViewCakeReport());
   ["goSale","goSaleJs","goSaleRep"].forEach(id=>{const t=$(id);t.classList.remove("glow");t.querySelector(".ht-badge")?.remove()});
   /* decorators work on cake orders only, so JS is not shown to them */
   $("goSaleJs").hidden=!!db&&myRole()==="decoration"&&!can("js.sale");   /* a decorator sees JS only when an Admin ticked it for them */
@@ -11173,7 +11173,7 @@ function renderPos(){
   $("posSell").hidden=posTab!=="sell";
   $("posReportModules").hidden=!hub;
   $("goOrderReport").hidden=!canViewCakeReport();
-  $("goSalesModule").hidden=!can("sales.report");
+  $("goSalesModule").hidden=!canOpenSalesReport();
   $("posRep").hidden=!report;
   renderPosCartBtn();
   $("posMode").hidden=posTab!=="sell";
@@ -11378,8 +11378,9 @@ const CONF2_FROM="2026-11-17T13:00:00.000Z";
 const payOwnerOf=m=>pmOf(m)?.owner||null;
 const isCashM=m=>/^cash$/i.test(String(m||"").trim());
 /* how a payment is checked: "own" (its account owner), "cash" (closing only), "two" (seller, then closing), "" (not asked) */
-function confMode(m,at,sale){if(payOwnerOf(m))return sale||String(at||"")>=CONF_FROM?"own":"";if(String(at||"")<CONF2_FROM)return"";return isCashM(m)?"cash":"two"}
-const isCloser=()=>can("admin")||myRole()==="staff";
+function confMode(m,at,sale){if(isPublicClosingMethod(m)&&String(at||"")>="2026-12-05T17:30:00.000Z")return "cash";if(payOwnerOf(m))return sale||String(at||"")>=CONF_FROM?"own":"";if(String(at||"")<CONF2_FROM)return"";return isCashM(m)?"cash":"two"}
+const isPublicClosingMethod=m=>isCashM(m)||/^kpay\s*\(mml\)$/i.test(String(m||"").trim());
+const isCloser=()=>can("sales.closing");
 function confEntries(){const out=[];
   for(const s of sales){const md=confMode(s.pay,s.at,true);if(md&&Number(s.total||0)!==0)out.push({k:"sale",id:s.id,i:-1,pay:s.pay,date:s.date,amt:Number(s.total||0),no:s.no,who:s.customer||"",conf:s.conf,sconf:s.sconf,seller:s.by||null,mode:md,at:s.at,brand:brandOf(s)})}
   for(const v of vos)if(!v.xl)(v.payments||[]).forEach((p,i)=>{const md=p.credit?"":confMode(p.method,p.at);if(md&&Number(p.amt)>0)out.push({k:"vo",id:v.id,i,pay:p.method,date:p.date||v.date,amt:Number(p.amt),no:v.no,who:v.customer||"",conf:p.conf,sconf:p.sconf,seller:p.by||v.by||null,mode:md,at:p.at,brand:vBrand(v)})});
@@ -11390,19 +11391,19 @@ const eOwner=e=>payOwnerOf(e.pay);
 const eStage=e=>e.mode==="own"?(pmOf(e.pay)?.confirmAt==="closing"?"close":"each"):e.mode==="cash"?"close":e.sconf?"close":"each";
 /* the closing step (the day's total) is switched off for now: it is not asked on the To-do list and does not hold a payment back.
    Set to true to bring it back — what was confirmed stays confirmed */
-const CLOSING_ON=false;
+const closingEnabled=(method,at)=>isPublicClosingMethod(method)&&String(at||"")>="2026-12-05T17:30:00.000Z";
 /* a payment's step, from the payment itself (same as eStage) */
 const payStage=(p,md)=>md==="own"?(pmOf(p.method)?.confirmAt==="closing"?"close":"each"):md==="cash"?"close":p.sconf?"close":"each";
 /* the entry waits for me: its owner; for no-owner methods the seller (first step) or Sale / Admin (closing) */
-const eMine=e=>{if(e.conf)return false;if(!CLOSING_ON&&eStage(e)==="close")return false;if(e.mode==="own")return sameId(eOwner(e),me.id);if(eStage(e)==="close")return isCloser();return sameId(e.seller,me.id)};
-const eWho=e=>e.mode==="own"?nameOf(eOwner(e)):eStage(e)==="close"?"Sale / Admin":nameOf(e.seller)||"Seller";
+const eMine=e=>{if(e.conf)return false;if(eStage(e)==="close")return closingEnabled(e.pay,e.at)&&isCloser();if(!isPublicClosingMethod(e.pay))return can("admin");if(e.mode==="own")return sameId(eOwner(e),me.id);return sameId(e.seller,me.id)};
+const eWho=e=>e.mode==="own"?nameOf(eOwner(e)):eStage(e)==="close"?"Closing approver":nameOf(e.seller)||"Seller";
 /* one payment on a voucher / order: waiting for a check, or confirmed */
-const payConfNeed=p=>{if(!p||p.conf||p.credit||!(Number(p.amt)>0))return false;const md=confMode(p.method,p.at);return!!md&&(CLOSING_ON||payStage(p,md)!=="close")};
+const payConfNeed=p=>{if(!p||p.conf||p.credit||!(Number(p.amt)>0))return false;const md=confMode(p.method,p.at);return!!md&&(closingEnabled(p.method,p.at)||payStage(p,md)!=="close")};
 const soConfPend=v=>!v?.xl&&(v?.payments||[]).some(payConfNeed);
 function payConfChip(p){const md=p?.credit?"":confMode(p?.method,p?.at);if(!md)return"";
   if(p.conf)return`<span class="conf-chip ok">✓ ${esc(nameOf(p.conf.by))} စစ်ပြီး</span>`;
   if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(payOwnerOf(p.method)))} စစ်ရန်</span>`;
-  if(!CLOSING_ON&&payStage(p,md)==="close")return p.sconf?`<span class="conf-chip ok">✓ ${esc(nameOf(p.sconf.by))} confirm ပြီး</span>`:"";
+  if(!closingEnabled(p.method,p.at)&&payStage(p,md)==="close")return p.sconf?`<span class="conf-chip ok">✓ ${esc(nameOf(p.sconf.by))} confirm ပြီး</span>`:"";
   if(md==="two"&&!p.sconf)return`<span class="conf-chip">⏳ ရောင်းသူ confirm ရန်</span>`;
   return`<span class="conf-chip">⏳ ညနေ total confirm ရန်</span>`}
 /* confirming: a two-step payment's first click is the seller's (sconf); every other confirm is the last one (conf) */
@@ -11418,7 +11419,7 @@ const confIc={sale:"🧾",vo:"📄",ord:"🎂"};
 const eKey=e=>`${e.k}|${e.id}|${e.i}`;
 /* the "Money to confirm" card (To-do list): the person whose step it is gets the buttons, an Admin sees who is still to confirm */
 function confCardHtml(){
-  const pend=confEntries().filter(e=>!e.conf&&(CLOSING_ON||eStage(e)!=="close"));if(!pend.length)return"";
+  const pend=confEntries().filter(e=>!e.conf&&(closingEnabled(e.pay,e.at)||eStage(e)!=="close"));if(!pend.length)return"";
   const mine=pend.filter(eMine),admin=can("admin");if(!mine.length&&!admin)return"";
   const show=mine.length?mine:pend,canAct=!!mine.length;
   const each=show.filter(e=>eStage(e)==="each").sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
@@ -11429,7 +11430,7 @@ function confCardHtml(){
   const eAmt=e=>e.amt<0?`Refund ${fmt(-e.amt)}`:fmt(e.amt);
   return`<div class="ex-card conf-card"><p class="ac-h">🔔 Money to confirm${canAct?"":" · waiting for the account owners"}</p>
     ${gl.length?`<p class="conf-sub">At closing</p><table class="ex-tbl"><tbody>${gl.map(g=>{const ws=waitSeller(g.pay,g.date);return`<tr><td><b>${esc(pmLabel(g.pay))}</b> · ${g.date===todayISO()?"Today":fmtDate(g.date)}<br><small class="ex-c">${g.n} payment${g.n===1?"":"s"}${canAct?"":` · ${esc(g.who)}`}${ws?` · ⏳ ရောင်းသူ confirm မလုပ်ရသေး ${ws}`:""}</small></td><td class="ex-r">${fmt(g.amt)}</td>
-      <td class="ex-v">${canAct?`<button type="button" class="btn conf-btn" data-conf-close="${esc(g.pay)}|${esc(g.date)}">Confirm closing</button>`:""}</td></tr>`}).join("")}</tbody></table>`:""}
+      <td class="ex-v">${canAct?`<button type="button" class="btn conf-btn" data-conf-close="${esc(g.pay)}|${esc(g.date)}">Approve closing</button>`:""}</td></tr>`}).join("")}</tbody></table>`:""}
     ${each.length?`<p class="conf-sub">Each payment</p><table class="ex-tbl"><tbody>${each.map(e=>`<tr><td><b>${e.date===todayISO()?"Today":fmtDate(e.date)} · ${esc(pmLabel(e.pay))}</b><br><small class="ex-c">${e.who?`<span data-t="${esc(e.who)}"></span> · `:""}${confIc[e.k]} ${esc(e.no)}${canAct?"":` · ${esc(eWho(e))}`}</small></td><td class="ex-r">${eAmt(e)}</td>
       <td class="ex-v">${canAct?`<button type="button" class="btn conf-btn" data-conf-e="${esc(eKey(e))}">Confirm</button>`:""}</td></tr>`).join("")}</tbody></table>`:""}
   </div>`}
@@ -11443,14 +11444,17 @@ async function confClick(e){
   const cc=e.target.closest("[data-conf-close]");if(cc){const[pay,date]=cc.dataset.confClose.split("|");const list=confEntries().filter(x=>x.pay===pay&&x.date===date&&eMine(x)&&eStage(x)==="close"),amt=list.reduce((a,x)=>a+x.amt,0);
     if(!list.length)return true;const own=list[0].mode==="own";
     if(!await askConfirm(`Confirm closing · ${pmLabel(pay)}`,`${date===todayISO()?"Today":fmtDate(date)} · ${list.length} payment${list.length===1?"":"s"} · ${fmt(amt)}\n${own?"Confirm that this money has reached you.":"Confirm that the day's total is right."}`,"Confirm"))return true;
-    cc.disabled=true;try{await confirmEntries(list,true);toast(`${pmLabel(pay)} closing confirmed · ${fmt(amt)}`)}catch(x){toast("သိမ်းမရပါ")}renderTodoConf();renderHome();return true}
+    if(!isCloser())return true;
+    const latest=confEntries().filter(x=>x.pay===pay&&x.date===date&&eMine(x)&&eStage(x)==="close");
+    if(JSON.stringify(latest)!==JSON.stringify(list)){toast("ငွေစာရင်း ပြောင်းသွားပါတယ်။ ပြန်စစ်ပါ။");renderTodoConf();return true}
+    cc.disabled=true;try{await confirmEntries(latest,true);toast(`${pmLabel(pay)} closing confirmed · ${fmt(amt)}`)}catch(x){toast("သိမ်းမရပါ")}renderTodoConf();renderHome();return true}
   return false}
 $("todoConf").addEventListener("click",confClick);
 $("todoConf").addEventListener("click",e=>{const b=e.target.closest("[data-pur-open]");if(b){initPur();openPurView(b.dataset.purOpen)}});
 /* the small status on a sale row */
 function confChip(s){const md=confMode(s.pay,s.at,true);if(!md||!Number(s.total||0))return"";
   if(s.conf)return`<span class="conf-chip ok">✓ Confirmed${s.conf.closing?" (closing)":""}</span>`;
-  if(!CLOSING_ON&&payStage({method:s.pay,sconf:s.sconf},md)==="close")return s.sconf?`<span class="conf-chip ok">✓ Seller confirmed</span>`:"";
+  if(!closingEnabled(s.pay,s.at)&&payStage({method:s.pay,sconf:s.sconf},md)==="close")return s.sconf?`<span class="conf-chip ok">✓ Seller confirmed</span>`:"";
   if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(saleOwner(s)))} to confirm</span>`;
   return`<span class="conf-chip">⏳ ${md==="two"&&!s.sconf?"Seller":"Closing"} to confirm</span>`}
 /* a payment method's line opens its detail: the POS sales and cake order payments taken that way on the day */
@@ -11785,7 +11789,10 @@ function saleClosingTotals(day,cake,vouchers){
 function saleClosingHtml(rows){
   const label=amount=>amount.toLocaleString("en-US",{maximumFractionDigits:2});
   const isCash=method=>/^cash(?:\s|\(|$)/i.test(method.trim());
-  const list=[...rows.filter(row=>isCash(row.method)),...rows.filter(row=>!isCash(row.method))];
+  const visible=rows.filter(row=>isPublicClosingMethod(row.method));
+  if(!visible.some(row=>isCashM(row.method)))visible.push({method:"Cash",mb:0,js:0});
+  if(!visible.some(row=>!isCashM(row.method)))visible.push({method:"Kpay(MML)",mb:0,js:0});
+  const list=[...visible.filter(row=>isCash(row.method)),...visible.filter(row=>!isCash(row.method))];
   const currencies=new Map();
   for(const row of list){
     const cur=pmCur(row.method),sum=currencies.get(cur)||{mb:0,js:0};
@@ -11793,8 +11800,9 @@ function saleClosingHtml(rows){
   }
   if(!currencies.size)currencies.set("MMK",{mb:0,js:0});
   const cells=row=>`<td class="ex-r">${label(row.mb)}</td><td class="ex-r">${label(row.js)}</td><td class="ex-r"><b>${label(row.mb+row.js)}</b></td>`;
-  return `<div class="ex-card"><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="ex-card"><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr ${can("admin")?`class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"`:""}><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
 }
+const canOpenSalesReport=()=>!db||!!myAcct();
 function renderPosRep(){
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
   const dateMode=$("cakeReportDateSel").value;
@@ -11839,6 +11847,10 @@ function renderPosRep(){
         <div class="ex-side"><span class="sale-amt"><b class="ex-amt">${s.total<0?`Refund ${fmt(-s.total)}`:fmt(s.total)}</b>${confChip(s)}</span><span class="ex-btns"><button type="button" class="o-ic" data-sale-print="${esc(s.id)}" aria-label="Print receipt" title="Print receipt">🖨</button>${admin?`<button type="button" class="o-ic danger" data-sale-del="${esc(s.id)}" aria-label="Delete" title="Delete">${TRASH_IC}</button>`:""}</span></div></div>`}).join("")}</div>`;
   const dayLbl=multi?`${fmtDate(posRepDate)} – ${fmtDate(posRepTo)}`:posRepDate===todayISO()?"Today":fmtDate(posRepDate);
   /* a product's line opens the sales it was in that day, with how many each sale took */
+  if(!can("admin")){
+    $("posRepBody").innerHTML=`<div class="ex-rep">${saleClosingHtml(saleClosingTotals(day,cake,vop))}</div>`;
+    return;
+  }
   if(posRepProd){
     const p=byProd[posRepProd],ps=day.filter(s=>s.items.some(l=>(l.pid||l.name)===posRepProd));
     const line=s=>s.items.filter(l=>(l.pid||l.name)===posRepProd).reduce((a,l)=>({q:a.q+l.qty,amt:a.amt+l.price*l.qty}),{q:0,amt:0});
@@ -11866,7 +11878,7 @@ function renderPosRep(){
         :`<div class="prq-empty">Nothing returned in this period.</div>`}
     </div>`;
     $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);return}
-  if(posRepPay){
+  if(posRepPay&&(isPublicClosingMethod(posRepPay)||can("admin"))){
     const m=posRepPay,ps=day.filter(s=>(s.pay||"Cash")===m),cs=cake.filter(x=>(x.p.method||"Cash")===m),vs=vop.filter(x=>(x.p.method||"Cash")===m);
     const pSum=ps.reduce((s,x)=>s+Number(x.total||0),0),cSum=cs.reduce((s,x)=>s+Number(x.p.amt),0),vSum=vs.reduce((s,x)=>s+Number(x.p.amt),0);
     $("posRepBody").innerHTML=`<div class="ex-rep">
@@ -12099,7 +12111,7 @@ $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 async function openReportModule(module){
-  if(module==="orders"?!canViewCakeReport():!can("sales.report"))return;
+  if(module==="orders"?!canViewCakeReport():!canOpenSalesReport())return;
   if(module==="sales"&&col){
     toast("Sale report ပြင်ဆင်နေပါတယ်…");
     try{await loadOrderHistory()}catch(error){toast("Sale report အတွက် Order စာရင်း မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ");return}
@@ -12110,7 +12122,7 @@ async function openReportModule(module){
 }
 $("goSaleRep").addEventListener("click",()=>{
   if(saleBrand==="js"){openReportModule("sales");return}
-  if(!canViewCakeReport()&&!can("sales.report"))return;
+  if(!canViewCakeReport()&&!canOpenSalesReport())return;
   posTab="reports";go("pos");
 });
 $("goOrderReport").addEventListener("click",()=>openReportModule("orders"));
