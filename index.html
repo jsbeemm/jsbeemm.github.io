@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796533059"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796533309"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -10178,19 +10178,19 @@ function tdReviewPatch(t,action,checked,note,now){
   return tdIsOwner(t)?{done:checked,doneAt:checked?now:null}:null;
 }
 async function transitionTd(t,action,checked,note){
-  const now=new Date().toISOString();
-  if(tdCol){
-    const ref=tdCol.doc(t.id);
-    await db.runTransaction(async tx=>{
-      const snap=await tx.get(ref);if(!snap.exists)return;
-      const patch=tdReviewPatch(snap.data(),action,checked,note,now);
-      if(patch)tx.update(ref,patch);
-    });
-    return;
-  }
   const current=tds.find(row=>row.id===t.id);
-  const patch=current&&tdReviewPatch(current,action,checked,note,now);
-  if(patch)await saveTd({...current,...patch});
+  if(!current)return;
+  const patch=tdReviewPatch(current,action,checked,note,new Date().toISOString());
+  if(!patch)return;
+  if(tdCol)await tdCol.doc(t.id).update(patch);
+  else await saveTd({...current,...patch});
+}
+function tdSaveError(error){
+  const code=String(error?.code||"").split("/").pop();
+  if(code==="resource-exhausted")return "Firebase သုံးစွဲခွင့် ကန့်သတ်ချက် ပြည့်နေပါတယ်။ ခဏနေ ပြန်စမ်းပါ။";
+  if(code==="permission-denied"||code==="unauthenticated")return "ဒီ task ကို ပြင်ဖို့ Firebase ခွင့်ပြုချက် မရှိပါ။";
+  if(code==="unavailable"||code==="deadline-exceeded")return "Firebase ကို ဆက်သွယ်မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။";
+  return "Task သိမ်းမရပါ။ ပြန်စမ်းပါ။";
 }
 function renderTd(){
   if(!$("viewMyTodo")||$("viewMyTodo").hidden)return;
@@ -10274,7 +10274,7 @@ $("tdList").addEventListener("click",async e=>{
   const note=action==="return"?(window.prompt("ပြန်ပြင်ရမယ့်အချက်ကို ရေးပါ")?.trim()||""):"";
   if(action==="return"&&!note)return;
   control.disabled=true;
-  try{await transitionTd(t,action,control.checked,note)}catch(error){toast("သိမ်းမရပါ။ ပြန်စမ်းပါ");renderTd()}
+  try{await transitionTd(t,action,control.checked,note)}catch(error){toast(tdSaveError(error));renderTd()}
   finally{control.disabled=false}
 });
 /* due date is optional: starts empty, × clears it */
