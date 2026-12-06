@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796533309"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796543465"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -14013,9 +14013,9 @@ $("soInvBox").addEventListener("click",async e=>{const v=vos.find(x=>x.id===soIn
   const me0=soInv,sig=soInv.sig,id="so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),prep={at:new Date().toISOString(),by:me.id||null,byName:me.name||""};me0.busy=true;soInvDraw(v);
   try{const r=await soTogether([v.id],([c])=>{if(!c)throw new Error("gone");if(soStage(c)!=="pre"||soInvSig(c)!==sig)throw new Error("changed");if(newP&&!soCanEdit(c))throw new Error("perm");return{set:soSplit(c,pick,id,prep,newP?price:null)}});
     const n=r.set[0],more=r.set[1];if(soInv===me0)soInv=null;
-    if(soOpen===v.id&&!$("soView").hidden){if(n.id!==v.id)openSoView(n);await soPrepShow(n)}else renderSo();
+    try{if(soOpen===v.id&&!$("soView").hidden){if(n.id!==v.id)openSoView(n);await soPrepShow(n)}else renderSo();}catch(error){console.warn("Invoice saved; preview could not render",error)}
     toast(`🧾 ${n.no} — Invoice${more?` · ကျန်တာ ${more.so||"Quotation"} မှာ`:""}`,more?5000:undefined)}
-  catch(x){me0.busy=false;toast(x?.message==="changed"?"Quotation ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":"သိမ်းမရပါ",4000);const w=vos.find(y=>y.id===v.id);if(soInv===me0&&w){soInvSync(w);if(soInv)soInvDraw(w);soHeadSync(w)}}});
+  catch(x){me0.busy=false;toast((x?.message==="changed"||x?.message==="gone")?"Quotation ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":x?.message==="perm"?"Quotation ဈေးပြောင်းဖို့ ခွင့်ပြုချက် မရှိပါ။":tdSaveError(x).replace(/^Task /,"Invoice "),6000);const w=vos.find(y=>y.id===v.id);if(soInv===me0&&w){soInvSync(w);if(soInv)soInvDraw(w);soHeadSync(w)}}});
 /* "prep" (who and when): its invoice was created, so it is an invoice even with no money in and nothing given yet */
 const soPrepOk=v=>vBrand(v)==="js"&&!v.prep&&!soDelivered(v)&&!(v.deliveries||[]).length;
 /* drawn again, and the list beside goes to where the voucher is now */
