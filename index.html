@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796531841"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796533059"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -7315,13 +7315,13 @@ function renderHome(){
   const open=orders.filter(o=>["new","baking","ready","deli_req"].includes(o.status)).length,toBuy=prs.filter(r=>!r.done).length;
   $("homeOrdersN").textContent=`${open} open order${open===1?"":"s"}${seenDrafts().length?` · 📝 ${seenDrafts().length} draft${seenDrafts().length===1?"":"s"}`:""}`;
   $("homePRN").textContent=`${toBuy} item${toBuy===1?"":"s"} to buy`;
-  {const n=tds.filter(t=>!t.done).length;$("homeMyTodoN").textContent=`${n} open task${n===1?"":"s"}`;$("homeTodoN").textContent=`${toBuy} to buy · ${n} task${n===1?"":"s"}`}
+  {const n=tds.filter(t=>!t.done).length,review=tds.filter(t=>tdPendingReview(t)&&tdIsOwner(t)).length;$("homeMyTodoN").textContent=review?`စစ်ဆေးရန် (${review})`:`${n} open task${n===1?"":"s"}`;$("homeTodoN").textContent=`${toBuy} to buy · ${n} task${n===1?"":"s"}`}
   $("goPE").hidden=!can("admin")&&!canSeeEx();purHome();$("goRcv").hidden=true;$("prRcvBtn").hidden=!canPur();   /* Goods Received: Admins and whoever buys, from Purchase (or To Buy List) */
   $("goInv").hidden=!can("admin")&&!can("inv.count");trnHome();$("goRd").hidden=!can("rd.test");if(can("rd.test")){initRd();$("homeRdN").textContent=rdTests.length?`${rdTests.length} test`:"Product စစ်ချက်"}
   {const n=rcvs.filter(rcvTodo).length,t=rcvs.filter(r=>r.date===todayISO()).length;$("homeRcvN").textContent=`Today ${t}${n?` · ${n} to unpack`:""}`}
   /* anyone (Admins too) with an open To Buy item or task assigned to them sees the tiles light up */
   const mine=prs.filter(r=>!r.done&&isMyPR(r)).length,myConf=confEntries().filter(eMine);
-  const tdN=tds.filter(t=>!t.done&&((!!t.assignTo&&!!tdMe()&&sameId(t.assignTo,tdMe()))||(t.owner===ADMIN_TD&&can("admin")))).length;
+  const tdN=tds.filter(t=>!t.done&&(tdPendingReview(t)?tdIsOwner(t):tdMine(t)||(t.owner===ADMIN_TD&&can("admin")))).length;
   [["goPR",mine],["goTodo",mine+tdN],["goMyTodo",tdN]].forEach(([id,k])=>{const t=$(id);t.classList.toggle("glow",k>0);t.querySelector(".ht-badge")?.remove();
     if(k)t.insertAdjacentHTML("beforeend",`<span class="ht-badge">${k} assigned to you</span>`)});
   {const t=$("goTodo"),n=myConf.length;t.querySelector(".conf-b")?.remove();if(n){t.classList.add("glow");t.insertAdjacentHTML("beforeend",`<span class="ht-badge conf-b">🔔 ${n} ငွေစစ်ရန်</span>`)}}
@@ -10166,20 +10166,47 @@ document.addEventListener("click",async e=>{const box=e.target.closest("[data-cm
 async function saveTd(t){if(tdCol){await tdCol.doc(t.id).set(t);return}
   const i=tds.findIndex(x=>x.id===t.id);if(i>=0)tds[i]=t;else tds.push(t);tdLocalSave();renderTd();renderHome()}
 async function removeTd(id){if(tdCol){await tdCol.doc(id).delete();return}tds=tds.filter(x=>x.id!==id);tdLocalSave();renderTd();renderHome()}
+const tdPendingReview=t=>!t.done&&!!t.assignTo&&!!t.submittedAt;
+function tdReviewPatch(t,action,checked,note,now){
+  if(action==="approve"||action==="return"){
+    if(!tdIsOwner(t)||!tdPendingReview(t))return null;
+    return action==="approve"?{done:true,doneAt:now,submittedAt:null,reviewNote:null}:{submittedAt:null,reviewNote:note,seen:false};
+  }
+  if(t.assignTo&&!sameId(t.assignTo,t.owner)){
+    return tdMine(t)&&checked&&!t.done&&!tdPendingReview(t)?{submittedAt:now,reviewNote:null}:null;
+  }
+  return tdIsOwner(t)?{done:checked,doneAt:checked?now:null}:null;
+}
+async function transitionTd(t,action,checked,note){
+  const now=new Date().toISOString();
+  if(tdCol){
+    const ref=tdCol.doc(t.id);
+    await db.runTransaction(async tx=>{
+      const snap=await tx.get(ref);if(!snap.exists)return;
+      const patch=tdReviewPatch(snap.data(),action,checked,note,now);
+      if(patch)tx.update(ref,patch);
+    });
+    return;
+  }
+  const current=tds.find(row=>row.id===t.id);
+  const patch=current&&tdReviewPatch(current,action,checked,note,now);
+  if(patch)await saveTd({...current,...patch});
+}
 function renderTd(){
   if(!$("viewMyTodo")||$("viewMyTodo").hidden)return;
-  const t0=todayISO(),open=tds.filter(t=>!t.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.at||"").localeCompare(b.at||"")),
+  const waiting=tds.filter(t=>tdPendingReview(t)&&tdIsOwner(t));
+  const t0=todayISO(),open=tds.filter(t=>!t.done&&!waiting.includes(t)).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.at||"").localeCompare(b.at||"")),
     done=tds.filter(t=>t.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   const row=t=>`<div class="td-item ${t.done?"done":""} ${dueCls(t.due,t.done)}" data-td="${esc(t.id)}">
-      <label class="td-chk"><input type="checkbox" ${t.done?"checked":""} aria-label="Done"></label>
+      <label class="td-chk"><input type="checkbox" ${t.done||tdPendingReview(t)?"checked":""} ${tdPendingReview(t)||(t.assignTo&&!sameId(t.assignTo,t.owner)&&(!tdMine(t)||t.done))?"disabled":""} aria-label="${t.assignTo?"Submit for review":"Done"}"></label>
       <div class="td-main"><span class="td-text" translate="no" data-t="${esc(t.text)}"></span>
-        <span class="td-dates">${t.at?`<small class="td-due">Added ${localDay(t.at)===t0?"Today":fmtDate(localDay(t.at))}</small>`:""}${t.due?`<small class="td-due ${!t.done&&t.due<t0?"late":!t.done&&t.due===t0?"today":""}">📅 Due ${t.due===t0?"Today":fmtDate(t.due)}</small>`:""}${t.assignTo&&tdIsOwner(t)?`<small class="td-due">👤 ${esc(nameOf(t.assignTo))}</small>`:""}${tdMine(t)?`<small class="td-due">📨 From ${esc(nameOf(t.owner))}</small>`:""}${t.owner===ADMIN_TD?`<small class="td-due">👥 Admin</small>`:""}</span>${t.assignTo?cmtBlock("td",t):""}</div>
+        <span class="td-dates">${t.at?`<small class="td-due">Added ${localDay(t.at)===t0?"Today":fmtDate(localDay(t.at))}</small>`:""}${t.due?`<small class="td-due ${!t.done&&t.due<t0?"late":!t.done&&t.due===t0?"today":""}">📅 Due ${t.due===t0?"Today":fmtDate(t.due)}</small>`:""}${t.assignTo&&tdIsOwner(t)?`<small class="td-due">👤 ${esc(nameOf(t.assignTo))}</small>`:""}${tdMine(t)?`<small class="td-due">📨 From ${esc(nameOf(t.owner))}</small>`:""}${t.owner===ADMIN_TD?`<small class="td-due">👥 Admin</small>`:""}</span>${tdPendingReview(t)?`<small class="td-due">စစ်ဆေးရန်</small>${tdIsOwner(t)?`<span class="cmt-btns"><button type="button" class="btn" data-tdapprove>အတည်ပြု</button><button type="button" class="btn ghost" data-tdreturn>ပြန်လုပ်ရန်</button></span>`:""}`:t.reviewNote&&!t.done?`<small class="td-due late">ပြန်လုပ်ရန် · ${esc(t.reviewNote)}</small>`:""}${t.assignTo?cmtBlock("td",t):""}</div>
       ${tdIsOwner(t)?`<span class="ex-btns"><button type="button" class="o-ic" data-tdedit aria-label="Edit" title="Edit">${PENCIL}</button><button type="button" class="o-ic danger" data-tddel aria-label="Delete" title="Delete">${TRASH_IC}</button></span>`:""}</div>`;
-  $("tdList").innerHTML=(open.length?open.map(row).join(""):`<div class="prq-empty">Nothing to do. Tap “+ New task”.</div>`)
+  $("tdList").innerHTML=(waiting.length?`<h2 class="ac-h">စစ်ဆေးရန် (${waiting.length})</h2>`+waiting.map(row).join(""):"")+(open.length?open.map(row).join(""):waiting.length?"":`<div class="prq-empty">Nothing to do. Tap “+ New task”.</div>`)
     +(done.length?`<button type="button" class="td-dtog" id="tdDoneTog">${tdShowDone?"▾":"▸"} Done (${done.length})</button>${tdShowDone?done.map(row).join(""):""}`:"");
   $("tdList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
   /* opening My to-do list counts as having seen the tasks assigned to me */
-  tds.filter(t=>tdMine(t)&&t.seen===false).forEach(t=>saveTd({...t,seen:true}).catch(()=>{}));
+  tds.filter(t=>tdMine(t)&&t.seen===false).forEach(t=>tdCol?.doc(t.id).update({seen:true}).catch(()=>{}));
 }
 /* contenteditable helpers replacing textarea .value */
 function tdGetText(){return $("tdText").innerText.replace(/\n$/,"").trim()}
@@ -10232,7 +10259,7 @@ $("tdAddForm").addEventListener("submit",async e=>{e.preventDefault();const u=td
   const due=readDate($("tdDue").querySelector(".dp"))||null;if(due&&due<todayISO()&&due!==tdEditing?.due){toast("ယခင်ရက် ရွေးလို့ မရပါ");return}
   /* editing keeps the task's id, owner and done state; only the words and the due date change */
   let asg=db?($("tdAssign").value||null):null;if(asg&&sameId(asg,u))asg=null;
-  let t;if(tdEditing){t={...tdEditing,text,updatedAt:new Date().toISOString(),assignTo:asg};if(due)t.due=due;else delete t.due;if(asg&&!sameId(asg,tdEditing.assignTo))t.seen=false}
+  let t;if(tdEditing){t={...tdEditing,text,updatedAt:new Date().toISOString(),assignTo:asg};if(due)t.due=due;else delete t.due;if(asg!==(tdEditing.assignTo||null)){t.seen=!asg;t.submittedAt=null;t.reviewNote=null}}
   else t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),owner:u,text,done:false,at:new Date().toISOString(),...(due?{due}:{}),assignTo:asg,...(asg?{seen:false}:{})};
   tdEditing=null;tdSetText("");tdDueReset();$("tdDlg").hidden=true;
   try{await saveTd(t)}catch(x){toast("သိမ်းမရပါ");tdSetText(text);$("tdDlg").hidden=false}});
@@ -10241,8 +10268,15 @@ $("tdList").addEventListener("click",async e=>{
   const it=e.target.closest("[data-td]");if(!it)return;const t=tds.find(x=>x.id===it.dataset.td);if(!t)return;
   if(e.target.closest("[data-tdedit]")){openTdForm(t);return}
   if(e.target.closest("[data-tddel]")){if(!await askConfirm("Delete this task?",t.text))return;try{await removeTd(t.id)}catch(x){toast("ဖျက်မရပါ")}return}
-  if(e.target.matches(".td-chk input")){const d=e.target.checked,n={...t,done:d};if(d)n.doneAt=new Date().toISOString();else delete n.doneAt;
-    try{await saveTd(n)}catch(x){toast("သိမ်းမရပါ");renderTd()}}});
+  const action=e.target.closest("[data-tdapprove]")?"approve":e.target.closest("[data-tdreturn]")?"return":e.target.matches(".td-chk input")?"toggle":"";
+  if(!action)return;
+  const control=e.target;
+  const note=action==="return"?(window.prompt("ပြန်ပြင်ရမယ့်အချက်ကို ရေးပါ")?.trim()||""):"";
+  if(action==="return"&&!note)return;
+  control.disabled=true;
+  try{await transitionTd(t,action,control.checked,note)}catch(error){toast("သိမ်းမရပါ။ ပြန်စမ်းပါ");renderTd()}
+  finally{control.disabled=false}
+});
 /* due date is optional: starts empty, × clears it */
 /* due today or overdue (and not done yet): the To Buy item / task is highlighted */
 const dueCls=(d,done)=>!d||done?"":d<todayISO()?"due-late":d===todayISO()?"due-today":"";
