@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796528861"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796528930"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11673,7 +11673,7 @@ function saleClosingHtml(rows){
     }
     if(!currencies.size)currencies.set("MMK",{mb:0,js:0});
     const cells=row=>`<td class="ex-r">${label(row.mb)}</td><td class="ex-r">${label(row.js)}</td><td class="ex-r"><b>${label(row.mb+row.js)}</b></td>`;
-    return `<div class="ex-card"><p class="ac-h">${title}</p><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="ex-card"><p class="ac-h">${title}</p><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
   }
   return section("Cash",rows.filter(row=>isCash(row.method)))+section("Banking / other payments",rows.filter(row=>!isCash(row.method)));
 }
@@ -11749,15 +11749,16 @@ function renderPosRep(){
     </div>`;
     $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);return}
   if(posRepPay){
-    const m=posRepPay,ps=day.filter(s=>s.pay===m),cs=cake.filter(x=>(x.p.method||"Cash")===m);
-    const pSum=ps.reduce((s,x)=>s+Number(x.total||0),0),cSum=cs.reduce((s,x)=>s+Number(x.p.amt),0);
+    const m=posRepPay,ps=day.filter(s=>(s.pay||"Cash")===m),cs=cake.filter(x=>(x.p.method||"Cash")===m),vs=vop.filter(x=>(x.p.method||"Cash")===m);
+    const pSum=ps.reduce((s,x)=>s+Number(x.total||0),0),cSum=cs.reduce((s,x)=>s+Number(x.p.amt),0),vSum=vs.reduce((s,x)=>s+Number(x.p.amt),0);
     $("posRepBody").innerHTML=`<div class="ex-rep">
       <button type="button" class="ex-back" data-rep-back>‹ Back to report</button>
-      <div class="ex-card ex-big"><small>💳 ${esc(pmLabel(m))} · ${dayLbl}</small><b>${fmt(pSum+cSum)}</b>
+      <div class="ex-card ex-big"><small>💳 ${esc(pmLabel(m))} · ${dayLbl}</small><b>${(pSum+cSum+vSum).toLocaleString("en-US")} ${esc(pmCur(m))}</b>
         <small>POS ${fmt(pSum)} (${ps.length} sale${ps.length===1?"":"s"}) · Cake orders ${fmt(cSum)} (${cs.length} payment${cs.length===1?"":"s"})</small></div>
       ${cs.length?`<div class="ex-card"><p class="ac-h">🎂 Cake order payments</p>${cakeTbl(cs,cSum)}</div>`:""}
       ${ps.length?`<div class="ex-card"><p class="ac-h">POS sales</p>${saleList(ps)}</div>`:""}
-      ${!cs.length&&!ps.length?`<div class="prq-empty">Nothing paid by ${esc(pmLabel(m))} in this period.</div>`:""}
+      ${true?`<div class="ex-card"><p class="ac-h">📄 Voucher payments</p>${vs.length?`<table class="ex-tbl"><tbody>${vs.map(x=>`<tr class="cake-pay" data-so-open="${esc(x.v.id)}" tabindex="0" role="button"><td><b>${esc(x.v.no)}</b> <span data-t="${esc(x.v.customer||"")}"></span><br><small class="ex-c">${multi?esc(fmtDate(x.p.date))+" · ":""}${esc(pmLabel(x.p.method||"Cash"))}</small></td><td class="ex-r">${fmt(x.p.amt)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="ex-r"><b>${fmt(vSum)}</b></td></tr></tbody></table>`:`<p class="side-help">No voucher payments in this period.</p>`}</div>`:""}
+      ${!cs.length&&!ps.length&&!vs.length?`<div class="prq-empty">Nothing paid by ${esc(pmLabel(m))} in this period.</div>`:""}
     </div>`;
     $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);return}
   $("posRepBody").innerHTML=`<div class="ex-rep">
