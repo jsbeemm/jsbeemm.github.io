@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796463159"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796528861"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11070,7 +11070,7 @@ function renderPos(){
   $("posMode").hidden=posTab!=="sell";
   /* the POS tile opens Sell and the Sales report tile opens the report, so the Sell / Daily report switch is not shown */
   $("pageTitle").innerHTML=hub?"Report":cakeReport?"Order <span>report</span>":report?(saleBrand==="mb"?"Sale <span>report</span>":"Sales <span>report</span>"):PAGES.pos[0];
-  $("pageSub").textContent=BRAND_N[saleBrand];$("pageSub").hidden=hub||cakeReport;
+  $("pageSub").textContent=report&&!cakeReport?"Mr.Bee + JS":BRAND_N[saleBrand];$("pageSub").hidden=hub||cakeReport;
   if(hub)return;
   if(posTab==="report"){renderPosRep();return}
   posFillCust();
@@ -11650,6 +11650,33 @@ $("cakeReportDateSel").addEventListener("change",()=>{
   if($("cakeReportDateSel").value==="range"&&posRepDate==="0000-01-01")posRepDate=posRepTo=todayISO();
   renderPosRep();
 });
+function saleClosingTotals(day,cake,vouchers){
+  const methods=new Map();
+  function add(method,brand,amount){
+    const key=method||"Cash";
+    if(!methods.has(key))methods.set(key,{method:key,mb:0,js:0});
+    methods.get(key)[brand]+=Number(amount)||0;
+  }
+  day.forEach(s=>add(s.pay,brandOf(s),s.total));
+  cake.forEach(({p})=>add(p.method,"mb",p.amt));
+  vouchers.forEach(({v,p})=>add(p.method,vBrand(v),p.amt));
+  return [...methods.values()];
+}
+function saleClosingHtml(rows){
+  const label=amount=>amount.toLocaleString("en-US",{maximumFractionDigits:2});
+  const isCash=method=>/^cash(?:\s|\(|$)/i.test(method.trim());
+  function section(title,list){
+    const currencies=new Map();
+    for(const row of list){
+      const cur=pmCur(row.method),sum=currencies.get(cur)||{mb:0,js:0};
+      sum.mb+=row.mb;sum.js+=row.js;currencies.set(cur,sum);
+    }
+    if(!currencies.size)currencies.set("MMK",{mb:0,js:0});
+    const cells=row=>`<td class="ex-r">${label(row.mb)}</td><td class="ex-r">${label(row.js)}</td><td class="ex-r"><b>${label(row.mb+row.js)}</b></td>`;
+    return `<div class="ex-card"><p class="ac-h">${title}</p><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
+  }
+  return section("Cash",rows.filter(row=>isCash(row.method)))+section("Banking / other payments",rows.filter(row=>!isCash(row.method)));
+}
 function renderPosRep(){
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
   const dateMode=$("cakeReportDateSel").value;
@@ -11669,7 +11696,7 @@ function renderPosRep(){
   $("posRepToBox").innerHTML=dateSelect("",posRepTo,"To",posRepDate,false,maxDate);
   if(cakeReport){renderCakeReport();return}
   const inRng=d=>!!d&&d>=posRepDate&&d<=posRepTo,multi=posRepTo!==posRepDate;
-  const day=sales.filter(s=>inRng(s.date)&&brandOf(s)===saleBrand).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+  const day=sales.filter(s=>inRng(s.date)).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   const sum=k=>day.reduce((s,x)=>s+Number(x[k]||0),0),gross=sum("sub"),disc=sum("discount"),net=sum("total");
   const byPay={},byProd={};day.forEach(s=>{byPay[s.pay]=(byPay[s.pay]||0)+Number(s.total||0);
     s.items.forEach(l=>{const k=l.pid||l.name,o=byProd[k]||(byProd[k]={k,name:l.name,qty:0,amt:0});o.qty+=l.qty;o.amt+=l.price*l.qty})});
@@ -11678,11 +11705,11 @@ function renderPosRep(){
   const retRows={};let retSum=0;day.forEach(s=>(s.returns||[]).forEach(l=>{const k=l.pid||l.name,o=retRows[k]||(retRows[k]={k,name:l.name,qty:0,amt:0,why:{}}),w=l.reason||s.retReason||"Other";o.qty+=l.qty;o.amt+=l.price*l.qty;o.why[w]=(o.why[w]||0)+l.qty;retSum+=l.price*l.qty}));
   const retList=Object.values(retRows).sort((a,b)=>b.amt-a.amt);
   /* money taken on cake orders that day (deposits and later payments), cancelled orders left out */
-  const cake=(saleBrand==="js"?[]:orders).filter(o=>o.status!=="cancel").flatMap(o=>orderPayments(o).map((p,i)=>({o,p,i}))).filter(x=>inRng(x.p.date)&&Number(x.p.amt)>0)
+  const cake=orders.filter(o=>o.status!=="cancel").flatMap(o=>orderPayments(o).map((p,i)=>({o,p,i}))).filter(x=>inRng(x.p.date)&&Number(x.p.amt)>0)
     .sort((a,b)=>String(a.o.no||"").localeCompare(String(b.o.no||"")));
   const cakeSum=cake.reduce((s,x)=>s+Number(x.p.amt),0);cake.forEach(x=>{const m=x.p.method||"Cash";byPay[m]=(byPay[m]||0)+Number(x.p.amt)});
   /* JS: money received on vouchers in the period (each payment by its own date) */
-  const vop=vos.filter(soMine).flatMap(v=>(v.payments||[]).map(p=>({v,p}))).filter(x=>inRng(x.p.date)&&!x.p.credit&&(Number(x.p.amt)>0||x.p.refund)).sort((a,b)=>String(a.v.no).localeCompare(String(b.v.no)));
+  const vop=vos.flatMap(v=>(v.payments||[]).map(p=>({v,p}))).filter(x=>inRng(x.p.date)&&!x.p.credit&&(Number(x.p.amt)>0||x.p.refund)).sort((a,b)=>String(a.v.no).localeCompare(String(b.v.no)));
   /* JS: lines typed with "+ Other line" (not a raw material) on the period's vouchers, added up by what they say — an Admin can link them to a raw material later */
   /* by voucher date in the period, or ("ကာလ အားလုံး") every one still to be linked */
   const oth=saleBrand!=="js"?[]:othGroups(vos.filter(v=>soMine(v)&&(othAllTime||inRng(v.date)))),othElse=saleBrand!=="js"||othAllTime?0:othGroups(vos.filter(soMine)).reduce((a,g)=>a+g.refs.length,0)-oth.reduce((a,g)=>a+g.refs.length,0);
@@ -11734,13 +11761,12 @@ function renderPosRep(){
     </div>`;
     $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);return}
   $("posRepBody").innerHTML=`<div class="ex-rep">
-    <div class="ex-card ex-big"><small>${dayLbl} · total received</small><b>${fmt(net+cakeSum+voSum)}</b>
-      <small>POS ${fmt(net)} (${day.length} sale${day.length===1?"":"s"}${disc?` · discount − ${fmt(disc)}`:""}${retSum?` · returns − ${fmt(retSum)}`:""})${saleBrand==="js"?"":` · Cake orders ${fmt(cakeSum)} (${cake.length} payment${cake.length===1?"":"s"})`} · Vouchers ${fmt(voSum)} (${vop.length} payment${vop.length===1?"":"s"})</small></div>
+    ${saleClosingHtml(saleClosingTotals(day,cake,vop))}
     ${true?`<div class="ex-card"><p class="ac-h">📄 Voucher payments</p>${vop.length?`<table class="ex-tbl"><tbody>${vop.map(x=>`<tr class="cake-pay" data-so-open="${esc(x.v.id)}" tabindex="0" role="button"><td><b>${esc(x.v.no)}</b> <span data-t="${esc(x.v.customer||"")}"></span><br><small class="ex-c">${multi?esc(fmtDate(x.p.date))+" · ":""}${esc(pmLabel(x.p.method||"Cash"))}</small></td><td class="ex-r">${fmt(x.p.amt)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="ex-r"><b>${fmt(voSum)}</b></td></tr></tbody></table>`:`<p class="side-help">No voucher payments in this period.</p>`}</div>`:""}
     ${saleBrand==="js"?`<div class="ex-card"><p class="ac-h">📝 Other lines <small class="ex-c">(raw material နဲ့ မချိတ်ရသေး)</small><button type="button" class="chip oth-all" data-oth-all aria-pressed="${othAllTime}">ကာလ အားလုံး</button></p>${othElse>0?`<p class="side-help">ဒီကာလ ပြင်ပ voucher တွေမှာ line ${othElse} ကြောင်း ထပ်ရှိပါတယ် — "ကာလ အားလုံး" ကို နှိပ်ကြည့်ပါ။</p>`:""}${oth.length?`<table class="ex-tbl oth-tbl"><tbody>${oth.map(g=>`<tr><td><span data-t="${esc(g.name)}"></span><br><small class="ex-c">${esc(g.refs.map(r=>r.no).filter((x,i,a)=>a.indexOf(x)===i).slice(0,6).join(", "))}${g.refs.length>6?" …":""}</small></td><td class="ex-c">× ${esc(poNum(g.qty))}</td><td class="ex-r">${fmt(g.amt)}</td><td class="ex-v">${admin?`<button type="button" class="o-ic" data-oth-link="${esc(g.key)}" aria-label="Raw material နဲ့ ချိတ်ရန်" title="Raw material နဲ့ ချိတ်ရန်">🔗</button>`:""}</td></tr>`).join("")}
       <tr><td><b>Total</b></td><td></td><td class="ex-r"><b>${fmt(oth.reduce((a,g)=>a+g.amt,0))}</b></td><td></td></tr></tbody></table>`:`<p class="side-help">${othAllTime?"မချိတ်ရသေးတဲ့ Other line မရှိပါ။":"ဒီကာလ (voucher နေ့စွဲ) မှာ Other line မရှိပါ။"}</p>`}</div>`:""}
-    <div class="ex-card"><p class="ac-h">By payment method</p>${Object.keys(byPay).length?`<table class="ex-tbl"><tbody>${Object.entries(byPay).map(([p,a])=>`<tr class="cake-pay" data-rep-pay="${esc(p)}" tabindex="0" role="button" title="Detail"><td>${esc(pmLabel(p))}</td><td class="ex-r">${fmt(a)}</td></tr>`).join("")}</tbody></table>`:`<p class="side-help">Nothing yet.</p>`}</div>
-    ${saleBrand==="js"?"":`<div class="ex-card"><p class="ac-h">🎂 Cake order payments</p>${cake.length?cakeTbl(cake,cakeSum):`<p class="side-help">No cake order payments in this period.</p>`}</div>`}
+
+    <div class="ex-card"><p class="ac-h">🎂 Cake order payments</p>${cake.length?cakeTbl(cake,cakeSum):`<p class="side-help">No cake order payments in this period.</p>`}</div>
     <div class="ex-card"><p class="ac-h">POS · by product</p>${prods.length?`<table class="ex-tbl"><tbody>${prods.map(p=>`<tr class="cake-pay" data-rep-prod="${esc(p.k)}" tabindex="0" role="button" title="Detail"><td class="pd-n" data-t="${esc(p.name)}"></td><td class="ex-c">× ${p.qty}</td><td class="ex-r">${fmt(p.amt)}</td></tr>`).join("")}</tbody></table>`:`<p class="side-help">Nothing yet.</p>`}</div>
     ${retList.length?`<div class="ex-card"><p class="ac-h">↩ Returned items</p><table class="ex-tbl"><tbody>${retList.map(r=>`<tr class="cake-pay" data-rep-ret="${esc(r.k)}" tabindex="0" role="button" title="Detail"><td><span data-t="${esc(r.name)}"></span><br><small class="ex-c">${esc(Object.entries(r.why).map(([w,q])=>`${w} ${q}`).join(" · "))}</small></td><td class="ex-c">× ${r.qty}</td><td class="ex-r">− ${fmt(r.amt)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td class="ex-r"><b>− ${fmt(retSum)}</b></td></tr></tbody></table></div>`:""}
     <div class="ex-card"><p class="ac-h">POS sales</p>${day.length?saleList(day):`<p class="side-help">No sales in this period.</p>`}</div>
