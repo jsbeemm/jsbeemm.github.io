@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796528930"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796531841"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3547,7 +3547,11 @@ async function newFlavorTodos(o){
     if(db){const ref=db.collection("todos").doc(t.id);const ex=await ref.get();if(!ex.exists)await ref.set(t)}
     else if(!tds.some(x=>x.id===t.id)){tds.push(t);tdLocalSave();renderTd();renderHome()}}}
 async function patchOrder(id,patch){
-  if(col){await col.doc(id).update(patch)}
+  if(col){
+    await col.doc(id).update(patch);
+    const archived=archiveOrders.find(o=>o.id===id);
+    if(archived){Object.assign(archived,patch);receiveOrderRows()}
+  }
   else{const o=orders.find(x=>x.id===id);Object.assign(o,patch);localSave();render()}
 }
 /* ---------- order-number claims ----------
@@ -5965,6 +5969,66 @@ $("previewBtn").addEventListener("click",()=>{
 const isOpen=o=>o.status!=="done"&&o.status!=="cancel";
 function daysFromToday(iso){return Math.round((new Date(iso+"T00:00")-new Date(todayISO()+"T00:00"))/864e5)}
 var shownList=[];   /* the orders the list shows right now (after the filters) — what the Excel export writes */
+let liveOrderStart="",liveOrderParts=new Map(),stopLiveOrders=[],archiveOrders=[],archiveOrderLoad=null,archiveOrderFrom="",archiveOrderTo="",allOrdersLoad=null;
+function receiveOrderRows(){
+  const byId=new Map(archiveOrders.map(o=>[o.id,o]));
+  for(const part of liveOrderParts.values())for(const o of part)byId.set(o.id,o);
+  orders=[...byId.values()];
+  if(mode!=="db")setSync("db");
+  render();refreshNo();setTimeout(confirmPendingNos,1500);
+}
+const readOrderRows=snap=>snap.docs.map(d=>{
+  const o={...d.data(),id:d.id};
+  if(o.status==="baking")o.status="new";
+  return o;
+});
+function watchRecentOrders(){
+  liveOrderStart=offsetOrderDate(todayISO(),-7);
+  dateF="recent";
+  const update=key=>snap=>{liveOrderParts.set(key,readOrderRows(snap));receiveOrderRows()};
+  const failed=()=>{if(mode!=="db")setSync("local");toast("Order စာရင်း မဖတ်နိုင်သေးပါ။ ခဏနေရင် ပြန်စမ်းပါ")};
+  stopLiveOrders.push(col.where("date",">=",liveOrderStart).onSnapshot(update("recent"),failed));
+  stopLiveOrders.push(col.where("status","in",["new","baking","ready","deli_req"]).onSnapshot(update("open"),failed));
+}
+function loadOrderHistory(from,to){
+  if(!col||allOrdersLoad)return allOrdersLoad||Promise.resolve();
+  if(from&&from>=liveOrderStart)return Promise.resolve();
+  if(from&&to){
+    const end=to<liveOrderStart?to:offsetOrderDate(liveOrderStart,-1);
+    const key=from+"|"+end;
+    if(archiveOrderLoad?.key===key)return archiveOrderLoad.promise;
+    if(archiveOrderFrom===from&&archiveOrderTo===end)return Promise.resolve();
+    const request={key};
+    request.promise=col.where("date",">=",from).where("date","<=",end).get().then(snap=>{
+      if(archiveOrderLoad!==request||allOrdersLoad)return;
+      archiveOrders=readOrderRows(snap);archiveOrderFrom=from;archiveOrderTo=end;receiveOrderRows();
+    }).finally(()=>{if(archiveOrderLoad===request)archiveOrderLoad=null});
+    archiveOrderLoad=request;
+    return request.promise;
+  }
+  allOrdersLoad=new Promise((resolve,reject)=>{
+    let started=false;
+    const stop=col.onSnapshot(snap=>{
+      if(!started){
+        started=true;
+        stopLiveOrders.forEach(off=>off());stopLiveOrders=[];
+        archiveOrders=[];liveOrderParts.clear();resolve();
+      }
+      liveOrderParts.set("all",readOrderRows(snap));receiveOrderRows();
+    },error=>{if(!started){stop();allOrdersLoad=null;reject(error)}else toast("Order စာရင်း ပြန်ချိတ်လို့ မရသေးပါ")});
+  });
+  return allOrdersLoad;
+}
+function requestListOrderHistory(){
+  if(!col||view!=="orders")return;
+  let request;
+  if(dateF==="all")request=loadOrderHistory();
+  if(dateF==="range"){
+    const from=readDate($("fFrom").firstChild),to=readDate($("fTo").firstChild);
+    if(from&&to&&from<=to)request=loadOrderHistory(from,to);
+  }
+  request?.catch(()=>toast("ရက်ဟောင်း Order စာရင်း မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ"));
+}
 function render(){
   editReqWatch();
   if(view==="home")renderHome();
@@ -5975,7 +6039,7 @@ function render(){
   /* row 1 — when: Yesterday · Today · Tomorrow · Select date (From–To) · All */
   const yesterday=offsetOrderDate(t,-1),tmr=offsetOrderDate(t,1);
   const rf=readDate($("fFrom").firstChild),rt=readDate($("fTo").firstChild);
-  const DF=[{k:"all",n:"All dates",f:()=>true},{k:"yesterday",n:"Yesterday",f:o=>o.date===yesterday},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
+  const DF=[...(liveOrderStart?[{k:"recent",n:"Recent & open",f:o=>o.date>=liveOrderStart||isOpen(o)}]:[]),{k:"all",n:"All dates",f:()=>true},{k:"yesterday",n:"Yesterday",f:o=>o.date===yesterday},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
     {k:"range",n:"Select date",f:o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt)},
     /* orders taken today (whatever their cake date) — for Admin and Sale only */
     ...(["admin","staff"].includes(myRole())?[{k:"accepted",n:"Today's accepted orders",f:o=>localDay(o.createdAt)===t}]:[])];
@@ -6071,18 +6135,18 @@ function render(){
 /* "Today's accepted orders" also sorts by accepted time, newest first; tapping it off puts the earlier sort back */
 let sortBeforeAcc=null;
 $("dateFilters").addEventListener("click",e=>{if(!e.target.closest("[data-acc]"))return;
-  if(dateF==="accepted"){dateF="all";if(sortBeforeAcc!==null){$("sortSel").value=sortBeforeAcc;sortBeforeAcc=null}}
+  if(dateF==="accepted"){dateF=liveOrderStart?"recent":"all";if(sortBeforeAcc!==null){$("sortSel").value=sortBeforeAcc;sortBeforeAcc=null}}
   else{dateF="accepted";sortBeforeAcc=$("sortSel").value;$("sortSel").value="acc-new"}
   render()});
 $("dateFilters").addEventListener("change",e=>{if(e.target.id!=="dateSel")return;dateF=e.target.value;
   /* picking Today also shows the Pending orders, sorted by pickup time */
   if(dateF==="today"){statusF="new";$("sortSel").value="date"}
-  if(dateF==="range"&&!$("fFrom").firstChild){$("fFrom").innerHTML=dateSelect("",todayISO(),"From");$("fTo").innerHTML=dateSelect("",todayISO(),"To")}render()});
+  if(dateF==="range"&&!$("fFrom").firstChild){$("fFrom").innerHTML=dateSelect("",todayISO(),"From");$("fTo").innerHTML=dateSelect("",todayISO(),"To")}render();requestListOrderHistory()});
 var fltOpen=false;
 $("filters").addEventListener("change",e=>{if(e.target.id==="stSel"){statusF=e.target.value;render()}});
 /* a tap anywhere else closes the open filter list */
 document.addEventListener("click",e=>{if(fltOpen&&!e.composedPath().includes($("filters"))){fltOpen=false;render()}});
-["fFrom","fTo"].forEach(id=>$(id).addEventListener("change",render));
+["fFrom","fTo"].forEach(id=>$(id).addEventListener("change",()=>{render();requestListOrderHistory()}));
 $("q").addEventListener("input",render);
 $("chFilter").addEventListener("change",render);
 /* the "not yet printed" note: show only those orders / show all again */
@@ -6090,7 +6154,7 @@ var npF=false;
 /* a tap anywhere on the bar shows the unprinted orders */
 $("printNag").addEventListener("click",event=>{
   const target=event.target.closest("[data-print-filter]");
-  npF=false;dateF="all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
+  npF=false;dateF=liveOrderStart?"recent":"all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
   if(view!=="orders")go("orders");else{showTab("list");render()}
 });
 /* the chosen sort is remembered on this device */
@@ -6856,6 +6920,7 @@ const orderPhotoIds=o=>[...(o.photos||[]),o.deco?.photo,...(o.charges||[]).map(c
 function dataToBlob(url){const[h,b64]=String(url).split(",");const mime=(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg";
   const bin=atob(b64||""),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
 async function exportBackup(){
+  try{await loadOrderHistory()}catch(error){toast("Order စာရင်း အပြည့် မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ");return}
   toast("Backup ပြင်ဆင်နေသည်…",8000);
   const photos={};let miss=0;
   for(const o of orders)for(const id of orderPhotoIds(o)){
@@ -7226,7 +7291,7 @@ function go(v){
   if(v!=="inv"){invTaskCur=null;invTaskView=null}
   if(v==="rcv"&&!canPur())v="home";   /* Goods Received: Admins and whoever buys */
   if(v==="trn"&&!trnCan())v="home";   /* Training: Admins, and the people it is given to */
-  if(v==="trn"){trnShut();trnOpen=null}
+  if(v==="trn"){trnShut();trnOpen=null;loadOrderHistory().then(()=>{if(view==="trn")renderTrn()}).catch(()=>toast("Training orders မဖတ်နိုင်ပါ"))}
   if(v==="rd"&&!can("rd.test"))v="home";   /* R&D Testing Record: who has the permission */
   if(v!=="so"&&$("soView")&&!$("soView").hidden){$("soView").hidden=true;soOpen=null}   /* leaving the Vouchers page closes the voucher shown beside the list */
   if(v==="pt"&&isProdRole())v="home";   /* Customers & Suppliers: not for Production staff */
@@ -7236,7 +7301,7 @@ function go(v){
   $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
-  if(v==="orders")showTab("list");else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
+  if(v==="orders"){showTab("list");requestListOrderHistory()}else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
   $("pageTitle").innerHTML=v==="so"?`${saleBrand==="js"?"JS":"Mr.Bee"} <span>Voucher</span>`:PAGES[v][0];$("pageSub").textContent=PAGES[v][1];$("pageSub").hidden=!PAGES[v][1];$("homeBtn").hidden=v==="home";if(v!=="so")$("soTot").hidden=true;$("notiHBtn").hidden=v!=="home";$("notiPop").hidden=true;$("backBtn").hidden=v==="home";
   document.body.classList.toggle("off-home",v!=="home");
   $("posMode").hidden=true;   /* POS shows its Sell / Return switch again when it draws */
@@ -11564,7 +11629,7 @@ function syncCakeReportUserFilter(){
   select.value=users.has(current)?current:"";
   select.disabled=ownOnly;
 }
-$("cakeReportUserSel").addEventListener("change",renderCakeReport);
+$("cakeReportUserSel").addEventListener("change",()=>renderCakeReport());
 function syncCakeReportScores(freshOrder){
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
   const all=orders.filter(o=>!isBak(o)&&o.status!=="cancel"&&o.date);
@@ -11609,7 +11674,18 @@ function cakeReportLateHtml(o,editable){
   const field=(key,value)=>`data-cake-report-field="${key}" data-cake-report-id="${esc(o.id)}" data-saved-value="${esc(value)}"`;
   return `<div class="cake-report-late" data-cake-late="${esc(o.id)}" ${cakeReportLeadMinutes(o)<-15?"":"hidden"}>${editable?`<label><small>နောက်ကျရတဲ့ အကြောင်းပြချက်</small><select ${field("reportLateReason",reason)}><option value="">— ရွေးပါ —</option>${Object.entries(cakeLateReasons).map(([key,text])=>`<option value="${key}" ${reason===key?"selected":""}>${esc(text)}</option>`).join("")}</select></label><label data-cake-late-detail ${reason==="other"?"":"hidden"}><small>အသေးစိတ်</small><textarea rows="2" maxlength="500" ${field("reportLateNote",note)}>${esc(note)}</textarea></label><small role="status"></small>`:`<small>${esc(cakeLateReasons[reason]||"နောက်ကျရတဲ့ အကြောင်းပြချက် စစ်ဆေးရန်")}</small>${reason==="other"&&note?`<small>${esc(note)}</small>`:""}`}</div>`;
 }
-function renderCakeReport(){
+function renderCakeReport(loaded=false){
+  if(col&&!loaded&&!allOrdersLoad){
+    const from=posRepDate==="0000-01-01"?"":posRepDate.slice(0,7)+"-01";
+    const endMonth=posRepTo.slice(0,7);
+    const end=new Date(Date.UTC(Number(endMonth.slice(0,4)),Number(endMonth.slice(5,7)),0)).toISOString().slice(0,10);
+    if(!from||from<liveOrderStart){
+      $("posRepBody").textContent="Order report ပြင်ဆင်နေပါတယ်…";
+      const key=posRepDate+"|"+posRepTo;
+      loadOrderHistory(from,end).then(()=>{if(view==="pos"&&posTab==="report"&&posReportModule==="orders"&&key===posRepDate+"|"+posRepTo)renderCakeReport(true)}).catch(()=>{$("posRepBody").textContent="Order report ဖတ်မရပါ။ Date ကို ပြန်ရွေးပါ။"});
+      return;
+    }
+  }
   if(canViewCakeReport())syncCakeReportUserFilter();
   const user=selectedCakeReportUser();
   const selected=canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
@@ -11854,7 +11930,7 @@ async function openDelLog(){let list=[];
     <div class="cfm-btns"><button type="button" class="btn ghost" data-dl="x">Close</button></div></div>`;
   document.body.append(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-dl]"))d.remove()})}
 $("ordDelBtn").addEventListener("click",()=>{if(can("admin"))openDelLog()});
-$("ordRepBtn").addEventListener("click",()=>{renderOrdRep();$("ordRepDlg").hidden=false});
+$("ordRepBtn").addEventListener("click",async()=>{try{await loadOrderHistory();renderOrdRep();$("ordRepDlg").hidden=false}catch(error){toast("Order report ဖတ်မရပါ။ ပြန်စမ်းပါ")}});
 $("orFModes").addEventListener("click",e=>{const b=e.target.closest("[data-orf]");if(!b)return;orF.mode=b.dataset.orf;renderOrdRep()});
 $("orFMonth").addEventListener("change",e=>{orF.month=e.target.value||todayISO().slice(0,7);renderOrdRep()});
 $("orFFrom").addEventListener("change",()=>{orF.from=readDate($("orFFrom").querySelector(".dp"))||todayISO();renderOrdRep()});
@@ -11980,8 +12056,12 @@ $("goSale").addEventListener("click",()=>{setSaleBrand("mb");go("sale")});
 $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
-function openReportModule(module){
+async function openReportModule(module){
   if(module==="orders"?!canViewCakeReport():!can("sales.report"))return;
+  if(module==="sales"&&col){
+    toast("Sale report ပြင်ဆင်နေပါတယ်…");
+    try{await loadOrderHistory()}catch(error){toast("Sale report အတွက် Order စာရင်း မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ");return}
+  }
   posReportModule=module;posTab="report";
   $("cakeReportDateSel").value="today";$("cakeReportUserSel").value="";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
@@ -14252,9 +14332,7 @@ coverConnecting(true);
   draftCol.onSnapshot(s=>{drafts=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{draftCol=null;drafts=draftLocalLoad();render()});
   prCol=db.collection("pr");
   prCol.onSnapshot(s=>{prs=s.docs.map(d=>({...d.data(),id:d.id}));renderPR();if(view==="home"||view==="todo")renderHome()},()=>{prCol=null;prs=prLocalLoad();renderPR()});
-  /* orders saved as "Preparing" (no longer used) show as Pending Order */
-  col.onSnapshot(snap=>{orders=snap.docs.map(d=>{const o={...d.data(),id:d.id};if(o.status==="baking")o.status="new";return o});if(mode!=="db")setSync("db");render();refreshNo();setTimeout(confirmPendingNos,1500)},
-    ()=>{col=null;orders=localLoad();setSync("local");render()});
+  watchRecentOrders();
   db.doc("meta/payMethods").onSnapshot(s=>{payMethods=s.exists?s.data().list||null:null;render()},()=>{});
   db.doc("meta/channels").onSnapshot(s=>{if(!s.exists)return;const d=s.data();chExtra={cust:d.cust||[],other:d.other||[]};chExtraApply(chExtra);try{localStorage.setItem("cakeChannels",JSON.stringify(chExtra))}catch(x){}},()=>{});
   db.doc("meta/units").onSnapshot(s=>{unitDoc=s.exists?s.data().list||null:null;if(!$("unitDlg").hidden)renderUnits()},()=>{});
