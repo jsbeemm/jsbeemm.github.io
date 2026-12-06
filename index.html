@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796550280"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796551013"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6208,7 +6208,7 @@ const isCfm=o=>!!(o?.confirmed||o?.printed);
 const needsReprint=o=>o.printed===null;
 const unprintedLabel=o=>!isCfm(o)?"Confirm မဖြစ်သေးပါ":needsReprint(o)?"Print ပြန်ထုတ်ပါ":"Print မထုတ်ရသေး";
 var pvFormMode=false;
-function renderPrintNag(paymentCount=confEntries().filter(eMine).length){const el=$("printNag");if(!el)return;
+function renderPrintNag(paymentCount=confEntries().filter(e=>eMine(e)&&eStage(e)!=="close").length){const el=$("printNag");if(!el)return;
   const pending=can("orders.printed")?orders.filter(needsPrintAction):[];
   const confirmed=pending.filter(isCfm);
   const awaitingConfirmation=pending.length-confirmed.length;
@@ -7323,7 +7323,7 @@ function renderHome(){
   $("goInv").hidden=!can("admin")&&!can("inv.count");trnHome();$("goRd").hidden=!can("rd.test");if(can("rd.test")){initRd();$("homeRdN").textContent=rdTests.length?`${rdTests.length} test`:"Product စစ်ချက်"}
   {const n=rcvs.filter(rcvTodo).length,t=rcvs.filter(r=>r.date===todayISO()).length;$("homeRcvN").textContent=`Today ${t}${n?` · ${n} to unpack`:""}`}
   /* anyone (Admins too) with an open To Buy item or task assigned to them sees the tiles light up */
-  const mine=prs.filter(r=>!r.done&&isMyPR(r)).length,myConf=confEntries().filter(eMine);
+  const mine=prs.filter(r=>!r.done&&isMyPR(r)).length,myConf=confEntries().filter(e=>eMine(e)&&eStage(e)!=="close");
   renderPrintNag(myConf.length);
   const tdN=tds.filter(t=>!t.done&&(tdPendingReview(t)?tdIsOwner(t):tdMine(t)||(t.owner===ADMIN_TD&&can("admin")))).length;
   [["goPR",mine],["goTodo",mine+tdN],["goMyTodo",tdN]].forEach(([id,k])=>{const t=$(id);t.classList.toggle("glow",k>0);t.querySelector(".ht-badge")?.remove();
