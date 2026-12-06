@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796546822"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796546861"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6972,7 +6972,7 @@ async function exportExcel(){
     ws["!freeze"]={xSplit:0,ySplit:1};
     /* money columns show thousands separators */
     XL_COLS.forEach((c,ci)=>{if(!list.some(o=>typeof c[1](o)==="number"))return;
-      for(let r=1;r<rows.length;r++){const cell=ws[XLSX.utils.encode_cell({r,c:ci})];if(cell)cell.z=person?"#,##0.###":"#,##0"}});
+      for(let r=1;r<rows.length;r++){const cell=ws[XLSX.utils.encode_cell({r,c:ci})];if(cell)cell.z="#,##0"}});
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Orders");
     const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
     const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
@@ -7645,7 +7645,7 @@ async function exExcel(){
   if(!list.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
   try{await loadLib("lib/xlsx-0.18.5.full.min.js");
-    const biz=exBiz(),money=(ws,rows,cols)=>{for(let r=1;r<rows.length;r++)cols.forEach(c=>{const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&typeof cell.v==="number")cell.z="#,##0"})};
+    const biz=exBiz(),money=(ws,rows,cols)=>{for(let r=1;r<rows.length;r++)cols.forEach(c=>{const cell=ws[XLSX.utils.encode_cell({r,c})];if(cell&&typeof cell.v==="number")cell.z=person?"#,##0.###":"#,##0"})};
     const rnd=n=>Math.round(Number(n)||0);
     /* one row per currency, so amounts in different currencies are never added together */
     const sumRows=(name,its,val)=>{const m=curSums(its,val),ks=Object.keys(m);return(ks.length?ks:["MMK"]).map(c=>[name,its.filter(r=>exCur(r)===c).length,person?Number(m[c]||0):rnd(m[c]||0),c])};
