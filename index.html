@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796640898"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796641399"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -20,7 +20,8 @@
 .cake-report-review{display:flex;flex:none;align-items:center;gap:4px;min-height:44px;font-size:.8rem;white-space:nowrap}
 .cake-report-review[hidden],.cake-report-row [role=status]:empty{display:none}
 .cake-report-review input{width:18px;height:18px;flex:none}
-.cake-report-row{display:grid;grid-template-columns:minmax(154px,1.25fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(82px,.9fr) minmax(86px,.85fr) minmax(68px,.7fr) minmax(72px,.75fr) minmax(92px,.8fr) minmax(108px,1.45fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-row{display:grid;grid-template-columns:minmax(154px,1.25fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(82px,.9fr) minmax(86px,.85fr) minmax(68px,.7fr) minmax(72px,.75fr) minmax(92px,.8fr) minmax(108px,1.45fr) minmax(80px,.7fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-score>span{display:none}.cake-report-score>b{font-size:.85rem;font-variant-numeric:tabular-nums}.cake-review-content .cake-report-score>span{display:block}
 .cake-report-head{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:700;font-size:.85rem}
 .cake-report-decorator{display:block}.cake-report-decorator{overflow-wrap:anywhere}.cake-report-decorator>small{display:none}.cake-report-late{display:grid;gap:4px;margin-top:8px}.cake-report-late select,.cake-report-late textarea{width:100%;min-width:0;font-size:16px;padding:4px}.cake-report-exclude{display:flex;align-items:center;gap:4px;min-height:44px;font-size:.75rem;cursor:pointer}.cake-report-exclude input{flex:none;width:18px;height:18px}.cake-report-message{overflow-wrap:anywhere;white-space:pre-wrap}.cake-report-row small{display:block;font-size:.75rem}
 .cake-report-photos{display:grid;gap:8px}.cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
@@ -39,7 +40,7 @@
 .cake-report-extra input{width:19px;height:19px}
 .cake-report-extra{min-width:0;overflow-wrap:anywhere}
 .cake-report-extra select,.cake-report-complaint select{box-sizing:border-box;width:70px;max-width:100%;min-height:44px;font-size:16px}
-@media(max-width:810px){
+@media(max-width:960px){
   .cake-report-row{grid-template-columns:minmax(132px,1.25fr) minmax(42px,.8fr) minmax(44px,.75fr);gap:4px;padding-inline:3px}
   .cake-report-head span:nth-child(n+4){display:none}
   .cake-report-decorator{grid-column:1/-1}.cake-report-decorator>small{display:block;font-weight:700}
@@ -48,6 +49,7 @@
 
   .cake-report-extra[data-report-extra="reportDecorationQuality"]{grid-column:1/span 2}
   .cake-report-complaint{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+  .cake-report-score{grid-column:1/-1}.cake-report-score>span{display:block;font-size:.8rem;font-weight:700}.cake-review-content .cake-report-score{grid-column:auto}
   .cake-report-photo{width:44px;height:44px}
 }
 </style>
@@ -11826,7 +11828,7 @@ function renderCakeReport(loaded=false){
   const user=selectedCakeReportUser();
   const selected=canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
   const list=selected?cakeReportOrders(orders,posRepDate,posRepTo).filter(o=>cakeReportMatchesUser(o,user)):[];
-  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time<br>Finish time</span><span>Order no. / Message on cake</span><span>Order photo<br>Finished photo</span><span>Decorated by</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Customer complaint</span><span>Late/Rework reason</span></div>
+  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time<br>Finish time</span><span>Order no. / Message on cake</span><span>Order photo<br>Finished photo</span><span>Decorated by</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Customer complaint</span><span>Late/Rework reason</span><span>Score by each item</span></div>
     ${list.map(o=>{
       const label=o.no||"—",time=cakeReportFinishedTime(o);
       const complaint=cakeComplaintPoints(o);
@@ -11835,7 +11837,7 @@ function renderCakeReport(loaded=false){
           <div><small>Pickup time</small>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
           <div><small>Finish time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}</div>
         </div>
-        <div><button type="button" class="link" data-open-cake-review><b>${esc(label)}</b></button>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
+        <div><button type="button" class="link" data-open-cake-review><b>${esc(label)}</b></button>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div class="cake-report-photos">${[["Order photo",o.photos?.[0]],["Finished photo",o.deco?.photo]].map(([title,id])=>`<div><small>${title}</small>${id?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(id)}" aria-label="${title} ${esc(label)}"><img src="${esc(photoUrl(id))}" alt="" loading="lazy"></button>`:"—"}</div>`).join("")}</div>
         <div class="cake-report-decorator"><small>Decorated by</small>${esc(cakeReportDecoratorNames(o))}</div>
         ${cakeReportExtraHtml(o,editable,label)}
@@ -11854,6 +11856,7 @@ function renderCakeReport(loaded=false){
             </div>
           </div><small role="status"></small>
         </div>
+        <div class="cake-report-score"><span>Score by each item</span><b data-cake-order-score="${esc(o.id)}"></b></div>
       </article>`;
     }).join("")}</div>`:selected?`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`:"");
   syncCakeReportScores();
