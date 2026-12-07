@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796634249"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796634537"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -25,6 +25,7 @@
 .cake-report-decorator{display:block}.cake-report-decorator{overflow-wrap:anywhere}.cake-report-decorator>small{display:none}.cake-report-late{display:grid;gap:4px;margin-top:8px}.cake-report-late select,.cake-report-late textarea{width:100%;min-width:0;font-size:16px;padding:4px}.cake-report-exclude{display:flex;align-items:center;gap:4px;min-height:44px;font-size:.75rem;cursor:pointer}.cake-report-exclude input{flex:none;width:18px;height:18px}.cake-report-message{overflow-wrap:anywhere;white-space:pre-wrap}.cake-report-row small{display:block;font-size:.75rem}
 .cake-report-photos{display:grid;gap:8px}.cake-report-photo{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:8px;overflow:hidden;background:transparent;cursor:pointer}
 .cake-report-photo img{width:100%;height:100%;object-fit:cover}
+.cake-report-row[data-cake-review-row]{cursor:pointer}.cake-review-panel{width:min(100%,1120px);max-height:94vh;overflow:auto;background:var(--surface);border-radius:16px}.cake-review-content{padding:12px}.cake-review-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cake-review-photos figure{min-width:0;margin:0;display:grid;align-content:start;gap:8px}.cake-review-photos img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:var(--bg);cursor:zoom-in}.cake-review-content .cake-report-row{cursor:default;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));align-items:start}.cake-review-content .cake-report-row>.cake-report-photos{display:none}.cake-review-content .cake-report-row>[aria-hidden=true]{display:none}.cake-review-content .cake-report-extra-title,.cake-review-content .cake-report-decorator>small,.cake-review-content .cake-report-rework-title,.cake-review-content .cake-report-complaint-title{display:block}.cake-review-content .cake-report-rework{grid-column:1/-1}.cake-review-order-link{margin-inline-start:auto}
 .cake-report-times{display:grid;gap:8px;min-width:0}.cake-report-time{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;margin:0}
 .cake-report-time input{min-width:0;box-sizing:border-box;width:150px;max-width:100%;min-height:44px;padding:5px 9px;font-size:16px}
 
@@ -7323,6 +7324,7 @@ const PAGES={home:["<span>Home</span>",""],md:["Master <span>Data</span>",""],or
   prod:["Bakery <span>Products</span>",""],pt:["Customers <span>&amp; Suppliers</span>",""],sale:["<span>Sale</span>",""],pos:["<span>POS</span>",""],todo:["To-do <span>list</span>",""],mytodo:["My <span>to-do list</span>",""],notes:["<span>Notes</span>",""],pr:["To Buy <span>List</span>","ဝယ်ရန် ပစ္စည်း တောင်းခံစာ"],ex:["<span>Expense</span>",""],
   biz:["Business <span>Expense</span>","Admin only"],rcv:["Goods <span>Received</span>",""],pe:["<span>Expense</span>",""],pur:["<span>Purchase</span>","Raw Material ဝယ်ယူမှု"],inv:["<span>Inventory</span>",""],trn:["<span>Training</span>",""],rd:["R&amp;D <span>Testing Record</span>","ထုတ်ပြီး ရက်အလိုက် စစ်ချက် · 1–5"],items:["Raw <span>Material</span>",""],so:["<span>Vouchers</span>",""]};
 function go(v){
+  if(v!=="pos")closeCakeReview?.();
   if(view==="orders"&&guardLeave(()=>go(v)))return;
   if(v==="ex"&&!canSeeEx())v="pe";   /* Personal Expense: Admins only */
   if(v==="biz"&&!can("admin"))v="pe";   /* Business Expense: Admins only */
@@ -11775,7 +11777,34 @@ function cakeReportLateHtml(o,editable){
   const field=(key,value)=>`data-cake-report-field="${key}" data-cake-report-id="${esc(o.id)}" data-saved-value="${esc(value)}"`;
   return `<div class="cake-report-late" data-cake-late="${esc(o.id)}" ${cakeReportLeadMinutes(o)<-15?"":"hidden"}>${editable?`<label><small>နောက်ကျရတဲ့ အကြောင်းပြချက်</small><select ${field("reportLateReason",reason)}><option value="">— ရွေးပါ —</option>${Object.entries(cakeLateReasons).map(([key,text])=>`<option value="${key}" ${reason===key?"selected":""}>${esc(text)}</option>`).join("")}</select></label><label data-cake-late-detail ${reason==="other"?"":"hidden"}><small>အသေးစိတ်</small><textarea rows="2" maxlength="500" ${field("reportLateNote",note)}>${esc(note)}</textarea></label><small role="status"></small>`:`<small>${esc(cakeLateReasons[reason]||"နောက်ကျရတဲ့ အကြောင်းပြချက် စစ်ဆေးရန်")}</small>${reason==="other"&&note?`<small>${esc(note)}</small>`:""}`}</div>`;
 }
+let closeCakeReview=null;
+function openCakeReportReview(row){
+  if(!canViewCakeReport()||closeCakeReview)return;
+  const o=orders.find(order=>order.id===row.dataset.cakeReviewRow);if(!o)return;
+  const dialog=document.createElement("div"),marker=document.createComment("order-review-row"),previous=document.activeElement;
+  dialog.className="editor";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Order review");
+  function pictures(title,ids){
+    return `<figure><figcaption><b>${title}</b></figcaption>${ids.length?ids.map(id=>`<button type="button" class="link" data-cake-photo="${esc(id)}"><img src="${esc(photoUrl(id))}" alt="${title}"></button>`).join(""):"<small>ပုံ မရှိသေးပါ</small>"}</figure>`;
+  }
+  dialog.innerHTML=`<div class="ed-panel cake-review-panel"><div class="ed-tools pv-head"><b>Order review ${esc(o.no||"")}</b>${canEditCakeReport()?`<button type="button" class="link cake-review-order-link" data-review-preview>Order preview</button>`:""}<button type="button" class="x-close" aria-label="ပိတ်ရန်">✕</button></div><div class="cake-review-content"><div class="cake-review-photos">${pictures("Order photo",(o.photos||[]).filter(Boolean))}${pictures("Finished photo",o.deco?.photo?[o.deco.photo]:[])}</div></div></div>`;
+  row.before(marker);dialog.querySelector(".cake-review-content").append(row);$("posRepBody").append(dialog);
+  const close=()=>{
+    row.querySelector("input:focus, textarea:focus, select:focus")?.blur();
+    marker.replaceWith(row);dialog.remove();closeCakeReview=null;
+    if(previous?.isConnected)previous.focus({preventScroll:true});
+  };
+  closeCakeReview=close;
+  dialog.addEventListener("click",event=>{
+    if(event.target===dialog||event.target.closest(".x-close"))close();
+    if(event.target.closest("[data-review-preview]")){close();openPreview(orders.find(x=>x.id===o.id)||o)}
+  });
+  dialog.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&$("lightbox").hidden){event.preventDefault();event.stopPropagation();close()}
+  });
+  dialog.querySelector(".x-close").focus();
+}
 function renderCakeReport(loaded=false){
+  closeCakeReview?.();
   if(col&&!loaded&&!allOrdersLoad){
     const from=posRepDate==="0000-01-01"?"":posRepDate.slice(0,7)+"-01";
     const endMonth=posRepTo.slice(0,7);
@@ -11795,12 +11824,12 @@ function renderCakeReport(loaded=false){
     ${list.map(o=>{
       const label=o.no||"—",time=cakeReportFinishedTime(o);
       const complaint=cakeComplaintPoints(o);
-      return`<article class="cake-report-row">
+      return`<article class="cake-report-row" data-cake-review-row="${esc(o.id)}">
         <div class="cake-report-times">
           <div><small>Pickup time</small>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
           <div><small>Finish time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}</div>
         </div>
-        <div>${editable?`<button type="button" class="link" data-cake-o="${esc(o.id)}"><b>${esc(label)}</b></button>`:`<b>${esc(label)}</b>`}${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
+        <div><button type="button" class="link" data-open-cake-review><b>${esc(label)}</b></button>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}<small data-cake-order-score="${esc(o.id)}"></small>${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div class="cake-report-photos">${[["Order photo",o.photos?.[0]],["Finished photo",o.deco?.photo]].map(([title,id])=>`<div><small>${title}</small>${id?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(id)}" aria-label="${title} ${esc(label)}"><img src="${esc(photoUrl(id))}" alt="" loading="lazy"></button>`:"—"}</div>`).join("")}</div>
         <div class="cake-report-decorator"><small>Decorated by</small>${esc(cakeReportDecoratorNames(o))}</div>
         ${cakeReportExtraHtml(o,editable,label)}
@@ -11907,6 +11936,7 @@ function loadSelectedReportOrders(from,to){
 }
 const canOpenSalesReport=()=>!db||!!myAcct();
 function renderPosRep(){
+  if(posReportModule!=="orders")closeCakeReview?.();
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
   const dateMode=$("cakeReportDateSel").value;
   $("cakeReportDates").hidden=!cakeReport;
@@ -12208,6 +12238,8 @@ $("posRepBody").addEventListener("click",async e=>{
   if(editReason){editSavedRedoReason(editReason);return}
   const photo=e.target.closest("[data-cake-photo]");
   if(photo){if(canViewCakeReport())zoomPhoto(photo.dataset.cakePhoto);return}
+  const reviewRow=e.target.closest("[data-cake-review-row]");
+  if(reviewRow&&(e.target.closest("[data-open-cake-review]")||!e.target.closest("button,input,select,textarea,label,a"))){openCakeReportReview(reviewRow);return}
   const rt=e.target.closest("[data-rep-ret]");if(rt){posRepRet=rt.dataset.repRet;posRepPay=posRepProd=null;renderPosRep();scrollTo({top:0});return}
   if(e.target.closest("[data-oth-all]")){othAllTime=!othAllTime;renderPosRep();return}
   const ol=e.target.closest("[data-oth-link]");if(ol){if(!can("admin"))return;initItems();othKey=ol.dataset.othLink;const all=othAll(othKey);if(!all.length)return;
