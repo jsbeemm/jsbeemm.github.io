@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796623267"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796632736"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5762,13 +5762,39 @@ $("pvNoOk").addEventListener("click",async()=>{const o=pvOrder&&orders.find(x=>x
   try{const nw=await setOrderNo(o,$("pvNoIn").value,$("pvNoIn"));if(nw)openPreview(nw)}finally{b.disabled=false}});
 /* Print: straight to the printer, with the slip as set here (photo transparency included). Some viewers (e.g. inside an
    app) do not let a page open the print dialog: if none opens, say so and point to Save JPEG */
-$("slipPrint").addEventListener("click",()=>{let opened=false;const mark=()=>{opened=true};addEventListener("beforeprint",mark,{once:true});
-  const roll=$("printArea").classList.contains("roll");   /* the slip goes back to the page body, where the print styles show it alone on the page */
-  /* the receipt roll: the paper set on the printer, not the order paper */
-  const land=$("printArea").classList.contains("land");closeSlip();
-  if(roll||land){document.getElementById("rollPage")?.remove();document.head.insertAdjacentHTML("beforeend",`<style id="rollPage">${roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}"}</style>`);setTimeout(()=>document.getElementById("rollPage")?.remove(),60000)}
-  setTimeout(()=>{try{window.print()}catch(e){}},50);
-  setTimeout(()=>{removeEventListener("beforeprint",mark);if(!opened)toast(tr("ဒီနေရာကနေ Printer ခေါ်လို့ မရပါ — JPEG သိမ်းပြီး Print ထုတ်ပါ"),6000)},1500)});
+let slipPrinting=false;
+function runSlipPrint(){
+  if(!slipOrder||slipPrinting)return;
+  slipPrinting=true;
+  let opened=false;
+  const area=$("printArea"),paper=$("slipPaper"),button=$("slipPrint");
+  const roll=area.classList.contains("roll"),land=area.classList.contains("land");
+  const mark=()=>{opened=true};
+  function finish(){
+    if(!slipPrinting)return;
+    slipPrinting=false;button.disabled=false;
+    removeEventListener("beforeprint",mark);removeEventListener("afterprint",finish);
+    $("rollPage")?.remove();
+    if(!$("slipDlg").hidden){paper.append(area);fitSlip();button.focus({preventScroll:true})}
+  }
+  addEventListener("beforeprint",mark,{once:true});
+  addEventListener("afterprint",finish,{once:true});
+  button.disabled=true;
+  if(roll||land){
+    $("rollPage")?.remove();
+    const style=document.createElement("style");style.id="rollPage";
+    style.textContent=roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}";
+    document.head.append(style);
+  }
+  document.body.append(area);
+  try{window.print()}catch(error){finish()}
+  setTimeout(()=>{
+    if(opened||!slipPrinting)return;
+    finish();
+    toast(tr("ဒီနေရာကနေ Printer ခေါ်လို့ မရပါ — JPEG သိမ်းပြီး Print ထုတ်ပါ"),6000);
+  },1500);
+}
+$("slipPrint").addEventListener("click",runSlipPrint);
 /* the slip's content, shared by the print slip and the live summary beside the order form (live: full-colour photos,
    ink-coloured shape, no print-time footer) */
 function slipHTML(o,live=false){
@@ -13732,6 +13758,7 @@ function gFill(){gExit=false;try{if(history.state?.soDlg||!$("soDlg").hidden)ret
 addEventListener("pointerdown",gFill,true);addEventListener("keydown",gFill,true);
 addEventListener("popstate",e=>{if(soSkipPop)return;if(gSkip){gSkip=false;return}   /* the voucher form handled this Back / is closing its own step */
   if(e.state?.soDlg||!$("soDlg").hidden)return;
+  if(slipPrinting)return;
   if(gExit){history.back();return}
   if(!backStep()){gExit=true;history.back()}});
 /* ---- Orders (collection "jsPreorders"): every sale starts as an order — items, quantities and prices, no money.
