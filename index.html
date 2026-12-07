@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796551013"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796623267"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3522,7 +3522,7 @@ const ORDER_KEEP=["reportLateReason","reportLateNote","reportDecoratedBy","repor
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
-const ORDER_LIVE=[...ORDER_KEEP,"status"];
+const ORDER_LIVE=[...ORDER_KEEP,"status","reportPaymentDates"];
 const fieldDel=()=>(col&&window.firebase?.firestore?.FieldValue?.delete?.())??null;
 async function saveOrder(o,prev,resetPrint=false){
   if(prev&&orders.some(x=>x.id===o.id)){const patch={};
@@ -3530,7 +3530,7 @@ async function saveOrder(o,prev,resetPrint=false){
     for(const k of Object.keys(prev))if(!(k in o)&&!ORDER_LIVE.includes(k)&&k!=="id")patch[k]=fieldDel();
     if(resetPrint){patch.confirmed=null;patch.printed=null}
     await patchOrder(o.id,patch);newFlavorTodos(o).catch(()=>{});return}
-  if(col){await col.doc(o.id).set(o)}
+  if(col){await col.doc(o.id).set({...o,reportPaymentDates:reportOrderPaymentDates(o)})}
   else{const i=orders.findIndex(x=>x.id===o.id);if(i>=0)orders[i]=o;else orders.push(o);localSave();render()}
   newFlavorTodos(o).catch(()=>{});
 }
@@ -3548,7 +3548,11 @@ async function newFlavorTodos(o){
     else if(!tds.some(x=>x.id===t.id)){tds.push(t);tdLocalSave();renderTd();renderHome()}}}
 async function patchOrder(id,patch){
   if(col){
-    await col.doc(id).update(patch);
+    const current=orders.find(o=>o.id===id)||reportOrderRange?.orders?.find(o=>o.id===id);
+    const dates=reportOrderPaymentDates({...current,...patch});
+    const update=dates.length&&("payments" in patch||"createdAt" in patch||"deposit" in patch)?{...patch,reportPaymentDates:firebase.firestore.FieldValue.arrayUnion(...dates)}:patch;
+    await col.doc(id).update(update);
+    if(reportOrderRange?.orders){const entry=reportOrderRange.orders.find(o=>o.id===id);if(entry)Object.assign(entry,patch)}
     const archived=archiveOrders.find(o=>o.id===id);
     if(archived){Object.assign(archived,patch);receiveOrderRows()}
   }
@@ -11802,6 +11806,56 @@ function saleClosingHtml(rows){
   const cells=row=>`<td class="ex-r">${label(row.mb)}</td><td class="ex-r">${label(row.js)}</td><td class="ex-r"><b>${label(row.mb+row.js)}</b></td>`;
   return `<div class="ex-card"><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr ${can("admin")?`class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"`:""}><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
 }
+const reportOrderPaymentDates=o=>[...new Set(orderPayments(o).map(p=>p.date).filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)))];
+let reportPaymentIndex=null,legacyReportOrders=null,reportOrderRange=null;
+const readReportOrder=snap=>snap.docs.map(doc=>({...doc.data(),id:doc.id}));
+async function reportOrdersInRange(from,to){
+  const indexRef=db.doc("meta/reportPaymentDatesV1");
+  if(!reportPaymentIndex){
+    reportPaymentIndex=indexRef.get({source:"server"}).then(s=>s.exists&&s.data().ready===true).catch(error=>{reportPaymentIndex=null;throw error});
+  }
+  if(!await reportPaymentIndex){
+    if(!legacyReportOrders)legacyReportOrders=col.get({source:"server"}).then(readReportOrder).catch(error=>{legacyReportOrders=null;throw error});
+    const legacy=await legacyReportOrders;
+    if(can("admin")&&!reportPaymentBackfill){
+      reportPaymentBackfill=backfillReportOrderDates(indexRef,legacy).catch(error=>console.warn("Order payment date index is not ready",error)).finally(()=>{reportPaymentBackfill=null});
+    }
+    return legacy.filter(o=>reportOrderPaymentDates(o).some(d=>d>=from&&d<=to));
+  }
+  const byId=new Map();
+  let dates=[];
+  for(let date=from;date<=to;date=offsetOrderDate(date,1)){
+    dates.push(date);
+    if(dates.length===30||date===to){
+      const snap=await col.where("reportPaymentDates","array-contains-any",dates).get({source:"server"});
+      for(const order of readReportOrder(snap))byId.set(order.id,order);
+      dates=[];
+    }
+  }
+  return [...byId.values()];
+}
+let reportPaymentBackfill=null;
+async function backfillReportOrderDates(indexRef,ordersToIndex){
+  let batch=db.batch(),count=0;
+  for(const order of ordersToIndex){
+    const missing=reportOrderPaymentDates(order).filter(d=>!order.reportPaymentDates?.includes(d));
+    if(!missing.length)continue;
+    batch.update(col.doc(order.id),{reportPaymentDates:firebase.firestore.FieldValue.arrayUnion(...missing)});
+    if(++count===200){await batch.commit();batch=db.batch();count=0}
+  }
+  if(count)await batch.commit();
+  await indexRef.set({ready:true});
+  reportPaymentIndex=Promise.resolve(true);
+  legacyReportOrders=null;
+}
+function loadSelectedReportOrders(from,to){
+  const current={from,to,orders:null,error:false};
+  reportOrderRange=current;
+  reportOrdersInRange(from,to).then(rows=>{current.orders=rows},()=>{current.error=true}).then(()=>{
+    if(reportOrderRange===current&&view==="pos"&&posTab==="report"&&posReportModule==="sales")renderPosRep();
+  });
+  return current;
+}
 const canOpenSalesReport=()=>!db||!!myAcct();
 function renderPosRep(){
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
@@ -11821,6 +11875,17 @@ function renderPosRep(){
   $("posRepDateBox").innerHTML=dateSelect("",posRepDate,"From","",false,maxDate);
   $("posRepToBox").innerHTML=dateSelect("",posRepTo,"To",posRepDate,false,maxDate);
   if(cakeReport){renderCakeReport();return}
+  let reportOrders=orders;
+  if(col){
+    const range=reportOrderRange?.from===posRepDate&&reportOrderRange?.to===posRepTo?reportOrderRange:loadSelectedReportOrders(posRepDate,posRepTo);
+    if(!range.orders){
+      $("posRepBody").innerHTML=range.error?`<button type="button" class="btn" data-retry-sale-report>Sale report ဖတ်မရပါ။ ပြန်စမ်းရန်</button>`:"<p role=\"status\">Sale report ဖတ်နေပါတယ်…</p>";
+      return;
+    }
+    const byId=new Map(range.orders.map(o=>[o.id,o]));
+    for(const o of orders)byId.set(o.id,o);
+    reportOrders=[...byId.values()];
+  }
   const inRng=d=>!!d&&d>=posRepDate&&d<=posRepTo,multi=posRepTo!==posRepDate;
   const day=sales.filter(s=>inRng(s.date)).sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   const sum=k=>day.reduce((s,x)=>s+Number(x[k]||0),0),gross=sum("sub"),disc=sum("discount"),net=sum("total");
@@ -11831,7 +11896,7 @@ function renderPosRep(){
   const retRows={};let retSum=0;day.forEach(s=>(s.returns||[]).forEach(l=>{const k=l.pid||l.name,o=retRows[k]||(retRows[k]={k,name:l.name,qty:0,amt:0,why:{}}),w=l.reason||s.retReason||"Other";o.qty+=l.qty;o.amt+=l.price*l.qty;o.why[w]=(o.why[w]||0)+l.qty;retSum+=l.price*l.qty}));
   const retList=Object.values(retRows).sort((a,b)=>b.amt-a.amt);
   /* money taken on cake orders that day (deposits and later payments), cancelled orders left out */
-  const cake=orders.filter(o=>o.status!=="cancel").flatMap(o=>orderPayments(o).map((p,i)=>({o,p,i}))).filter(x=>inRng(x.p.date)&&Number(x.p.amt)>0)
+  const cake=reportOrders.filter(o=>o.status!=="cancel").flatMap(o=>orderPayments(o).map((p,i)=>({o,p,i}))).filter(x=>inRng(x.p.date)&&Number(x.p.amt)>0)
     .sort((a,b)=>String(a.o.no||"").localeCompare(String(b.o.no||"")));
   const cakeSum=cake.reduce((s,x)=>s+Number(x.p.amt),0);cake.forEach(x=>{const m=x.p.method||"Cash";byPay[m]=(byPay[m]||0)+Number(x.p.amt)});
   /* JS: money received on vouchers in the period (each payment by its own date) */
@@ -12089,6 +12154,7 @@ $("posRepBody").addEventListener("keydown",event=>{
   event.target.blur();
 });
 $("posRepBody").addEventListener("click",async e=>{
+  if(e.target.closest("[data-retry-sale-report]")){reportOrderRange=null;renderPosRep();return}
   const editReason=e.target.closest("[data-edit-redo-reason]");
   if(editReason){editSavedRedoReason(editReason);return}
   const photo=e.target.closest("[data-cake-photo]");
@@ -12100,7 +12166,7 @@ $("posRepBody").addEventListener("click",async e=>{
   const rd=e.target.closest("[data-rep-prod]");if(rd){posRepProd=rd.dataset.repProd;posRepPay=null;posRepRet=null;renderPosRep();scrollTo({top:0});return}
   if(e.target.closest("[data-rep-back]")){posRepPay=posRepProd=posRepRet=null;renderPosRep();scrollTo({top:0});return}
   const rp=e.target.closest("[data-rep-pay]");if(rp){posRepPay=rp.dataset.repPay;posRepProd=posRepRet=null;renderPosRep();scrollTo({top:0});return}
-  const co=e.target.closest("[data-cake-o]");if(co){const o=orders.find(x=>x.id===co.dataset.cakeO);if(o)openPreview(o);return}
+  const co=e.target.closest("[data-cake-o]");if(co){const live=orders.find(x=>x.id===co.dataset.cakeO),o=live||reportOrderRange?.orders?.find(x=>x.id===co.dataset.cakeO);if(o)openPreview(o,false,!live);return}
   const pr=e.target.closest("[data-sale-print]");if(pr){printSale(sales.find(s=>s.id===pr.dataset.salePrint));return}
   const row=e.target.closest("[data-sale]");if(row&&!e.target.closest("[data-sale-del]")){openSaleDet(sales.find(s=>s.id===row.dataset.sale));return}
   const d=e.target.closest("[data-sale-del]");if(!d||!can("admin"))return;const s=sales.find(x=>x.id===d.dataset.saleDel);if(!s)return;
@@ -12112,10 +12178,7 @@ $("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 async function openReportModule(module){
   if(module==="orders"?!canViewCakeReport():!canOpenSalesReport())return;
-  if(module==="sales"&&col){
-    toast("Sale report ပြင်ဆင်နေပါတယ်…");
-    try{await loadOrderHistory()}catch(error){toast("Sale report အတွက် Order စာရင်း မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ");return}
-  }
+  if(module==="sales")reportOrderRange=null;
   posReportModule=module;posTab="report";
   $("cakeReportDateSel").value="today";$("cakeReportUserSel").value="";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
