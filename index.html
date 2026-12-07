@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796642345"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796642525"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11657,10 +11657,15 @@ function cakeReportLeadMinutes(o){
   return mins(o.time)-mins(time)+(Number.isFinite(shift)?shift:0);
 }
 const cakeKpiFirstDate="2026-12-01",cakeKpiScoringStart="2026-12-06";
+function cakeKpiZeroCredit(o){
+  if(o.reportAdminOnly)return true;
+  const names=cakeReportDecorators(o);
+  return names.length>0&&names.every(name=>name.trim().toLowerCase()==="meili");
+}
 function cakeOrderScore(o){
   if(o.reportKpiExcluded||!o.date||o.date<cakeKpiFirstDate)return null;
   if(o.date<cakeKpiScoringStart)return 15;
-  if(o.reportAdminOnly)return 0;
+  if(cakeKpiZeroCredit(o))return 0;
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
   let base=null;
   if(lead!==null&&Number.isInteger(quality)&&quality>=0&&quality<=5){
@@ -11697,7 +11702,7 @@ function cakeScoreGroups(list,key){
     const score=cakeOrderScore(o);
     if(score===null)continue;
     g.points+=score;
-    if(!o.reportAdminOnly){
+    if(!cakeKpiZeroCredit(o)){
       if(o.reportNewDesign&&cakeReportCheckEligible(o,"reportNewDesign"))g.newDesign++;
       if(o.reportNewTechnique&&cakeReportCheckEligible(o,"reportNewTechnique"))g.newTechnique++;
     }
@@ -11775,12 +11780,15 @@ function syncCakeReportScores(freshOrder){
   });
 }
 const cakeLateReasons={color:"အရောင်မှားလို့ ပြန်ပြင်",design:"Design မှားလို့ ပြန်ပြင်",rework:"ကိတ် ပြန်ပြင်ရ",other:"Other"};
-function cakeReportDecoratorNames(o){
+function cakeReportDecorators(o){
   const finished=(o.history||[]).filter(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
   const ids=[...(o.deco?.prior||[]).map(entry=>entry.by),o.deco?.by,...helpersOf(o).map(entry=>entry.by),...finished.map(entry=>entry.by)];
   const names=[...new Set(ids.map(canonId).filter(Boolean))].map(nameOf);
   if(!names.length&&o.reportDecoratedBy)names.push(nameOf(o.reportDecoratedBy));
-  return names.join(", ")||"—";
+  return names;
+}
+function cakeReportDecoratorNames(o){
+  return cakeReportDecorators(o).join(", ")||"—";
 }
 function cakeReportCanReview(o){
   return !!(o.reportReworkDeduct||cakeReportReworks(o).length||cakeReportLeadMinutes(o)<-15);
