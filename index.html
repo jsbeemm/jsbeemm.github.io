@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796641399"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796641659"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -20,7 +20,7 @@
 .cake-report-review{display:flex;flex:none;align-items:center;gap:4px;min-height:44px;font-size:.8rem;white-space:nowrap}
 .cake-report-review[hidden],.cake-report-row [role=status]:empty{display:none}
 .cake-report-review input{width:18px;height:18px;flex:none}
-.cake-report-row{display:grid;grid-template-columns:minmax(154px,1.25fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(82px,.9fr) minmax(86px,.85fr) minmax(68px,.7fr) minmax(72px,.75fr) minmax(92px,.8fr) minmax(108px,1.45fr) minmax(80px,.7fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+.cake-report-row{display:grid;grid-template-columns:minmax(154px,1.25fr) minmax(45px,.8fr) minmax(50px,.75fr) minmax(82px,.9fr) minmax(86px,.85fr) minmax(97px,.85fr) minmax(97px,.85fr) minmax(92px,.8fr) minmax(108px,1.45fr) minmax(80px,.7fr);gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 .cake-report-score>span{display:none}.cake-report-score>b{font-size:.85rem;font-variant-numeric:tabular-nums}.cake-review-content .cake-report-score>span{display:block}
 .cake-report-head{position:sticky;top:0;z-index:2;background:var(--bg);font-weight:700;font-size:.85rem}
 .cake-report-decorator{display:block}.cake-report-decorator{overflow-wrap:anywhere}.cake-report-decorator>small{display:none}.cake-report-late{display:grid;gap:4px;margin-top:8px}.cake-report-late select,.cake-report-late textarea{width:100%;min-width:0;font-size:16px;padding:4px}.cake-report-exclude{display:flex;align-items:center;gap:4px;min-height:44px;font-size:.75rem;cursor:pointer}.cake-report-exclude input{flex:none;width:18px;height:18px}.cake-report-message{overflow-wrap:anywhere;white-space:pre-wrap}.cake-report-row small{display:block;font-size:.75rem}
@@ -40,7 +40,8 @@
 .cake-report-extra input{width:19px;height:19px}
 .cake-report-extra{min-width:0;overflow-wrap:anywhere}
 .cake-report-extra select,.cake-report-complaint select{box-sizing:border-box;width:70px;max-width:100%;min-height:44px;font-size:16px}
-@media(max-width:960px){
+[data-report-extra="reportNewDesign"] select,[data-report-extra="reportNewTechnique"] select{width:auto;font-size:.85rem}
+@media(max-width:1000px){
   .cake-report-row{grid-template-columns:minmax(132px,1.25fr) minmax(42px,.8fr) minmax(44px,.75fr);gap:4px;padding-inline:3px}
   .cake-report-head span:nth-child(n+4){display:none}
   .cake-report-decorator{grid-column:1/-1}.cake-report-decorator>small{display:block;font-weight:700}
@@ -11618,6 +11619,7 @@ const cakeReportChecks=[
   ["reportNewDesign","New design"],
   ["reportNewTechnique","New Technique"]
 ];
+const cakeReportReviewOptions=[["","စစ်ဆေးရန်"],["yes","ဟုတ်"],["no","မဟုတ်"]];
 const cakeReportCheckEligible=(o,field)=>field==="reportNewDesign"?!!(o.designGiven||o.designNew):!!(o.designNew&&!o.designGiven);
 function cakeReportExtraHtml(o,editable,label){
   const stored=o.reportDecorationQuality;
@@ -11627,9 +11629,14 @@ function cakeReportExtraHtml(o,editable,label){
     <span class="cake-report-extra-title">Decoration quality</span>
     ${editable?`<select ${identity} data-cake-report-field="reportDecorationQuality" data-saved-value="${quality??""}" aria-label="Decoration quality ${esc(label)}"><option value="">—</option>${[5,4,3,2,1,0].map(score=>`<option value="${score}" ${score===quality?"selected":""}>${score}</option>`).join("")}</select>`:`<span>${quality??"—"}</span>`}
     <small role="status"></small>
-  </div>${cakeReportChecks.map(([field,title])=>cakeReportCheckEligible(o,field)?`<div class="cake-report-extra" data-report-extra="${field}">
-    <span class="cake-report-extra-title">${title}</span><label><input type="checkbox" ${identity} data-cake-report-field="${field}" data-saved-value="${Boolean(o[field])}" aria-label="${title} ${esc(label)}" ${o[field]?"checked":""} ${editable?"":"disabled"}></label><small role="status"></small>
-  </div>`:`<div aria-hidden="true"></div>`).join("")}`;
+  </div>${cakeReportChecks.map(([field,title])=>{
+    if(!cakeReportCheckEligible(o,field))return `<div aria-hidden="true"></div>`;
+    const value=o[field]===true?"yes":o[field]===false?"no":"";
+    return `<div class="cake-report-extra" data-report-extra="${field}">
+    <span class="cake-report-extra-title">${title}</span>
+    ${editable?`<select ${identity} data-cake-report-field="${field}" data-saved-value="${value}" aria-label="${title} ${esc(label)}">${cakeReportReviewOptions.map(([option,text])=>`<option value="${option}" ${value===option?"selected":""}>${text}</option>`).join("")}</select>`:`<span>${cakeReportReviewOptions.find(([option])=>option===value)[1]}</span>`}<small role="status"></small>
+  </div>`;
+  }).join("")}`;
 }
 function cakeComplaintPoints(o){
   const deduction=o.reportComplaintDeduct;
@@ -12193,7 +12200,8 @@ async function saveCakeReportField(input){
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
-  if(cakeReportChecks.some(([field])=>field===extra)&&!cakeReportCheckEligible(o,extra))return;
+  const designReview=cakeReportChecks.some(([field])=>field===extra);
+  if(designReview&&(!cakeReportCheckEligible(o,extra)||!cakeReportReviewOptions.some(([option])=>option===input.value)))return;
   if(review&&!cakeReportCanReview(o))return;
   const field=review||extra||(complaint?"reportComplaintDeduct":"reportFinishedTime");
   const previous=complaint?input.dataset.savedValue:extra?(isCheck?input.dataset.savedValue==="true":input.dataset.savedValue):isCheck?!!o[field]:input.dataset.savedTime;
@@ -12203,9 +12211,9 @@ async function saveCakeReportField(input){
   if(lateField&&!(cakeReportLeadMinutes(o)<-15)){input.value=previous;return}
   if(extra==="reportLateReason"&&value&&!Object.hasOwn(cakeLateReasons,value)){input.value=previous;return}
   if(extra==="reportLateReason")input.closest(".cake-report-late").querySelector("[data-cake-late-detail]").hidden=value!=="other";
-  if(value&&!isCheck&&!lateField&&!(complaint?/^(5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
+  if(value&&!isCheck&&!lateField&&!designReview&&!(complaint?/^(5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
   const status=(extra==="reportKpiExcluded"?input.parentElement.nextElementSibling:review?input.closest(".cake-report-rework").querySelector(":scope > [role=status]"):input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
-  const patch={[field]:isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
+  const patch={[field]:designReview?(value?value==="yes":null):isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
   if(complaint)patch.reportCustomerComplaint=!!value;
   input.disabled=true;status.textContent="";
   try{
