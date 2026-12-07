@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796632736"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796633315"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6014,7 +6014,7 @@ const readOrderRows=snap=>snap.docs.map(d=>{
 });
 function watchRecentOrders(){
   liveOrderStart=offsetOrderDate(todayISO(),-7);
-  dateF="recent";
+  dateF="today";
   const update=key=>snap=>{liveOrderParts.set(key,readOrderRows(snap));receiveOrderRows()};
   const failed=()=>{if(mode!=="db")setSync("local");toast("Order စာရင်း မဖတ်နိုင်သေးပါ။ ခဏနေရင် ပြန်စမ်းပါ")};
   stopLiveOrders.push(col.where("date",">=",liveOrderStart).onSnapshot(update("recent"),failed));
@@ -6049,10 +6049,10 @@ function loadOrderHistory(from,to){
   });
   return allOrdersLoad;
 }
-function requestListOrderHistory(){
+function requestListOrderHistory(explicit=false){
   if(!col||view!=="orders")return;
   let request;
-  if(dateF==="all")request=loadOrderHistory();
+  if(dateF==="all"&&(explicit||!["confirm","print"].includes(statusF)))request=loadOrderHistory();
   if(dateF==="range"){
     const from=readDate($("fFrom").firstChild),to=readDate($("fTo").firstChild);
     if(from&&to&&from<=to)request=loadOrderHistory(from,to);
@@ -6069,7 +6069,7 @@ function render(){
   /* row 1 — when: Yesterday · Today · Tomorrow · Select date (From–To) · All */
   const yesterday=offsetOrderDate(t,-1),tmr=offsetOrderDate(t,1);
   const rf=readDate($("fFrom").firstChild),rt=readDate($("fTo").firstChild);
-  const DF=[...(liveOrderStart?[{k:"recent",n:"Recent & open",f:o=>o.date>=liveOrderStart||isOpen(o)}]:[]),{k:"all",n:"All dates",f:()=>true},{k:"yesterday",n:"Yesterday",f:o=>o.date===yesterday},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
+  const DF=[{k:"all",n:"All dates",f:()=>true},{k:"yesterday",n:"Yesterday",f:o=>o.date===yesterday},{k:"today",n:"Today",f:o=>o.date===t},{k:"tomorrow",n:"Tomorrow",f:o=>o.date===tmr},
     {k:"range",n:"Select date",f:o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt)},
     /* orders taken today (whatever their cake date) — for Admin and Sale only */
     ...(["admin","staff"].includes(myRole())?[{k:"accepted",n:"Today's accepted orders",f:o=>localDay(o.createdAt)===t}]:[])];
@@ -6165,13 +6165,13 @@ function render(){
 /* "Today's accepted orders" also sorts by accepted time, newest first; tapping it off puts the earlier sort back */
 let sortBeforeAcc=null;
 $("dateFilters").addEventListener("click",e=>{if(!e.target.closest("[data-acc]"))return;
-  if(dateF==="accepted"){dateF=liveOrderStart?"recent":"all";if(sortBeforeAcc!==null){$("sortSel").value=sortBeforeAcc;sortBeforeAcc=null}}
+  if(dateF==="accepted"){dateF=liveOrderStart?"today":"all";if(sortBeforeAcc!==null){$("sortSel").value=sortBeforeAcc;sortBeforeAcc=null}}
   else{dateF="accepted";sortBeforeAcc=$("sortSel").value;$("sortSel").value="acc-new"}
   render()});
 $("dateFilters").addEventListener("change",e=>{if(e.target.id!=="dateSel")return;dateF=e.target.value;
   /* picking Today also shows the Pending orders, sorted by pickup time */
   if(dateF==="today"){statusF="new";$("sortSel").value="date"}
-  if(dateF==="range"&&!$("fFrom").firstChild){$("fFrom").innerHTML=dateSelect("",todayISO(),"From");$("fTo").innerHTML=dateSelect("",todayISO(),"To")}render();requestListOrderHistory()});
+  if(dateF==="range"&&!$("fFrom").firstChild){$("fFrom").innerHTML=dateSelect("",todayISO(),"From");$("fTo").innerHTML=dateSelect("",todayISO(),"To")}render();requestListOrderHistory(true)});
 var fltOpen=false;
 $("filters").addEventListener("change",e=>{if(e.target.id==="stSel"){statusF=e.target.value;render()}});
 /* a tap anywhere else closes the open filter list */
@@ -6185,7 +6185,7 @@ var npF=false;
 $("printNag").addEventListener("click",event=>{
   if(event.target.closest("[data-pay-nag]")){go("todo");$("todoConf").scrollIntoView({block:"nearest"});return}
   const target=event.target.closest("[data-print-filter]");
-  npF=false;dateF=liveOrderStart?"recent":"all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
+  npF=false;dateF="all";statusF=target?.dataset.printFilter||(orders.some(needConfirm)?"confirm":"print");
   if(view!=="orders")go("orders");else{showTab("list");render()}
 });
 /* the chosen sort is remembered on this device */
