@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796633315"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796634249"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2219,6 +2219,14 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goMyTodo"><span class="ht-ic" aria-hidden="true">📝</span><b>My to-do list</b><small id="homeMyTodoN"></small></button>
       <button type="button" class="home-tile" id="goAsg" hidden><span class="ht-ic" aria-hidden="true">👤</span><b>Assigned</b><small id="homeAsgN"></small></button>
       <button type="button" class="home-tile" id="goTrn" hidden><span class="ht-ic" aria-hidden="true">🎓</span><b>Training</b><small id="homeTrnN"></small></button>
+      <button type="button" class="home-tile" id="goNotes"><span class="ht-ic" aria-hidden="true">📒</span><b>Notes</b></button>
+    </div>
+  </section>
+  <section id="viewNotes" hidden>
+    <div class="ex-card">
+      <label class="prf"><span>မှတ်စု</span><textarea id="shopNotesText" rows="12" placeholder="ရေးချင်တဲ့အကြောင်း ဒီမှာ ရေးပါ…" style="width:100%;font-size:16px;resize:vertical"></textarea></label>
+      <p class="side-help">ဒီ browser ထဲမှာ အလိုအလျောက် သိမ်းပါတယ်။</p>
+      <small id="shopNotesStatus" role="status"></small>
     </div>
   </section>
   <section id="viewMyTodo" hidden>
@@ -7312,7 +7320,7 @@ async function moveOwnerTodos(u){if(todosMoved||!db||!claudeId)return;todosMoved
 var view="home";
 /* Home has no line under its title */
 const PAGES={home:["<span>Home</span>",""],md:["Master <span>Data</span>",""],orders:["<span>Orders</span>",""],
-  prod:["Bakery <span>Products</span>",""],pt:["Customers <span>&amp; Suppliers</span>",""],sale:["<span>Sale</span>",""],pos:["<span>POS</span>",""],todo:["To-do <span>list</span>",""],mytodo:["My <span>to-do list</span>",""],pr:["To Buy <span>List</span>","ဝယ်ရန် ပစ္စည်း တောင်းခံစာ"],ex:["<span>Expense</span>",""],
+  prod:["Bakery <span>Products</span>",""],pt:["Customers <span>&amp; Suppliers</span>",""],sale:["<span>Sale</span>",""],pos:["<span>POS</span>",""],todo:["To-do <span>list</span>",""],mytodo:["My <span>to-do list</span>",""],notes:["<span>Notes</span>",""],pr:["To Buy <span>List</span>","ဝယ်ရန် ပစ္စည်း တောင်းခံစာ"],ex:["<span>Expense</span>",""],
   biz:["Business <span>Expense</span>","Admin only"],rcv:["Goods <span>Received</span>",""],pe:["<span>Expense</span>",""],pur:["<span>Purchase</span>","Raw Material ဝယ်ယူမှု"],inv:["<span>Inventory</span>",""],trn:["<span>Training</span>",""],rd:["R&amp;D <span>Testing Record</span>","ထုတ်ပြီး ရက်အလိုက် စစ်ချက် · 1–5"],items:["Raw <span>Material</span>",""],so:["<span>Vouchers</span>",""]};
 function go(v){
   if(view==="orders"&&guardLeave(()=>go(v)))return;
@@ -7331,7 +7339,7 @@ function go(v){
   if(v==="ex"||v==="biz"){if(exKind!=="all"){exDetail=null;exTab="list"}exKind="all";$("exList").innerHTML="";$("exReport").innerHTML=""}
   view=v;
   if(v!=="pos")document.body.classList.remove("cake-report");
-  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
+  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewNotes").hidden=v!=="notes";if(v==="notes")loadShopNotes();else $("shopNotesText").value="";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
   if(v==="orders"){showTab("list");requestListOrderHistory()}else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
@@ -7431,7 +7439,7 @@ $("notiPop").addEventListener("click",async e=>{if(!e.target.closest("#notiReloa
 document.addEventListener("click",e=>{if(!$("notiPop").hidden&&!e.target.closest("#notiPop,#notiBtn,#notiHBtn"))$("notiPop").hidden=true});
 document.addEventListener("app-new",notiSync);
 /* Back goes up one level: a page inside To-do list, Master Data or Sale returns there, anything else to Home */
-const BACK_TO={prod:"md",items:"md",pt:"md",pr:"todo",mytodo:"todo",trn:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
+const BACK_TO={prod:"md",items:"md",pt:"md",pr:"todo",mytodo:"todo",notes:"todo",trn:"todo",ex:"home",biz:"home",pur:"home",orders:"sale",pos:"sale",so:"sale"};
 /* every pop-up panel gets the same ‹ Back on the left of its title; it does what its ✕ did */
 const BACK_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`;
 /* (the Order preview, Print setup and the Voucher keep their ✕ on the right instead) */
@@ -10338,6 +10346,21 @@ function openTdForm(t){
 }
 $("tdNewBtn").addEventListener("click",()=>openTdForm(null));
 $("tdText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("tdAddForm").requestSubmit()}});
+const shopNotesKey=()=>{const id=tdMe();return id?"goldenBeeNotes:"+id:""};
+function loadShopNotes(){
+  const key=shopNotesKey(),input=$("shopNotesText"),status=$("shopNotesStatus");
+  input.value="";input.disabled=!key;status.textContent="";
+  if(!key){status.textContent="မှတ်စုရေးရန် sign in ဝင်ပါ။";return}
+  try{input.value=localStorage.getItem(key)||""}
+  catch(error){status.textContent="ဒီ browser မှာ မှတ်စု ဖတ်မရပါ။"}
+}
+$("shopNotesText").addEventListener("input",event=>{
+  const key=shopNotesKey(),status=$("shopNotesStatus");
+  if(!key)return;
+  try{localStorage.setItem(key,event.target.value);status.textContent=""}
+  catch(error){status.textContent="မှတ်စု သိမ်းမရပါ။ စာသားကို ကူးယူပြီး သိမ်းထားပါ။"}
+});
+$("goNotes").addEventListener("click",()=>go("notes"));
 $("goTodo").addEventListener("click",()=>go("todo"));
 $("goMyTodo").addEventListener("click",()=>go("mytodo"));
 /* follow whoever is signed in */
