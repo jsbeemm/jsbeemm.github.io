@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796694810"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796699489"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -573,6 +573,15 @@ label.f > span b{color:var(--accent);font-weight:500}
 .ed-panel{background:var(--surface);border-radius:14px;width:min(100%,860px);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
 .ed-panel > *{flex:none}
 .ed-panel > .ed-stage,.ed-panel > .side-body{flex:1 1 auto;min-height:0}
+.ed-panel.bak-stock-panel{width:min(100%,1120px)}
+.bak-stock-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;gap:12px;padding:12px;overflow:auto}
+.bak-stock-layout .ex-card{margin:0;min-width:0}
+.bak-stock-summary h3{margin:0}.bak-stock-summary p{margin-block:8px 12px}
+.bak-stock-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.bak-stock-table th,.bak-stock-table td{padding:8px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.bak-stock-table th:first-child{text-align:left;overflow-wrap:anywhere}
+.bak-stock-table tr[data-selected]{background:var(--accent-soft)}
+@media(max-width:600px){.bak-stock-layout{grid-template-columns:minmax(0,1fr)}}
 .ed-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .tool{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:5px 10px;border-radius:8px;cursor:pointer}
 .tool[aria-pressed="true"],.tool.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -2286,15 +2295,24 @@ span.star-ic{cursor:default}
   </section>
 
   <div class="editor" id="bakStockDlg" role="dialog" aria-modal="true" aria-labelledby="bakStockTitle" hidden>
-    <div class="ed-panel">
+    <div class="ed-panel bak-stock-panel">
       <div class="ed-tools pv-head"><b id="bakStockTitle">Bakery stock</b><button type="button" class="x-close" data-close-dlg aria-label="Close">✕</button></div>
-      <form class="ex-card side-body" id="bakStockForm" style="overflow:auto">
+      <div class="side-body bak-stock-layout">
+      <form class="ex-card" id="bakStockForm">
         <label class="prf">Product<select id="bakStockProduct" required></select></label>
-        <p id="bakStockSummary" role="status"></p>
         <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production">Daily production</option><option value="closing">Closing count</option></select></label>
         <label class="prf">Quantity<input id="bakStockQty" type="number" min="0" step="1" required></label>
         <button class="btn" id="bakStockSave" type="submit">Save</button>
       </form>
+      <section class="ex-card bak-stock-summary" aria-labelledby="bakStockSummaryTitle">
+        <h3 id="bakStockSummaryTitle">Stock summary</h3>
+        <p id="bakStockSummary" role="status"></p>
+        <table class="bak-stock-table" id="bakStockTable" hidden>
+          <thead><tr><th scope="col">Product</th><th scope="col">Opening</th><th scope="col">Made</th><th scope="col">Sold</th><th scope="col">Available</th><th scope="col">Closing</th><th scope="col">Diff.</th></tr></thead>
+          <tbody id="bakStockRows"></tbody>
+        </table>
+      </section>
+      </div>
     </div>
   </div>
   <!-- CUSTOMERS & SUPPLIERS -->
@@ -11277,6 +11295,12 @@ function renderBakeryStock(){
     `Opening ${today.opening} · Production ${today.production} · Sold ${today.sold} · Available ${today.available}`+
     (today.closing==null?"":` · Closing ${today.closing} (Expected ${today.expected} · Difference ${today.variance>0?"+":""}${today.variance})`):
     "Opening stock ထည့်ပါ။";
+  const tracked=pds.filter(p=>Object.hasOwn(bakeryStock,p.id));
+  $("bakStockTable").hidden=!bakeryStockReady||!tracked.length;
+  $("bakStockRows").innerHTML=tracked.map(p=>{
+    const stock=bakeryStockDay(bakeryStock[p.id],today.date);
+    return `<tr ${p.id===id?"data-selected":""}><th scope="row">${esc(p.name)}</th><td>${stock.opening}</td><td>${stock.production}</td><td>${stock.sold}</td><td><b>${stock.available}</b></td><td>${stock.closing??"—"}</td><td>${stock.variance==null?"—":stock.variance>0?"+"+stock.variance:stock.variance}</td></tr>`;
+  }).join("");
   $("bakStockSave").disabled=!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
 }
 $("bakStockBtn").addEventListener("click",()=>{
