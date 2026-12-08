@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796699489"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796700112"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2303,6 +2303,7 @@ span.star-ic{cursor:default}
         <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production">Daily production</option><option value="closing">Closing count</option></select></label>
         <label class="prf">Quantity<input id="bakStockQty" type="number" min="0" step="1" required></label>
         <button class="btn" id="bakStockSave" type="submit">Save</button>
+        <p class="side-help" id="bakStockStatus" role="status"></p>
       </form>
       <section class="ex-card bak-stock-summary" aria-labelledby="bakStockSummaryTitle">
         <h3 id="bakStockSummaryTitle">Stock summary</h3>
@@ -11284,7 +11285,7 @@ function initBakeryStock(){
 }
 function renderBakeryStock(){
   const select=$("bakStockProduct"),id=select.value,action=$("bakStockAction"),row=bakeryStock[id],today=bakeryStockDay(row,todayISO());
-  if(!select.options.length||!pds.some(p=>p.id===id)){
+  if(!select.options.length||!pds.some(p=>String(p.id)===id)){
     select.innerHTML=pds.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
     if(select.value!==id){renderBakeryStock();return}
   }
@@ -11305,17 +11306,23 @@ function renderBakeryStock(){
 }
 $("bakStockBtn").addEventListener("click",()=>{
   if(!can("admin"))return;
-  initBakeryStock();$("bakStockDlg").hidden=false;renderBakeryStock();
+  initBakeryStock();$("bakStockStatus").textContent="";$("bakStockDlg").hidden=false;renderBakeryStock();
 });
-$("bakStockProduct").addEventListener("change",()=>{$("bakStockQty").value="";renderBakeryStock()});
+$("bakStockProduct").addEventListener("change",()=>{$("bakStockQty").value="";$("bakStockStatus").textContent="";renderBakeryStock()});
 $("bakStockForm").addEventListener("submit",async event=>{
   event.preventDefault();
-  const form=event.currentTarget,id=$("bakStockProduct").value,kind=$("bakStockAction").value,qty=$("bakStockQty").valueAsNumber,date=todayISO();
-  if(!can("admin")||!bakeryStockReady||!pds.some(p=>p.id===id)||form.dataset.busy==="true")return;
-  if(!Number.isSafeInteger(qty)||qty<0||(kind==="production"&&!qty))return;
-  form.dataset.busy="true";renderBakeryStock();
-  const countId=kind==="closing"?crypto.randomUUID():"";
+  const form=event.currentTarget,status=$("bakStockStatus"),id=$("bakStockProduct").value,kind=$("bakStockAction").value,date=todayISO();
+  const quantity=$("bakStockQty"),qty=Number(quantity.value);
+  if(form.dataset.busy==="true")return;
+  if(!can("admin")){status.textContent="Admin အကောင့်နဲ့ Login ဝင်ပါ။";return}
+  if(!bakeryStockReady||!pds.some(p=>String(p.id)===id)){status.textContent="Stock ဖတ်မရသေးပါ။ ပြန်ဖွင့်ပြီး စမ်းပါ။";return}
+  if(!quantity.value.trim()||!Number.isSafeInteger(qty)||qty<0||(kind==="production"&&!qty)){
+    status.textContent=kind==="production"?"ထုတ်လုပ်တဲ့ အရေအတွက်ကို ၁ နှင့်အထက် ထည့်ပါ။":"အရေအတွက်ကို ၀ နှင့်အထက် ကိန်းပြည့် ထည့်ပါ။";
+    quantity.focus();return;
+  }
+  form.dataset.busy="true";status.textContent="Stock သိမ်းနေပါတယ်…";renderBakeryStock();
   try{
+    const countId=kind==="closing"?crypto.randomUUID():"";
     if(bakeryStockRef){
       const next=await db.runTransaction(async tx=>{
         const snap=await tx.get(bakeryStockRef),products=snap.data()?.products||{};
@@ -11330,8 +11337,14 @@ $("bakStockForm").addEventListener("submit",async event=>{
       const next={...bakeryStock,[id]:bakeryStockChange(bakeryStock[id],date,kind,qty,countId)};
       saveLocalSalesAndStock(sales,next);bakeryStock=next;
     }
-    $("bakStockQty").value="";toast("Stock သိမ်းပြီးပါပြီ။");
-  }catch(error){toast(error.message==="opening"?"Opening stock ထည့်ပြီးသားပါ။":"Stock သိမ်းမရပါ။ ပြန်စမ်းပါ။")}
+    quantity.value="";status.textContent="Stock သိမ်းပြီးပါပြီ။";
+  }catch(error){
+    const code=error.code||"";
+    status.textContent=error.message==="opening"?"Opening stock ထည့်ပြီးသားပါ။":
+      code==="permission-denied"?"Firebase က Stock သိမ်းခွင့် မပေးပါ။":
+      code==="resource-exhausted"?"Firebase သုံးစွဲမှု ကန့်သတ်ချက်ကြောင့် သိမ်းမရပါ။":
+      code==="unavailable"||!navigator.onLine?"Internet ချိတ်ဆက်ပြီး ပြန်စမ်းပါ။":"Stock သိမ်းမရပါ။ ပြန်စမ်းပါ။";
+  }
   finally{delete form.dataset.busy;bakeryStockRefresh()}
 });
 async function savePosSale(s){
