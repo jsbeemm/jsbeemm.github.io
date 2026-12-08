@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796700209"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796700362"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11237,7 +11237,9 @@ function jsPds(){if(jsPdFrom===items)return jsPdCache;jsPdFrom=items;
   return jsPdCache=items.filter(i=>Number(i.price)>0).map(i=>({id:i.id,code:i.code||"",name:i.name,cat:i.cat||"Other",retail:Number(i.price),barcode:i.code||"",js:true,...(i.photo?{photo:i.photo}:{})}))}
 let bakeryStock={},bakeryStockReady=false,bakeryStockRef=null;
 const bakeryQty=id=>bakeryStock[id]?.available||0;
-const posHasStock=p=>p&&(saleBrand==="js"||posMode==="return"||bakeryQty(p.id)>0);
+let posShowAvailable=true;
+const posStockFilter=()=>saleBrand==="mb"&&posMode==="sell";
+const posProductVisible=p=>!posStockFilter()||!posShowAvailable||bakeryQty(p.id)>0;
 function bakeryStockDay(row,date){
   return row?.date===date?{...row}:{date,opening:row?.available||0,production:0,sold:0,available:row?.available||0,countId:row?.countId||""};
 }
@@ -11454,7 +11456,7 @@ function renderPosCartBtn(){const n=posCount(),r=posRetCount(),b=$("posCartBtn")
 /* ---- POS: Birthday Cakes tagged with a Cake Orders flavor show as one tile per flavor; tapping it asks for the size
    (like the order form: flavor and size apart), and each size is still its own product with its own short code ---- */
 const grpOf=p=>p.cat==="Birthday Cake"&&p.cakeFlavor?p.cakeFlavor:null;
-const grpMembers=k=>posP().filter(p=>grpOf(p)===k&&posHasStock(p)).sort((a,b)=>(Number(a.cakeSize)||99)-(Number(b.cakeSize)||99));
+const grpMembers=k=>posP().filter(p=>grpOf(p)===k&&posProductVisible(p)).sort((a,b)=>(Number(a.cakeSize)||99)-(Number(b.cakeSize)||99));
 /* the product list with each flavor's sizes folded into one entry, kept where its first size stood */
 function posItems(list){const seen=new Set(),out=[];
   for(const p of list){const k=grpOf(p);if(!k){out.push(p);continue}if(seen.has(k))continue;seen.add(k);out.push({__grp:k})}return out}
@@ -11473,7 +11475,7 @@ function renderPosSz(){
   $("posSzT").textContent=`${ret?"↩ Return":"🛒 Sell"} · ${fl.n}`;
   $("posSzRows").innerHTML=grpMembers(posSzFl).map(p=>{const pr=ret?retPrice(p).price:posPrice(p),l=list.find(x=>x.pid===p.id);
     return`<div class="pos-line pos-szrow" data-szp="${esc(p.id)}"><div class="pos-ln"><b>${esc((SIZES.find(s=>s.k===p.cakeSize)||{}).n||p.cakeSize)}</b><small>${pr==null?"—":fmt(pr)} · ${esc(p.code||"")}${!ret&&saleBrand==="mb"?` · Available ${bakeryQty(p.id)}`:""}</small></div>
-      <div class="pos-qty"><button type="button" class="o-ic" data-szq="-1" aria-label="Less" ${l?"":"disabled"}>−</button><span>${l?l.qty:0}</span><button type="button" class="o-ic" data-szq="1" aria-label="More" ${pr==null?"disabled":""}>+</button></div></div>`}).join("")}
+      <div class="pos-qty"><button type="button" class="o-ic" data-szq="-1" aria-label="Less" ${l?"":"disabled"}>−</button><span>${l?l.qty:0}</span><button type="button" class="o-ic" data-szq="1" aria-label="More" ${pr==null||(!ret&&saleBrand==="mb"&&bakeryQty(p.id)<=(l?.qty||0))?"disabled":""}>+</button></div></div>`}).join("")}
 $("posSzRows").addEventListener("click",e=>{const b=e.target.closest("[data-szq]");if(!b)return;const p=posP().find(x=>x.id===b.closest("[data-szp]").dataset.szp);if(!p)return;
   if(Number(b.dataset.szq)>0)posAdd(p);else{const list=posMode==="return"?posRet:posCart,i=list.findIndex(l=>l.pid===p.id);if(i>=0){list[i].qty--;if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn()}
   renderPosSz();renderPos()});
@@ -11502,15 +11504,16 @@ function renderPos(){
   document.querySelectorAll("[data-pos-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.posMode===posMode));
   $("posSell").classList.toggle("ret-mode",posMode==="return");
   $("posModeHint").textContent=posMode==="return"?"Tap the products that came back — valued at this customer's last price":"";
-  const q=pdNorm(posQ),inQ=posP().filter(p=>posHasStock(p)&&(!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q)));
+  const q=pdNorm(posQ),inQ=posP().filter(p=>posProductVisible(p)&&(!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q)));
   if(posCat&&!inQ.some(p=>p.cat===posCat)&&!q)posCat="";
-  $("posCats").innerHTML=`<button type="button" class="chip" data-poscat="" aria-pressed="${!posCat}">All</button>`
+  $("posCats").innerHTML=(posStockFilter()?`<button type="button" class="chip" data-pos-available aria-pressed="${posShowAvailable}">Show available</button>`:"")
+    +`<button type="button" class="chip" data-poscat="" aria-pressed="${!posCat}">All</button>`
     +posCatList().filter(c=>inQ.some(p=>p.cat===c.name)).map(c=>`<button type="button" class="chip" data-poscat="${esc(c.name)}" aria-pressed="${posCat===c.name}">${PD_IC[c.name]||"🏷️"} ${esc(c.name)}</button>`).join("");
   const list=inQ.filter(p=>!posCat||p.cat===posCat).sort((a,b)=>(posPrice(a)==null)-(posPrice(b)==null)||String(a.barcode).localeCompare(String(b.barcode)));
   /* when anything is being returned, every tile in the cart keeps a Return row (empty if not returned) so Sell and Return line up across a row */
   const anyRet=posRet.length>0;
   $("posGrid").innerHTML=list.length?posItems(list).map(p=>{if(p.__grp)return posGroupTile(p.__grp,anyRet);const ret=posMode==="return",pr=ret?retPrice(p).price:posPrice(p),inCart=posCart.find(l=>l.pid===p.id),inRet=posRet.find(l=>l.pid===p.id);
-    return`<button type="button" class="pos-tile" data-posp="${esc(p.id)}" ${pr==null?"disabled":""}>
+    return`<button type="button" class="pos-tile" data-posp="${esc(p.id)}" ${pr==null||(!ret&&saleBrand==="mb"&&!inCart&&bakeryQty(p.id)===0)?"disabled":""}>
       <!-- counts sit under the price in the same way on every tile: "🛒 Sell n" and / or "↩ Return n" -->
       <span class="pos-ph">${pdImg(p)?`<img src="${esc(pdImg(p))}" alt="" loading="lazy">`:PD_IC[p.cat]||"🏷️"}</span>
       <span class="pos-nm" data-t="${esc(p.name)}"></span><b class="pos-pr">${pr==null?"—":fmt(pr)}</b>
@@ -11527,7 +11530,14 @@ $("posCustSel").addEventListener("change",e=>{posCustId=e.target.value;const c=p
   if(!posCustId&&posRet.length){posRet=[];toast("Walk-in return ကို Sales report ထဲက invoice ကနေ လုပ်ပါ",4000)}
   posRet=posRet.filter(l=>{const p=posP().find(x=>x.id===l.pid),r=p?retPrice(p):{price:null};if(r.price==null){drop.push(l.name);return false}l.price=r.price;if(r.last)l.last=true;else delete l.last;return true});
   if(drop.length)toast(`${tierName(posTier)} ဈေးမရှိလို့ ဖယ်လိုက်ပါတယ် – ${drop.join(", ")}`,5000);renderPos();if(posCartShown())renderPosCart()});
-$("posCats").addEventListener("click",e=>{const b=e.target.closest("[data-poscat]");if(!b)return;posCat=b.dataset.poscat;renderPos()});
+$("posCats").addEventListener("click",e=>{
+  if(e.target.closest("[data-pos-available]")){
+    posShowAvailable=!posShowAvailable;
+    if(posShowAvailable&&!posP().some(p=>p.cat===posCat&&bakeryQty(p.id)>0))posCat="";
+    renderPos();$("posCats").querySelector("[data-pos-available]")?.focus();return;
+  }
+  const b=e.target.closest("[data-poscat]");if(!b)return;posCat=b.dataset.poscat;renderPos();
+});
 $("posQ").addEventListener("input",e=>{posQ=e.target.value;renderPos()});
 /* a barcode scanner types the number and presses Enter: an exact barcode or ID goes straight into the cart */
 $("posQ").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const v=pdNorm(posQ);if(!v)return;
@@ -12543,7 +12553,7 @@ $("posRepBody").addEventListener("click",async e=>{
   try{await removeSale(s.id);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("goSale").addEventListener("click",()=>{setSaleBrand("mb");go("sale")});
 $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
-$("goPos").addEventListener("click",()=>{posTab="sell";go("pos")});
+$("goPos").addEventListener("click",()=>{posTab="sell";posShowAvailable=true;go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 async function openReportModule(module){
   if(module==="orders"?!canViewCakeReport():!canOpenSalesReport())return;
