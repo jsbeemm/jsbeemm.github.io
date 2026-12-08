@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796693083"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796694810"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2271,7 +2271,7 @@ span.star-ic{cursor:default}
 
   <!-- BAKERY PRODUCTS -->
   <section id="viewProd" hidden>
-    <div class="prq-bar pd-bar"><input type="search" id="pdQ" placeholder="Search name, ID or barcode" aria-label="Search products" autocomplete="off"><button type="button" class="chip" id="pdCatBtn">🏷️ Categories</button><button type="button" class="chip" id="pdOkTodo" aria-pressed="false" hidden>⏳ စစ်ရန်ကျန်</button><button type="button" class="chip" id="pdOkDone" aria-pressed="false" hidden>✓ စစ်ပြီး</button><button type="button" class="chip" id="pdSizeBtn" hidden>📏 Sizes</button>
+    <div class="prq-bar pd-bar"><input type="search" id="pdQ" placeholder="Search name, ID or barcode" aria-label="Search products" autocomplete="off"><button type="button" class="chip" id="bakStockBtn" hidden>Bakery stock</button><button type="button" class="chip" id="pdCatBtn">🏷️ Categories</button><button type="button" class="chip" id="pdOkTodo" aria-pressed="false" hidden>⏳ စစ်ရန်ကျန်</button><button type="button" class="chip" id="pdOkDone" aria-pressed="false" hidden>✓ စစ်ပြီး</button><button type="button" class="chip" id="pdSizeBtn" hidden>📏 Sizes</button>
       <button type="button" class="chip" id="pdXlBtn" hidden title="Excel ထဲက ID နဲ့ ဈေးနှုန်းအတိုင်း Retail ဈေး ပြောင်းရန်">📥 Retail ဈေး (Excel)</button><input type="file" id="pdXlFile" accept=".xlsx,.xls,.csv" hidden>
       <button type="button" class="chip" id="pdBcTidy" hidden title="Distribution ဈေးရှိတဲ့ product တွေကလွဲပြီး ကျန်တာတွေရဲ့ Barcode ကို နံပါတ်စဉ် ပြန်စီရန်">🔢 Barcode ပြန်စီ</button>
       <button type="button" class="chip" id="pdXlOut" hidden title="Products အားလုံးကို Excel ဖိုင် ထုတ်ရန်">📤 Export Excel</button>
@@ -2285,6 +2285,18 @@ span.star-ic{cursor:default}
     <div class="pd-grid" id="pdList"></div>
   </section>
 
+  <div class="editor" id="bakStockDlg" role="dialog" aria-modal="true" aria-labelledby="bakStockTitle" hidden>
+    <div class="ed-panel">
+      <div class="ed-tools pv-head"><b id="bakStockTitle">Bakery stock</b><button type="button" class="x-close" data-close-dlg aria-label="Close">✕</button></div>
+      <form class="ex-card side-body" id="bakStockForm" style="overflow:auto">
+        <label class="prf">Product<select id="bakStockProduct" required></select></label>
+        <p id="bakStockSummary" role="status"></p>
+        <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production">Daily production</option><option value="closing">Closing count</option></select></label>
+        <label class="prf">Quantity<input id="bakStockQty" type="number" min="0" step="1" required></label>
+        <button class="btn" id="bakStockSave" type="submit">Save</button>
+      </form>
+    </div>
+  </div>
   <!-- CUSTOMERS & SUPPLIERS -->
   <section id="viewPt" hidden>
     <div class="prq-bar pd-bar"><input type="search" id="ptQ" placeholder="Search name, phone, code…" aria-label="Search" autocomplete="off">
@@ -9600,7 +9612,7 @@ function nextBarcode(code,skipId){const pre=BC_PREFIX+code;
 const pdNorm=s=>String(s||"").toLowerCase().replace(/\s+/g,"");
 function renderPd(){
   if(!$("viewProd")||$("viewProd").hidden)return;
-  const admin=can("admin");$("pdNewBtn").hidden=!admin;$("pdCatBtn").hidden=!admin;$("pdSizeBtn").hidden=!admin;/* the one-off Retail-from-Excel, Panda/Wholesale and Barcode tidy buttons are retired (kept hidden) */$("pdTierLink").hidden=!admin||!tierLinkPlan().length;$("pdXlOut").hidden=!admin;
+  const admin=can("admin");$("bakStockBtn").hidden=!admin;$("pdNewBtn").hidden=!admin;$("pdCatBtn").hidden=!admin;$("pdSizeBtn").hidden=!admin;/* the one-off Retail-from-Excel, Panda/Wholesale and Barcode tidy buttons are retired (kept hidden) */$("pdTierLink").hidden=!admin||!tierLinkPlan().length;$("pdXlOut").hidden=!admin;
   const cats=pdCats(),q=pdNorm(pdQ);
   const inQ0=pds.filter(p=>!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q));
   /* prices checked or still to check (admins only, who check them) */
@@ -11204,6 +11216,121 @@ $("saleBrands").addEventListener("click",e=>{const b=e.target.closest("[data-bra
 let jsPdCache=null,jsPdFrom=null;
 function jsPds(){if(jsPdFrom===items)return jsPdCache;jsPdFrom=items;
   return jsPdCache=items.filter(i=>Number(i.price)>0).map(i=>({id:i.id,code:i.code||"",name:i.name,cat:i.cat||"Other",retail:Number(i.price),barcode:i.code||"",js:true,...(i.photo?{photo:i.photo}:{})}))}
+let bakeryStock={},bakeryStockReady=false,bakeryStockRef=null;
+const bakeryQty=id=>bakeryStock[id]?.available||0;
+const posHasStock=p=>p&&(saleBrand==="js"||posMode==="return"||bakeryQty(p.id)>0);
+function bakeryStockDay(row,date){
+  return row?.date===date?{...row}:{date,opening:row?.available||0,production:0,sold:0,available:row?.available||0,countId:row?.countId||""};
+}
+function bakeryStockChange(row,date,kind,qty,countId){
+  if(!Number.isSafeInteger(qty)||qty<0)throw Error("quantity");
+  const next=bakeryStockDay(row,date);
+  if(kind==="opening"){
+    if(row)throw Error("opening");
+    next.opening=next.available=qty;
+  }else if(kind==="production"){
+    next.production+=qty;next.available+=qty;
+  }else if(kind==="closing"){
+    next.expected=next.available;next.closing=qty;
+    next.variance=qty-next.expected;next.available=qty;next.countId=countId;
+  }else if(kind==="sale"){
+    if(!row||qty>next.available)throw Error("stock");
+    next.available-=qty;next.sold+=qty;
+  }else if(kind==="void"){
+    next.available+=qty;
+  }
+  return next;
+}
+function applyBakerySale(stock,s,voiding=false,date=s.date){
+  const next={...stock},marks={};
+  for(const line of s.items||[]){
+    const id=line.pid,row=next[id];
+    if(voiding&&(!Object.hasOwn(s.bakeryStock||{},id)||!row||s.bakeryStock[id]!==row.countId))continue;
+    next[id]=bakeryStockChange(row,date,voiding?"void":"sale",line.qty);
+    if(voiding&&s.date===date)next[id].sold=Math.max(0,next[id].sold-line.qty);
+    marks[id]=next[id].countId;
+  }
+  return {next,marks};
+}
+function bakeryStockRefresh(){
+  if(view==="pos"&&posTab==="sell"){renderPos();if(posCartShown())renderPosCart();if(!$("posSzDlg").hidden)renderPosSz()}
+  if(!$("bakStockDlg").hidden)renderBakeryStock();
+}
+function initBakeryStock(){
+  if(!db){if(!bakeryStockReady)loadLocalSalesAndStock();return}
+  if(bakeryStockRef)return;
+  bakeryStockRef=db.doc("meta/bakeryStock");
+  bakeryStockRef.onSnapshot(snapshot=>{bakeryStock=snapshot.data()?.products||{};bakeryStockReady=true;bakeryStockRefresh()},()=>{
+    bakeryStockReady=false;bakeryStockRefresh();
+  });
+}
+function renderBakeryStock(){
+  const select=$("bakStockProduct"),id=select.value,action=$("bakStockAction"),row=bakeryStock[id],today=bakeryStockDay(row,todayISO());
+  if(!select.options.length||!pds.some(p=>p.id===id)){
+    select.innerHTML=pds.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    if(select.value!==id){renderBakeryStock();return}
+  }
+  action.options[0].disabled=!!row;
+  action.options[1].disabled=action.options[2].disabled=!row;
+  if(!row)action.value="opening";else if(action.value==="opening")action.value="production";
+  $("bakStockSummary").textContent=!bakeryStockReady?"Stock ဖတ်နေပါတယ်…":row?
+    `Opening ${today.opening} · Production ${today.production} · Sold ${today.sold} · Available ${today.available}`+
+    (today.closing==null?"":` · Closing ${today.closing} (Expected ${today.expected} · Difference ${today.variance>0?"+":""}${today.variance})`):
+    "Opening stock ထည့်ပါ။";
+  $("bakStockSave").disabled=!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
+}
+$("bakStockBtn").addEventListener("click",()=>{
+  if(!can("admin"))return;
+  initBakeryStock();$("bakStockDlg").hidden=false;renderBakeryStock();
+});
+$("bakStockProduct").addEventListener("change",()=>{$("bakStockQty").value="";renderBakeryStock()});
+$("bakStockForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,id=$("bakStockProduct").value,kind=$("bakStockAction").value,qty=$("bakStockQty").valueAsNumber,date=todayISO();
+  if(!can("admin")||!bakeryStockReady||!pds.some(p=>p.id===id)||form.dataset.busy==="true")return;
+  if(!Number.isSafeInteger(qty)||qty<0||(kind==="production"&&!qty))return;
+  form.dataset.busy="true";renderBakeryStock();
+  const countId=kind==="closing"?crypto.randomUUID():"";
+  try{
+    if(bakeryStockRef){
+      const next=await db.runTransaction(async tx=>{
+        const snap=await tx.get(bakeryStockRef),products=snap.data()?.products||{};
+        const row=bakeryStockChange(products[id],date,kind,qty,countId);
+        const next={...products,[id]:row};
+        tx.set(bakeryStockRef,{products:next});
+        if(kind==="closing")tx.set(db.doc("meta/bakeryClosing_"+date+"_"+encodeURIComponent(id)),{...row,productId:id,by:me.id});
+        return next;
+      });
+      bakeryStock=next;
+    }else{
+      const next={...bakeryStock,[id]:bakeryStockChange(bakeryStock[id],date,kind,qty,countId)};
+      saveLocalSalesAndStock(sales,next);bakeryStock=next;
+    }
+    $("bakStockQty").value="";toast("Stock သိမ်းပြီးပါပြီ။");
+  }catch(error){toast(error.message==="opening"?"Opening stock ထည့်ပြီးသားပါ။":"Stock သိမ်းမရပါ။ ပြန်စမ်းပါ။")}
+  finally{delete form.dataset.busy;bakeryStockRefresh()}
+});
+async function savePosSale(s){
+  if(s.brand==="js"||!s.items.length)return saveSale(s);
+  if(!bakeryStockReady)throw Error("stock");
+  if(db){
+    if(!saleCol||!bakeryStockRef)throw Error("stock");
+    const saleRef=saleCol.doc(s.id);
+    const next=await db.runTransaction(async tx=>{
+      const existing=await tx.get(saleRef),snap=await tx.get(bakeryStockRef),stock=snap.data()?.products||{};
+      if(existing.exists)return stock;
+      const {next,marks}=applyBakerySale(stock,s);
+      tx.set(bakeryStockRef,{products:next});tx.set(saleRef,{...s,bakeryStock:marks});
+      return next;
+    });
+    bakeryStock=next;
+  }else{
+    const {next,marks}=applyBakerySale(bakeryStock,s);
+    const newSales=[...sales,{...s,bakeryStock:marks}];
+    saveLocalSalesAndStock(newSales,next);
+    bakeryStock=next;sales=newSales;
+  }
+}
 const posP=()=>saleBrand==="js"?jsPds():pds;
 const posCatList=()=>saleBrand==="js"?[...new Set(jsPds().map(p=>p.cat))].sort().map(name=>({name})):pdCats();
 /* ---------- POS: sell Bakery Products over the counter. Everyone signed in can sell; only Admins delete a sale.
@@ -11227,10 +11354,42 @@ function posFillCust(){const sel=$("posCustSel");if(!sel)return;
   sel.innerHTML=`<option value="">Walk-in · Retail price</option>`
     +[[ct,saleBrand==="js"?"JS Customers":"Mr.Bee Customers"]].map(([k,n])=>{const l=cs.filter(p=>p.type===k);return l.length?`<optgroup label="${n}">${l.map(opt).join("")}</optgroup>`:""}).join("");
   $("posTierNote").textContent=tierName(posTier)+" price"}
-function saleLocalSave(){try{localStorage.setItem("cakeSales",JSON.stringify(sales))}catch(e){}}
+function loadLocalSalesAndStock(){
+  try{
+    const state=JSON.parse(localStorage.getItem("cakeBakeryPOS")||"null");
+    sales=state?.sales||JSON.parse(localStorage.getItem("cakeSales")||"[]");
+    bakeryStock=state?.stock||{};
+  }catch(error){sales=[];bakeryStock={}}
+  bakeryStockReady=true;
+}
+function saveLocalSalesAndStock(nextSales,stock){
+  localStorage.setItem("cakeBakeryPOS",JSON.stringify({sales:nextSales,stock}));
+}
 async function saveSale(s){if(saleCol){await saleCol.doc(s.id).set(s);return}
-  const i=sales.findIndex(x=>x.id===s.id);if(i>=0)sales[i]=s;else sales.push(s);saleLocalSave();renderPos();renderHome()}
-async function removeSale(id){if(saleCol){await saleCol.doc(id).delete();return}sales=sales.filter(x=>x.id!==id);saleLocalSave();renderPos();renderHome()}
+  if(db)throw Error("sales");
+  const next=sales.some(x=>x.id===s.id)?sales.map(x=>x.id===s.id?s:x):[...sales,s];
+  saveLocalSalesAndStock(next,bakeryStock);sales=next;renderPos();renderHome();
+}
+async function removeSale(id){
+  const sale=sales.find(x=>x.id===id);
+  if(saleCol){
+    if(!sale?.bakeryStock){await saleCol.doc(id).delete();return}
+    const ref=saleCol.doc(id);
+    const result=await db.runTransaction(async tx=>{
+      const live=await tx.get(ref),snap=await tx.get(bakeryStockRef||db.doc("meta/bakeryStock"));
+      if(!live.exists)return null;
+      const stockRef=bakeryStockRef||db.doc("meta/bakeryStock"),stock=snap.data()?.products||{};
+      const {next}=applyBakerySale(stock,live.data(),true,todayISO());
+      tx.set(stockRef,{products:next});tx.delete(ref);return next;
+    });
+    if(result)bakeryStock=result;
+    return;
+  }
+  if(db)throw Error("sales");
+  const stock=sale?.bakeryStock?applyBakerySale(bakeryStock,sale,true,todayISO()).next:bakeryStock;
+  const next=sales.filter(x=>x.id!==id);
+  saveLocalSalesAndStock(next,stock);sales=next;bakeryStock=stock;renderPos();renderHome();
+}
 /* a returned item is valued at the price this customer last paid for it (prices may have changed since); with no earlier sale to them, today's price */
 function lastPriceFor(pid){
   if(!posCustId)return null;
@@ -11246,17 +11405,19 @@ const posRetCount=()=>posRet.reduce((s,l)=>s+l.qty,0);
 const RET_WHY=["Expired","Damaged","Other"];
 /* a tapped product goes into the sold list, or into the returned list while "↩ Return" is on */
 function posAdd(p){
+  if(!p)return;
+  if(posMode!=="return"&&saleBrand==="mb"&&(posCart.find(l=>l.pid===p.id)?.qty||0)>=bakeryQty(p.id)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return false}
   if(posMode==="return"){const r=retPrice(p);if(r.price==null){toast(`${tierName(posTier)} ဈေး မရှိပါ`);return}
     const l=posRet.find(x=>x.pid===p.id);if(l)l.qty++;else posRet.push({pid:p.id,code:p.code||"",name:p.name,price:r.price,qty:1,reason:"Expired",...(r.last?{last:true}:{})})}
   else{const price=posPrice(p);if(price==null){toast(`${tierName(posTier)} ဈေး မရှိပါ`);return}
     const l=posCart.find(x=>x.pid===p.id);if(l)l.qty++;else posCart.push({pid:p.id,code:p.code||"",name:p.name,price,qty:1})}
-  renderPosCartBtn();if(posCartShown())renderPosCart()}
+  renderPosCartBtn();if(posCartShown())renderPosCart();return true}
 function renderPosCartBtn(){const n=posCount(),r=posRetCount(),b=$("posCartBtn");b.hidden=posTab!=="sell";
   b.innerHTML=`🛒 <b>${n}</b>${r?` · ↩ <b>${r}</b>`:""}${n||r?` · ${(t=>t<0?`Refund ${fmt(-t)}`:fmt(t))(posSums().total)}`:""}`;b.classList.toggle("is-empty",!n&&!r)}
 /* ---- POS: Birthday Cakes tagged with a Cake Orders flavor show as one tile per flavor; tapping it asks for the size
    (like the order form: flavor and size apart), and each size is still its own product with its own short code ---- */
 const grpOf=p=>p.cat==="Birthday Cake"&&p.cakeFlavor?p.cakeFlavor:null;
-const grpMembers=k=>posP().filter(p=>grpOf(p)===k).sort((a,b)=>(Number(a.cakeSize)||99)-(Number(b.cakeSize)||99));
+const grpMembers=k=>posP().filter(p=>grpOf(p)===k&&posHasStock(p)).sort((a,b)=>(Number(a.cakeSize)||99)-(Number(b.cakeSize)||99));
 /* the product list with each flavor's sizes folded into one entry, kept where its first size stood */
 function posItems(list){const seen=new Set(),out=[];
   for(const p of list){const k=grpOf(p);if(!k){out.push(p);continue}if(seen.has(k))continue;seen.add(k);out.push({__grp:k})}return out}
@@ -11267,14 +11428,14 @@ function posGroupTile(k,anyRet){
   const img=fl.img?`img/flavor-${fl.img}.jpg`:(ms.map(pdImg).find(Boolean)||"");
   return`<button type="button" class="pos-tile" data-posfl="${esc(k)}" ${prices.length?"":"disabled"}>
       <span class="pos-ph">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:"🎂"}</span>
-      <span class="pos-nm" data-t="${esc(fl.n)}"></span><b class="pos-pr">${prices.length?`${fmt(Math.min(...prices))}+`:"—"}</b><small class="pos-szn">${ms.length} size${ms.length===1?"":"s"}</small>
+      <span class="pos-nm" data-t="${esc(fl.n)}"></span><b class="pos-pr">${prices.length?`${fmt(Math.min(...prices))}+`:"—"}</b><small class="pos-szn">${ms.length} size${ms.length===1?"":"s"}${!ret&&saleBrand==="mb"?" · Available "+ms.reduce((n,p)=>n+bakeryQty(p.id),0):""}</small>
       ${sq||rq?`<span class="pos-counts">${sq?`<span class="pc-sell pc-only">🛒 Sell <b>${sq}</b></span>`:`<span class="pc-ph" aria-hidden="true"></span>`}${rq?`<span class="pc-ret pc-only">↩ Return <b>${rq}</b></span>`:anyRet?`<span class="pc-ph" aria-hidden="true"></span>`:""}</span>`:""}</button>`}
 let posSzFl=null;
 function renderPosSz(){
   const fl=FLAVORS.find(x=>x.k===posSzFl)||{n:posSzFl},ret=posMode==="return",list=ret?posRet:posCart;
   $("posSzT").textContent=`${ret?"↩ Return":"🛒 Sell"} · ${fl.n}`;
   $("posSzRows").innerHTML=grpMembers(posSzFl).map(p=>{const pr=ret?retPrice(p).price:posPrice(p),l=list.find(x=>x.pid===p.id);
-    return`<div class="pos-line pos-szrow" data-szp="${esc(p.id)}"><div class="pos-ln"><b>${esc((SIZES.find(s=>s.k===p.cakeSize)||{}).n||p.cakeSize)}</b><small>${pr==null?"—":fmt(pr)} · ${esc(p.code||"")}</small></div>
+    return`<div class="pos-line pos-szrow" data-szp="${esc(p.id)}"><div class="pos-ln"><b>${esc((SIZES.find(s=>s.k===p.cakeSize)||{}).n||p.cakeSize)}</b><small>${pr==null?"—":fmt(pr)} · ${esc(p.code||"")}${!ret&&saleBrand==="mb"?` · Available ${bakeryQty(p.id)}`:""}</small></div>
       <div class="pos-qty"><button type="button" class="o-ic" data-szq="-1" aria-label="Less" ${l?"":"disabled"}>−</button><span>${l?l.qty:0}</span><button type="button" class="o-ic" data-szq="1" aria-label="More" ${pr==null?"disabled":""}>+</button></div></div>`}).join("")}
 $("posSzRows").addEventListener("click",e=>{const b=e.target.closest("[data-szq]");if(!b)return;const p=posP().find(x=>x.id===b.closest("[data-szp]").dataset.szp);if(!p)return;
   if(Number(b.dataset.szq)>0)posAdd(p);else{const list=posMode==="return"?posRet:posCart,i=list.findIndex(l=>l.pid===p.id);if(i>=0){list[i].qty--;if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn()}
@@ -11296,6 +11457,7 @@ function renderPos(){
   $("pageSub").textContent=report&&!cakeReport?"Mr.Bee + JS":BRAND_N[saleBrand];$("pageSub").hidden=hub||cakeReport;
   if(hub)return;
   if(posTab==="report"){renderPosRep();return}
+  if(saleBrand==="mb")initBakeryStock();
   posFillCust();
   /* walk-in returns are made from the invoice in Sales report, so "↩ Return" is offered only with a customer chosen */
   if(!posCustId&&posMode==="return")posMode="sell";
@@ -11303,7 +11465,8 @@ function renderPos(){
   document.querySelectorAll("[data-pos-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.posMode===posMode));
   $("posSell").classList.toggle("ret-mode",posMode==="return");
   $("posModeHint").textContent=posMode==="return"?"Tap the products that came back — valued at this customer's last price":"";
-  const q=pdNorm(posQ),inQ=posP().filter(p=>!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q));
+  const q=pdNorm(posQ),inQ=posP().filter(p=>posHasStock(p)&&(!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q)));
+  if(posCat&&!inQ.some(p=>p.cat===posCat)&&!q)posCat="";
   $("posCats").innerHTML=`<button type="button" class="chip" data-poscat="" aria-pressed="${!posCat}">All</button>`
     +posCatList().filter(c=>inQ.some(p=>p.cat===c.name)).map(c=>`<button type="button" class="chip" data-poscat="${esc(c.name)}" aria-pressed="${posCat===c.name}">${PD_IC[c.name]||"🏷️"} ${esc(c.name)}</button>`).join("");
   const list=inQ.filter(p=>!posCat||p.cat===posCat).sort((a,b)=>(posPrice(a)==null)-(posPrice(b)==null)||String(a.barcode).localeCompare(String(b.barcode)));
@@ -11314,6 +11477,7 @@ function renderPos(){
       <!-- counts sit under the price in the same way on every tile: "🛒 Sell n" and / or "↩ Return n" -->
       <span class="pos-ph">${pdImg(p)?`<img src="${esc(pdImg(p))}" alt="" loading="lazy">`:PD_IC[p.cat]||"🏷️"}</span>
       <span class="pos-nm" data-t="${esc(p.name)}"></span><b class="pos-pr">${pr==null?"—":fmt(pr)}</b>
+      ${!ret&&saleBrand==="mb"?`<small>Available ${bakeryQty(p.id)}</small>`:""}
       ${inCart||inRet?`<span class="pos-counts">${inCart||inRet?(inCart?`<span class="pc-sell"><span class="pc-adj" data-adj="sell" data-d="-1" role="button" aria-label="One less sold">−</span>🛒 Sell <b>${inCart.qty}</b><span class="pc-adj" data-adj="sell" data-d="1" role="button" aria-label="One more sold">+</span></span>`:`<span class="pc-ph" aria-hidden="true"></span>`):""}${inRet?`<span class="pc-ret"><span class="pc-adj" data-adj="ret" data-d="-1" role="button" aria-label="One less returned">−</span>↩ Return <b>${inRet.qty}</b><span class="pc-adj" data-adj="ret" data-d="1" role="button" aria-label="One more returned">+</span></span>`:anyRet?`<span class="pc-ph" aria-hidden="true"></span>`:""}</span>`:""}</button>`}).join("")
     :`<div class="prq-empty">No products${q?" match the search":""}.</div>`;
   $("posGrid").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
@@ -11335,7 +11499,7 @@ $("posQ").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefa
 $("posGrid").addEventListener("click",e=>{
   /* − / + beside a count change that count only (whatever mode is on); at 0 the line goes */
   const a=e.target.closest("[data-adj]");if(a){const pid=a.closest("[data-posp]").dataset.posp,list=a.dataset.adj==="ret"?posRet:posCart,i=list.findIndex(l=>l.pid===pid);
-    if(i>=0){list[i].qty+=Number(a.dataset.d);if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn();renderPos();return}
+    if(i>=0){if(list===posCart&&saleBrand==="mb"&&Number(a.dataset.d)>0&&list[i].qty>=bakeryQty(pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}list[i].qty+=Number(a.dataset.d);if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn();renderPos();return}
   const g=e.target.closest("[data-posfl]");if(g){posSzFl=g.dataset.posfl;renderPosSz();$("posSzDlg").hidden=false;return}
   const t=e.target.closest("[data-posp]");if(!t)return;posAdd(posP().find(p=>p.id===t.dataset.posp));
   t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit");renderPos()});
@@ -11350,7 +11514,7 @@ function scanNote(html,miss){const d=document.createElement("div");if(miss)d.cla
 function onScan(t){const now=Date.now();if(scanSeen[t]&&now-scanSeen[t]<2500)return;scanSeen[t]=now;   /* the same label held in view is read once */
   const p=scanFind(t);if(!p){scanNote(`✕ Not found: <b>${esc(t)}</b>`,true);return}
   if(posPrice(p)==null){scanNote(`✕ ${esc(p.name)} — no ${esc(tierName(posTier))} price`,true);return}
-  posAdd(p);navigator.vibrate?.(60);const l=posCart.find(x=>x.pid===p.id);scanNote(`✓ <b data-t></b> · ${l?.qty||1} in cart`);$("scanLast").firstChild.querySelector("[data-t]").textContent=p.name;renderPos()}
+  if(!posAdd(p))return;navigator.vibrate?.(60);const l=posCart.find(x=>x.pid===p.id);scanNote(`✓ <b data-t></b> · ${l?.qty||1} in cart`);$("scanLast").firstChild.querySelector("[data-t]").textContent=p.name;renderPos()}
 /* the page may only use the camera when the Claude frame allows it; otherwise the phone's own camera opens for a photo */
 /* once this device has been refused the live camera, 📷 goes straight to the photo camera next time */
 const noLiveCam=()=>{try{return localStorage.getItem("cakeNoLiveCam")==="1"}catch(x){return false}};
@@ -11425,6 +11589,7 @@ $("posCartBtn").addEventListener("click",openPosCart);
   const list=lst(),rm=e.target.closest("[data-rm]");if(rm){list.splice(Number(rm.closest("[data-i]").dataset.i),1);renderPosCart();renderPos();return}
   const tg=e.target.closest("[data-qtog]");if(tg){const l=list[Number(tg.closest("[data-i]").dataset.i)];if(l){const k=(id==="posRetLines"?"r:":"s:")+l.pid;if(posQtyOpen.has(k))posQtyOpen.delete(k);else posQtyOpen.add(k)}renderPosCart();return}
   const b=e.target.closest("[data-dq]");if(!b)return;const i=Number(b.closest("[data-i]").dataset.i);
+  if(list===posCart&&saleBrand==="mb"&&Number(b.dataset.dq)>0&&list[i].qty>=bakeryQty(list[i].pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}
   list[i].qty+=Number(b.dataset.dq);if(list[i].qty<=0)list.splice(i,1);renderPosCart();renderPos()}));
 $("posRetLines").addEventListener("change",e=>{const s=e.target.closest("[data-why]");if(!s)return;const l=posRet[Number(s.closest("[data-i]").dataset.i)];if(l)l.reason=s.value});
 ["posDisc","posDiscUnit","posPaid"].forEach(id=>$(id).addEventListener("input",renderPosCart));
@@ -11442,12 +11607,12 @@ $("posDone").addEventListener("click",async()=>{
     ...(posRet.length?{returns:posRet.map(l=>({...l,reason:l.reason||"Expired"})),retTotal:ret}:{}),
     ...(paid?{paid,change:paid-total}:{}),...(cn?{customer:cn,...(cp?{custId:cp.id}:{})}:{})};
   $("posDone").disabled=true;
-  try{await saveSale(s);posLast=s;posCart=[];posRet=[];posMode="sell";$("posDisc").value="";$("posPaid").value="";
+  try{await savePosSale(s);posLast=s;posCart=[];posRet=[];posMode="sell";$("posDisc").value="";$("posPaid").value="";
     /* back to a walk-in sale */
     posCustId="";posTier="retail";$("posCartDlg").hidden=true;renderPos();
     $("posOkT").textContent=s.returns?"✓ Saved":"✓ Sale saved";
     $("posOkMsg").textContent=`${s.no} · ${s.total<0?`Refund ${fmt(-s.total)}`:fmt(s.total)}${s.returns?` · ↩ ${s.returns.reduce((n,l)=>n+l.qty,0)} returned`:""}${s.change?` · Change ${fmt(s.change)}`:""}`;$("posOkDlg").hidden=false}
-  catch(x){toast("သိမ်းမရပါ");$("posDone").disabled=false}
+  catch(x){toast(x.message==="stock"?"ရနိုင်တဲ့ stock မလောက်ပါ။ Cart ကို ပြန်စစ်ပါ။":"သိမ်းမရပါ");$("posDone").disabled=false}
 });
 $("posOkPrint").addEventListener("click",()=>{$("posOkDlg").hidden=true;printSale(posLast)});
 $("posOkNew").addEventListener("click",()=>{$("posOkDlg").hidden=true;$("posQ").focus()});
@@ -14545,7 +14710,7 @@ $("soShareBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===so
   try{await navigator.clipboard.write([new ClipboardItem({"image/png":r.blob})]);toast("ပုံ copy ကူးပြီး — Viber / Telegram / Messenger ထဲမှာ Paste လုပ်ပါ",4000);return}catch(x){}
   toast("ဒီနေရာမှ တိုက်ရိုက် Share မရပါ — Save image နှိပ်ပြီး Viber / Telegram / Messenger ထဲက ပုံရွေး၍ ပို့ပါ",5000)});
 function initSales(){
-  if(!db){try{sales=JSON.parse(localStorage.getItem("cakeSales")||"[]")}catch(e){sales=[]}return}
+  if(!db){if(!bakeryStockReady)loadLocalSalesAndStock();return}
   if(saleCol)return;saleCol=db.collection("sales");
   saleCol.onSnapshot(s=>{sales=s.docs.map(d=>({...d.data(),id:d.id}));renderPrintNag();renderPos();if(view==="home"||view==="sale")renderHome()},()=>{saleCol=null});
 }
