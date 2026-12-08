@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796692677"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796693083"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2228,11 +2228,11 @@ span.star-ic{cursor:default}
     </div>
   </section>
   <section id="viewNotes" hidden>
-    <div class="ex-card">
-      <label class="prf"><span>မှတ်စု</span><textarea id="shopNotesText" rows="12" placeholder="ရေးချင်တဲ့အကြောင်း ဒီမှာ ရေးပါ…" style="width:100%;font-size:16px;resize:vertical"></textarea></label>
-      <p class="side-help">ဒီ browser ထဲမှာ အလိုအလျောက် သိမ်းပါတယ်။</p>
+    <form class="ex-card" id="shopNotesForm">
+      <label class="prf"><span>မှတ်စု</span><textarea id="shopNotesText" rows="12" maxlength="24000" placeholder="ရေးချင်တဲ့အကြောင်း ဒီမှာ ရေးပါ…" style="width:100%;font-size:16px;resize:vertical"></textarea></label>
+      <button type="submit" class="btn" id="shopNotesSave">Save</button>
       <small id="shopNotesStatus" role="status"></small>
-    </div>
+    </form>
   </section>
   <section id="viewMyTodo" hidden>
     <div class="td-list" id="tdList"></div>
@@ -7315,7 +7315,7 @@ function syncAuth(){
   $("authView").hidden=!locked;
   $("authLoading").hidden=acctLoaded||!db;$("authForms").hidden=!acctLoaded&&!!db;
   $("goNotes").hidden=!can("admin");
-  if(!can("admin")&&view==="notes")go(locked?"home":"todo");
+  if(view==="notes"){if(!can("admin"))go(locked?"home":"todo");else if(notesPage?.owner!==tdMe())loadShopNotes()}
   if(locked&&!$("viewNew").hidden)showTab("list");
   initEx();initTd();initPur();initInvTasks();initTrn();if(view==="trn")renderTrn();if((view==="ex"&&!canSeeEx())||(view==="biz"&&!can("admin"))||(view==="pur"&&!canPur()))go("pe");if(view==="pt"&&isProdRole())go("home");
   renderMe();render();renderPR();renderTeam();placeHome();renderHome();
@@ -7350,7 +7350,7 @@ function go(v){
   if(v==="ex"||v==="biz"){if(exKind!=="all"){exDetail=null;exTab="list"}exKind="all";$("exList").innerHTML="";$("exReport").innerHTML=""}
   view=v;
   if(v!=="pos")document.body.classList.remove("cake-report");
-  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewNotes").hidden=v!=="notes";if(v==="notes")loadShopNotes();else $("shopNotesText").value="";$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
+  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewNotes").hidden=v!=="notes";if(v==="notes")loadShopNotes();else if(notesPage)closeShopNotes();$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
   if(v==="orders"){showTab("list");requestListOrderHistory()}else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
@@ -10357,19 +10357,69 @@ function openTdForm(t){
 }
 $("tdNewBtn").addEventListener("click",()=>openTdForm(null));
 $("tdText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("tdAddForm").requestSubmit()}});
-const shopNotesKey=()=>{const id=can("admin")?tdMe():null;return id?"goldenBeeNotes:"+id:""};
-function loadShopNotes(){
-  const key=shopNotesKey(),input=$("shopNotesText"),status=$("shopNotesStatus");
-  input.value="";input.disabled=!key;status.textContent="";
-  if(!key){status.textContent="မှတ်စုရေးရန် sign in ဝင်ပါ။";return}
-  try{input.value=localStorage.getItem(key)||""}
-  catch(error){status.textContent="ဒီ browser မှာ မှတ်စု ဖတ်မရပါ။"}
+let notesPage=null;
+function closeShopNotes(){
+  notesPage?.unsubscribe?.();notesPage=null;
+  $("shopNotesText").value="";
 }
-$("shopNotesText").addEventListener("input",event=>{
-  const key=shopNotesKey(),status=$("shopNotesStatus");
-  if(!key)return;
-  try{localStorage.setItem(key,event.target.value);status.textContent=""}
-  catch(error){status.textContent="မှတ်စု သိမ်းမရပါ။ စာသားကို ကူးယူပြီး သိမ်းထားပါ။"}
+function loadShopNotes(){
+  closeShopNotes();
+  const owner=can("admin")?tdMe():null,input=$("shopNotesText"),status=$("shopNotesStatus"),save=$("shopNotesSave");
+  input.disabled=true;save.disabled=true;status.textContent="";
+  if(!owner)return;
+  const page={owner,key:"goldenBeeNotes:"+owner,revision:null,dirty:false};
+  notesPage=page;
+  try{page.local=localStorage.getItem(page.key)||""}catch(error){page.local=""}
+  function show(note){
+    if(notesPage!==page||page.dirty||page.saving)return;
+    page.revision=note?.revision??null;
+    const cloud=note?.text||"";
+    input.value=page.local&&page.local!==cloud?[cloud,page.local].filter(Boolean).join("\n\n"):cloud;
+    input.disabled=false;save.disabled=false;
+    status.textContent=page.local&&db?"ဒီ browser မှာ ရေးထားတဲ့မှတ်စုကို စက်ကူးသိမ်းဖို့ Save နှိပ်ပါ။":"";
+  }
+  if(!db){show(null);return}
+  page.ref=db.doc("meta/shopNote_"+encodeURIComponent(owner));
+  status.textContent="မှတ်စု ဖတ်နေပါတယ်…";
+  page.unsubscribe=page.ref.onSnapshot(snapshot=>show(snapshot.data()),error=>{
+    if(notesPage!==page)return;
+    input.value=page.local;
+    status.textContent="မှတ်စု ဖတ်မရပါ။ Notes ကို ပြန်ဖွင့်ပြီး စမ်းပါ။";
+  });
+}
+$("shopNotesText").addEventListener("input",()=>{
+  if(!notesPage)return;
+  notesPage.dirty=true;$("shopNotesStatus").textContent="သိမ်းရန် Save နှိပ်ပါ။";
+});
+$("shopNotesForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const page=notesPage,input=$("shopNotesText"),save=$("shopNotesSave"),status=$("shopNotesStatus");
+  if(!page||!can("admin")||page.owner!==tdMe()||page.saving||save.disabled)return;
+  const text=input.value;
+  page.saving=true;save.disabled=true;input.disabled=true;status.textContent="သိမ်းနေပါတယ်…";
+  try{
+    if(page.ref){
+      const revision=crypto.randomUUID();
+      await db.runTransaction(async tx=>{
+        const snapshot=await tx.get(page.ref);
+        if((snapshot.data()?.revision??null)!==page.revision)throw Error("conflict");
+        tx.set(page.ref,{text,revision});
+      });
+      page.revision=revision;
+      try{if((localStorage.getItem(page.key)||"")===page.local)localStorage.removeItem(page.key)}catch(error){}
+      page.local="";
+    }else{
+      localStorage.setItem(page.key,text);
+      page.local=text;
+    }
+    page.dirty=false;
+    if(notesPage===page)status.textContent="သိမ်းပြီးပါပြီ။";
+  }catch(error){
+    if(notesPage===page)status.textContent=error.message==="conflict"?"တခြားစက်မှာ ပြင်ထားပါတယ်။ ဒီစာကို ကူးထားပြီး Notes ပြန်ဖွင့်ပါ။":"သိမ်းမရပါ။ ပြန်စမ်းပါ။";
+  }finally{
+    page.saving=false;
+    if(notesPage===page){save.disabled=false;input.disabled=false}
+  }
 });
 $("goNotes").addEventListener("click",()=>go("notes"));
 $("goTodo").addEventListener("click",()=>go("todo"));
