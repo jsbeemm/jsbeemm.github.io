@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796692519"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796692677"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2230,7 +2230,7 @@ span.star-ic{cursor:default}
   <section id="viewNotes" hidden>
     <div class="ex-card">
       <label class="prf"><span>မှတ်စု</span><textarea id="shopNotesText" rows="12" placeholder="ရေးချင်တဲ့အကြောင်း ဒီမှာ ရေးပါ…" style="width:100%;font-size:16px;resize:vertical"></textarea></label>
-      <form id="shopNotesUnlock" hidden><label class="prf">Notes passphrase<input id="shopNotesPass" type="password" autocomplete="off" required></label><small>ပထမဆုံးဖွင့်ရင် အနည်းဆုံး 12 လုံးရှိတဲ့ passphrase တစ်ခု ထားပါ။ တခြားစက်မှာလည်း အဲဒီ passphrase ကို သုံးပါ။</small><button type="submit" class="btn">Unlock notes</button></form>
+      <p class="side-help">ဒီ browser ထဲမှာ အလိုအလျောက် သိမ်းပါတယ်။</p>
       <small id="shopNotesStatus" role="status"></small>
     </div>
   </section>
@@ -7269,7 +7269,7 @@ $("authSignup").addEventListener("submit",async e=>{
   }catch(x){msg.textContent="ပို့မရပါ — ဒီ Link မှာ Contributor (သို့) Editor ခွင့် လိုပါတယ်"}
 });
 $("homeOut").addEventListener("click",()=>$("logoutBtn").click());
-$("logoutBtn").addEventListener("click",()=>{notesSession=null;session=null;try{localStorage.removeItem("cakeSession")}catch(x){}
+$("logoutBtn").addEventListener("click",()=>{session=null;try{localStorage.removeItem("cakeSession")}catch(x){}
   $("settingsPanel").hidden=true;go("home");syncAuth();setAuthTab("login")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-close-dlg]");if(b)b.closest(".editor").hidden=true});
 function openHistory(o){
@@ -7315,7 +7315,7 @@ function syncAuth(){
   $("authView").hidden=!locked;
   $("authLoading").hidden=acctLoaded||!db;$("authForms").hidden=!acctLoaded&&!!db;
   $("goNotes").hidden=!can("admin");
-  if(!can("admin")){notesSession=null;if(view==="notes")go(locked?"home":"todo")}
+  if(!can("admin")&&view==="notes")go(locked?"home":"todo");
   if(locked&&!$("viewNew").hidden)showTab("list");
   initEx();initTd();initPur();initInvTasks();initTrn();if(view==="trn")renderTrn();if((view==="ex"&&!canSeeEx())||(view==="biz"&&!can("admin"))||(view==="pur"&&!canPur()))go("pe");if(view==="pt"&&isProdRole())go("home");
   renderMe();render();renderPR();renderTeam();placeHome();renderHome();
@@ -10358,104 +10358,19 @@ function openTdForm(t){
 $("tdNewBtn").addEventListener("click",()=>openTdForm(null));
 $("tdText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("tdAddForm").requestSubmit()}});
 const shopNotesKey=()=>{const id=can("admin")?tdMe():null;return id?"goldenBeeNotes:"+id:""};
-let notesSession=null;
-const notesBytes=new TextEncoder();
-const notesEncode=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
-const notesDecode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
-async function notesCipher(password,salt){
-  const material=await crypto.subtle.importKey("raw",notesBytes.encode(password),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
-}
-function notesCurrent(state){return view==="notes"&&shopNotesKey()===state.key&&notesSession===state}
 function loadShopNotes(){
-  $("goNotes").hidden=!can("admin");
   const key=shopNotesKey(),input=$("shopNotesText"),status=$("shopNotesStatus");
-  $("shopNotesUnlock").hidden=true;
-  input.value="";input.disabled=true;status.textContent="";
-  if(!key){status.textContent="မှတ်စုရေးရန် Login ဝင်ပါ။";return}
-  if(!db){
-    input.disabled=false;
-    try{input.value=localStorage.getItem(key)||""}catch(error){status.textContent="ဒီ browser မှာ မှတ်စု ဖတ်မရပါ။"}
-    return;
-  }
-  if(notesSession?.key===key&&notesSession.cipher){
-    input.value=notesSession.text;input.disabled=false;status.textContent=notesSession.status||"";
-    return;
-  }
-  $("shopNotesUnlock").hidden=false;
-}
-$("shopNotesUnlock").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const key=shopNotesKey();
-  if(!db||!key)return;
-  const form=event.currentTarget,button=form.querySelector("button"),pass=$("shopNotesPass");
-  const password=pass.value;pass.value="";
-  const state={key,ref:db.doc("meta/privateNotes_"+encodeURIComponent(tdMe())),text:"",revision:null};
-  notesSession=state;button.disabled=true;$("shopNotesStatus").textContent="မှတ်စု ဖွင့်နေပါတယ်…";
-  try{
-    const snapshot=await state.ref.get({source:"server"});
-    const data=snapshot.exists?snapshot.data():null;
-    const salt=data?notesDecode(data.salt):crypto.getRandomValues(new Uint8Array(16));
-    if(!data&&password.length<12){
-      if(notesCurrent(state))$("shopNotesStatus").textContent="Passphrase အသစ်ကို အနည်းဆုံး 12 လုံး ရေးပါ။";
-      return;
-    }
-    const cipher=await notesCipher(password,salt);
-    let cloud="";
-    if(data){
-      try{cloud=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:notesDecode(data.iv)},cipher,notesDecode(data.text)))}
-      catch(error){if(notesCurrent(state))$("shopNotesStatus").textContent="Notes passphrase မမှန်ပါ။";return}
-    }
-    if(!notesCurrent(state))return;
-    let local=null;
-    try{local=localStorage.getItem(key)}catch(error){}
-    Object.assign(state,{cipher,salt:notesEncode(salt),revision:data?.revision??null,text:local&&local!==cloud?[cloud,local].filter(Boolean).join("\n\n"):cloud});
-    loadShopNotes();
-    if(state.text!==cloud){
-      try{localStorage.setItem(key,state.text)}catch(error){}
-      saveShopNotes(state);
-    }
-  }catch(error){if(notesCurrent(state))$("shopNotesStatus").textContent="Online မှတ်စု ဖွင့်မရပါ။ Internet ပြန်ရရင် ထပ်စမ်းပါ။"}
-  finally{button.disabled=false}
-});
-async function saveShopNotes(state){
-  if(state.saving||shopNotesKey()!==state.key)return;
-  const text=state.text;
-  state.saving=true;
-  if(notesCurrent(state))$("shopNotesStatus").textContent="Sync နေပါတယ်…";
-  try{
-    if(notesBytes.encode(text).length>180000)throw Error("size");
-    const iv=crypto.getRandomValues(new Uint8Array(12));
-    const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},state.cipher,notesBytes.encode(text));
-    const revision=notesEncode(crypto.getRandomValues(new Uint8Array(16)));
-    await db.runTransaction(async tx=>{
-      const snapshot=await tx.get(state.ref);
-      if((snapshot.data()?.revision??null)!==state.revision)throw Error("conflict");
-      tx.set(state.ref,{salt:state.salt,iv:notesEncode(iv),text:notesEncode(new Uint8Array(encrypted)),revision});
-    });
-    state.revision=revision;
-    try{if(localStorage.getItem(state.key)===text)localStorage.removeItem(state.key)}catch(error){}
-    state.status="";
-  }catch(error){
-    state.status=error.message==="conflict"?"တခြားစက်မှာ မှတ်စု ပြင်ထားပါတယ်။ ဒီစက်ကစာကို သိမ်းထားပြီး Refresh လုပ်ကာ Notes ပြန်ဖွင့်ပါ။":error.message==="size"?"မှတ်စုရှည်လွန်းလို့ ဒီစက်မှာပဲ သိမ်းထားပါတယ်။":"Sync မရသေးပါ။ ဒီစက်ကစာကို ထိန်းထားပါတယ်။";
-  }finally{
-    state.saving=false;
-    if(notesCurrent(state))$("shopNotesStatus").textContent=state.status;
-    if(state.text!==text)saveShopNotes(state);
-  }
+  input.value="";input.disabled=!key;status.textContent="";
+  if(!key){status.textContent="မှတ်စုရေးရန် sign in ဝင်ပါ။";return}
+  try{input.value=localStorage.getItem(key)||""}
+  catch(error){status.textContent="ဒီ browser မှာ မှတ်စု ဖတ်မရပါ။"}
 }
 $("shopNotesText").addEventListener("input",event=>{
-  const key=shopNotesKey(),status=$("shopNotesStatus"),text=event.target.value;
+  const key=shopNotesKey(),status=$("shopNotesStatus");
   if(!key)return;
-  const state=notesSession;
-  try{localStorage.setItem(key,text);status.textContent=""}
-  catch(error){status.textContent="ဒီ browser မှာ မှတ်စု သိမ်းမရပါ။"}
-  if(!db||state?.key!==key||!state.cipher)return;
-  state.text=text;
-  clearTimeout(state.timer);
-  state.timer=setTimeout(()=>saveShopNotes(state),750);
+  try{localStorage.setItem(key,event.target.value);status.textContent=""}
+  catch(error){status.textContent="မှတ်စု သိမ်းမရပါ။ စာသားကို ကူးယူပြီး သိမ်းထားပါ။"}
 });
-addEventListener("online",()=>{if(notesSession?.cipher&&notesSession.status)saveShopNotes(notesSession)});
 $("goNotes").addEventListener("click",()=>go("notes"));
 $("goTodo").addEventListener("click",()=>go("todo"));
 $("goMyTodo").addEventListener("click",()=>go("mytodo"));
