@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796790116"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796811825"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5160,16 +5160,18 @@ async function buildPreviewCanvas(o){
     if(cupText(o)){y+=4;para(cupText(o),24,400,C.muted,1.55)}
     if(o.custom){y+=4;para(o.custom,24,400,C.muted,1.55)}
     const dn=o.designNote??[o.color?"ခရင်မ် – "+o.color:"",o.note||""].filter(Boolean).join("၊ ");
-    if(dn){y+=6;para(tr("Design မှတ်ချက် –")+" "+dn,24,400,C.muted,1.55)}
-    /* message on the cake, in a soft pink note */
-    if(o.msg){
-      y+=28;const top=y;font(30,700);const lines=wrapLines(ctx,o.msg,LW-56);
+    function noteBox(label,value){
+      if(!value)return;
+      y+=28;const top=y;font(30,700);const lines=wrapLines(ctx,value,LW-56);
       const boxH=24+26+lines.length*30*1.55+22;
       if(paint){ctx.fillStyle=C.soft;rr(ctx,P,top,LW,boxH,18);ctx.fill();ctx.fillStyle=C.accent;rr(ctx,P,top,8,boxH,4);ctx.fill()}
-      text(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),P+28,top+40,20,{weight:700,color:C.accent});
+      text(label,P+28,top+40,20,{weight:700,color:C.accent});
       let yy=top+46;lines.forEach(l=>{yy+=30*1.55;text(l,P+28,yy,30,{weight:700})});
       y=top+boxH;
-    }}
+    }
+    noteBox(tr("ကိတ် Design မှတ်ချက်"),dn);
+    noteBox(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),o.msg);
+  }
 
     /* ── payment ── (a bakery order with nothing else goes straight to Total, whose own line follows the items) */
     if(isBak(o)&&!orderCharges(o).length&&!deli&&!o.discount)y+=10;else rule();
