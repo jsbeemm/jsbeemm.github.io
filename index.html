@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796835665"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796835942"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9145,9 +9145,14 @@ function invCntHtml(){const c=invCntEd;
     </div><div id="cnSum">${invCntSumHtml()}</div>
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div></div></div></div>`}
+function invVoucherNeedsSourceStock(c){return ["out","xfer","dmg"].includes(invVoucherKind(c))}
+function invVoucherSourceStock(c){
+  return invs.filter(r=>r.loc===c.loc&&invBalOf(r).bal>0);
+}
 function openInvItemPicker(){
   const picker=$("cnItemPicker"),input=$("cnAdd");
   if(!picker||!input)return;
+  if(invVoucherNeedsSourceStock(invCntEd)&&!invCntEd.loc){toast("Location အရင်ရွေးပါ။");locCasFocus("cnLoc");return}
   picker.hidden=false;input.value="";invCntSug();input.focus();
 }
 async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("[data-cn-save]");if(!c||button?.disabled)return;
@@ -9196,11 +9201,21 @@ $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return
   if(e.target.id==="cnNote")invCntEd.note=e.target.value;
   if(e.target.id==="cnAdd")invCntSug()});
 function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
-  const m=items.filter(x=>!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  const limited=invVoucherNeedsSourceStock(invCntEd);
+  const available=limited?new Set(invVoucherSourceStock(invCntEd).map(r=>r.iid)):null;
+  const m=items.filter(x=>(!available||available.has(x.id))&&(!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q))).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
   box.hidden=false;
-  box.innerHTML=m.length?m.map(x=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join(""):"<p class=\"side-help\">မတွေ့ပါ။</p>"}
+  box.innerHTML=m.length?m.map(x=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join(""):limited?"<p class=\"side-help\">ဒီ Location မှာ ရှာထားတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
 function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
+  if(invVoucherNeedsSourceStock(invCntEd)){
+    const rows=invVoucherSourceStock(invCntEd).filter(r=>r.iid===id);
+    if(!rows.length){invCntSug();return}
+    if(P.length){
+      for(const part of P)if(rows.some(r=>r.part===part.n))invCntEd.lines.push({iid:id,name:x.name||"",part:part.n,qty:"",unit:null});
+    }else invCntEd.lines.push({iid:id,name:x.name||"",qty:"",unit:rows[0].unit||invUnitOf(x)});
+    renderInv();$("invList").querySelectorAll(".cn-q")[n0]?.focus();return;
+  }
   /* a linked raw material can have parts and links of its own: they come too (each raw material once) */
   const seen=new Set(),put=(y,d)=>{if(!y||seen.has(y.id)||d>5)return;seen.add(y.id);const Q=invOwnParts(y),K=(y.parts||[]).filter(p=>p.iid);
     if(Q.length)Q.forEach(p=>invCntEd.lines.push({iid:y.id,name:y.name||"",part:p.n,qty:"",unit:null}));else if(!K.length)invCntEd.lines.push({iid:y.id,name:y.name||"",qty:"",unit:invUnitOf(y)});
