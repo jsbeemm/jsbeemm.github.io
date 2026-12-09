@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796836009"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796836405"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1433,6 +1433,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 #invLocMng{display:none}.prq-bar .inv-locw{flex:0 1 420px}.inv-repf .loc-cas{flex:0 1 280px}.inv-repf .loc-btn{height:40px}
 @media (max-width:640px){.inv-cnh .loc-cas,.inv-cnh #cnDate{grid-column:1/-1}.inv-repf .loc-cas{flex:1 1 100%}}
 .inv-voucher .inv-cnh.inv-opening-meta{grid-template-columns:minmax(0,440px) minmax(0,180px);justify-content:space-between;align-items:start;gap:12px}.inv-opening-meta-left,.inv-opening-meta-right,.inv-opening-location,.inv-opening-number{display:grid;align-content:start;gap:6px;min-width:0}.inv-opening-meta-left,.inv-opening-meta-right{gap:10px}.inv-opening-location>label,.inv-opening-number>span{font-size:.85rem;color:var(--muted)}.inv-opening-number>b{min-height:44px;display:flex;align-items:center}@media(max-width:640px){.inv-voucher .inv-cnh.inv-opening-meta{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.inv-previous-stock>summary{cursor:pointer;list-style:none}.inv-previous-stock>summary::-webkit-details-marker{display:none}.inv-previous-stock .inv-cnq::after{content:" ▾"}.inv-previous-stock[open] .inv-cnq::after{content:" ▴"}.inv-previous-stock>.cn-tblw{margin-top:4px}
 .inv-cnbar{display:flex;justify-content:flex-end;margin-bottom:10px}.inv-cnbar .btn.inv-opening-new{flex:none;width:auto;min-height:52px;padding:0 20px;border-radius:999px}
 .editor.inv-opening-frame{padding:0;place-items:stretch}.ed-panel.inv-opening-panel{width:100%;height:100%;max-height:100%;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.inv-opening-body{overflow:auto;overscroll-behavior:contain}.inv-opening-body>.inv-cnf.inv-voucher{width:min(100%,1200px);margin:0 auto;border:0;border-radius:0}.inv-opening-location{width:min(100%,440px)}.inv-opening-location>.loc-cas{width:100%}.inv-opening-panel .inv-voucher .inv-voucher-add,.inv-opening-panel .inv-voucher [data-cn-save]{width:120px;min-height:48px;padding-inline:12px}.inv-opening-panel .cn-tbl .cn-line-note{width:150px}.inv-opening-panel .cn-ln{width:100%;min-width:90px}
 .inv-cnl{display:grid;gap:8px}
@@ -8723,7 +8724,7 @@ function invRefresh(){if(view==="items"&&items.some(i=>(i.parts||[]).length))ren
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
-  $("invMeta").textContent=invMode==="rep"?"":invMode==="count"?(invCntEd?"":`စစ်ချက် ${invCounts.length} ခု`):invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
+  $("invMeta").textContent=(invMode==="rep"||invMode==="count")?"":invMode==="move"&&invLocCur?`${invLocCur} · သွင်း/ထုတ် ${invMoves.filter(m=>m.loc===invLocCur).length} ခု`:invMode==="open"&&invLocCur?`${invLocCur} · Opening ထည့်ပြီး ${n} ခု`:invMode==="sum"?`Location ${lstItems("loc").length} ခု · ပစ္စည်း ${new Set(invs.map(r=>r.iid)).size} ခု`:""}
 /* the history of an opening line (older lines without one: who added it and who last changed it) */
 function invHistOf(r){if(!r||r.auto)return[];if(Array.isArray(r.hist)&&r.hist.length)return r.hist;const H=[];if(r.at)H.push({q:r.updatedAt?null:r.qty,by:r.by,at:r.at});if(r.updatedAt)H.push({q:r.qty,by:r.updatedBy,at:r.updatedAt});return H}
 function invWhoHtml(rs,showLoc){const E=[];rs.forEach(r=>invHistOf(r).forEach(h=>E.push({...h,loc:r.loc,part:r.part,unit:r.unit})));if(!E.length)return"";
@@ -8965,7 +8966,7 @@ const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
 /* ---------- Stock movement report (stock ledger): every opening, count sheet and move in date order, with the balance before and after.
    A count sheet / opening sets the balance (shown as a Stock Adjustment / Opening); moves add or take. ---------- */
 var invRepF={from:"",to:"",loc:"",cols:{}};   /* cols: header filters, {column: Set of the texts shown} */
-function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id);
+function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id);
   /* each event is put on the stock line it belongs to, in that line's unit, so the report ends on the same balance as Total */
   const put=(e,r)=>{const it=itOf(e.iid);r=r||invRecFor(it,e.iid,e.loc,e.part,e.unit);const eu=e.unit||invUnitOf(it),ru=r?(r.unit||invUnitOf(it)):eu,v=e.part?e.qty:invConv(it,e.qty,eu,ru);
     E.push({...e,key:r&&v!=null?r.id:`${e.iid}|${e.part}|${e.loc}|${eu.toLowerCase()}`,qty:v??e.qty,unit:e.part?"":v!=null?ru:eu})};
@@ -8973,8 +8974,9 @@ function invLedger(){const E=[],itOf=id=>items.find(x=>x.id===id);
     for(const h of invHistOf(r))if(!h.cnt&&!h.x&&h.q!=null)days.set(h.at?localDay(h.at):"",h);   /* the last one of a day */
     if(!days.size&&!r.cnt)days.set(invOpenDay(r),{q:r.qty,by:r.by,at:r.at});
     let n=0;for(const[d,h]of days){n++;put({set:1,date:d,at:h.t||h.at||"",ord:0,tx:"OP-"+String(r.id).slice(-6).toUpperCase()+(n>1?"-"+n:""),ref:h.ref||"",iid:r.iid,part:r.part||"",loc:r.loc,unit:h.u||r.unit||"",qty:Number(h.q)||0,kind:"Opening",by:h.by,note:h.note||""},r)}}
-  for(const c of invCounts){if(invVoucherMoves(c))continue;const{G}=invCntGroups(c);G.forEach((g,k)=>put({set:1,date:c.date||"",at:c.editedAt||c.at||"",ord:0,tx:`${c.no}-${k+1}`,ref:c.no||"",iid:g.iid,part:g.part||"",loc:c.loc,unit:g.unit,qty:g.qty,kind:invVoucherKind(c)==="opening"?"Opening":"Stock Adjustment (စစ်ချက်)",by:c.by,note:c.note||""}))}
-  for(const m of invMoves){put({date:m.date||"",at:m.at||"",ord:1,tx:"MV-"+String(m.id).slice(-8).toUpperCase(),ref:m.ref||"",iid:m.iid,part:m.part||"",loc:m.loc,unit:m.unit||"",qty:Number(m.qty)||0,dir:m.type==="in"?1:-1,kind:invMvKindName(m),
+  if(!legacyOnly)for(const c of invCounts){if(invVoucherMoves(c))continue;const{G}=invCntGroups(c);G.forEach((g,k)=>put({set:1,date:c.date||"",at:c.editedAt||c.at||"",ord:0,tx:`${c.no}-${k+1}`,ref:c.no||"",iid:g.iid,part:g.part||"",loc:c.loc,unit:g.unit,qty:g.qty,kind:invVoucherKind(c)==="opening"?"Opening":"Stock Adjustment (စစ်ချက်)",by:c.by,note:c.note||""}))}
+  const voucherMoveIds=legacyOnly?new Set(invCounts.flatMap(c=>c.moveIds||[])):null;
+  for(const m of invMoves){if(legacyOnly&&(m.voucher||voucherMoveIds.has(m.id)))continue;put({date:m.date||"",at:m.at||"",ord:1,transfer:m.xfer||"",tx:"MV-"+String(m.id).slice(-8).toUpperCase(),ref:m.ref||"",iid:m.iid,part:m.part||"",loc:m.loc,unit:m.unit||"",qty:Number(m.qty)||0,dir:m.type==="in"?1:-1,kind:legacyOnly?(INV_MK[m.kind]?.[1]||invMvKindName(m)):invMvKindName(m),
     from:m.xfer?(m.type==="in"?m.from:m.loc):(m.type==="in"?"":m.loc),to:m.xfer?(m.type==="in"?m.loc:m.to):(m.type==="in"?m.loc:""),by:m.by,appr:m.approvedBy||null,note:m.note||""})}
   E.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.ord-b.ord||String(a.at).localeCompare(String(b.at)));
   const bal=new Map();return E.map(e=>{const op=bal.get(e.key)||0;let cl,inn=0,out=0;
@@ -9120,9 +9122,27 @@ async function writeInvMovementVoucher(doc,old,groups){
     invCounts=[...invCounts.filter(c=>c.id!==id),...(doc?[doc]:[])];invCntLocal();
   }
 }
+function invPreviousStockGroups(rows){
+  const groups=new Map();
+  const transferOut=new Set(rows.filter(r=>r.transfer&&r.dir<0).map(r=>r.transfer));
+  for(const row of rows){
+    if(row.transfer&&row.dir>0&&transferOut.has(row.transfer))continue;
+    const locations=row.transfer?[row.from,row.to].filter(Boolean).join(" → "):row.loc;
+    const key=JSON.stringify([row.date,row.kind,locations]);
+    if(!groups.has(key))groups.set(key,{date:row.date,kind:row.kind,locations,lines:[]});
+    groups.get(key).lines.push(row);
+  }
+  return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.kind.localeCompare(b.kind)||String(a.locations).localeCompare(String(b.locations)));
+}
+function invPreviousStockHtml(groups){
+  return groups.map(g=>`<details class="inv-previous-stock">
+    <summary class="inv-cni"><span class="inv-cnno"><b>${esc(g.kind)}</b><small>${g.date?esc(soDate(g.date)):"—"}</small></span><span class="inv-nm"><b>${esc(g.locations||"—")}</b></span><span class="inv-cnq">${g.lines.length} ကြောင်း</span></summary>
+    <div class="cn-tblw"><table class="cn-tbl"><thead><tr><th>Short code</th><th>Raw material</th><th>Qty</th><th>Unit</th><th>Reference</th><th>Note</th></tr></thead><tbody>${g.lines.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${fmtQ(r.qty)}</td><td>${esc(r.unit)}</td><td>${esc(r.ref||"")}</td><td>${esc(r.note||"")}</td></tr>`).join("")}</tbody></table></div>
+  </details>`).join("");
+}
 function invCntHtml(){const c=invCntEd;
-  if(!c){const L=invCounts.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
-    return`<div class="inv-cnbar"><button type="button" class="btn inv-opening-new" data-cn-new>+ Stock In/Out</button></div>`+(L.length?`<div class="inv-cnl">${L.map(x=>`<div class="inv-cni" data-cn="${esc(x.id)}" role="button" tabindex="0"><span class="inv-cnno"><b>${esc(x.no||"")}</b><small>${esc(soDate(x.date))} · ${invVoucherLabels()[invVoucherKind(x)]}</small></span><span class="inv-nm"><b>${esc(x.loc)}${x.to?" → "+esc(x.to):""}</b><small>👤 ${esc(nameOf(x.by))} စစ်${x.note?` · ${esc(x.note)}`:""}</small></span><span class="inv-cnq">${new Set((x.lines||[]).map(l=>l.iid)).size} မျိုး · ${(x.lines||[]).length} ကြောင်း</span></div>`).join("")}</div>`:`<div class="prq-empty">Stock In/Out စာရင်း မရှိသေးပါ။</div>`)}
+  if(!c){const previous=invPreviousStockGroups(invLedger(true));const L=invCounts.slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.at||"").localeCompare(String(a.at||"")));
+    return`<div class="inv-cnbar"><button type="button" class="btn inv-opening-new" data-cn-new>+ Stock In/Out</button></div>`+(L.length||previous.length?`<div class="inv-cnl">${L.map(x=>`<div class="inv-cni" data-cn="${esc(x.id)}" role="button" tabindex="0"><span class="inv-cnno"><b>${esc(x.no||"")}</b><small>${esc(soDate(x.date))} · ${invVoucherLabels()[invVoucherKind(x)]}</small></span><span class="inv-nm"><b>${esc(x.loc)}${x.to?" → "+esc(x.to):""}</b><small>👤 ${esc(nameOf(x.by))} စစ်${x.note?` · ${esc(x.note)}`:""}</small></span><span class="inv-cnq">${new Set((x.lines||[]).map(l=>l.iid)).size} မျိုး · ${(x.lines||[]).length} ကြောင်း</span></div>`).join("")}${invPreviousStockHtml(previous)}</div>`:`<div class="prq-empty">Stock In/Out စာရင်း မရှိသေးပါ။</div>`)}
   const opts=Object.entries(accounts||{}).filter(([u,a])=>a&&a.status!=="disabled"&&a.name).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([u,a])=>["acct:"+u,a.name]);
   if(!opts.some(o=>sameId(o[0],c.by)))opts.unshift([c.by||"",nameOf(c.by)]);const locs=lstItems("loc");if(c.loc&&!locs.includes(c.loc))locs.push(c.loc);
   return`<div class="editor inv-opening-frame" role="dialog" aria-modal="true" aria-label="Inventory stock entry"><div class="ed-panel inv-opening-panel"><div class="side-body inv-opening-body"><div class="inv-mvf inv-cnf inv-voucher"><div class="inv-cnh inv-opening-meta">
