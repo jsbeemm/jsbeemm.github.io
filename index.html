@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831028"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831096"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11709,7 +11709,7 @@ const isCashM=m=>/^cash$/i.test(String(m||"").trim());
 function confMode(m,at,sale){if(isPublicClosingMethod(m)&&String(at||"")>="2026-12-05T17:30:00.000Z")return "cash";if(payOwnerOf(m))return sale||String(at||"")>=CONF_FROM?"own":"";if(String(at||"")<CONF2_FROM)return"";return isCashM(m)?"cash":"two"}
 const isPublicClosingMethod=m=>isCashM(m)||/^kpay\s*\(mml\)$/i.test(String(m||"").trim());
 const isCloser=()=>can("sales.closing");
-const cakePaymentMode=p=>p.credit?"":isPublicClosingMethod(p.method)&&confMode(p.method,p.at)==="cash"?"order-taker":confMode(p.method,p.at);
+const cakePaymentMode=p=>p.credit||isCashM(p.method)?"":isPublicClosingMethod(p.method)&&confMode(p.method,p.at)==="cash"?"order-taker":confMode(p.method,p.at);
 const cakePaymentTaker=(o,p)=>o.createdBy||p.by||null;
 function confEntries(){const out=[];
   for(const s of sales){const md=confMode(s.pay,s.at,true);if(md&&Number(s.total||0)!==0)out.push({k:"sale",id:s.id,i:-1,pay:s.pay,date:s.date,amt:Number(s.total||0),no:s.no,who:s.customer||"",conf:s.conf,sconf:s.sconf,seller:s.by||null,mode:md,at:s.at,brand:brandOf(s)})}
