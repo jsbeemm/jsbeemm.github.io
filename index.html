@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833602"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833777"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9185,6 +9185,7 @@ $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return
   if(e.target.id==="cnAdd")invCntSug()});
 function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
   const m=items.filter(x=>!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  box.hidden=false;
   box.innerHTML=m.length?m.map(x=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join(""):"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
 function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
@@ -9195,7 +9196,6 @@ function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;
   if(P.length||(x.parts||[]).length)put(x,0);else invCntEd.lines.push({iid:x.id,name:x.name||"",qty:"",unit:invUnitOf(x)});
   renderInv();const qs=$("invList").querySelectorAll(".cn-q");qs[n0]?.focus()}
 $("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-cn-pick]"))e.preventDefault()});   /* the search box keeps focus while a photo is picked */
-$("invList").addEventListener("focusout",e=>{if(e.target.id==="cnAdd")setTimeout(()=>{if(document.activeElement?.id!=="cnAdd"&&$("cnSug"))$("cnSug").hidden=true},150)});
 $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches("select.cn-u"))l.unit=e.target.value;if(l&&e.target.matches(".cn-part"))l.part=e.target.value;
   if(e.target.id==="cnKind"&&!invCntEd.id&&can("admin"))invCntEd.kind=e.target.value;
