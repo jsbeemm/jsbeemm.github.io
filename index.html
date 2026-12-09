@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796832101"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796832255"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2301,6 +2301,7 @@ span.star-ic{cursor:default}
       <div class="ed-tools pv-head"><b id="bakStockTitle">Bakery stock</b><button type="button" class="x-close" data-close-dlg aria-label="Close">✕</button></div>
       <div class="side-body bak-stock-layout">
       <form class="ex-card" id="bakStockForm">
+        <label class="prf">Search product<input id="bakStockSearch" type="search" autocomplete="off" placeholder="Short code or name"></label>
         <label class="prf">Product<select id="bakStockProduct" required></select></label>
         <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production">Daily production</option><option value="closing">Closing count</option></select></label>
         <label class="prf">Quantity<input id="bakStockQty" type="number" min="0" step="1" required></label>
@@ -11292,19 +11293,26 @@ function initBakeryStock(){
     bakeryStockReady=false;bakeryStockRefresh();
   });
 }
+function bakeryStockMatches(p,query){
+  return pdNorm(p.name).includes(query)||pdNorm(p.code).includes(query);
+}
 function renderBakeryStock(){
-  const select=$("bakStockProduct"),id=select.value,action=$("bakStockAction"),row=bakeryStock[id],today=bakeryStockDay(row,todayISO());
-  if(!select.options.length||!pds.some(p=>String(p.id)===id)){
-    select.innerHTML=pds.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-    if(select.value!==id){renderBakeryStock();return}
+  const select=$("bakStockProduct"),action=$("bakStockAction");
+  const query=pdNorm($("bakStockSearch").value),matches=pds.filter(p=>bakeryStockMatches(p,query));
+  const options=matches.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.code?" · "+esc(p.code):""}</option>`).join("")||'<option value="">No matching products</option>';
+  if(select.stockOptions!==options){
+    const previous=select.value;
+    select.innerHTML=options;select.stockOptions=options;
+    if(matches.some(p=>String(p.id)===previous))select.value=previous;
   }
+  const id=select.value,row=bakeryStock[id],today=bakeryStockDay(row,todayISO());
   action.options[0].disabled=!!row;
   action.options[1].disabled=action.options[2].disabled=!row;
   if(!row)action.value="opening";else if(action.value==="opening")action.value="production";
   $("bakStockSummary").textContent=!bakeryStockReady?"Stock ဖတ်နေပါတယ်…":row?
     `Opening ${today.opening} · Production ${today.production} · Sold ${today.sold} · Available ${today.available}`+
     (today.closing==null?"":` · Closing ${today.closing} (Expected ${today.expected} · Difference ${today.variance>0?"+":""}${today.variance})`):
-    "Opening stock ထည့်ပါ။";
+    id?"Opening stock ထည့်ပါ။":"No matching products";
   const tracked=pds.filter(p=>Object.hasOwn(bakeryStock,p.id));
   $("bakStockTable").hidden=!bakeryStockReady||!tracked.length;
   $("bakStockRows").innerHTML=tracked.map(p=>{
@@ -11316,6 +11324,9 @@ function renderBakeryStock(){
 $("bakStockBtn").addEventListener("click",()=>{
   if(!can("admin"))return;
   initBakeryStock();$("bakStockStatus").textContent="";$("bakStockDlg").hidden=false;renderBakeryStock();
+});
+$("bakStockSearch").addEventListener("input",()=>{
+  $("bakStockQty").value="";$("bakStockStatus").textContent="";renderBakeryStock();
 });
 $("bakStockProduct").addEventListener("change",()=>{$("bakStockQty").value="";$("bakStockStatus").textContent="";renderBakeryStock()});
 $("bakStockForm").addEventListener("submit",async event=>{
