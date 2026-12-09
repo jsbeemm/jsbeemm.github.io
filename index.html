@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831392"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831772"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5194,7 +5194,10 @@ async function buildPreviewCanvas(o){
     /* the flavor's slip note (e.g. "Jam ထည့်ရန်"), right under the total on the right; "no money to collect" first */
     [...(o.noCollect?["ငွေကောက်ရန်မလို"]:[]),...orderNotes(o)].forEach(t=>{font(24,700);wrapLines(ctx,t,LW).forEach(l=>{y+=34;text(l,P+LW,y,24,{align:"right",weight:700,color:C.accent})})});   /* long notes wrap inside the card */
     const pays=orderPayments(o);
-    pays.forEach((p,i)=>row(i?"Paid":"Deposit",p.amt,{color:C.muted,info:[p.method,p.date?fmtDate(p.date):""].filter(Boolean).join(" · ")}));
+    pays.forEach((p,i)=>{
+      row(i?"Paid":"Deposit",p.amt,{color:C.muted,info:[p.method,p.date?fmtDate(p.date):""].filter(Boolean).join(" · ")});
+      if(p.conf){y+=30;text("✓ Approved",P,y,22,{weight:700,color:C.mint})}
+    });
     const bal=Math.max(0,(o.total||0)-(o.deposit||0));
     if(pays.length){
       y+=26;const top=y,bh=78;
