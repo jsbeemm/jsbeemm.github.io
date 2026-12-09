@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833134"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833475"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3565,7 +3565,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["reportFullTimeScore","reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -11980,14 +11980,14 @@ function cakeComplaintPoints(o){
   const deduction=o.reportComplaintDeduct;
   return deduction===10?10:deduction===5||deduction===true?5:0;
 }
-function cakeComplaintPlaceholder(o){return cakeReportLeadMinutes(o,false)<0?"စစ်ဆေးရန်":"—"}
+function cakeComplaintPlaceholder(o){return cakeReportLeadMinutes(o)<0?"စစ်ဆေးရန်":"—"}
 function cakeReportFinishedDate(o){
   return (o.reportFinishedTime==null?o.deco?.photoCapturedAt?.slice(0,10):"")||o.date;
 }
-function cakeReportLeadMinutes(o,useKpiTarget=true){
+function cakeReportLeadMinutes(o){
   const clock=/^(?:[01]\d|2[0-3]):[0-5]\d$/;
   const time=cakeReportFinishedTime(o);
-  const target=useKpiTarget&&clock.test(o.reportKpiTargetTime||"")?o.reportKpiTargetTime:o.time;
+  const target=o.time;
   if(!clock.test(target||"")||!clock.test(time))return null;
   const mins=value=>Number(value.slice(0,2))*60+Number(value.slice(3));
   const capturedDay=cakeReportFinishedDate(o);
@@ -12064,9 +12064,9 @@ function cakeOrderScore(o){
   if(cakeKpiZeroCredit(o))return 0;
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
   let base=null;
-  if(lead!==null&&Number.isInteger(quality)&&quality>=0&&quality<=5){
+  if((o.reportFullTimeScore===true||lead!==null)&&Number.isInteger(quality)&&quality>=0&&quality<=5){
     const sameDayLate=lead<0&&!!o.createdAt&&localDay(o.createdAt)===cakeReportFinishedDate(o);
-    const timing=lead>=15?10:lead>=0?8:sameDayLate?7:lead>=-10?5:0;
+    const timing=o.reportFullTimeScore===true||lead>=15?10:lead>=0?8:sameDayLate?7:lead>=-10?5:0;
     base=timing+quality;
   }
   const deduction=(o.reportReworkDeduct?3:0)+cakeComplaintPoints(o);
@@ -12289,7 +12289,7 @@ function renderCakeReport(loaded=false){
         <div class="cake-report-times">
           <div><small>Pickup time</small>${posRepDate!==posRepTo?`<small>${esc(fmtDate(o.date))}</small>`:""}${esc(fmtTime(o.time))}</div>
           <div><small>Finish time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-finish="${esc(o.id)}" data-saved-time="${esc(time)}" value="${esc(time)}" aria-label="ပြီးချိန် ${esc(label)}"><small role="status"></small></div>`:`<div>${time?esc(fmtTime(time)):"—"}</div>`}</div>
-          ${editable||o.reportKpiTargetTime?`<div><small>KPI target time</small>${editable?`<div class="cake-report-time"><input type="time" data-cake-report-field="reportKpiTargetTime" data-cake-report-id="${esc(o.id)}" data-saved-value="${esc(o.reportKpiTargetTime||"")}" value="${esc(o.reportKpiTargetTime||"")}" aria-label="KPI target time ${esc(label)}" title="Agreed finishing deadline after the customer calls"><small role="status"></small></div>`:`<div>${esc(fmtTime(o.reportKpiTargetTime))}</div>`}</div>`:""}
+          ${editable?`<div><label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportFullTimeScore" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportFullTimeScore}" ${o.reportFullTimeScore?"checked":""}> Time score 10/10</label><small role="status"></small></div>`:o.reportFullTimeScore?"<small>Time score 10/10</small>":""}
         </div>
         <div><button type="button" class="link" data-open-cake-review><b>${esc(label)}</b></button>${o.msg?.trim()?`<small class="cake-report-message">${esc(o.msg.trim())}</small>`:""}${o.design?`<small class="cake-report-message">Design code: ${esc(o.design)}</small>`:""}${o.designGiven?"<small>Design ပေးထား</small>":""}${editable?`<label class="cake-report-exclude"><input type="checkbox" data-cake-report-field="reportKpiExcluded" data-cake-report-id="${esc(o.id)}" data-saved-value="${!!o.reportKpiExcluded}" ${o.reportKpiExcluded?"checked":""}> Exclude from KPI</label><small role="status"></small>`:""}</div>
         <div class="cake-report-photos">${[["Order photo",o.photos?.[0]],["Finished photo",o.deco?.photo]].map(([title,id])=>`<div><small>${title}</small>${id?`<button type="button" class="cake-report-photo" data-cake-photo="${esc(id)}" aria-label="${title} ${esc(label)}"><img src="${esc(photoUrl(id))}" alt="" loading="lazy"></button>`:"—"}</div>`).join("")}</div>
@@ -12653,7 +12653,7 @@ async function saveCakeReportField(input){
   const complaint=input.dataset.cakeComplaint!==undefined,extra=input.dataset.cakeReportField,review=input.dataset.cakeReview;
   if((complaint||review)&&myRole()!=="admin")return;
   if(review&&review!=="reportReworkDeduct")return;
-  if(extra&&extra!=="reportDecorationQuality"&&extra!=="reportKpiExcluded"&&extra!=="reportKpiTargetTime"&&extra!=="reportLateReason"&&extra!=="reportLateNote"&&!cakeReportChecks.some(([field])=>field===extra))return;
+  if(extra&&extra!=="reportDecorationQuality"&&extra!=="reportKpiExcluded"&&extra!=="reportFullTimeScore"&&extra!=="reportLateReason"&&extra!=="reportLateNote"&&!cakeReportChecks.some(([field])=>field===extra))return;
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
   if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
@@ -12669,7 +12669,7 @@ async function saveCakeReportField(input){
   if(extra==="reportLateReason"&&value&&!Object.hasOwn(cakeLateReasons,value)){input.value=previous;return}
   if(extra==="reportLateReason")input.closest(".cake-report-late").querySelector("[data-cake-late-detail]").hidden=value!=="other";
   if(value&&!isCheck&&!lateField&&!designReview&&!(complaint?/^(0|5|10)$/:quality?/^[0-5]$/:/^(?:[01]\d|2[0-3]):[0-5]\d$/).test(value))return;
-  const status=(extra==="reportKpiExcluded"?input.parentElement.nextElementSibling:review?input.closest(".cake-report-rework").querySelector(":scope > [role=status]"):input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra&&extra!=="reportKpiTargetTime"?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
+  const status=((extra==="reportKpiExcluded"||extra==="reportFullTimeScore")?input.parentElement.nextElementSibling:review?input.closest(".cake-report-rework").querySelector(":scope > [role=status]"):input.closest(lateField?".cake-report-late":review?".cake-report-rework":extra?".cake-report-extra":complaint?".cake-report-complaint":".cake-report-time").querySelector("[role=status]"));
   const patch={[field]:designReview?(value?value==="yes":null):isCheck?value:value?(complaint||quality?Number(value):value):(field==="reportFinishedTime"?"":null)};
   if(complaint)patch.reportCustomerComplaint=Number(value)>0;
   input.disabled=true;status.textContent="";
@@ -12695,14 +12695,14 @@ async function saveCakeReportField(input){
 $("posRepBody").addEventListener("change",event=>{
   const input=event.target.closest("input[data-cake-finish],select[data-cake-complaint],[data-cake-report-field],input[data-cake-review]");
   // A native time field can emit change before all its segments are edited.
-  if(input?.matches("input[type=time]")&&input===document.activeElement)return;
+  if(input?.matches("[data-cake-finish]")&&input===document.activeElement)return;
   saveCakeReportField(input);
 });
 $("posRepBody").addEventListener("focusout",event=>{
-  if(event.target.matches("input[data-cake-finish],input[data-cake-report-field=reportKpiTargetTime]"))saveCakeReportField(event.target);
+  if(event.target.matches("input[data-cake-finish]"))saveCakeReportField(event.target);
 });
 $("posRepBody").addEventListener("keydown",event=>{
-  if(event.key!=="Enter"||!event.target.matches("input[data-cake-finish],input[data-cake-report-field=reportKpiTargetTime]"))return;
+  if(event.key!=="Enter"||!event.target.matches("input[data-cake-finish]"))return;
   event.preventDefault();
   event.target.blur();
 });
