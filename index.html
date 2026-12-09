@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796836986"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796837171"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9190,12 +9190,11 @@ function invCntHtml(){const c=invCntEd;
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div></div></div></div>`}
 function invVoucherNeedsSourceStock(c){return ["out","xfer","dmg"].includes(invVoucherKind(c))}
 function invVoucherSourceStock(c){
-  return invs.filter(r=>r.loc===c.loc&&invBalOf(r).bal>0);
+  return invs.filter(r=>r.loc&&(!c.loc||r.loc===c.loc)&&invBalOf(r).bal>0);
 }
 function openInvItemPicker(){
   const picker=$("cnItemPicker"),input=$("cnAdd");
   if(!picker||!input)return;
-  if(invVoucherNeedsSourceStock(invCntEd)&&!invCntEd.loc){toast("Location အရင်ရွေးပါ။");locCasFocus("cnLoc");return}
   picker.hidden=false;input.value="";invCntSug();input.focus();
 }
 async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("[data-cn-save]");if(!c||button?.disabled)return;
@@ -9240,7 +9239,7 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   }
   if(!invCntEd)return;
   if(e.target.closest("[data-cn-focus]")){openInvItemPicker();return}
-  {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
+  {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick,p.dataset.cnSource);return}}
   /* the raw material itself (units, parts …) opens over the sheet; the sheet redraws with its changes */
   {const b=e.target.closest("[data-cn-ied]");if(b){const x=items.find(y=>y.id===b.dataset.cnIed);if(x&&can("items.edit")){openItForm(x);itAfterSave=()=>{if(invMode==="count"&&invCntEd)renderInv()}}return}}
   if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".cn-tr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
@@ -9254,7 +9253,7 @@ $("invList").addEventListener("keydown",e=>{if(invMode!=="count"||!["Enter","Arr
   {const td=e.target.closest(".cn-tr td");if(td&&(e.key==="Enter"||e.target.matches("input"))){const tr=td.parentElement,col=[...tr.children].indexOf(td),rows=[...tr.parentElement.querySelectorAll(".cn-tr")],j=rows.indexOf(tr)+(e.key==="ArrowUp"?-1:1);
     e.preventDefault();if(j>=rows.length){openInvItemPicker();return}if(j<0)return;const t=rows[j].children[col]?.querySelector("input,select");t?.focus();t?.select?.();return}}
   if(e.target.id==="cnAdd"&&e.key==="ArrowUp"){const qs=$("invList").querySelectorAll(".cn-q");if(qs.length){e.preventDefault();$("cnItemPicker").hidden=true;qs[qs.length-1].focus();qs[qs.length-1].select()}return}
-  if(e.target.id==="cnAdd"&&e.key==="Enter"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden)invCntAdd(f.dataset.cnPick)}});
+  if(e.target.id==="cnAdd"&&e.key==="Enter"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden){if(f.dataset.cnSource&&!invCntEd.loc)f.focus();else invCntAdd(f.dataset.cnPick)}}});
 $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches(".cn-q")){l.qty=e.target.value;$("cnSum").innerHTML=invCntSumHtml();return}
   if(l&&e.target.matches(".cn-ln")){l.note=e.target.value;return}
@@ -9262,15 +9261,21 @@ $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return
   if(e.target.id==="cnAdd")invCntSug()});
 function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
   const limited=invVoucherNeedsSourceStock(invCntEd);
-  const available=limited?new Set(invVoucherSourceStock(invCntEd).map(r=>r.iid)):null;
+  const available=limited?new Map():null;
+  if(available)for(const row of invVoucherSourceStock(invCntEd)){
+    if(!available.has(row.iid))available.set(row.iid,new Set());
+    available.get(row.iid).add(row.loc);
+  }
   const m=items.filter(x=>(!available||available.has(x.id))&&(!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q))).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
   box.hidden=false;
-  box.innerHTML=m.length?m.map(x=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join(""):limited?"<p class=\"side-help\">ဒီ Location မှာ ရှာထားတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
+  box.innerHTML=m.length?m.flatMap(x=>[...(available?.get(x.id)||[""])].sort().map(loc=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}" ${loc?`data-cn-source="${esc(loc)}"`:""}>${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}${loc?` · 📍 ${esc(loc)}`:""}</small></span></button>`)).join(""):limited?"<p class=\"side-help\">ကိုက်ညီတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
-function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
+function invCntAdd(id,source){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
   if(invVoucherNeedsSourceStock(invCntEd)){
-    const rows=invVoucherSourceStock(invCntEd).filter(r=>r.iid===id);
+    const loc=invCntEd.loc||source;
+    const rows=loc?invVoucherSourceStock({...invCntEd,loc}).filter(r=>r.iid===id):[];
     if(!rows.length){invCntSug();return}
+    invCntEd.loc=loc;
     if(P.length){
       for(const part of P)if(rows.some(r=>r.part===part.n))invCntEd.lines.push({iid:id,name:x.name||"",part:part.n,qty:"",unit:null});
     }else invCntEd.lines.push({iid:id,name:x.name||"",qty:"",unit:rows[0].unit||invUnitOf(x)});
