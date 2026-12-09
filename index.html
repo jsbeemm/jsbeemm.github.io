@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831772"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796832101"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -44,7 +44,8 @@
 .cake-report-complaint select{width:100%;font-size:.85rem}
 @media(max-width:1000px){
   .cake-report-row{grid-template-columns:minmax(132px,1.25fr) minmax(42px,.8fr) minmax(44px,.75fr);gap:4px;padding-inline:3px}
-  .cake-report-head span:nth-child(n+4){display:none}
+  .cake-report-head>span:nth-child(n+4){display:none}
+  .cake-report-filter{grid-column:1/-1}
   .cake-report-decorator{grid-column:1/-1}.cake-report-decorator>small{display:block;font-weight:700}
   .cake-report-rework{grid-column:1/-1;padding-top:4px}
   .cake-report-rework-title,.cake-report-complaint-title,.cake-report-extra-title{display:block;font-size:.8rem;font-weight:700}
@@ -1334,6 +1335,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .sale-det .pr-row{font-size:14.5px}.sale-det .pr-row.pr-item{font-size:13.5px}.sale-det .rc-thanks{text-align:center;margin-top:8px;font-size:12.5px;color:#777}
 .sale-det .sd-meta{margin-top:10px;font-size:12px;color:#888;text-align:center}
 .pos-report-date-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.cake-report-total{margin-inline-start:auto;font-weight:700}.cake-report-filter{min-width:0}.cake-report-filter select{min-width:0;width:100%;font-size:.8rem;padding:4px;margin-top:4px}
 .cake-report-user-filter{display:flex;align-items:center;gap:8px}.cake-report-user-filter select{max-width:100%}.pos-report-date-controls>.pos-repdate,.pos-report-date-controls>#cakeReportDates{margin:0}
 .pos-repdate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px;font-size:14px;color:var(--muted)}
 #printArea.rc{font-size:13px}#printArea .rc-shop{text-align:center;font-weight:700;font-size:17px}#printArea .rc-meta{display:flex;justify-content:space-between;font-size:11px}
@@ -2221,7 +2223,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goOrderReport"><span class="ht-ic" aria-hidden="true">🎂</span><b>Order report</b></button>
       <button type="button" class="home-tile" id="goSalesModule"><span class="ht-ic" aria-hidden="true">📊</span><b>Sale report</b></button>
     </div>
-    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all">All dates</option><option value="yesterday">Yesterday</option><option value="today" selected>Today</option><option value="tomorrow">Tomorrow</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><div id="posRepRange" class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label><button type="button" class="chip" id="cakeLeaveToggle" hidden>Exclude day from KPI</button></div><div id="posRepBody"></div></div>
+    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all" selected>All dates</option><option value="yesterday">Yesterday</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><div id="posRepRange" class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label><button type="button" class="chip" id="cakeLeaveToggle" hidden>Exclude day from KPI</button><b class="cake-report-total" id="cakeReportTotal" hidden></b></div><div id="posRepBody"></div></div>
     <button type="button" class="fab pos-cart-btn" id="posCartBtn">🛒 0</button>
   </section>
 
@@ -12093,6 +12095,8 @@ function syncCakeReportUserFilter(){
   select.disabled=ownOnly;
 }
 $("cakeReportUserSel").addEventListener("change",()=>renderCakeReport());
+let cakeScoreFilter="pending";
+const cakeScoreMatches=(status,filter)=>filter==="all"||status===filter;
 function syncCakeReportScores(freshOrder){
   showCakeLeaveControl();
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
@@ -12124,8 +12128,29 @@ function syncCakeReportScores(freshOrder){
     const o=byId.get(el.dataset.cakeOrderScore);if(!o)return;
     const score=cakeOrderScore(o);
     el.textContent=o.reportKpiExcluded?"KPI excluded":cakeOnLeave(o.date,cakeScoreOwner(o))?"KPI excluded (Leave)":score===null?"စစ်ဆေးရန်":score+"/15";
+    el.closest("[data-cake-review-row]").dataset.scoreStatus=cakeKpiExcluded(o)?"excluded":score===null?"pending":"scored";
   });
+  syncCakeScoreFilter();
 }
+function syncCakeScoreFilter(){
+  const rows=[...$("posRepBody").querySelectorAll("[data-cake-review-row]")];
+  let visible=0;
+  for(const row of rows){
+    const matches=cakeScoreMatches(row.dataset.scoreStatus,cakeScoreFilter);
+    row.hidden=!matches&&!row.closest(".cake-review-content");
+    if(matches)visible++;
+  }
+  const empty=$("cakeReportEmpty");
+  if(empty){
+    empty.hidden=visible>0;
+    empty.textContent=rows.length?"ဒီ filter နဲ့ ကိုက်ညီတဲ့ Cake order မရှိပါ။":"ဒီရက်အတွင်း Cake order မရှိပါ။";
+  }
+  $("cakeReportTotal").textContent="Total orders: "+rows.length+(visible===rows.length?"":" · Showing "+visible);
+}
+$("posRepBody").addEventListener("change",event=>{
+  if(event.target.id!=="cakeScoreFilter")return;
+  cakeScoreFilter=event.target.value;syncCakeScoreFilter();
+});
 const cakeLateReasons={color:"အရောင်မှားလို့ ပြန်ပြင်",design:"Design မှားလို့ ပြန်ပြင်",rework:"ကိတ် ပြန်ပြင်ရ",other:"Other"};
 function cakeReportDecorators(o){
   const finished=(o.history||[]).filter(entry=>entry.act==="deco"&&entry.changes?.some(change=>typeof change==="string"&&change.startsWith("Finished decorating")));
@@ -12150,7 +12175,8 @@ function openCakeReportReview(row,returnFocus=document.activeElement,step=0){
   if(!canViewCakeReport()||closeCakeReview)return;
   const o=orders.find(order=>order.id===row.dataset.cakeReviewRow);if(!o)return;
   const dialog=document.createElement("div"),marker=document.createComment("order-review-row");
-  const neighbors=[row.previousElementSibling,row.nextElementSibling].map(el=>el?.matches("[data-cake-review-row]")?el:null);
+  const visibleRows=[...row.parentElement.querySelectorAll("[data-cake-review-row]:not([hidden])")],index=visibleRows.indexOf(row);
+  const neighbors=[visibleRows[index-1],visibleRows[index+1]];
   dialog.className="editor";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-label","Order review");
   function pictures(title,ids){
     return `<figure><figcaption><b>${title}</b></figcaption>${ids.length?ids.map(id=>`<button type="button" class="link" data-cake-photo="${esc(id)}"><img src="${esc(photoUrl(id))}" alt="${title}"></button>`).join(""):"<small>ပုံ မရှိသေးပါ</small>"}</figure>`;
@@ -12159,7 +12185,7 @@ function openCakeReportReview(row,returnFocus=document.activeElement,step=0){
   row.before(marker);dialog.querySelector(".cake-review-content").append(row);$("posRepBody").append(dialog);
   const close=(restoreFocus=true)=>{
     row.querySelector("input:focus, textarea:focus, select:focus")?.blur();
-    marker.replaceWith(row);dialog.remove();closeCakeReview=null;
+    marker.replaceWith(row);dialog.remove();closeCakeReview=null;syncCakeScoreFilter();
     if(restoreFocus&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   };
   closeCakeReview=close;
@@ -12181,6 +12207,7 @@ function openCakeReportReview(row,returnFocus=document.activeElement,step=0){
 }
 function renderCakeReport(loaded=false){
   closeCakeReview?.();
+  $("cakeReportTotal").textContent="";
   if(canViewCakeReport())initCakeLeave();
   showCakeLeaveControl();
   if(col&&!loaded&&!allOrdersLoad){
@@ -12198,7 +12225,7 @@ function renderCakeReport(loaded=false){
   const user=selectedCakeReportUser();
   const selected=canViewCakeReport(),editable=canEditCakeReport(),admin=myRole()==="admin";
   const list=selected?cakeReportOrders(orders,posRepDate,posRepTo).filter(o=>cakeReportMatchesUser(o,user)):[];
-  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(list.length?`<div class="cake-report-list"><div class="cake-report-row cake-report-head" aria-hidden="true"><span>Pickup time<br>Finish time</span><span>Order no. / Message on cake</span><span>Order photo<br>Finished photo</span><span>Decorated by</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Customer complaint</span><span>Late/Rework reason</span><span>Score by each item</span></div>
+  $("posRepBody").innerHTML=`<div id="cakeScoreBars" class="cake-score-bars"></div>`+(selected?`<div class="cake-report-list"><div class="cake-report-row cake-report-head"><span>Pickup time<br>Finish time</span><span>Order no. / Message on cake</span><span>Order photo<br>Finished photo</span><span>Decorated by</span><span>Decoration quality</span><span>New design</span><span>New Technique</span><span>Customer complaint</span><span>Late/Rework reason</span><label class="cake-report-filter">Score by each item<select id="cakeScoreFilter"><option value="pending" ${cakeScoreFilter==="pending"?"selected":""}>စစ်ဆေးရန်</option><option value="all" ${cakeScoreFilter==="all"?"selected":""}>All scores</option><option value="scored" ${cakeScoreFilter==="scored"?"selected":""}>Scored</option><option value="excluded" ${cakeScoreFilter==="excluded"?"selected":""}>KPI excluded</option></select></label></div>
     ${list.map(o=>{
       const label=o.no||"—",time=cakeReportFinishedTime(o);
       const complaint=cakeComplaintPoints(o),noComplaint=o.reportComplaintDeduct===0;
@@ -12229,7 +12256,7 @@ function renderCakeReport(loaded=false){
         </div>
         <div class="cake-report-score"><span>Score by each item</span><b data-cake-order-score="${esc(o.id)}"></b></div>
       </article>`;
-    }).join("")}</div>`:selected?`<p class="side-help">ဒီရက်အတွင်း Cake order မရှိပါ။</p>`:"");
+    }).join("")}</div><p id="cakeReportEmpty" class="side-help" hidden></p>`:"");
   syncCakeReportScores();
 }
 $("cakeReportMonth").addEventListener("change",renderPosRep);
@@ -12321,6 +12348,7 @@ function renderPosRep(){
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
   const dateMode=$("cakeReportDateSel").value;
   $("cakeReportDates").hidden=!cakeReport;
+  $("cakeReportTotal").hidden=!cakeReport||!canViewCakeReport();
   if(!cakeReport)$("cakeLeaveToggle").hidden=true;
   $("cakeReportMonthW").hidden=!cakeReport||dateMode!=="month";
   $("cakeReportUserFilter").hidden=!cakeReport||!canViewCakeReport();
@@ -12651,7 +12679,7 @@ async function openReportModule(module){
   if(module==="orders"?!canViewCakeReport():!canOpenSalesReport())return;
   if(module==="sales")reportOrderRange=null;
   posReportModule=module;posTab="report";
-  $("cakeReportDateSel").value="today";$("cakeReportMonth").value=todayISO().slice(0,7);$("cakeReportUserSel").value="";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
+  $("cakeReportDateSel").value="all";cakeScoreFilter="pending";$("cakeReportMonth").value=todayISO().slice(0,7);$("cakeReportUserSel").value="";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
 }
 $("goSaleRep").addEventListener("click",()=>{
