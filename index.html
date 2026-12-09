@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796830751"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796831028"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2221,7 +2221,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goOrderReport"><span class="ht-ic" aria-hidden="true">🎂</span><b>Order report</b></button>
       <button type="button" class="home-tile" id="goSalesModule"><span class="ht-ic" aria-hidden="true">📊</span><b>Sale report</b></button>
     </div>
-    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all">All dates</option><option value="yesterday">Yesterday</option><option value="today" selected>Today</option><option value="tomorrow">Tomorrow</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><div id="posRepRange" class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label></div><div id="posRepBody"></div></div>
+    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all">All dates</option><option value="yesterday">Yesterday</option><option value="today" selected>Today</option><option value="tomorrow">Tomorrow</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><div id="posRepRange" class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label><button type="button" class="chip" id="cakeLeaveToggle" hidden>Exclude day from KPI</button></div><div id="posRepBody"></div></div>
     <button type="button" class="fab pos-cart-btn" id="posCartBtn">🛒 0</button>
   </section>
 
@@ -11934,8 +11934,66 @@ function cakeKpiZeroCredit(o){
   const names=cakeReportDecorators(o);
   return names.length>0&&names.every(name=>name.trim().toLowerCase()==="meili");
 }
+let cakeLeaveDays={},cakeLeaveRef=null,cakeLeaveReady=false,cakeLeaveBusy=false;
+const cakeOnLeave=(date,user)=>!!user&&(cakeLeaveDays[date]||[]).some(id=>sameId(id,user));
+const cakeKpiExcluded=o=>!!o.reportKpiExcluded||cakeOnLeave(o.date,cakeScoreOwner(o));
+function showCakeLeaveControl(){
+  const button=$("cakeLeaveToggle"),date=posRepDate,user=selectedCakeReportUser();
+  button.hidden=myRole()!=="admin"||!user||date!==posRepTo||date==="0000-01-01";
+  const excluded=cakeOnLeave(date,user);
+  button.disabled=!cakeLeaveReady||cakeLeaveBusy;
+  button.setAttribute("aria-pressed",String(excluded));
+  button.textContent=excluded?"Undo day exclusion":"Exclude day from KPI";
+}
+function initCakeLeave(){
+  if(!db){
+    if(!cakeLeaveReady){
+      try{cakeLeaveDays=JSON.parse(localStorage.getItem("cakeLeaveDays")||"{}")}catch(error){}
+      cakeLeaveReady=true;
+    }
+    return;
+  }
+  if(cakeLeaveRef)return;
+  cakeLeaveRef=db.doc("meta/cakeKpiLeaveDays");
+  cakeLeaveRef.onSnapshot(snapshot=>{
+    cakeLeaveDays=snapshot.data()?.days||{};cakeLeaveReady=true;
+    if(view==="pos"&&posTab==="report"&&posReportModule==="orders")syncCakeReportScores();
+  },()=>{
+    cakeLeaveReady=false;cakeLeaveRef=null;
+    if(view==="pos"&&posTab==="report"&&posReportModule==="orders")showCakeLeaveControl();
+  });
+}
+$("cakeLeaveToggle").addEventListener("click",async()=>{
+  const date=posRepDate,user=selectedCakeReportUser();
+  if(myRole()!=="admin"||!user||date!==posRepTo||date==="0000-01-01"||!cakeLeaveReady||cakeLeaveBusy)return;
+  const exclude=!cakeOnLeave(date,user);
+  function update(days){
+    const next={...days},people=(days[date]||[]).filter(id=>!sameId(id,user));
+    if(exclude)people.push(user);
+    if(people.length)next[date]=people;else delete next[date];
+    return next;
+  }
+  cakeLeaveBusy=true;showCakeLeaveControl();
+  try{
+    if(db){
+      const ref=cakeLeaveRef;
+      cakeLeaveDays=await db.runTransaction(async tx=>{
+        const snapshot=await tx.get(ref),days=update(snapshot.data()?.days||{});
+        tx.set(ref,{days});return days;
+      });
+    }else{
+      const days=update(cakeLeaveDays);
+      localStorage.setItem("cakeLeaveDays",JSON.stringify(days));cakeLeaveDays=days;
+    }
+    toast(exclude?"ဒီရက်ကို KPI ထဲက ဖယ်ထားပါပြီ။":"ဒီရက်ကို KPI ထဲ ပြန်ထည့်ထားပါပြီ။");
+  }catch(error){toast("သိမ်းမရပါ။ ပြန်စမ်းပါ။")}
+  finally{
+    cakeLeaveBusy=false;
+    if(view==="pos"&&posTab==="report"&&posReportModule==="orders")syncCakeReportScores();
+  }
+});
 function cakeOrderScore(o){
-  if(o.reportKpiExcluded||!o.date||o.date<cakeKpiFirstDate)return null;
+  if(cakeKpiExcluded(o)||!o.date||o.date<cakeKpiFirstDate)return null;
   if(o.date<cakeKpiScoringStart)return 15;
   if(cakeKpiZeroCredit(o))return 0;
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
@@ -11966,7 +12024,7 @@ function cakeScoreOwner(o){
 function cakeScoreGroups(list,key){
   const groups=new Map();
   for(const o of list){
-    if(o.reportKpiExcluded||!o.date||o.date<cakeKpiFirstDate)continue;
+    if(cakeKpiExcluded(o)||!o.date||o.date<cakeKpiFirstDate)continue;
     const k=key(o);
     if(!groups.has(k))groups.set(k,{points:0,total:0,newDesign:0,newTechnique:0});
     const g=groups.get(k);
@@ -12026,6 +12084,7 @@ function syncCakeReportUserFilter(){
 }
 $("cakeReportUserSel").addEventListener("change",()=>renderCakeReport());
 function syncCakeReportScores(freshOrder){
+  showCakeLeaveControl();
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
   const all=orders.filter(o=>!isBak(o)&&o.status!=="cancel"&&o.date);
   const user=selectedCakeReportUser();
@@ -12054,7 +12113,7 @@ function syncCakeReportScores(freshOrder){
   $("posRepBody").querySelectorAll("[data-cake-order-score]").forEach(el=>{
     const o=byId.get(el.dataset.cakeOrderScore);if(!o)return;
     const score=cakeOrderScore(o);
-    el.textContent=o.reportKpiExcluded?"KPI excluded":score===null?"စစ်ဆေးရန်":score+"/15";
+    el.textContent=o.reportKpiExcluded?"KPI excluded":cakeOnLeave(o.date,cakeScoreOwner(o))?"KPI excluded (Leave)":score===null?"စစ်ဆေးရန်":score+"/15";
   });
 }
 const cakeLateReasons={color:"အရောင်မှားလို့ ပြန်ပြင်",design:"Design မှားလို့ ပြန်ပြင်",rework:"ကိတ် ပြန်ပြင်ရ",other:"Other"};
@@ -12112,6 +12171,8 @@ function openCakeReportReview(row,returnFocus=document.activeElement,step=0){
 }
 function renderCakeReport(loaded=false){
   closeCakeReview?.();
+  if(canViewCakeReport())initCakeLeave();
+  showCakeLeaveControl();
   if(col&&!loaded&&!allOrdersLoad){
     const from=posRepDate==="0000-01-01"?"":posRepDate.slice(0,7)+"-01";
     const endMonth=posRepTo.slice(0,7);
@@ -12250,6 +12311,7 @@ function renderPosRep(){
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
   const dateMode=$("cakeReportDateSel").value;
   $("cakeReportDates").hidden=!cakeReport;
+  if(!cakeReport)$("cakeLeaveToggle").hidden=true;
   $("cakeReportMonthW").hidden=!cakeReport||dateMode!=="month";
   $("cakeReportUserFilter").hidden=!cakeReport||!canViewCakeReport();
   $("posRepRange").hidden=cakeReport&&dateMode!=="range";
