@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796789702"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796790116"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11717,7 +11717,8 @@ const eOwner=e=>payOwnerOf(e.pay);
 const eStage=e=>e.mode==="own"?(pmOf(e.pay)?.confirmAt==="closing"?"close":"each"):e.mode==="cash"?"close":e.sconf?"close":"each";
 /* the closing step (the day's total) is switched off for now: it is not asked on the To-do list and does not hold a payment back.
    Set to true to bring it back — what was confirmed stays confirmed */
-const closingEnabled=(method,at)=>isPublicClosingMethod(method)&&String(at||"")>="2026-12-05T17:30:00.000Z";
+const POS_CLOSING_START=null;
+const closingEnabled=(method,at)=>POS_CLOSING_START!==null&&isPublicClosingMethod(method)&&String(at||"")>=POS_CLOSING_START;
 /* a payment's step, from the payment itself (same as eStage) */
 const payStage=(p,md)=>md==="own"?(pmOf(p.method)?.confirmAt==="closing"?"close":"each"):md==="cash"?"close":p.sconf?"close":"each";
 /* the entry waits for me: its owner; for no-owner methods the seller (first step) or Sale / Admin (closing) */
@@ -11728,8 +11729,8 @@ const payConfNeed=p=>{if(!p||p.conf||p.credit||!(Number(p.amt)>0))return false;c
 const soConfPend=v=>!v?.xl&&(v?.payments||[]).some(payConfNeed);
 function payConfChip(p){const md=p?.credit?"":confMode(p?.method,p?.at);if(!md)return"";
   if(p.conf)return`<span class="conf-chip ok">✓ ${esc(nameOf(p.conf.by))} စစ်ပြီး</span>`;
-  if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(payOwnerOf(p.method)))} စစ်ရန်</span>`;
   if(!closingEnabled(p.method,p.at)&&payStage(p,md)==="close")return p.sconf?`<span class="conf-chip ok">✓ ${esc(nameOf(p.sconf.by))} confirm ပြီး</span>`:"";
+  if(md==="own")return`<span class="conf-chip">⏳ ${esc(nameOf(payOwnerOf(p.method)))} စစ်ရန်</span>`;
   if(md==="two"&&!p.sconf)return`<span class="conf-chip">⏳ ရောင်းသူ confirm ရန်</span>`;
   return`<span class="conf-chip">⏳ ညနေ total confirm ရန်</span>`}
 /* confirming: a two-step payment's first click is the seller's (sconf); every other confirm is the last one (conf) */
