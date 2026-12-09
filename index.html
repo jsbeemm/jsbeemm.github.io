@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796832255"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796832339"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11959,7 +11959,7 @@ function cakeKpiZeroCredit(o){
 }
 let cakeLeaveDays={},cakeLeaveRef=null,cakeLeaveReady=false,cakeLeaveBusy=false;
 const cakeOnLeave=(date,user)=>!!user&&(cakeLeaveDays[date]||[]).some(id=>sameId(id,user));
-const cakeKpiExcluded=o=>!!o.reportKpiExcluded||cakeOnLeave(o.date,cakeScoreOwner(o));
+const cakeKpiExcluded=o=>!o.date||o.date<cakeKpiFirstDate||!!o.reportKpiExcluded||cakeOnLeave(o.date,cakeScoreOwner(o));
 function showCakeLeaveControl(){
   const button=$("cakeLeaveToggle"),date=posRepDate,user=selectedCakeReportUser();
   button.hidden=myRole()!=="admin"||!user||date!==posRepTo||date==="0000-01-01";
@@ -12016,7 +12016,7 @@ $("cakeLeaveToggle").addEventListener("click",async()=>{
   }
 });
 function cakeOrderScore(o){
-  if(cakeKpiExcluded(o)||!o.date||o.date<cakeKpiFirstDate)return null;
+  if(cakeKpiExcluded(o))return null;
   if(o.date<cakeKpiScoringStart)return 15;
   if(cakeKpiZeroCredit(o))return 0;
   const lead=cakeReportLeadMinutes(o),quality=o.reportDecorationQuality;
@@ -12047,7 +12047,7 @@ function cakeScoreOwner(o){
 function cakeScoreGroups(list,key){
   const groups=new Map();
   for(const o of list){
-    if(cakeKpiExcluded(o)||!o.date||o.date<cakeKpiFirstDate)continue;
+    if(cakeKpiExcluded(o))continue;
     const k=key(o);
     if(!groups.has(k))groups.set(k,{points:0,total:0,newDesign:0,newTechnique:0});
     const g=groups.get(k);
@@ -12138,8 +12138,9 @@ function syncCakeReportScores(freshOrder){
   $("posRepBody").querySelectorAll("[data-cake-order-score]").forEach(el=>{
     const o=byId.get(el.dataset.cakeOrderScore);if(!o)return;
     const score=cakeOrderScore(o);
-    el.textContent=o.reportKpiExcluded?"KPI excluded":cakeOnLeave(o.date,cakeScoreOwner(o))?"KPI excluded (Leave)":score===null?"စစ်ဆေးရန်":score+"/15";
-    el.closest("[data-cake-review-row]").dataset.scoreStatus=cakeKpiExcluded(o)?"excluded":score===null?"pending":"scored";
+    const excluded=cakeKpiExcluded(o);
+    el.textContent=excluded?(o.date>=cakeKpiFirstDate&&!o.reportKpiExcluded?"KPI excluded (Leave)":"KPI excluded"):score===null?"စစ်ဆေးရန်":score+"/15";
+    el.closest("[data-cake-review-row]").dataset.scoreStatus=excluded?"excluded":score===null?"pending":"scored";
   });
   syncCakeScoreFilter();
 }
