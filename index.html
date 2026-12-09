@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833475"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796833602"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1436,7 +1436,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .inv-cnl{display:grid;gap:8px}
 .inv-cni{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
 .inv-cni:hover{border-color:var(--accent)}.inv-cnno{display:grid}.inv-cnno small,.inv-cnq{color:var(--muted);font-size:12.5px}
-.inv-cnh{display:grid;grid-template-columns:auto 150px minmax(0,1fr);gap:8px;align-items:center}.inv-cnh>b{font-size:15px}.inv-cnf.inv-voucher{background:var(--surface);border:1px solid var(--line);padding:16px;gap:14px}.inv-voucher .inv-cnh{grid-template-columns:auto minmax(110px,145px) minmax(140px,170px) minmax(0,1fr)}.inv-voucher-type,.inv-voucher-date{display:grid;gap:4px;min-width:0;font-size:.85rem;color:var(--muted)}.inv-voucher-type select,.inv-voucher-date input{width:100%}.inv-voucher .cn-btns{padding-top:8px}@media(max-width:640px){.inv-voucher .inv-cnh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inv-voucher .inv-cnh>b,.inv-voucher .inv-cnh .loc-cas,.inv-voucher #cnLoc{grid-column:1/-1}}
+.inv-cnh{display:grid;grid-template-columns:auto 150px minmax(0,1fr);gap:8px;align-items:center}.inv-cnh>b{font-size:15px}.inv-cnf.inv-voucher{background:var(--surface);border:1px solid var(--line);padding:16px;gap:14px}.inv-voucher .inv-cnh{grid-template-columns:auto minmax(110px,145px) minmax(140px,170px) minmax(0,1fr)}.inv-voucher-type,.inv-voucher-date{display:grid;gap:4px;min-width:0;font-size:.85rem;color:var(--muted)}.inv-voucher-type select,.inv-voucher-date input{width:100%}.inv-voucher .cn-btns{padding-top:8px}.inv-voucher .cn-tblw{border:0;border-radius:0}.inv-voucher .cn-tbl th{background:var(--surface);border-bottom:1px solid var(--line)}.inv-voucher .cn-empty{padding:14px;text-align:center;color:var(--muted)}.inv-voucher .inv-voucher-add{justify-self:start}.inv-voucher #cnItemPicker .ed-panel{width:min(100%,550px)}.inv-voucher .cn-picker-body{display:grid;gap:12px;align-content:start;padding:12px;overflow:auto}.inv-voucher .cn-picker-body .cn-sug{position:static;max-height:min(46vh,420px);overflow:auto}@media(max-width:640px){.inv-voucher .inv-cnh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.inv-voucher .inv-cnh>b,.inv-voucher .inv-cnh .loc-cas,.inv-voucher #cnLoc{grid-column:1/-1}}
 .inv-cnls{display:grid;gap:6px}
 .inv-cnr{display:grid;grid-template-columns:40px minmax(0,1fr) 130px 90px 96px 36px;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:6px 8px}
 .inv-cnr img,.inv-cnr .so-ph{width:40px;height:40px;border-radius:8px;object-fit:cover;display:grid;place-items:center}
@@ -9126,15 +9126,24 @@ function invCntHtml(){const c=invCntEd;
         <td class="cn-qc"><input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" aria-label="Qty"></td>
         <td class="cn-uc">${P.length?`<span class="cn-dash">–</span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}</td>
         <td class="cn-x"><button type="button" class="inv-tx" data-cn-rm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">✕</button></td></tr>`}).join("")}
-      <tr class="cn-addr"><td class="cn-n">${c.lines.length+1}</td><td colspan="7"><input id="cnAdd" autocomplete="off" placeholder="+ Short code / နာမည် ရိုက်ပြီး ထည့်ပါ" aria-label="Add raw material"></td></tr></tbody></table></div>
-    <div id="cnSug" class="it-lisug cn-sug" role="listbox" hidden></div>
-    <button type="button" class="btn ghost" data-cn-focus>+ Add item</button><div id="cnSum">${invCntSumHtml()}</div>
+      ${c.lines.length?"":`<tr><td class="cn-empty" colspan="8">ပစ္စည်း မထည့်ရသေးပါ။</td></tr>`}</tbody></table></div>
+    <button type="button" class="btn inv-voucher-add" data-cn-focus>+ Add item</button>
+    <div class="editor" id="cnItemPicker" role="dialog" aria-modal="true" aria-labelledby="cnItemTitle" hidden>
+      <div class="ed-panel"><div class="ed-tools pv-head"><b id="cnItemTitle">Add item</b><button type="button" class="x-close" data-close-dlg aria-label="Close">✕</button></div>
+        <div class="side-body cn-picker-body"><input id="cnAdd" type="search" autocomplete="off" placeholder="Search raw material or short code" aria-label="Search raw material"><div id="cnSug" class="it-lisug cn-sug"></div></div>
+      </div>
+    </div><div id="cnSum">${invCntSumHtml()}</div>
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
     <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div>`}
+function openInvItemPicker(){
+  const picker=$("cnItemPicker"),input=$("cnAdd");
+  if(!picker||!input)return;
+  picker.hidden=false;input.value="";invCntSug();input.focus();
+}
 async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("[data-cn-save]");if(!c||button?.disabled)return;
   const kind=invVoucherKind(c),moving=invVoucherMoves(c);
   if(kind!=="count"&&!can("admin"))return;
-  if(!c.loc){toast("Location ရွေးပါ");locCasFocus("cnLoc");return}if(!c.lines.length){toast("Raw material ထည့်ပါ");$("cnAdd").focus();return}
+  if(!c.loc){toast("Location ရွေးပါ");locCasFocus("cnLoc");return}if(!c.lines.length){toast("Raw material ထည့်ပါ");openInvItemPicker();return}
   const miss=c.lines.findIndex(l=>l.qty===""||l.qty==null||!Number.isFinite(Number(l.qty))||(moving?Number(l.qty)<=0:Number(l.qty)<0));if(miss>=0){toast("Qty ထည့်ပါ");$("invList").querySelectorAll(".cn-q")[miss]?.focus();return}
   const{G,err}=invCntGroups(c);if(err||!G.length){toast(err||"Raw material ထည့်ပါ",5000);return}
   const now=new Date().toISOString(),id=c.id||"ic"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=c.id?invCounts.find(x=>x.id===c.id):null,by=c.by||me.id||null,date=c.date||todayISO();
@@ -9151,10 +9160,10 @@ async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast(x.message||"သိမ်းမရပါ");if(button)button.disabled=false}}
 function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
 $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
-  if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),kind:can("admin")?"opening":"count",date:todayISO(),loc:"",by:me.id||null,lines:[],note:""};renderInv();$("cnAdd")?.focus();return}
+  if(e.target.closest("[data-cn-new]")){if(!can("admin")&&!can("inv.count"))return;invCntEd={no:invCntNo(),kind:can("admin")?"opening":"count",date:todayISO(),loc:"",by:me.id||null,lines:[],note:""};renderInv();$("cnKind")?.focus();return}
   const o=e.target.closest("[data-cn]");if(o){const x=invCounts.find(y=>y.id===o.dataset.cn);if(!x)return;invCntEd=JSON.parse(JSON.stringify({...x,lines:x.lines||[]}));renderInv();return}
   if(!invCntEd)return;
-  if(e.target.closest("[data-cn-focus]")){$("cnAdd")?.focus();return}
+  if(e.target.closest("[data-cn-focus]")){openInvItemPicker();return}
   {const p=e.target.closest("[data-cn-pick]");if(p){invCntAdd(p.dataset.cnPick);return}}
   /* the raw material itself (units, parts …) opens over the sheet; the sheet redraws with its changes */
   {const b=e.target.closest("[data-cn-ied]");if(b){const x=items.find(y=>y.id===b.dataset.cnIed);if(x&&can("items.edit")){openItForm(x);itAfterSave=()=>{if(invMode==="count"&&invCntEd)renderInv()}}return}}
@@ -9167,16 +9176,16 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
 $("invList").addEventListener("keydown",e=>{if(invMode!=="count"||!["Enter","ArrowDown","ArrowUp"].includes(e.key))return;if(e.key!=="Enter"&&!e.target.closest(".cn-tbl"))return;const o=e.target.closest("[data-cn]");if(o){o.click();return}
   /* like a spreadsheet: Enter / ↓ go to the same column one row down (past the last row: the add box), ↑ one row up */
   {const td=e.target.closest(".cn-tr td");if(td&&(e.key==="Enter"||e.target.matches("input"))){const tr=td.parentElement,col=[...tr.children].indexOf(td),rows=[...tr.parentElement.querySelectorAll(".cn-tr")],j=rows.indexOf(tr)+(e.key==="ArrowUp"?-1:1);
-    e.preventDefault();if(j>=rows.length){$("cnAdd")?.focus();return}if(j<0)return;const t=rows[j].children[col]?.querySelector("input,select");t?.focus();t?.select?.();return}}
-  if(e.target.id==="cnAdd"&&e.key==="ArrowUp"){const qs=$("invList").querySelectorAll(".cn-q");if(qs.length){e.preventDefault();qs[qs.length-1].focus();qs[qs.length-1].select()}return}
+    e.preventDefault();if(j>=rows.length){openInvItemPicker();return}if(j<0)return;const t=rows[j].children[col]?.querySelector("input,select");t?.focus();t?.select?.();return}}
+  if(e.target.id==="cnAdd"&&e.key==="ArrowUp"){const qs=$("invList").querySelectorAll(".cn-q");if(qs.length){e.preventDefault();$("cnItemPicker").hidden=true;qs[qs.length-1].focus();qs[qs.length-1].select()}return}
   if(e.target.id==="cnAdd"&&e.key==="Enter"){e.preventDefault();const f=$("cnSug")?.querySelector("[data-cn-pick]");if(f&&!$("cnSug").hidden)invCntAdd(f.dataset.cnPick)}});
 $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches(".cn-q")){l.qty=e.target.value;$("cnSum").innerHTML=invCntSumHtml();return}
   if(e.target.id==="cnNote")invCntEd.note=e.target.value;
   if(e.target.id==="cnAdd")invCntSug()});
 function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
-  const m=q?items.filter(x=>pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30):[];
-  box.hidden=!m.length;box.innerHTML=m.map(x=>`<button type="button" class="it-lis" role="option" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join("")}
+  const m=items.filter(x=>!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q)).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  box.innerHTML=m.length?m.map(x=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}</small></span></button>`).join(""):"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
 function invCntAdd(id){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
   /* a linked raw material can have parts and links of its own: they come too (each raw material once) */
