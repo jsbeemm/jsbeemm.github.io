@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796884444"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796886874"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6299,7 +6299,7 @@ const isCfm=o=>!!(o?.confirmed||o?.printed);
 const needsReprint=o=>o.printed===null;
 const unprintedLabel=o=>!isCfm(o)?"Confirm မဖြစ်သေးပါ":needsReprint(o)?"Print ပြန်ထုတ်ပါ":"Print မထုတ်ရသေး";
 var pvFormMode=false;
-function renderPrintNag(paymentCount=confEntries().filter(e=>eMine(e)&&eStage(e)!=="close").length){const el=$("printNag");if(!el)return;
+function renderPrintNag(paymentCount=paymentCheckRows(confEntries().filter(e=>eMine(e)&&eStage(e)!=="close")).length){const el=$("printNag");if(!el)return;
   const pending=can("orders.printed")?orders.filter(needsPrintAction):[];
   const confirmed=pending.filter(isCfm);
   const awaitingConfirmation=pending.length-confirmed.length;
@@ -11919,7 +11919,7 @@ function voucherPaymentMode(p){return p&&confMode(p.method,p.at)?recordedPayment
 const ownerApprovedPayment=p=>!!p?.conf&&(p.conf.kind==="account-owner"||(!isPublicClosingMethod(p.method)&&sameId(p.conf.by,payOwnerOf(p.method))));
 function confEntries(){const out=[];
   for(const s of sales){const md=confMode(s.pay,s.at,true);if(md&&Number(s.total||0)!==0)out.push({k:"sale",id:s.id,i:-1,pay:s.pay,date:s.date,amt:Number(s.total||0),no:s.no,who:s.customer||"",conf:s.conf,sconf:s.sconf,seller:s.by||null,mode:md,at:s.at,brand:brandOf(s)})}
-  for(const v of vos)if(!v.xl)(v.payments||[]).forEach((p,i)=>{const md=voucherPaymentMode(p);if(md&&Number(p.amt)>0)out.push({k:"vo",id:v.id,i,pay:p.method,date:p.date||v.date,amt:Number(p.amt),no:v.no,who:v.customer||"",conf:p.conf,sconf:p.sconf,seller:p.by||null,mode:md,at:p.at,brand:vBrand(v)})});
+  for(const v of vos)if(!v.xl)(v.payments||[]).forEach((p,i)=>{const md=voucherPaymentMode(p);if(md&&Number(p.amt)>0)out.push({k:"vo",id:v.id,i,pay:p.method,date:p.date||v.date,amt:Number(p.amt),no:v.no,who:v.customer||"",conf:p.conf,sconf:p.sconf,seller:p.by||null,mode:md,at:p.at,brand:vBrand(v),group:p.grp||""})});
   for(const o of orders)if(o.status!=="cancel")(o.payments||[]).forEach((p,i)=>{const md=cakePaymentMode(o,p);if(md&&Number(p.amt)>0)out.push({k:"ord",id:o.id,i,pay:p.method,date:p.date||String(p.at||"").slice(0,10),amt:Number(p.amt),no:o.no||"",who:o.name||"",conf:p.conf,sconf:p.sconf,seller:p.by||null,mode:md,at:p.at,brand:"mb"})});
   return out}
 const eOwner=e=>payOwnerOf(e.pay);
@@ -11949,22 +11949,36 @@ function payConfChip(p,order){const md=order?cakePaymentMode(order,p):voucherPay
 async function confirmEntries(list,closing){const now=new Date().toISOString(),c={by:me.id||null,at:now,...(closing?{closing:true}:{})};
   const fld=e=>e.mode==="two"&&!e.sconf?"sconf":"conf";
   const by=new Map();for(const e of list){const k=e.k+"|"+e.id;if(!by.has(k))by.set(k,[]);by.get(k).push(e)}
+  const vouchers=[];
   for(const[k,es]of by){const e0=es[0];
     if(e0.k==="sale"){const s=sales.find(x=>x.id===e0.id);if(s)await saveSale({...s,[fld(e0)]:c})}
     else{const checks=new Map(es.map(e=>[e.i,e])),upd=ps=>(ps||[]).map((p,i)=>{
       const entry=checks.get(i);
       return entry?{...p,[fld(entry)]:entry.mode==="account-owner"?{...c,kind:"account-owner"}:c}:p;
     });
-      if(e0.k==="vo"){const v=vos.find(x=>x.id===e0.id);if(v)await saveSo({...v,payments:upd(v.payments)})}
-      else{const o=orders.find(x=>x.id===e0.id);if(o)await patchOrder(o.id,{payments:upd(o.payments)})}}}}
+      if(e0.k==="vo"){const v=vos.find(x=>x.id===e0.id);if(v)vouchers.push({...v,payments:upd(v.payments)})}
+      else{const o=orders.find(x=>x.id===e0.id);if(o)await patchOrder(o.id,{payments:upd(o.payments)})}}}
+  if(vouchers.length)await saveSos(vouchers);
+}
 const confIc={sale:"🧾",vo:"📄",ord:"🎂"};
-const eKey=e=>`${e.k}|${e.id}|${e.i}`;
+const eKey=e=>e.k==="vo"&&e.brand==="js"&&e.group
+  ?"group:"+JSON.stringify([e.group,e.pay,e.date,e.mode,e.mode==="payment-recorder"?canonId(e.seller):""])
+  :[e.k,e.id,e.i].join("|");
+function paymentCheckRows(entries){
+  const rows=new Map();
+  for(const entry of entries){
+    const key=eKey(entry),row=rows.get(key);
+    if(row)row.amt+=entry.amt;
+    else rows.set(key,{...entry,grouped:key.startsWith("group:")});
+  }
+  return [...rows.values()];
+}
 /* the "Money to confirm" card (To-do list): the person whose step it is gets the buttons, an Admin sees who is still to confirm */
 function confCardHtml(){
   const pend=confEntries().filter(e=>!e.conf&&(closingEnabled(e.pay,e.at)||eStage(e)!=="close"));if(!pend.length)return"";
   const mine=pend.filter(eMine),admin=can("admin");if(!mine.length&&!admin)return"";
   const show=mine.length?mine:pend,canAct=!!mine.length;
-  const each=show.filter(e=>eStage(e)==="each").sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+  const each=paymentCheckRows(show.filter(e=>eStage(e)==="each").sort((a,b)=>String(b.at||"").localeCompare(String(a.at||""))));
   const groups={};show.filter(e=>eStage(e)==="close").forEach(e=>{const k=e.pay+"|"+e.date,g=groups[k]||(groups[k]={pay:e.pay,date:e.date,n:0,amt:0,who:eWho(e)});g.n++;g.amt+=e.amt});
   /* a two-step method's day still has payments waiting for their sellers: said beside its total */
   const waitSeller=(pay,date)=>pend.filter(e=>e.pay===pay&&e.date===date&&e.mode==="two"&&!e.sconf).length;
@@ -11973,7 +11987,7 @@ function confCardHtml(){
   return`<div class="ex-card conf-card"><p class="ac-h">🔔 Money to confirm${canAct?"":" · waiting for the account owners"}</p>
     ${gl.length?`<p class="conf-sub">At closing</p><table class="ex-tbl"><tbody>${gl.map(g=>{const ws=waitSeller(g.pay,g.date);return`<tr><td><b>${esc(pmLabel(g.pay))}</b> · ${g.date===todayISO()?"Today":fmtDate(g.date)}<br><small class="ex-c">${g.n} payment${g.n===1?"":"s"}${canAct?"":` · ${esc(g.who)}`}${ws?` · ⏳ ရောင်းသူ confirm မလုပ်ရသေး ${ws}`:""}</small></td><td class="ex-r">${fmt(g.amt)}</td>
       <td class="ex-v">${canAct?`<button type="button" class="btn conf-btn" data-conf-close="${esc(g.pay)}|${esc(g.date)}">Approve closing</button>`:""}</td></tr>`}).join("")}</tbody></table>`:""}
-    ${each.length?`<p class="conf-sub">Each payment</p><table class="ex-tbl"><tbody>${each.map(e=>`<tr><td><b>${e.date===todayISO()?"Today":fmtDate(e.date)} · ${esc(pmLabel(e.pay))}</b><br><small class="ex-c">${e.who?`<span data-t="${esc(e.who)}"></span> · `:""}${confIc[e.k]} ${esc(e.no)}${canAct?"":` · ${esc(eWho(e))}`}</small></td><td class="ex-r">${eAmt(e)}</td>
+    ${each.length?`<p class="conf-sub">Each payment</p><table class="ex-tbl"><tbody>${each.map(e=>`<tr><td><b>${e.date===todayISO()?"Today":fmtDate(e.date)} · ${esc(pmLabel(e.pay))}</b><br><small class="ex-c">${e.who?`<span data-t="${esc(e.who)}"></span> · `:""}${e.grouped?"JS ပေါင်းရှင်းငွေ":confIc[e.k]+" "+esc(e.no)}${canAct?"":` · ${esc(eWho(e))}`}</small></td><td class="ex-r">${eAmt(e)}</td>
       <td class="ex-v">${canAct?`<button type="button" class="btn conf-btn" data-conf-e="${esc(eKey(e))}">Confirm</button>`:""}</td></tr>`).join("")}</tbody></table>`:""}
   </div>`}
 function purPayCardHtmlOld(){const seen=new Set(),L=purMyPays().filter(({r})=>!r.grp||(!seen.has(r.grp)&&seen.add(r.grp)));if(!L.length)return"";
@@ -11982,7 +11996,16 @@ function purPayCardHtmlOld(){const seen=new Set(),L=purMyPays().filter(({r})=>!r
 function renderTodoConf(){const el=$("todoConf");if(!el)return;el.innerHTML=invTaskCardHtml()+purPayCardHtml()+confCardHtml();if(!$("asgDlg").hidden)$("asgBody").innerHTML=invAsgCardHtml()||`<p class="side-help">Assign လုပ်ထားတာ မရှိပါ</p>`;el.querySelectorAll("[data-t]").forEach(x=>x.textContent=x.dataset.t)}
 /* Confirm / Confirm closing: true when the click was one of them */
 async function confClick(e){
-  const ce=e.target.closest("[data-conf-e]");if(ce){const en=confEntries().find(x=>eKey(x)===ce.dataset.confE);if(en&&eMine(en)&&eStage(en)==="each"){ce.disabled=true;try{await confirmEntries([en],false);toast(`${en.no} confirmed`)}catch(x){toast("သိမ်းမရပါ")}}renderTodoConf();renderHome();return true}
+  const ce=e.target.closest("[data-conf-e]");
+  if(ce){
+    const entries=confEntries().filter(x=>eKey(x)===ce.dataset.confE&&eMine(x)&&eStage(x)==="each");
+    if(entries.length){
+      ce.disabled=true;
+      try{await confirmEntries(entries,false);toast("Payment confirmed")}
+      catch(x){toast("သိမ်းမရပါ")}
+    }
+    renderTodoConf();renderHome();return true;
+  }
   const cc=e.target.closest("[data-conf-close]");if(cc){const[pay,date]=cc.dataset.confClose.split("|");const list=confEntries().filter(x=>x.pay===pay&&x.date===date&&eMine(x)&&eStage(x)==="close"),amt=list.reduce((a,x)=>a+x.amt,0);
     if(!list.length)return true;const own=list[0].mode==="own";
     if(!await askConfirm(`Confirm closing · ${pmLabel(pay)}`,`${date===todayISO()?"Today":fmtDate(date)} · ${list.length} payment${list.length===1?"":"s"} · ${fmt(amt)}\n${own?"Confirm that this money has reached you.":"Confirm that the day's total is right."}`,"Confirm"))return true;
