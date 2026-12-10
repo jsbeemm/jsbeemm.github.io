@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796837171"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796877590"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -803,6 +803,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .pr-cakebox{font-size:calc(13px*var(--tz,1));line-height:1.45}
 .pr-cake{font-size:calc(16.5px*var(--tz,1));font-weight:700;line-height:1.35}
 .pr-dc{font-family:var(--mono);font-weight:500;font-size:calc(15px*var(--tz,1))}
+.pr-order-note{margin:4px 0;padding:6px 8px;border:1px solid currentColor;border-inline-start:4px solid currentColor;background:#f3f3f3;color:#222;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}.pr-order-note strong{display:block;margin-bottom:2px}
 .pr-msg{margin-top:2px;font-weight:700;font-size:calc(15px*var(--tz,1));white-space:pre-line}
 .pr-msg .pr-lbl{font-size:calc(9px*var(--tz,1))}
 .pr-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:calc(14px*var(--tz,1));line-height:1.4}
@@ -4722,7 +4723,8 @@ $("fDesignNew").addEventListener("change",()=>{if($("fDesignNew").checked)$("fDe
 $("fDesignGiven").addEventListener("change",()=>{if($("fDesignGiven").checked){$("fDesignNew").checked=false;syncDcWho()}});
 function fillForm(o){
   discardFreshPhotos();editingId=o.id;editWasPrinted=!!o.printed;
-  $("fName").value=o.name;$("fPhone").value=o.phone;
+  const contact=syncedOrderCustomer(o);
+  $("fName").value=contact.name;$("fPhone").value=contact.phone;
   const sk=shapeKey(o.shape);document.querySelectorAll('input[name="fShape"]').forEach(i=>i.checked=i.value===sk);
   $("fShapeCustom").value=o.shapeCustom||(sk==="custom"&&!SHAPES.some(x=>x.k===o.shape)?o.shape:"");
   $("fTiers").value=ctOf(o);$("fCustom").value=o.custom||"";
@@ -5041,6 +5043,7 @@ const shapeName=o=>{const sk=shapeKey(o.shape);return sk==="custom"&&(o.shapeCus
 /* the order preview picture: details on the left, the design photos filling the right (the drawn card);
    the slip-style picture stays as a fallback if the card cannot be drawn */
 async function buildPreview(o){
+  o=syncedOrderCustomer(o);
   try{return await buildPreviewCanvas(o)}catch(e){return await buildSlipPreview(o)}
 }
 async function buildSlipPreview(o){
@@ -5167,6 +5170,8 @@ async function buildPreviewCanvas(o){
     if(cupText(o)){y+=4;para(cupText(o),24,400,C.muted,1.55)}
     if(o.custom){y+=4;para(o.custom,24,400,C.muted,1.55)}
     const dn=o.designNote??[o.color?"ခရင်မ် – "+o.color:"",o.note||""].filter(Boolean).join("၊ ");
+    noteBox(tr("ကိတ် Design မှတ်ချက်"),dn);
+  }
     function noteBox(label,value){
       if(!value)return;
       y+=28;const top=y;font(30,700);const lines=wrapLines(ctx,value,LW-56);
@@ -5176,9 +5181,7 @@ async function buildPreviewCanvas(o){
       let yy=top+46;lines.forEach(l=>{yy+=30*1.55;text(l,P+28,yy,30,{weight:700})});
       y=top+boxH;
     }
-    noteBox(tr("ကိတ် Design မှတ်ချက်"),dn);
-    noteBox(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),o.msg);
-  }
+    if(!isBak(o))noteBox(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),o.msg);
 
     /* ── payment ── (a bakery order with nothing else goes straight to Total, whose own line follows the items) */
     if(isBak(o)&&!orderCharges(o).length&&!deli&&!o.discount)y+=10;else rule();
@@ -5224,7 +5227,7 @@ async function buildPreviewCanvas(o){
     }
     if(o.delivNote){if(!deli)rule();y+=4;para(o.delivNote,22,400,C.muted,1.55)}
     /* the general order note, under its own rule */
-    if(o.orderNote){rule();y+=4;para("မှတ်ချက် – "+o.orderNote,24,400,C.ink,1.55)}
+    if(o.orderNote){rule();noteBox("Order note",o.orderNote)}
     return y+P;
   };
   /* design photos — loaded first so the card width can follow their shape; with none the card is text only */
@@ -5855,6 +5858,7 @@ $("slipPrint").addEventListener("click",runSlipPrint);
 /* the slip's content, shared by the print slip and the live summary beside the order form (live: full-colour photos,
    ink-coloured shape, no print-time footer) */
 function slipHTML(o,live=false){
+  o=syncedOrderCustomer(o);
   /* a Wedding Cake slip prints no tear-off delivery copy (the delivery info shows once) */
   const wedSlip=ctOf(o)==="wedding";
   const deli=o.delivery==="delivery",money=n=>Number(n||0).toLocaleString("en-US");
@@ -5910,7 +5914,7 @@ function slipHTML(o,live=false){
     ${pays.length?(bal?row("Balance",bal,"pr-bal"):`<div class="pr-bal pr-paid">✓ Paid in full</div>`):""}
     ${(()=>{
       const foot=`<span>${(by=>by?`Order accepted by ${esc(by)}`:"")(o.createdBy?nameOf(o.createdBy):(me.name||""))}</span><span>${fmtDate(todayISO()).slice(0,6)} ${fmtTimeShort(new Date().toTimeString().slice(0,5))}</span>`;
-      const note=o.orderNote?`<hr class="pr-rule"><div class="pl"><b>မှတ်ချက် –</b> ${esc(o.orderNote)}</div>`:"";
+      const note=o.orderNote?`<hr class="pr-rule"><div class="pr-order-note"><strong>Order note</strong><div>${esc(o.orderNote)}</div></div>`:"";
       const to=`<div class="pr-lbl">Deliver to</div>
         ${rn||rp?`<div><b>${esc(rn)}</b>${phList(rp).length>1?"<br>":" "}${phHtml(rp)}</div>`:""}
         ${o.addr?`<div class="pl">${esc(o.addr)}</div>`:""}${o.delivNote?`<div class="pl">${esc(o.delivNote)}</div>`:""}`;
@@ -6149,7 +6153,7 @@ function render(){
   const chSel=$("chFilter"),ch=chSel.value;
   chSel.innerHTML=`<option value="">Channel အားလုံး</option>`+CHANNELS.map(c=>`<option value="${c}" ${c===ch?"selected":""}>${c} (${orders.filter(o=>o.channel===c).length})</option>`).join("");
   const q=$("q").value.trim().toLowerCase();
-  let list=orders.filter(DF.find(x=>x.k===dateF).f).filter(SF.find(x=>x.k===statusF).f);
+  let list=orders.filter(DF.find(x=>x.k===dateF).f).filter(SF.find(x=>x.k===statusF).f).map(syncedOrderCustomer);
   if(ch)list=list.filter(o=>o.channel===ch);
   /* not yet printed: today's and later orders, still open (not Done / cancelled), whose slip is not ticked as printed.
      A note above the list counts them; "ပြရန်" shows only those, tapping again shows everything */
@@ -10361,15 +10365,43 @@ $("ptForm").addEventListener("submit",async e=>{
   for(const k in f)if(f[k]==null)delete p[k];else p[k]=f[k];
   /* the address checked mark: kept as it was when still ticked, new when just ticked */
   if($("ptAddrOk").checked)p.addrOk=ptEditing?.addrOk||{by:me.id||null,at:new Date().toISOString()};else delete p.addrOk;
+  if(ptEditing&&["customer","js"].includes(type)&&ptEditing.type===type){
+    const previous=customerMatchKeys(ptEditing),current=new Set(customerMatchKeys(p));
+    const aliases=[...new Set([...(p.matchAliases||[]),...previous.filter(key=>!current.has(key))])];
+    if(aliases.length)p.matchAliases=aliases;
+  }
   try{await savePt(p);$("ptDlg").hidden=true;ptEditing=null;ptType=type;renderPt();toast("သိမ်းပြီး");if(typeof ptAfterSave==="function"){const f=ptAfterSave;ptAfterSave=null;f(p)}}catch(x){toast("သိမ်းမရပါ — Admin (Editor) သာ ပြင်နိုင်သည်")}
 });
 $("ptDel").addEventListener("click",async()=>{const p=ptEditing;if(!p||!can("admin"))return;
   if(!await askConfirm(`Delete “${p.name}”?`,PT_TYPES.find(t=>t[0]===p.type)[2]))return;
   try{await removePt(p.id);$("ptDlg").hidden=true;ptEditing=null;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+const customerPhoneKey=value=>String(value||"").replace(/\D/g,"").replace(/^95(?=9)/,"0");
+function customerMatchKeys(customer){
+  const name=pdNorm(customer.name),phones=ptPhonesOf(customer).map(customerPhoneKey).filter(Boolean);
+  return phones.flatMap(phone=>[phone,...(name?[name+"|"+phone]:[])]);
+}
+function syncedCustomer(record,type,order=false){
+  if(!record)return record;
+  let customer;
+  if(record.custId)customer=pts.find(p=>p.id===record.custId&&p.type===type);
+  else{
+    const name=pdNorm(order?record.name:record.customer);
+    const keys=ptPhonesOf(record).map(customerPhoneKey).filter(Boolean).map(phone=>name?name+"|"+phone:phone);
+    if(keys.length){
+      const matches=pts.filter(p=>p.type===type&&[...customerMatchKeys(p),...(p.matchAliases||[])].some(key=>keys.includes(key)));
+      if(matches.length===1)customer=matches[0];
+    }
+  }
+  if(!customer)return record;
+  const fields={phone:ptPhonesOf(customer)[0]||"",channel:customer.channel||"",custId:customer.id};
+  return order?{...record,...fields,name:customer.name,chOther:fields.channel==="Others"?customer.account||record.chOther:""}:{...record,...fields,customer:customer.name};
+}
+const syncedOrderCustomer=o=>syncedCustomer(o,"customer",true);
+const syncedVoucherCustomer=v=>v?syncedCustomer(v,vBrand(v)==="js"?"js":"customer"):v;
 function initPt(){
   if(!db){pts=ptLocalLoad();return}
   ptCol=db.collection("parties");
-  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));renderPt();if(view==="home"||view==="md")renderHome()},()=>{ptCol=null});
+  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));renderPt();if(view==="orders")render();if(view==="so"){renderSo();const v=vos.find(x=>x.id===soOpen);if(v&&!$("soView").hidden)renderSoView(v)}if(view==="home"||view==="md")renderHome()},()=>{ptCol=null});
 }
 
 /* ---------- My to-do list: each signed-in person's own list (collection "todos", one doc per item, owner = their account).
@@ -13941,7 +13973,7 @@ const poStage=p=>{const s=poState(p);return s==="done"?"fin":s==="todo"&&!poMade
 function renderSo(){if($("viewSo").hidden)return;soXlSync();
   const q=pdNorm(soQ),[dF,dT]=soDRange(),hit=x=>(!dF||((x.date||"")>=dF&&(x.date||"")<=dT))&&(!q||[x.no,x.so,x.customer,x.phone,soDelivOf(x)].some(s=>pdNorm(s).includes(q)));
   /* this shop's vouchers; the earlier Order screen and "to buy" are JS's only */
-  const js=saleBrand==="js",vs=vos.filter(soMine),ps=js?pos:[];
+  const js=saleBrand==="js",vs=vos.filter(soMine).map(syncedVoucherCustomer),ps=js?pos.map(syncedVoucherCustomer):[];
   /* Mr.Bee: only "money still to get" and All; JS keeps Quotation / Unfinished / Finished / to buy */
   if(!js&&soTab!=="all")soTab="owe";
   /* money still to get: JS leaves out Quotations (nothing given yet), as the debt list on a voucher does */
@@ -14107,7 +14139,7 @@ const soDlOn=()=>$("soIsDeliv").checked;
 function soDlSet(on){$("soIsDeliv").checked=on;$("soDlBox").classList.toggle("dl-off",!on);if(on)requestAnimationFrame(soGrow)}
 $("soIsDeliv").addEventListener("change",()=>{soDlSet(soDlOn());if(soDlOn()&&!$("soDeliv").value.trim()){const p=pts.find(x=>x.id===$("soCust").value);if(p)$("soDeliv").value=soDelivFor(p,ptDefOf(p))}if(soDlOn())$("soDeliv").focus()});
 /* the same form makes a preorder (mode "po"): no money on it */
-function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
+function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;v=syncedVoucherCustomer(v);soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
   $("soDlgT").textContent=v?`Edit ${mode==="po"?v.no:soLbl(v)}`:mode==="po"?"New order":"New voucher";const js=mode!=="po"&&soB==="js";$("soNoK").textContent=mode==="po"?"Order No#":js?"Invoice No":"SO No#";$("soNoTxt").textContent=v?(mode==="po"?v.no:soNoTx(v)):js?"":"(new)";
   $("soSoK").hidden=$("soSoTxt").hidden=!js||(!!v&&!v.so&&soStage(v)!=="pre");$("soSoTxt").textContent=v?v.so||"":"(new)";soFillCust(v?.custId||"");
   $("soCustQ").value=v?.customer||$("soCustQ").value;
@@ -14543,7 +14575,7 @@ async function soPhoto(id){if(!id)return"";try{if(typeof fbPhotoGet==="function"
    customer's others); below zero, the credit left. Mr.Bee's has no credit to use. */
 function soOweEnd(v,oweSum){const js=vBrand(v)!=="mb",own=js?soCredit(v):0,L=js?soCrSrc(v):[],cr=own+L.reduce((a,x)=>a+soCredit(x),0);
   return{cr,nos:[...(own?[v.no]:[]),...L.map(x=>x.no)].join(", "),tot:oweSum+soBal(v)-cr}}
-async function soHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
+async function soHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const pics=await Promise.all((v.lines||[]).map(l=>soPhoto(soLinePhoto(l))));
   /* an order voucher: each order's cake design photos under the items (with its order number when there are several) */
   const opics=await Promise.all((v.orderPhotos||[]).map(async g=>({no:g.no||"",urls:(await Promise.all((g.ids||[]).map(soPhoto))).filter(Boolean)})));
@@ -14589,7 +14621,7 @@ const soLand=()=>$("soOrient").value==="L";
 const soIsLabel=p=>/^L[NC]$/.test(p||$("soPaper").value);
 const SO_LB_SUN="*နေပူထဲမထားရ။";
 const SO_LB_COLD="အအေးချိန်လျော့လျှင်\nပစ္စည်းပျက်စီးလွယ်ပါသဖြင့်\nဖွင့်ဖောက်စစ်ဆေးပြီးလျှင်\nကျေးဇူးပြုပြီး\nသေချာပြန်ပိတ်ပေးပါရှင်";
-function soLabelHtml(v,kind){const land=soLand(),to=(soDelivOf(v)||[v.customer,v.phone].filter(Boolean).join("\n")).trim();
+function soLabelHtml(v,kind){v=syncedVoucherCustomer(v);const land=soLand(),to=(soDelivOf(v)||[v.customer,v.phone].filter(Boolean).join("\n")).trim();
   const nl=t=>esc(t).replace(/\n/g,"<br>");
   return`<style>.lb{container-type:inline-size;aspect-ratio:${land?"194/132":"132/194"};width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;font-family:Georgia,"Pyidaungsu","Myanmar Text",serif;background:#fff}
   .lb-to{color:#555;text-align:center;font-size:${land?"5.4cqw":"7cqw"};line-height:1.25;overflow-wrap:anywhere;max-width:92%}
@@ -14611,7 +14643,7 @@ function openSoView(v){if(soOpen!==v.id||$("soView").hidden){const p=$("soPrev")
   $("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";soHeadSync(v);$("soView").hidden=false;soViewSeq++;
   requestAnimationFrame(()=>setTimeout(()=>{if(soOpen===v.id&&!$("soView").hidden)renderSoView(vos.find(x=>x.id===v.id)||v)},0));
   if(vBrand(v)==="js"&&!v.so&&soStage(v)==="pre")soChange(v.id,c=>c).then(n=>{renderSo();if(soOpen===n.id&&!$("soView").hidden)renderSoView(n)}).catch(()=>{})}
-async function renderSoView(v){$("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";$("soViewC").title=v.customer||"";soHeadSync(v);
+async function renderSoView(v){v=syncedVoucherCustomer(v);$("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";$("soViewC").title=v.customer||"";soHeadSync(v);
   $("soEditBtn").hidden=!soCanEdit(v);$("soDelBtn").hidden=!can("admin");$("soPayBtn").hidden=soBal(v)<=0||vBrand(v)!=="mb";   /* JS: payments are taken on the 💵 Payment tab */$("soDelivBtn").hidden=true;   /* deliveries are entered on the 🚚 Delivered tab now */
   const ps=v.payments||[];
   $("soPayList").after($("soPayForm"));   /* take the form out before the list is drawn again */
@@ -14939,7 +14971,7 @@ const SO_RC_CSS=`.vr{font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",sys
 .vr .owe{margin-top:6px;border-top:1px dashed #000;padding-top:4px;font-size:11px}.vr .thx{text-align:center;margin-top:10px;font-size:11px;line-height:1.7}`;
 document.head.insertAdjacentHTML("beforeend",`<style id="soRcCss">${SO_RC_CSS}</style>`);
 /* the receipt: shop, voucher number / channel / date, customer and delivery, then the lines (qty · item @ price · amount) and the money */
-function soRcHtml(v,sign){const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
+function soRcHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const owe=v.custId&&soOweOn(v)?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soBal(x)>0&&soStage(x)!=="pre"):[],oweSum=owe.reduce((s,x)=>s+soBal(x),0),E=soOweEnd(v,oweSum),sh=SO_SHOP[vBrand(v)];
   return`<div class="vr">
     <div class="c sh">${sh.rc}</div><div class="c sm">${sh.ph}</div>
