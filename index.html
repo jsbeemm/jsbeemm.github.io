@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796886874"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796900698"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3267,18 +3267,30 @@ function fbDeviceId(){try{let d=localStorage.getItem("cakeDeviceId");if(!d){d="d
 
 /* ---- photos: kept in Firestore (photos/<id> {d: JPEG data URL}), squeezed under the 1 MB document limit ---- */
 const FB_PH="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-const fbPhotoCache={},fbPhotoWait={};
+const fbPhotoCache={},fbPhotoWait={},fbPhotoErrors={};
+function fbPhotoStatus(img,id){
+  const code=fbPhotoErrors[id];
+  if(!code)return;
+  img.title=code==="permission-denied"?"Photo access denied":code==="not-found"?"Photo missing":"Photo unavailable ("+code+")";
+  img.classList.add("fb-photo-unavailable");
+}
 function fbPhotoGet(id){if(fbPhotoCache[id])return Promise.resolve(fbPhotoCache[id]);
-  if(!fbPhotoWait[id])fbPhotoWait[id]=fbDb.doc("photos/"+id).get().then(s=>{const d=s.exists?s.data().d:"";if(d)fbPhotoCache[id]=d;fbSwap(id);return d}).catch(()=>"").finally(()=>{delete fbPhotoWait[id]});
+  if(!fbPhotoWait[id])fbPhotoWait[id]=fbDb.doc("photos/"+id).get().then(s=>{const d=s.exists?s.data().d:"";if(d){fbPhotoCache[id]=d;delete fbPhotoErrors[id];fbSwap(id)}else fbPhotoFailed(id,"not-found");return d}).catch(error=>{fbPhotoFailed(id,error.code||"unavailable");return ""}).finally(()=>{delete fbPhotoWait[id]});
   return fbPhotoWait[id]}
+function fbPhotoFailed(id,code){
+  if(fbPhotoErrors[id]!==code)console.warn("Firestore photo read failed",code);
+  fbPhotoErrors[id]=code;
+  const mark="#fbph="+encodeURIComponent(id);
+  for(const img of document.images)if(img.getAttribute("src")?.endsWith(mark))fbPhotoStatus(img,id);
+}
 /* the app writes <img src="…"> straight away: until a photo has arrived it shows a blank stand-in that is swapped in place */
-function fbPhotoUrl(id){if(!id)return"";if(fbPhotoCache[id])return fbPhotoCache[id];if(fbDb)fbPhotoGet(id);return FB_PH+"#fbph="+encodeURIComponent(id)}
+function fbPhotoUrl(id){if(!id)return"";if(fbPhotoCache[id])return fbPhotoCache[id];if(fbDb&&!fbPhotoErrors[id])fbPhotoGet(id);return FB_PH+"#fbph="+encodeURIComponent(id)}
 function fbSwap(id){const u=fbPhotoCache[id];if(!u)return;const mark="#fbph="+encodeURIComponent(id);
-  document.querySelectorAll("img").forEach(im=>{if(im.getAttribute("src")?.endsWith(mark))im.src=u});
+  document.querySelectorAll("img").forEach(im=>{if(im.getAttribute("src")?.endsWith(mark)){im.classList.remove("fb-photo-unavailable");im.removeAttribute("title");im.src=u}});
   document.querySelectorAll("[data-zoom],[data-src]").forEach(el=>{["data-zoom","data-src"].forEach(a=>{if(el.getAttribute(a)?.endsWith(mark))el.setAttribute(a,u)})})}
 new MutationObserver(ms=>{for(const m of ms){const els=m.type==="attributes"?[m.target]:[...m.addedNodes].flatMap(n=>n.nodeType!==1?[]:[n,...n.querySelectorAll("img")]);
   for(const el of els){const s=el.tagName==="IMG"&&el.getAttribute("src");const i=s?s.indexOf("#fbph="):-1;
-    if(i>=0){const id=decodeURIComponent(s.slice(i+6));if(fbPhotoCache[id])el.src=fbPhotoCache[id];else if(fbDb)fbPhotoGet(id)}}}})
+    if(i>=0){const id=decodeURIComponent(s.slice(i+6));if(fbPhotoCache[id])el.src=fbPhotoCache[id];else{fbPhotoStatus(el,id);if(fbDb&&!fbPhotoErrors[id])fbPhotoGet(id)}}}}})
   .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["src"]});
 /* fetch every photo an order shows, before a slip or a preview is laid out */
 async function fbPrefetch(o){if(!fbDb||!o)return;const ids=[...(o.photos||[]),o.deco?.photo,...(o.charges||[]).map(c=>c.photo)].filter(id=>id&&!String(id).startsWith("local:"));
@@ -7350,7 +7362,6 @@ async function initUsers(){
   /* Admins (Editors) see every waiting request; everyone else reads only their own */
   if(me.canEdit)db.collection("signups").onSnapshot(s=>{signups={};s.docs.forEach(d=>signups[d.id]=d.data());renderTeam()},()=>{});
   else if(claudeId)db.doc("signups/"+claudeId).onSnapshot(s=>{signups=s.exists?{[claudeId]:s.data()}:{}},()=>{});
-  if(claudeId)db.doc("seen/"+claudeId).set({last:new Date().toISOString()}).catch(()=>{});
 }
 /* who is signed in decides what the page shows; called whenever accounts or the session change */
 function syncAuth(){
