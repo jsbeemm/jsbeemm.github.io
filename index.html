@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796900698"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796900941"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6085,13 +6085,48 @@ const readOrderRows=snap=>snap.docs.map(d=>{
   if(o.status==="baking")o.status="new";
   return o;
 });
+function orderReadErrorMessage(code,online){
+  if(!online||["unavailable","deadline-exceeded"].includes(code))return "Order စာရင်း ချိတ်ဆက်မရသေးပါ။ Internet ပြန်ရရင် ပြန်ဖတ်ပါမယ်။";
+  if(code==="permission-denied"||code==="unauthenticated")return "Order စာရင်း ဖတ်ခွင့်မရပါ။ Firebase အကောင့် ချိတ်ဆက်မှုကို စစ်ပါ။ ("+code+")";
+  if(code==="resource-exhausted")return "Firebase သုံးစွဲမှု ကန့်သတ်ချက်ကြောင့် Order စာရင်း မဖတ်နိုင်သေးပါ။";
+  return "Order စာရင်း မဖတ်နိုင်သေးပါ။ ("+(code||"unknown")+")";
+}
 function watchRecentOrders(){
   liveOrderStart=offsetOrderDate(todayISO(),-7);
   dateF="today";
-  const update=key=>snap=>{liveOrderParts.set(key,readOrderRows(snap));receiveOrderRows()};
-  const failed=()=>{if(mode!=="db")setSync("local");toast("Order စာရင်း မဖတ်နိုင်သေးပါ။ ခဏနေရင် ပြန်စမ်းပါ")};
-  stopLiveOrders.push(col.where("date",">=",liveOrderStart).onSnapshot(update("recent"),failed));
-  stopLiveOrders.push(col.where("status","in",["new","baking","ready","deli_req"]).onSnapshot(update("open"),failed));
+  const queries=[
+    ["recent",col.where("date",">=",liveOrderStart)],
+    ["open",col.where("status","in",["new","baking","ready","deli_req"])]
+  ];
+  let lastNotice="";
+  for(const [key,query] of queries){
+    let stopped=false,off=null,timer=null,delay=2000;
+    function connect(){
+      clearTimeout(timer);
+      if(stopped)return;
+      off=query.onSnapshot(snap=>{
+        delay=2000;lastNotice="";
+        liveOrderParts.set(key,readOrderRows(snap));receiveOrderRows();
+      },error=>{
+        if(stopped)return;
+        off?.();off=null;
+        const code=error.code||"",online=navigator.onLine;
+        const message=orderReadErrorMessage(code,online);
+        console.warn("Firestore order read failed",key,code);
+        if(mode!=="db")setSync("local");
+        if(lastNotice!==message){lastNotice=message;toast(message,6500)}
+        if(online&&["unavailable","deadline-exceeded"].includes(code)){
+          timer=setTimeout(connect,delay);delay=Math.min(delay*2,30000);
+        }
+      });
+    }
+    const reconnect=()=>{if(!off)connect()};
+    addEventListener("online",reconnect);
+    stopLiveOrders.push(()=>{
+      stopped=true;clearTimeout(timer);off?.();removeEventListener("online",reconnect);
+    });
+    connect();
+  }
 }
 function loadOrderHistory(from,to){
   if(!col||allOrdersLoad)return allOrdersLoad||Promise.resolve();
