@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796900941"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796901207"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3261,6 +3261,15 @@ addEventListener("online",()=>{if(!fbDb)return;const ids=new Set();
   ids.forEach(id=>fbPhotoGet(id))});addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)fbNetBar()});
 /* keep a copy of the app on this phone (sw.js), so it opens even when the network blocks the site's address */
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+let fbShopRefresh=null;
+function fbRefreshShopSession(){
+  if(!fbShopRefresh){
+    const user=firebase.auth().currentUser;
+    fbShopRefresh=user?user.getIdToken(true):Promise.reject(Error("Shop sign-in required"));
+  }
+  return fbShopRefresh;
+}
+const fbAuthReadError=code=>code==="permission-denied"||code==="unauthenticated";
 function fbShopSignOut(){if(window.firebase)firebase.auth().signOut().then(()=>location.reload())}
 /* this device's own id (stands in for the Claude identity: staff sign-up requests, "last seen") */
 function fbDeviceId(){try{let d=localStorage.getItem("cakeDeviceId");if(!d){d="dev:"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("cakeDeviceId",d)}return d}catch(e){return"dev:unknown"}}
@@ -3275,7 +3284,14 @@ function fbPhotoStatus(img,id){
   img.classList.add("fb-photo-unavailable");
 }
 function fbPhotoGet(id){if(fbPhotoCache[id])return Promise.resolve(fbPhotoCache[id]);
-  if(!fbPhotoWait[id])fbPhotoWait[id]=fbDb.doc("photos/"+id).get().then(s=>{const d=s.exists?s.data().d:"";if(d){fbPhotoCache[id]=d;delete fbPhotoErrors[id];fbSwap(id)}else fbPhotoFailed(id,"not-found");return d}).catch(error=>{fbPhotoFailed(id,error.code||"unavailable");return ""}).finally(()=>{delete fbPhotoWait[id]});
+  if(!fbPhotoWait[id]){
+    const ref=fbDb.doc("photos/"+id);
+    fbPhotoWait[id]=ref.get().catch(async error=>{
+      if(!fbAuthReadError(error.code)||!navigator.onLine)throw error;
+      await fbRefreshShopSession();
+      return ref.get();
+    }).then(s=>{const d=s.exists?s.data().d:"";if(d){fbPhotoCache[id]=d;delete fbPhotoErrors[id];fbSwap(id)}else fbPhotoFailed(id,"not-found");return d}).catch(error=>{fbPhotoFailed(id,error.code||"unavailable");return ""}).finally(()=>{delete fbPhotoWait[id]});
+  }
   return fbPhotoWait[id]}
 function fbPhotoFailed(id,code){
   if(fbPhotoErrors[id]!==code)console.warn("Firestore photo read failed",code);
@@ -6100,17 +6116,24 @@ function watchRecentOrders(){
   ];
   let lastNotice="";
   for(const [key,query] of queries){
-    let stopped=false,off=null,timer=null,delay=2000;
+    let stopped=false,off=null,timer=null,delay=2000,retriedAuth=false,refreshingAuth=false;
     function connect(){
       clearTimeout(timer);
       if(stopped)return;
       off=query.onSnapshot(snap=>{
         delay=2000;lastNotice="";
         liveOrderParts.set(key,readOrderRows(snap));receiveOrderRows();
-      },error=>{
+      },async error=>{
         if(stopped)return;
         off?.();off=null;
         const code=error.code||"",online=navigator.onLine;
+        if(online&&fbAuthReadError(code)&&!retriedAuth){
+          retriedAuth=true;refreshingAuth=true;
+          try{await fbRefreshShopSession();if(!stopped)connect();return}
+          catch(refreshError){console.warn("Shop session refresh failed",refreshError.code||"unavailable")}
+          finally{refreshingAuth=false}
+          if(stopped)return;
+        }
         const message=orderReadErrorMessage(code,online);
         console.warn("Firestore order read failed",key,code);
         if(mode!=="db")setSync("local");
@@ -6120,7 +6143,7 @@ function watchRecentOrders(){
         }
       });
     }
-    const reconnect=()=>{if(!off)connect()};
+    const reconnect=()=>{if(!off&&!refreshingAuth)connect()};
     addEventListener("online",reconnect);
     stopLiveOrders.push(()=>{
       stopped=true;clearTimeout(timer);off?.();removeEventListener("online",reconnect);
