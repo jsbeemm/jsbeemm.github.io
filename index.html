@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796985751"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796986065"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15346,7 +15346,7 @@ coverConnecting(true);
 (async()=>{
   assets=fbAssets;assetsReady=true;renderPhotos();
   downloads=null;
-  db=null;
+  db=await fbReady();
   if(!db){coverConnecting(false);try{const rl=JSON.parse(localStorage.getItem("cakeRoles")||"null");if(rl)applyRoles(rl)}catch(e){}
     orders=localLoad();prs=prLocalLoad();drafts=draftLocalLoad();exs=exLocalLoad();bxs=exLocalLoad("biz");payMethods=pmLocalLoad();unitDoc=unitLocalLoad();initPd();initPt();initTd();initSales();initRcv();initPur();initTrn();try{lastNo=localStorage.getItem("cakeLastNo")}catch(e){}
     localMode=true;setSync("local");renderMe();render();refreshNo();renderPhotos();
@@ -15357,9 +15357,7 @@ coverConnecting(true);
   draftCol.onSnapshot(s=>{drafts=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{draftCol=null;drafts=draftLocalLoad();render()});
   prCol=db.collection("pr");
   prCol.onSnapshot(s=>{prs=s.docs.map(d=>({...d.data(),id:d.id}));renderPR();if(view==="home"||view==="todo")renderHome()},()=>{prCol=null;prs=prLocalLoad();renderPR()});
-  /* orders saved as "Preparing" (no longer used) show as Pending Order */
-  col.onSnapshot(snap=>{orders=snap.docs.map(d=>{const o={...d.data(),id:d.id};if(o.status==="baking")o.status="new";return o});if(mode!=="db")setSync("db");render();refreshNo();setTimeout(confirmPendingNos,1500)},
-    ()=>{col=null;orders=localLoad();setSync("local");render()});
+  watchRecentOrders();
   db.doc("meta/payMethods").onSnapshot(s=>{payMethods=s.exists?s.data().list||null:null;render()},()=>{});
   db.doc("meta/channels").onSnapshot(s=>{if(!s.exists)return;const d=s.data();chExtra={cust:d.cust||[],other:d.other||[]};chExtraApply(chExtra);try{localStorage.setItem("cakeChannels",JSON.stringify(chExtra))}catch(x){}},()=>{});
   db.doc("meta/units").onSnapshot(s=>{unitDoc=s.exists?s.data().list||null:null;if(!$("unitDlg").hidden)renderUnits()},()=>{});
