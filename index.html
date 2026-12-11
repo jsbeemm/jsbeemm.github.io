@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796995943"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1796997354"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1797,7 +1797,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 #bakStockForm{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
 #bakStockForm .prf{margin:0;flex:1 1 130px;min-width:0}
 #bakStockForm .prf:first-child{flex:2 1 230px}
-.bak-entries-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}.bak-entries-head .prf{margin:0;display:flex;align-items:center;gap:8px}.bak-entries-head input{margin:0;width:auto}#bakStockSummary:empty,#bakStockUnitField[hidden]{display:none}.bak-item-picker{position:relative}#bakStockMatches{position:absolute;z-index:3;top:100%;left:0;right:0;max-height:180px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 20px #0002}#bakStockMatches[hidden]{display:none}#bakStockMatches button{margin-top:4px}.bak-item-picker .chips{margin-bottom:6px}.bak-stock-actions{display:flex;gap:8px;align-items:center}
+.bak-entries-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}.bak-entries-head .prf{margin:0;display:flex;align-items:center;gap:8px}.bak-entries-head input{margin:0;width:auto}#bakStockSummary:empty,#bakStockUnitField[hidden]{display:none}.bak-item-picker{position:relative}#bakStockMatches{position:absolute;z-index:3;top:100%;left:0;right:0;max-height:180px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 8px 20px #0002}#bakStockMatches[hidden]{display:none}#bakStockMatches button{margin-top:4px}.bak-stock-hit{display:flex;align-items:center;gap:10px}.bak-stock-thumb{position:relative;flex:none;width:42px;height:42px;border-radius:6px;background:var(--sunk);overflow:hidden;display:grid;place-items:center}.bak-stock-thumb::before{content:"📦"}.bak-stock-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--surface)}.bak-item-picker .chips{margin-bottom:6px}.bak-stock-actions{display:flex;gap:8px;align-items:center}
 #bakStockSave{width:auto;margin:0}
 #bakStockStatus{margin:0}
 #homePriceDialog:not([open]){display:none}#homePriceDialog{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);border:0;color:var(--ink)}#homePriceDialog::backdrop{background:#0006}
@@ -11672,7 +11672,19 @@ function renderBakeryStock(){
   const query=pdNorm($("bakStockSearch").value), results=$("bakStockMatches");
   const matches=query&&!select.value?catalog.filter(p=>bakeryStockMatches(p,query)).slice(0,50):[];
   results.hidden=!query||!!select.value;
-  results.innerHTML=results.hidden?"":matches.map(p=>`<button type="button" class="par-vb" data-stock-item="${esc(p.id)}">${esc(p.name)}${p.code?" · "+esc(p.code):""}</button>`).join("")||"No matching items";
+  results.innerHTML=results.hidden?"":matches.map(p=>`<button type="button" class="par-vb bak-stock-hit" data-stock-item="${esc(p.id)}"><span class="bak-stock-thumb" aria-hidden="true"></span><span>${esc(p.name)}${p.code?" · "+esc(p.code):""}</span></button>`).join("")||"No matching items";
+  if(!results.hidden)matches.forEach((item,index)=>{
+    const thumb=results.children[index].querySelector(".bak-stock-thumb");
+    const show=url=>{
+      if(!url||!thumb.isConnected)return;
+      const img=document.createElement("img");
+      img.alt="";img.decoding="async";img.loading="lazy";
+      img.onerror=()=>img.remove();
+      img.src=url;thumb.append(img);
+    };
+    const url=pdImg(item);
+    if(url)show(url);else if(item.photo)soPhoto(item.photo).then(show);
+  });
   $("bakStockForm").querySelectorAll("[data-stock-source]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.stockSource===bakeryStockSource));
   const id=select.value,row=bakeryStock[id], date=$("bakStockDate").value||todayISO(), isToday=date===todayISO();
   const rawItem=raw?catalog.find(item=>String(item.id)===id):null;
