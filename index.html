@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797001820"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797002553"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1801,7 +1801,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 #bakStockSave{width:auto;margin:0}
 #bakStockStatus{margin:0}
 #homePriceDialog:not([open]){display:none}#homePriceDialog{box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);border:0;color:var(--ink)}#homePriceDialog::backdrop{background:#0006}
-.cfm-box{background:var(--surface);border-radius:16px;width:min(100%,380px);padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:grid;gap:10px}
+#orderConfirmDialog{position:fixed;box-sizing:border-box;width:min(440px,calc(100% - 32px));border:0;border-radius:16px;padding:44px 18px 18px;background:var(--surface);color:var(--ink)}#orderConfirmDialog::backdrop{background:#0006}#orderConfirmDialog .x-close{position:absolute;top:8px;right:8px}#orderConfirmDialog h3{margin:0 0 14px}#pvCfmBox[hidden]{display:none}.cfm-box{background:var(--surface);border-radius:16px;width:min(100%,380px);padding:20px 20px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:grid;gap:10px}
 .cfm-box h3{margin:0;font-size:18px}.cfm-box.wide{width:min(100%,560px)}.cfm-more{max-height:min(55vh,460px);overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}.cfm-more .imp-it{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:flex-start;cursor:pointer}.cfm-more .imp-it input{width:auto;margin:3px 0 0;flex:none}.cfm-more .imp-allw{position:sticky;top:-8px;background:var(--surface);z-index:1;align-items:center}.cfm-more .imp-allw input{margin:0}.cfm-more .imp-it:last-child{border-bottom:0}.cfm-more code{font-size:12px;color:var(--muted)}.cfm-more .imp-ch{display:block;color:var(--muted);padding-left:12px}.cfm-more .imp-ch s{color:var(--danger,#b00020)}.cfm-more .imp-ch ins{text-decoration:none;color:var(--ink);font-weight:600}.cfm-more h4{margin:6px 0 2px;font-size:13.5px}.cfm-box p{margin:0;color:var(--muted);font-size:14.5px;white-space:pre-line}
 .ov-box{width:min(100%,420px)}.ov-list{display:grid;gap:6px;max-height:50vh;overflow:auto}.ov-row{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}.ov-row input{margin:3px 0 0;width:auto;flex:none}.ov-row small{display:block;color:var(--muted);font-size:12.5px}.ov-amt{white-space:nowrap}.ov-owe{color:var(--accent);font-weight:700;white-space:nowrap}
 #resetBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}#resetBtn .rs-ic{width:18px;height:18px}
@@ -2560,7 +2560,7 @@ span.star-ic{cursor:default}
       <span class="ed-count" id="pvNote"></span>
       <!-- ticked by hand once the slip has really been printed (the same tick as on the order card) -->
       <!-- ticked once the order is confirmed with the customer: only then can it be printed -->
-      <label class="prt-chk pv-prt" id="pvCfmBox" hidden><input type="checkbox" id="pvConfirmed"><span id="pvCfmT"></span></label>
+      <button type="button" class="prt-chk pv-prt" id="pvCfmBox" aria-haspopup="dialog" hidden>Order Confirmed</button>
       <label class="prt-chk pv-prt" id="pvPrtBox" hidden><input type="checkbox" id="pvPrinted"><span id="pvPrtT"></span></label>
       <!-- icon-only buttons; the name shows on hover and is read out by screen readers -->
       <button type="button" class="btn ghost pv-ic" id="pvPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
@@ -3223,6 +3223,11 @@ span.star-ic{cursor:default}
 <div class="editor" id="leaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="leaveT" style="z-index:50"><div class="cfm-box"><h3 id="leaveT">Do you want to save the changes?</h3><p hidden></p><div class="cfm-btns leave-btns"><button type="button" class="btn ghost" id="leaveStay" hidden>ဆက်ပြင်မည်</button><button type="button" class="btn ghost danger-t" id="leaveDrop">No</button><button type="button" class="btn" id="leaveSave">Yes</button></div></div></div>
 <div class="editor" id="bsDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bsT" style="z-index:50"><div class="cfm-box"><h3 id="bsT">Preview ပုံများ Share</h3><p id="bsMsg"></p><div class="bs-thumbs" id="bsThumbs"></div><div class="cfm-btns"><button type="button" class="btn ghost" id="bsNo">Cancel</button><button type="button" class="btn ghost" id="bsBack" hidden>↺ ပြန်ပို့</button><button type="button" class="btn ghost" id="bsSave" hidden>Save all</button><button type="button" class="btn" id="bsGo" disabled>Share</button></div></div></div>
 <div class="editor" id="ereqDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ereqT" style="z-index:60"><div class="cfm-box"><h3 id="ereqT">Order ပြင်ခွင့် တောင်းနေပါတယ်</h3><p id="ereqMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="ereqNo">ခွင့်မပြုပါ</button><button type="button" class="btn" id="ereqYes">ခွင့်ပြုမည်</button></div></div></div>
+<dialog id="orderConfirmDialog" aria-labelledby="orderConfirmTitle">
+  <button type="button" class="x-close" id="orderConfirmClose" aria-label="ပိတ်ရန်">✕</button>
+  <h3 id="orderConfirmTitle">Customer မှ အတည်ပြုပြီးပါသလား။</h3>
+  <div class="cfm-btns"><button type="button" class="btn ghost" id="orderConfirmNo">အတည်မပြုသေးပါ။</button><button type="button" class="btn" id="orderConfirmYes">အတည်ပြုပြီးပါသည်။</button></div>
+</dialog>
 <div class="editor" id="cfmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle" style="z-index:50"><div class="cfm-box"><h3 id="cfmTitle"></h3><p id="cfmMsg"></p><div class="cfm-more" id="cfmMore" hidden></div><div class="cfm-btns"><button type="button" class="btn ghost" id="cfmNo">Cancel</button><button type="button" class="btn danger" id="cfmYes">Delete</button></div></div></div>
 <div class="editor" id="soLeaveDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="soLvT" style="z-index:50"><div class="cfm-box"><h3 id="soLvT"></h3><p id="soLvMsg"></p><div class="cfm-btns"><button type="button" class="btn ghost" id="soLvStay">Cancel</button><button type="button" class="btn ghost" id="soLvDrop">Don't save</button><button type="button" class="btn" id="soLvSave">Save</button></div></div></div>
 <!-- money or goods on a Quotation whose prices are not Raw Material's now: which prices -->
@@ -5410,17 +5415,32 @@ async function openPreview(o,fromForm=false,only=false){const run=++pvRun;
 /* "Print ပြီး" in the preview footer: a saved order that is not cancelled (decorators: only orders they took) */
 function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id),box=$("pvPrtBox"),cb=$("pvCfmBox"),show=!!(o&&o.status!=="cancel"&&printShown(o)),cf=isCfm(o);
   /* Print waits for "Confirmed" */
-  if(o){$("pvPrint").disabled=!cf;$("pvPrint").title=cf?"Print":"Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်"}
+  if(o){$("pvPrint").disabled=!cf;$("pvPrint").title=cf?"Print":"Order Confirmed လုပ်ပြီးမှ Print ထုတ်လို့ရပါမယ်"}
   cb.hidden=!show;box.hidden=!show||!cf;box.parentElement.classList.toggle("two-prt",!cb.hidden&&!box.hidden);if(!show)return;
-  $("pvConfirmed").checked=cf;$("pvConfirmed").disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
-  $("pvCfmT").textContent=cf?"Confirmed":"Confirm မဖြစ်သေးပါ";
+  cb.disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
+  cb.textContent=cf?"✓ Order Confirmed":"Order Confirmed";
   cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";
   $("pvPrinted").checked=!!o.printed;$("pvPrinted").disabled=!can("orders.printed");box.classList.toggle("on",!!o.printed);
   $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":`🖨 ${unprintedLabel(o)}`;
   box.title=o.printed?.at?fmtDate(localDay(o.printed.at))+" "+new Date(o.printed.at).toTimeString().slice(0,5):""}
-$("pvConfirmed").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvConfirmed");if(!o)return;
-  if(!can("orders.printed")){c.checked=!c.checked;toast("Confirmed ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
-  try{await patchOrder(o.id,{confirmed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
+const orderConfirmDialog=$("orderConfirmDialog");
+$("pvCfmBox").onclick=()=>{
+  if($("pvCfmBox").disabled||!pvOrder)return;
+  orderConfirmDialog.dataset.orderId=pvOrder.id;
+  orderConfirmDialog.showModal();
+};
+$("orderConfirmClose").onclick=()=>orderConfirmDialog.close();
+async function setCustomerOrderConfirmed(confirmed){
+  const o=orders.find(order=>order.id===orderConfirmDialog.dataset.orderId);
+  orderConfirmDialog.close();
+  if(!o||o.status==="cancel"||o.printed||!can("orders.printed")||isCfm(o)===confirmed)return;
+  $("pvCfmBox").disabled=true;
+  try{await patchOrder(o.id,{confirmed:confirmed?{at:new Date().toISOString(),by:me.id||null}:null})}
+  catch(error){toast("သိမ်းမရပါ")}
+  finally{syncPvPrinted()}
+}
+$("orderConfirmYes").onclick=()=>setCustomerOrderConfirmed(true);
+$("orderConfirmNo").onclick=()=>setCustomerOrderConfirmed(false);
 $("pvPrinted").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvPrinted");if(!o)return;
   if(!can("orders.printed")){c.checked=!c.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
   try{await patchOrder(o.id,{printed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
