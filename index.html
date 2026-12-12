@@ -4384,12 +4384,12 @@ var payEd=null;
 const PAY_ED_IC=`<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14 6l3 3"/></svg>`,
   PAY_DEL_IC=`<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5"/><path d="M10 11v6M14 11v6"/></svg>`;
 const payDesc=p=>`${p.method||""} ${Number(p.amt||0).toLocaleString("en-US")} Ks · ${fmtDate(p.date||payDay(p))}`;
-function qpPaysHtml(o){const ps=orderPayments(o);if(!ps.length)return"";
-  return`<div class="qp-pays"><b class="qp-ph">မှတ်ပြီးသား ငွေချေမှု</b>${ps.map((p,i)=>{const ed=payEd?.oid===o.id&&payEd.i===i,lk=payLocked(p),d=p.date||payDay(p);
+function qpPaysHtml(o){const ps=orderPayments(o),canEdit=can("orders.pay");if(!ps.length)return `<p class="qp-pays">No payments recorded.</p>`;
+  return`<div class="qp-pays"><b class="qp-ph">မှတ်ပြီးသား ငွေချေမှု</b>${ps.map((p,i)=>{const ed=canEdit&&payEd?.oid===o.id&&payEd.i===i,lk=payLocked(p),d=p.date||payDay(p);
     if(ed&&!payEd.del){const sm=pmFor("sale"),ms=sm.includes(p.method)||!p.method?sm:[...sm,p.method];
       return`<div class="qp-pe">${dateSelect("qpe-d",d,"ပေးသည့်နေ့","",false,todayISO())}<select class="qpe-m" aria-label="ငွေပေးချေနည်း">${ms.map(m=>`<option value="${esc(m)}"${m===p.method?" selected":""}>${esc(pmLabel(m))}</option>`).join("")}</select><input type="number" class="qpe-a" min="0" step="500" value="${Number(p.amt)||""}" aria-label="ပမာဏ"><span class="qp-btns"><button class="link" data-pe-save="${o.id}" data-i="${i}">သိမ်းမည်</button><button class="link" data-pe-no>မပြင်တော့ပါ</button></span></div>`}
     return`<div class="qp-p"><span class="qp-pt">${esc(fmtDate(d))} · ${esc(pmLabel(p.method||""))} · <b>${esc(fmt(Number(p.amt)||0))}</b> ${payConfChip(p,o)}</span>${
-      ed?`<span class="confirm"><span>ဒီငွေချေမှုကို ဖျက်မလား?</span> <button class="link danger" data-pd-yes="${o.id}" data-i="${i}">ဖျက်မည်</button><button class="link" data-pe-no>မဖျက်ပါ</button></span>`
+      !canEdit?"":ed?`<span class="confirm"><span>ဒီငွေချေမှုကို ဖျက်မလား?</span> <button class="link danger" data-pd-yes="${o.id}" data-i="${i}">ဖျက်မည်</button><button class="link" data-pe-no>မဖျက်ပါ</button></span>`
       :lk?`<small class="qp-lk" title="ယခင်နေ့က မှတ်ထားသော ငွေချေမှု — Admin သာ ပြင်နိုင်သည်">🔒 Admin သာ</small>`
       :`<span class="qp-pb"><button type="button" class="o-ic qp-ib" data-pe="${o.id}" data-i="${i}" aria-label="Edit payment" title="Edit">${PAY_ED_IC}</button><button type="button" class="o-ic qp-ib danger" data-pd="${o.id}" data-i="${i}" aria-label="Delete payment" title="Delete">${PAY_DEL_IC}</button></span>`}</div>`}).join("")}</div>`}
 
@@ -6356,12 +6356,12 @@ function render(){
         ${completedCakePhotoId(o)?`<button type="button" class="deco-pic" data-zoom="${esc(photoUrl(o.deco.photo))}" aria-label="Finished cake photo" title="Finished cake"><img src="${esc(photoUrl(o.deco.photo))}" alt="Finished cake" loading="lazy"></button>`:""}
         <div class="money-box"><div class="tot">စုစုပေါင်း ${fmt(o.total)}</div><div class="bal ${bal?"owe":"paid"}">${bal?`<small>ကျန်ငွေ</small>${fmt(bal)}`:"✓ ငွေချေပြီး"}</div></div>
         <div class="o-actions">${pendingPay===o.id
-          ?`<span class="qp">${qpPaysHtml(o)}${!bal?"":`${dateSelect("qp-d",todayISO(),"ပေးသည့်နေ့","",false,todayISO())}<select class="qp-m" aria-label="ငွေပေးချေနည်း"><option value="">ငွေပေးချေနည်း ရွေးပါ</option>${pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("")}</select><input type="number" class="qp-a" min="0" step="500" placeholder="ကျန် ${bal.toLocaleString("en-US")}" aria-label="ပမာဏ">${gOwe.length>1&&gOwe.some(x=>x.id===o.id)?`<label class="qp-all"><input type="checkbox" class="qp-g" data-total="${gBal}"><span>${esc(`အော်ဒါ ${gOwe.length} ခုလုံး ပေါင်းရှင်းမည် (${gOwe.map(x=>x.no).join(" + ")}) — ${gBal.toLocaleString("en-US")} Ks`)}</span></label>`:""}`}<span class="qp-btns">${bal?`<button class="link" data-qp-save="${o.id}">သိမ်းမည်</button>`:""}<button class="link${bal?"":" qp-close"}" data-qp-no>ပိတ်ရန်</button></span></span>`
+          ?`<span class="qp">${qpPaysHtml(o)}${!bal||!can("orders.pay")?"":`${dateSelect("qp-d",todayISO(),"ပေးသည့်နေ့","",false,todayISO())}<select class="qp-m" aria-label="ငွေပေးချေနည်း"><option value="">ငွေပေးချေနည်း ရွေးပါ</option>${pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("")}</select><input type="number" class="qp-a" min="0" step="500" placeholder="ကျန် ${bal.toLocaleString("en-US")}" aria-label="ပမာဏ">${gOwe.length>1&&gOwe.some(x=>x.id===o.id)?`<label class="qp-all"><input type="checkbox" class="qp-g" data-total="${gBal}"><span>${esc(`အော်ဒါ ${gOwe.length} ခုလုံး ပေါင်းရှင်းမည် (${gOwe.map(x=>x.no).join(" + ")}) — ${gBal.toLocaleString("en-US")} Ks`)}</span></label>`:""}`}<span class="qp-btns">${bal&&can("orders.pay")?`<button class="link" data-qp-save="${o.id}">သိမ်းမည်</button>`:""}<button class="link${bal?"":" qp-close"}" data-qp-no>ပိတ်ရန်</button></span></span>`
           :pendingCancel===o.id
           ?`<span class="confirm cancel-ask">ဒီအော်ဒါကို ပယ်ဖျက်မှာ သေချာပါသလား? <input class="cancel-why" data-cancel-why placeholder="Cancel ရတဲ့ အကြောင်းရင်း *" aria-label="Cancel reason" autocomplete="off" value="${esc(cancelDraft)}"><button class="link danger" data-cancel-yes="${o.id}">ပယ်ဖျက်မည်</button><button class="link" data-cancel-no>မလုပ်တော့ပါ</button></span>`
           :pendingDelete===o.id
           ?`<span class="confirm">ဖျက်မှာ သေချာပါသလား? <button class="link danger" data-del-yes="${o.id}">ဖျက်မည်</button><button class="link" data-del-no>မဖျက်ပါ</button></span>`
-          :`${canWriteOrders()?`<button type="button" class="link" data-again="${o.id}" title="Same customer, new order">+ ထပ်မှာရန်</button>`:""}${can("orders.pay")&&(bal||orderPayments(o).length)?`<button class="link" data-paid="${o.id}">${bal?"ငွေချေရန်":"ငွေချေမှု"}</button>`:""}`}</div>
+          :`<button type="button" class="link" data-again="${o.id}" ${canWriteOrders()?'title="Same customer, new order"':'disabled title="Requires permission to add orders"'}>+ ထပ်မှာရန်</button><button type="button" class="link" data-paid="${o.id}">${bal&&can("orders.pay")?"ငွေချေရန်":"ငွေချေမှု"}</button>`}</div>
       </div>
     </article>`}).join("");
   /* names are filled in as text (never stored); the ids on screen are resolved again every render */
@@ -6542,7 +6542,8 @@ async function decoCancel(o){
   const prevSecs=o.deco?.startAt?decoSecs(o.deco):prevSecsOf(o.deco||{});
   /* the shared store merges nested objects on update, so the old start time is cleared explicitly (otherwise the
      order would keep running and every Cancel would add the same time again) */
-  try{await patchOrder(o.id,{deco:prevSecs?{...(o.deco||{}),prevSecs,startAt:null,endAt:null,photo:null,pausedAt:new Date().toISOString()}:null,...(back?{status:"new"}:{}),updatedAt:new Date().toISOString(),updatedBy:me.id||null,history:addHist(o,"deco",ch)});
+  const decoCancellation={startAt:o.deco?.startAt||null,by:me.id||null};
+  try{await patchOrder(o.id,{decoCancellation,deco:prevSecs?{...(o.deco||{}),prevSecs,startAt:null,endAt:null,photo:null,pausedAt:new Date().toISOString()}:null,...(back?{status:"new"}:{}),updatedAt:new Date().toISOString(),updatedBy:me.id||null,history:addHist(o,"deco",ch)});
     /* follow the order back to Pending Order, where it now shows "Resume decorating" */
     if(back&&statusF==="baking"){statusF="new";render()}toast("Decorating cancelled — Resume continues the timer");return true}catch(x){toast("သိမ်းမရပါ");return false}}
 /* pause: the time so far is kept and the timer stops; the order stays where it is and shows "Resume decorating" */
@@ -6598,8 +6599,11 @@ function tickDeco(){
   const pvRun=pvLive&&pvLive.deco?.startAt&&!pvLive.deco.endAt&&seeDecoTime();
   $("pvTimer").hidden=!pvRun;if(pvRun)$("pvTimer").textContent=fmtClock(decoSecs(pvLive.deco));
   /* the decorator's preview closes when someone else (an Admin) cancels their decorating */
-  if(pvLive&&pvOrder.deco?.startAt&&!pvOrder.deco.endAt&&sameId(pvOrder.deco.by,me.id)&&!pvLive.deco?.startAt&&!pvLive.deco?.endAt&&pvLive.updatedBy&&!sameId(pvLive.updatedBy,me.id)){
-    $("preview").hidden=true;pvOrder=null;toast(`${pvLive.no} — decorating was cancelled by ${nameOf(pvLive.updatedBy)}`,6000)}
+  const cancellation=pvLive?.decoCancellation;
+  if(pvLive&&pvOrder.deco?.startAt&&!pvOrder.deco.endAt&&sameId(pvOrder.deco.by,me.id)
+    &&!pvLive.deco?.startAt&&!pvLive.deco?.endAt&&cancellation?.startAt===pvOrder.deco.startAt
+    &&cancellation.by&&!sameId(cancellation.by,me.id)){
+    $("preview").hidden=true;pvOrder=null;toast(`${pvLive.no} — decorating was cancelled by ${nameOf(cancellation.by)}`,6000)}
   /* the cake is finished (by the decorator or whoever was handed it): the helpers' previews of it close too */
   if(pvLive&&pvLive.deco?.endAt&&!pvOrder.deco?.endAt&&helpersOf(pvLive).some(h=>sameId(h.by,me.id))&&!sameId(pvLive.updatedBy,me.id)){
     $("preview").hidden=true;pvOrder=null;toast(`${pvLive.no} — finished${pvLive.updatedBy?` by ${nameOf(pvLive.updatedBy)}`:""}. Thanks for helping`,5000)}
@@ -6715,7 +6719,7 @@ $("orders").addEventListener("click",async e=>{
     document.querySelector(".qp .qp-m")?.focus();return}
   if(t.hasAttribute("data-qp-no")){pendingPay=null;payEd=null;render();return}
   /* a recorded payment: change it, or remove it (asked first) */
-  if(t.dataset.pe||t.dataset.pd){payEd={oid:t.dataset.pe||t.dataset.pd,i:Number(t.dataset.i),del:!!t.dataset.pd};render();
+  if(t.dataset.pe||t.dataset.pd){if(!can("orders.pay"))return;payEd={oid:t.dataset.pe||t.dataset.pd,i:Number(t.dataset.i),del:!!t.dataset.pd};render();
     document.querySelector(".qp .qpe-a")?.focus();return}
   if(t.hasAttribute("data-pe-no")){payEd=null;render();return}
   if(t.dataset.peSave||t.dataset.pdYes){const o=orders.find(x=>x.id===(t.dataset.peSave||t.dataset.pdYes)),i=Number(t.dataset.i);
@@ -6734,7 +6738,7 @@ $("orders").addEventListener("click",async e=>{
         history:addHist(o,"pay",[line])});toast(t.dataset.peSave?"ငွေချေမှု ပြင်ပြီး":"ငွေချေမှု ဖျက်ပြီး")}
     catch(x){toast("သိမ်းမရပါ");render()}
     return}
-  if(t.dataset.qpSave){
+  if(t.dataset.qpSave){if(!can("orders.pay"))return;
     const box=t.closest(".qp"),o=orders.find(x=>x.id===t.dataset.qpSave);
     const add={at:new Date().toISOString(),by:me.id||null,date:readDate(box.querySelector(".qp-d"))||todayISO(),method:box.querySelector(".qp-m").value,amt:Math.max(0,Number(box.querySelector(".qp-a").value)||0)};
     if(!add.method){toast("ငွေပေးချေနည်း ရွေးပါ");box.querySelector(".qp-m").focus();return}
