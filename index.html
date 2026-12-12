@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797002553"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797007015"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -804,7 +804,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .pr-cakebox{font-size:calc(13px*var(--tz,1));line-height:1.45}
 .pr-cake{font-size:calc(16.5px*var(--tz,1));font-weight:700;line-height:1.35}
 .pr-dc{font-family:var(--mono);font-weight:500;font-size:calc(15px*var(--tz,1))}
-.shop-notes-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px}.shop-notes-toolbar .chips{margin:0}#shopNotesColor{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#shopNotesColor button{width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer}#shopNotesColor button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}.shop-notes-editor{position:relative;display:block;border-radius:inherit}
+#saleReportDateMode[hidden],#posRepRange[hidden],#posRepFromLabel[hidden],#posRepToLabel[hidden],#posRepToBox[hidden]{display:none}.shop-notes-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px}.shop-notes-toolbar .chips{margin:0}#shopNotesColor{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#shopNotesColor button{width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer}#shopNotesColor button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}.shop-notes-editor{position:relative;display:block;border-radius:inherit}
 #shopNotesText,#shopNotesPreview{box-sizing:border-box;display:block;margin:0;border-width:1px;padding:12px;font-family:inherit;font-size:16px;line-height:1.5;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:scroll}
 #shopNotesPreview{position:absolute;inset:0;border:1px solid transparent;scrollbar-color:transparent transparent;pointer-events:none;color:var(--ink)}
 #shopNotesPreview[hidden]{display:none}
@@ -1345,7 +1345,14 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .sale-det .rc-shop{text-align:center;font-weight:700;font-size:18px}.sale-det .rc-meta{display:flex;justify-content:space-between;font-size:12.5px;color:#555}
 .sale-det .pr-row{font-size:14.5px}.sale-det .pr-row.pr-item{font-size:13.5px}.sale-det .rc-thanks{text-align:center;margin-top:8px;font-size:12.5px;color:#777}
 .sale-det .sd-meta{margin-top:10px;font-size:12px;color:#888;text-align:center}
-.pos-report-date-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.report-date-group{display:contents}
+.financial-date-layout .pos-report-date-controls{justify-content:space-between;gap:10px 16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.financial-date-layout .report-date-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin-inline-start:auto;min-width:0}
+.financial-date-layout #saleReportDateMode:not([hidden]),.financial-date-layout #brandReportMode:not([hidden]){display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;margin:0;white-space:nowrap;color:var(--muted);font-weight:600}
+.financial-date-layout :is(#saleReportDateSel,#brandReportView){flex:none;width:auto;min-width:128px;margin:0;font-weight:500}
+.financial-date-layout .pos-repdate{margin:0}
+@media(max-width:540px){.financial-date-layout .report-date-group{justify-content:flex-start;margin-inline-start:0}}
+.sales-sheet thead select{display:block;width:100%;min-width:90px;margin:5px 0 0;padding:4px;font:inherit}.pos-report-date-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
 .cake-report-total{margin-inline-start:auto;font-weight:700}.cake-report-filter{min-width:0}.cake-report-filter select{min-width:0;width:100%;font-size:.8rem;padding:4px;margin-top:4px}
 .cake-report-user-filter{display:flex;align-items:center;gap:8px}.cake-report-user-filter select{max-width:100%}.pos-report-date-controls>.pos-repdate,.pos-report-date-controls>#cakeReportDates{margin:0}
 .pos-repdate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px;font-size:14px;color:var(--muted)}
@@ -2198,7 +2205,8 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goRd" hidden><span class="ht-ic" aria-hidden="true">🧪</span><b>R&amp;D Testing Record</b><small id="homeRdN"></small></button>
       <button type="button" class="home-tile" id="goRcv" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b><small id="homeRcvN"></small></button>
       <button type="button" class="home-tile" id="goMd"><span class="ht-ic" aria-hidden="true">📚</span><b>Master Data</b><small id="homeMdN"></small></button>
-          <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
+          <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
+      <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
     </div>
   </section>
 
@@ -2222,7 +2230,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goOrders"><span class="ht-ic" aria-hidden="true">🎂</span><b>Orders</b><small id="homeOrdersN"></small></button>
       <button type="button" class="home-tile" id="goPos"><span class="ht-ic" aria-hidden="true">🧾</span><b>POS</b><small id="homePosN"></small></button>
       <button type="button" class="home-tile" id="goSo" hidden><span class="ht-ic" aria-hidden="true">📄</span><b>Vouchers</b><small id="homeSoN"></small></button>
-      <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
+
     </div>
   </section>
   <!-- ITEMS: every raw item (Items Excel). Those with a Selling Price (JS price) are sold at JS Bakery Supply;
@@ -2259,9 +2267,11 @@ span.star-ic{cursor:default}
     </div>
     <div class="home-grid" id="posReportModules" hidden>
       <button type="button" class="home-tile" id="goOrderReport"><span class="ht-ic" aria-hidden="true">🎂</span><b>Order report</b></button>
-      <button type="button" class="home-tile" id="goSalesModule"><span class="ht-ic" aria-hidden="true">📊</span><b>Sale report</b></button>
+      <button type="button" class="home-tile" id="goSalesModule"><span class="ht-ic" aria-hidden="true">📊</span><b>Financial report</b></button>
+      <button type="button" class="home-tile" id="goMbReport" hidden><b>Mr.Bee report</b></button>
+      <button type="button" class="home-tile" id="goJsReport" hidden><b>JS report</b></button>
     </div>
-    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all" selected>All dates</option><option value="yesterday">Yesterday</option><option value="today">Today</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><div id="posRepRange" class="pos-repdate"><span>From</span><span id="posRepDateBox"></span><span>To</span><span id="posRepToBox"></span></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label><button type="button" class="chip" id="cakeLeaveToggle" hidden>Exclude day from KPI</button><b class="cake-report-total" id="cakeReportTotal" hidden></b></div><div id="posRepBody"></div></div>
+    <div id="posRep" hidden><div class="pos-report-date-controls"><div id="cakeReportDates" class="date-row" hidden><div class="chips"><label class="row-lbl" for="cakeReportDateSel">Date</label><select id="cakeReportDateSel"><option value="all" selected>All dates</option><option value="yesterday">Yesterday</option><option value="today">Today</option><option value="range">Select date 📅</option><option value="month">Select month</option></select></div></div><label id="cakeReportMonthW" class="cake-report-user-filter" hidden><span>Month</span><input id="cakeReportMonth" type="month"></label><label id="brandReportMode" hidden>View by <select id="brandReportView"><option value="product">Product</option><option value="customer">Customer</option></select></label><div class="report-date-group"><div id="saleReportDateMode" class="chips" hidden><label for="saleReportDateSel">Date</label><select id="saleReportDateSel"><option value="today">Today</option><option value="selected">Selected date</option><option value="range">From–To</option></select></div><div id="posRepRange" class="pos-repdate"><span id="posRepFromLabel">From</span><span id="posRepDateBox"></span><span id="posRepToLabel">To</span><span id="posRepToBox"></span></div></div><label id="cakeReportUserFilter" class="cake-report-user-filter" hidden><span>Decorated by</span><select id="cakeReportUserSel"><option value="">All users</option></select></label><button type="button" class="chip" id="cakeLeaveToggle" hidden>Exclude day from KPI</button><b class="cake-report-total" id="cakeReportTotal" hidden></b></div><div id="posRepBody"></div></div>
     <button type="button" class="fab pos-cart-btn" id="posCartBtn">🛒 0</button>
   </section>
 
@@ -7590,8 +7600,8 @@ function renderHome(){
   {const t=todayISO(),ts=sales.filter(x=>x.date===t),amt=ts.reduce((a,x)=>a+Number(x.total||0),0);
    /* the POS / Sales report tiles count the shop picked on the Sale page */
    const bs=ts.filter(x=>brandOf(x)===saleBrand),bamt=bs.reduce((a,x)=>a+Number(x.total||0),0);
-   $("homePosN").textContent=`Today · ${bs.length} sale${bs.length===1?"":"s"}`;$("homeSaleRepTitle").textContent=saleBrand==="mb"?"Report":"Sales report";
-   $("homeSaleRepN").textContent=saleBrand==="mb"?[canViewCakeReport()?"Order report":"",can("sales.report")?"Sale report":""].filter(Boolean).join(" · "):`Today · ${fmt(bamt)}`;
+   $("homePosN").textContent=`Today · ${bs.length} sale${bs.length===1?"":"s"}`;
+   $("homeSaleRepN").textContent=[canViewCakeReport()?"Order report":"",canOpenSalesReport()?"Financial report":""].filter(Boolean).join(" · ");
    const mb=ts.filter(x=>brandOf(x)==="mb"),js=ts.filter(x=>brandOf(x)==="js"),sum=l=>l.reduce((a,x)=>a+Number(x.total||0),0);
    $("homeSaleN").textContent=`${open} open order${open===1?"":"s"} · Today ${fmt(sum(mb))}`;
    $("homeSaleJsN").textContent=`Today · ${js.length} sale${js.length===1?"":"s"} · ${fmt(sum(js))}`;
@@ -7599,7 +7609,7 @@ function renderHome(){
   syncSaleBrand();
   /* the account owner sees how much money is waiting for their confirmation */
   /* Sales report: people allowed in Accounts ("View sales report"), plus anyone with money waiting for their confirmation */
-  $("goSaleRep").hidden=!canOpenSalesReport()&&(saleBrand!=="mb"||!canViewCakeReport());
+  $("goSaleRep").hidden=!canOpenSalesReport()&&!canViewCakeReport();
   ["goSale","goSaleJs","goSaleRep"].forEach(id=>{const t=$(id);t.classList.remove("glow");t.querySelector(".ht-badge")?.remove()});
   /* decorators work on cake orders only, so JS is not shown to them */
   $("goSaleJs").hidden=!!db&&myRole()==="decoration"&&!can("js.sale");   /* a decorator sees JS only when an Admin ticked it for them */
@@ -7656,7 +7666,7 @@ const BACK_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6
 document.querySelectorAll(".editor .pv-head").forEach(h=>{const x=h.querySelector(".x-close");if(!x||h.closest("#preview,#slipDlg,#soView,#purPickDlg"))return;
   const b=document.createElement("button");b.type="button";b.className="back-btn dlg-back";b.setAttribute("aria-label","Back");b.title="Back";b.innerHTML=BACK_SVG;
   b.addEventListener("click",()=>x.click());h.prepend(b);x.classList.add("x-hid")});
-$("backBtn").addEventListener("click",()=>{if(view==="pos"&&saleBrand==="mb"&&posTab==="report"){posTab="reports";renderPos();scrollTo({top:0});return}if(view==="trn"&&trnBack())return;if(view==="orders"&&!$("viewNew").hidden){showTab("list");return}go(view==="inv"&&invTaskCur?"todo":BACK_TO[view]||"home")});
+$("backBtn").addEventListener("click",()=>{if(view==="pos"&&posTab==="report"){setSaleBrand("mb");posTab="reports";renderPos();scrollTo({top:0});return}if(view==="pos"&&posTab==="reports"){go("home");return}if(view==="trn"&&trnBack())return;if(view==="orders"&&!$("viewNew").hidden){showTab("list");return}go(view==="inv"&&invTaskCur?"todo":BACK_TO[view]||"home")});
 /* an Admin opening Orders starts on Today · Status All */
 $("goOrders").addEventListener("click",()=>{if(db&&can("admin")){dateF="today";statusF="all";npF=false}go("orders")});
 $("goPR").addEventListener("click",()=>go("pr"));
@@ -12198,12 +12208,13 @@ function renderPos(){
   $("posReportModules").hidden=!hub;
   $("goOrderReport").hidden=!canViewCakeReport();
   $("goSalesModule").hidden=!canOpenSalesReport();
+  $("goMbReport").hidden=$("goJsReport").hidden=!can("admin");
   $("posRep").hidden=!report;
   renderPosCartBtn();
   $("posMode").hidden=posTab!=="sell";
   /* the POS tile opens Sell and the Sales report tile opens the report, so the Sell / Daily report switch is not shown */
-  $("pageTitle").innerHTML=hub?"Report":cakeReport?"Order <span>report</span>":report?"Mr.Bee Sale <span>report</span>":PAGES.pos[0];
-  $("pageSub").textContent=report&&!cakeReport?"Mr.Bee + JS":BRAND_N[saleBrand];$("pageSub").hidden=hub||cakeReport;
+  $("pageTitle").innerHTML=hub?"Report":cakeReport?"Order <span>report</span>":report?(posReportModule==="mb"?"Mr.Bee <span>report</span>":posReportModule==="js"?"JS <span>report</span>":"Financial <span>report</span>"):PAGES.pos[0];
+  $("pageSub").textContent=BRAND_N[saleBrand];$("pageSub").hidden=hub||report;
   if(hub)return;
   if(posTab==="report"){renderPosRep();return}
   if(saleBrand==="mb")initBakeryStock();
@@ -12865,7 +12876,7 @@ function syncCakeReportScores(freshOrder){
     const score=cakeOrderScore(o);
     const excluded=cakeKpiExcluded(o);
     el.textContent=excluded?(o.date>=cakeKpiFirstDate&&!o.reportKpiExcluded?"KPI excluded (Leave)":"KPI excluded"):score===null?"စစ်ဆေးရန်":score+"/15";
-    el.closest("[data-cake-review-row]").dataset.scoreStatus=excluded?"excluded":(score===null||(cakeReportCheckEligible(o,"reportNewDesign")&&typeof o.reportNewDesign!=="boolean"))?"pending":"scored";
+    el.closest("[data-cake-review-row]").dataset.scoreStatus=excluded?"excluded":(score===null||(o.date>=cakeKpiScoringStart&&cakeReportCheckEligible(o,"reportNewDesign")&&typeof o.reportNewDesign!=="boolean"))?"pending":"scored";
   });
   syncCakeScoreFilter();
 }
@@ -13015,21 +13026,25 @@ function saleClosingTotals(day,cake,vouchers){
   vouchers.forEach(({v,p})=>add(p.method,vBrand(v),p.amt));
   return [...methods.values()];
 }
+const closingExcludedMethods=new Set(),jsReportFilters={};
 function saleClosingHtml(rows){
+  const admin=can("admin");
   const label=amount=>amount.toLocaleString("en-US",{maximumFractionDigits:2});
   const isCash=method=>/^cash(?:\s|\(|$)/i.test(method.trim());
-  const visible=rows.filter(row=>isPublicClosingMethod(row.method));
+  const visible=rows.filter(row=>admin||isPublicClosingMethod(row.method));
+  if(admin)for(const {name} of pmList())if(name&&!visible.some(row=>row.method===name))visible.push({method:name,mb:0,js:0});
   if(!visible.some(row=>isCashM(row.method)))visible.push({method:"Cash",mb:0,js:0});
   if(!visible.some(row=>!isCashM(row.method)))visible.push({method:"Kpay(MML)",mb:0,js:0});
   const list=[...visible.filter(row=>isCash(row.method)),...visible.filter(row=>!isCash(row.method))];
   const currencies=new Map();
   for(const row of list){
     const cur=pmCur(row.method),sum=currencies.get(cur)||{mb:0,js:0};
-    sum.mb+=row.mb;sum.js+=row.js;currencies.set(cur,sum);
+    if(!admin||!closingExcludedMethods.has(row.method)){sum.mb+=row.mb;sum.js+=row.js}
+    currencies.set(cur,sum);
   }
   if(!currencies.size)currencies.set("MMK",{mb:0,js:0});
   const cells=row=>`<td class="ex-r">${label(row.mb)}</td><td class="ex-r">${label(row.js)}</td><td class="ex-r"><b>${label(row.mb+row.js)}</b></td>`;
-  return `<div class="ex-card"><table class="ex-tbl"><thead><tr><th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr ${can("admin")?`class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"`:""}><td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
+  return `<div class="ex-card"><table class="ex-tbl"><thead><tr>${admin?`<th scope="col">Include</th>`:""}<th scope="col">Method</th><th scope="col">Mr.Bee</th><th scope="col">JS</th><th scope="col">Total</th></tr></thead><tbody>${list.map(row=>`<tr ${can("admin")?`class="cake-pay" data-rep-pay="${esc(row.method)}" tabindex="0" role="button"`:""}>${admin?`<td><input type="checkbox" data-closing-method="${esc(row.method)}" aria-label="Include ${esc(row.method)} in total" ${closingExcludedMethods.has(row.method)?"":"checked"}></td>`:""}<td>${esc(row.method)} (${esc(pmCur(row.method))})</td>${cells(row)}</tr>`).join("")}${[...currencies].map(([cur,row])=>`<tr><th scope="row" colspan="${admin?2:1}">Total (${esc(cur)})</th>${cells(row)}</tr>`).join("")}</tbody></table></div>`;
 }
 const reportOrderPaymentDates=o=>[...new Set(orderPayments(o).map(p=>p.date).filter(d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)))];
 let reportPaymentIndex=null,legacyReportOrders=null,reportOrderRange=null;
@@ -13082,6 +13097,58 @@ function loadSelectedReportOrders(from,to){
   return current;
 }
 const canOpenSalesReport=()=>!db||!!myAcct();
+let brandArchiveKey="",brandArchivePending="";
+function renderBrandSalesReport(brand){
+  if(!can("admin")){$("posRepBody").textContent="Report access required.";return}
+  const inRange=date=>date&&date>=posRepDate&&date<=posRepTo;
+  const rangeKey=posRepDate+"|"+posRepTo;
+  if(brand==="mb"&&col&&posRepDate<liveOrderStart&&rangeKey!==brandArchiveKey){
+    if(brandArchivePending===rangeKey)return;
+    brandArchivePending=rangeKey;
+    $("posRepBody").textContent="Loading orders…";
+    loadOrderHistory(posRepDate,posRepTo).then(()=>{
+      if(brandArchivePending!==rangeKey)return;
+      brandArchiveKey=rangeKey;
+      if(view==="pos"&&posTab==="report"&&posReportModule===brand)renderPosRep();
+    }).catch(()=>{
+      if(brandArchivePending===rangeKey&&view==="pos"&&posTab==="report"&&posReportModule===brand)$("posRepBody").innerHTML='<button class="btn" type="button" data-retry-sale-report>Retry report</button>';
+    }).finally(()=>{if(brandArchivePending===rangeKey)brandArchivePending=""});
+    return;
+  }
+  const byCustomer=$("brandReportView").value==="customer",groups=new Map();
+  function add(id,name,unit,qty,amount){
+    const key=JSON.stringify([id||pdNorm(name),unit]);
+    const target=groups.get(key)||{name,unit,qty:0,amount:0};
+    target.qty+=Number(qty)||0;target.amount+=Number(amount)||0;groups.set(key,target);
+  }
+  function products(lines,unitOf=()=>"",sign=1){
+    for(const line of lines){
+      if(!line.name)continue;
+      const qty=sign*(Number(line.qty)||0);
+      add(line.pid||line.id,line.name,unitOf(line),qty,qty*(Number(line.price)||0));
+    }
+  }
+  for(const sale of sales.filter(row=>brandOf(row)===brand&&inRange(row.date))){
+    if(byCustomer)add(sale.custId,sale.customer||"Walk-in","",1,sale.total);
+    else{products(sale.items||[],line=>line.unit||"");products(sale.returns||[],line=>line.unit||"",-1)}
+  }
+  for(const voucher of vos.filter(row=>vBrand(row)===brand&&inRange(row.date)&&soStage(row)!=="pre")){
+    const v=syncedVoucherCustomer(voucher);
+    if(byCustomer)add(v.custId,v.customer||"Walk-in","",1,v.net);
+    else products(v.lines||[],line=>soVoUnit(v,line));
+  }
+  if(brand==="mb")for(const order of orders.filter(row=>row.status!=="cancel"&&!row.deleted&&!row.deletedAt&&inRange(row.date)).map(syncedOrderCustomer)){
+    if(byCustomer)add(order.custId,order.name||"Walk-in","",1,order.total);
+    else if(isBak(order))products(bakItemsOf(order));
+    else{
+      const name=[order.flavorName||"Cake",order.sizeName].filter(Boolean).join(" · ");
+      add(null,name,"",order.count||1,order.basePrice);
+    }
+  }
+  const label=byCustomer?"Customer":"Product",number=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+  const rows=[...groups.values()].sort((a,b)=>b.amount-a.amount||a.name.localeCompare(b.name));
+  $("posRepBody").innerHTML=`<section class="ex-card sales-sheet"><table class="ex-tbl"><thead><tr><th>${label}</th>${byCustomer?"":"<th>Unit</th>"}<th>${byCustomer?"Transactions":"Quantity"}</th><th>${byCustomer?"Net amount (Ks)":"Line amount (Ks)"}</th></tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${esc(row.name)}</th>${byCustomer?"":`<td>${esc(row.unit||"—")}</td>`}<td class="ex-r">${number(row.qty)}</td><td class="ex-r">${number(row.amount)}</td></tr>`).join("")||`<tr><td colspan="${byCustomer?3:4}">No sales in this period.</td></tr>`}</tbody></table></section>`;
+}
 function renderPosRep(){
   if(posReportModule!=="orders")closeCakeReview?.();
   const cakeReport=saleBrand==="mb"&&posReportModule==="orders";
@@ -13097,7 +13164,15 @@ function renderPosRep(){
     if(posRepTo>maxDate)posRepTo=maxDate;
   }
   $("cakeReportUserFilter").hidden=!cakeReport||!canViewCakeReport();
-  $("posRepRange").hidden=cakeReport&&dateMode!=="range";
+  const salesDateMode=$("saleReportDateSel").value;
+  const brandReport=posReportModule==="mb"||posReportModule==="js";
+  $("brandReportMode").hidden=!brandReport;
+  $("posRep").classList.toggle("financial-date-layout",!cakeReport);
+  $("saleReportDateMode").hidden=cakeReport;
+  $("posRepRange").hidden=cakeReport?dateMode!=="range":salesDateMode==="today";
+  $("posRepFromLabel").hidden=!cakeReport&&salesDateMode==="selected";
+  $("posRepToLabel").hidden=$("posRepToBox").hidden=!cakeReport&&salesDateMode==="selected";
+  if(!cakeReport&&salesDateMode==="today")posRepDate=posRepTo=maxDate;
   if(cakeReport&&dateMode!=="range"){
     const today=maxDate;
     if(dateMode==="month"){
@@ -13113,9 +13188,10 @@ function renderPosRep(){
     renderCakeReport();
     return;
   }
-  $("posRepDateBox").innerHTML=dateSelect("",posRepDate,"From","",false,maxDate);
+  $("posRepDateBox").innerHTML=dateSelect("",posRepDate,!cakeReport&&salesDateMode==="selected"?"Selected date":"From","",false,maxDate);
   $("posRepToBox").innerHTML=dateSelect("",posRepTo,"To",posRepDate,false,maxDate);
   if(cakeReport){renderCakeReport();return}
+  if(brandReport){renderBrandSalesReport(posReportModule);return}
   let reportOrders=orders;
   if(col){
     const range=reportOrderRange?.from===posRepDate&&reportOrderRange?.to===posRepTo?reportOrderRange:loadSelectedReportOrders(posRepDate,posRepTo);
@@ -13198,9 +13274,19 @@ function renderPosRep(){
     </div>`;
     $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);return}
   const posRows=day.map(s=>({date:s.date,type:"POS",no:s.no,customer:s.customer,method:s.pay,amount:s.total,attrs:`data-sale="${esc(s.id)}"`,currency:pmCur(s.pay||"Cash")}));
-  const cakeRows=cake.map(({o,p})=>({date:p.date,type:"Cake order",no:o.no,customer:o.name,method:p.method,amount:p.amt,attrs:`data-cake-o="${esc(o.id)}"`,currency:pmCur(p.method||"Cash")}));
-  const jsRows=vop.filter(({v})=>vBrand(v)==="js").map(({v,p})=>({date:p.date,type:"Voucher",no:v.no,customer:v.customer,method:p.method,amount:p.amt,attrs:`data-so-open="${esc(v.id)}"`,currency:pmCur(p.method||"Cash")}));
-  function salesSheet(title,rows){
+  const cakeRows=cake.map(({o,p})=>({date:p.date,orderFor:o.date,group:p.grp,type:"Cake order",no:o.no,customer:o.name,method:p.method,amount:p.amt,attrs:`data-cake-o="${esc(o.id)}"`,currency:pmCur(p.method||"Cash")}));
+  const voucherRows=vop.map(({v,p})=>({date:p.date,orderFor:v.date,group:p.grp,brand:vBrand(v),type:"Voucher",no:v.no,customer:v.customer,method:p.method,amount:p.amt,attrs:`data-so-open="${esc(v.id)}"`,currency:pmCur(p.method||"Cash")}));
+  function salesSheet(title,rows,isJs=false){
+    const allRows=rows;
+    const filters={date:"Date",type:"Type",no:"Order / Voucher no.",customer:"Customer",method:"Payment method",currency:"Currency"};
+    const value=(row,key)=>String(key==="method"?pmLabel(row.method||"Cash"):row[key]||"—");
+    const headings=Object.entries(filters).map(([key,label])=>{
+      const options=[...new Set(allRows.map(row=>value(row,key)))].sort();
+      const filter=isJs?`<select data-js-report-filter="${key}" aria-label="Filter ${label}"><option value="">All</option>${options.map(option=>`<option value="${esc(option)}" ${jsReportFilters[key]===option?"selected":""}>${esc(key==="date"&&option!=="—"?fmtDate(option):option)}</option>`).join("")}</select>`:"";
+      return `<th>${label}${filter}</th>${key==="no"&&!isJs?"<th>Order for</th>":""}`;
+    }).join("");
+    if(isJs)rows=rows.filter(row=>Object.keys(filters).every(key=>!jsReportFilters[key]||jsReportFilters[key]===value(row,key)));
+    const columns=isJs?8:9;
     rows.sort((a,b)=>b.date.localeCompare(a.date)||a.type.localeCompare(b.type)||String(a.no||"").localeCompare(String(b.no||"")));
     const totals=new Map();
     for(const row of rows){
@@ -13208,14 +13294,27 @@ function renderPosRep(){
       totals.set(key,(totals.get(key)||0)+Number(row.amount||0));
     }
     const amount=n=>(Number(n)||0).toLocaleString("en-US");
-    return `<section class="ex-card sales-sheet"><h3>${title}</h3><table class="ex-tbl"><thead><tr><th>Date</th><th>Type</th><th>Order / Voucher no.</th><th>Customer</th><th>Payment method</th><th>Currency</th><th>Amount</th></tr></thead><tbody>
-      ${rows.map(row=>`<tr class="cake-pay" ${row.attrs} tabindex="0" role="button"><td>${esc(fmtDate(row.date))}</td><td>${row.type}</td><td>${esc(row.no||"—")}</td><td>${esc(row.customer||"—")}</td><td>${esc(pmLabel(row.method||"Cash"))}</td><td>${esc(row.currency)}</td><td class="ex-r">${amount(row.amount)}</td></tr>`).join("")||'<tr><td colspan="7">No sales in this period.</td></tr>'}
-      </tbody><tfoot>${[...totals].map(([key,total])=>`<tr><th colspan="6">${esc(fmtDate(key.slice(0,10)))} total (${esc(key.slice(11))})</th><td class="ex-r">${amount(total)}</td></tr>`).join("")}</tfoot></table></section>`;
+    const groups=new Map(),shownGroups=new Set();
+    const groupKey=row=>JSON.stringify([row.group,row.date,row.method||"Cash",row.currency]);
+    for(const row of allRows){
+      if(!row.group)continue;
+      const key=groupKey(row),group=groups.get(key)||{count:0,total:0};
+      group.count++;group.total+=Number(row.amount)||0;groups.set(key,group);
+    }
+    function combined(row){
+      const key=groupKey(row),group=groups.get(key);
+      if(!group||group.count<2||shownGroups.has(key))return "—";
+      shownGroups.add(key);
+      return amount(group.total);
+    }
+    return `<section class="ex-card sales-sheet"><h3>${title}</h3><table class="ex-tbl"><thead><tr>${headings}<th>Amount</th><th>Combined payment</th></tr></thead><tbody>
+      ${rows.map(row=>`<tr class="cake-pay" ${row.attrs} tabindex="0" role="button"><td>${esc(fmtDate(row.date))}</td><td>${row.type}</td><td>${esc(row.no||"—")}</td>${isJs?"":`<td>${row.orderFor?esc(fmtDate(row.orderFor)):"—"}</td>`}<td>${esc(row.customer||"—")}</td><td>${esc(pmLabel(row.method||"Cash"))}</td><td>${esc(row.currency)}</td><td class="ex-r">${amount(row.amount)}</td><td class="ex-r">${combined(row)}</td></tr>`).join("")||`<tr><td colspan="${columns}">No matching sales.</td></tr>`}
+      </tbody><tfoot>${[...totals].map(([key,total])=>`<tr><th colspan="${columns-2}">${esc(fmtDate(key.slice(0,10)))} total (${esc(key.slice(11))})</th><td class="ex-r">${amount(total)}</td><td></td></tr>`).join("")}</tfoot></table></section>`;
   }
   $("posRepBody").innerHTML=`<div class="ex-rep">
     ${saleClosingHtml(saleClosingTotals(day,cake,vop))}
-    ${salesSheet("Mr.Bee · Daily sales",[...cakeRows,...posRows.filter((_,i)=>(day[i].brand||"mb")!=="js")])}
-    ${salesSheet("JS · Daily sales",[...jsRows,...posRows.filter((_,i)=>(day[i].brand||"mb")==="js")])}
+    ${salesSheet("Mr.Bee · Daily sales",[...cakeRows,...voucherRows.filter(row=>row.brand==="mb"),...posRows.filter((_,i)=>(day[i].brand||"mb")!=="js")])}
+    ${salesSheet("JS · Daily sales",[...voucherRows.filter(row=>row.brand==="js"),...posRows.filter((_,i)=>(day[i].brand||"mb")==="js")],true)}
   </div>`;
   $("posRepBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
 }
@@ -13243,7 +13342,13 @@ $("othDlg").addEventListener("click",e=>{const b=e.target.closest("[data-oth-to]
 $("othNew").addEventListener("click",()=>{const key=othKey,x=othAll(key)[0];if(!x)return;$("othDlg").hidden=true;openItForm(null);
   $("itName").value=String(x.l.name||"").trim();if(Number(x.l.price)>0&&$("itBP"))$("itBP").value=Math.round(Number(x.l.price));
   itAfterSave=it=>othLink(key,it)});
-$("posRepDateBox").addEventListener("change",()=>{posRepDate=readDate($("posRepDateBox").querySelector(".dp"))||todayISO();if(posRepTo<posRepDate)posRepTo=posRepDate;posRepPay=posRepProd=posRepRet=null;renderPosRep()});
+$("saleReportDateSel").addEventListener("change",event=>{
+  if(event.target.value==="today")posRepDate=posRepTo=todayISO();
+  if(event.target.value==="selected")posRepTo=posRepDate;
+  posRepPay=posRepProd=posRepRet=null;
+  renderPosRep();
+});
+$("posRepDateBox").addEventListener("change",()=>{posRepDate=readDate($("posRepDateBox").querySelector(".dp"))||todayISO();if(posRepTo<posRepDate||(posReportModule!=="orders"&&$("saleReportDateSel").value==="selected"))posRepTo=posRepDate;posRepPay=posRepProd=posRepRet=null;renderPosRep()});
 $("posRepToBox").addEventListener("change",()=>{posRepTo=readDate($("posRepToBox").querySelector(".dp"))||posRepDate;if(posRepTo<posRepDate)posRepTo=posRepDate;posRepPay=posRepProd=posRepRet=null;renderPosRep()});
 /* ---- Cake order report: orders due in the period (by order date), and money received in it (by payment date) ---- */
 var orF={mode:"today",month:todayISO().slice(0,7),from:todayISO().slice(0,8)+"01",to:todayISO()};
@@ -13345,6 +13450,21 @@ $("saleRetBox").addEventListener("submit",async e=>{e.preventDefault();const s=s
 $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("admin"))return;
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
   try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+$("posRepBody").addEventListener("change",event=>{
+  const jsFilter=event.target.closest("[data-js-report-filter]");
+  if(jsFilter){
+    jsReportFilters[jsFilter.dataset.jsReportFilter]=jsFilter.value;
+    renderPosRep();
+    $("posRepBody").querySelector(`[data-js-report-filter="${jsFilter.dataset.jsReportFilter}"]`)?.focus({preventScroll:true});
+    return;
+  }
+  const input=event.target.closest("[data-closing-method]");
+  if(!input||!can("admin"))return;
+  const method=input.dataset.closingMethod;
+  if(input.checked)closingExcludedMethods.delete(method);else closingExcludedMethods.add(method);
+  renderPosRep();
+  [...$("posRepBody").querySelectorAll("[data-closing-method]")].find(box=>box.dataset.closingMethod===method)?.focus({preventScroll:true});
+});
 $("posRepBody").addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(e.target.matches("[data-sale]"))openSaleDet(sales.find(s=>s.id===e.target.dataset.sale));else if(e.target.matches("[data-cake-o],[data-rep-pay],[data-rep-prod],[data-rep-ret]"))e.target.click()});
 async function saveCakeReportField(input){
   if(!input||input.disabled||!canEditCakeReport()||view!=="pos"||posTab!=="report"||saleBrand!=="mb"||posReportModule!=="orders")return;
@@ -13418,6 +13538,7 @@ $("posRepBody").addEventListener("click",async e=>{
     $("othName").textContent=all[0].l.name;$("othN").textContent=`Voucher line ${all.length} ကြောင်း (ကာလ အားလုံး)`;$("othQ").value=String(all[0].l.name||"").split(/\s+/)[0]||"";$("othDlg").hidden=false;renderOth();$("othQ").focus();return}
   const rd=e.target.closest("[data-rep-prod]");if(rd){posRepProd=rd.dataset.repProd;posRepPay=null;posRepRet=null;renderPosRep();scrollTo({top:0});return}
   if(e.target.closest("[data-rep-back]")){posRepPay=posRepProd=posRepRet=null;renderPosRep();scrollTo({top:0});return}
+  if(e.target.closest("[data-closing-method]"))return;
   const rp=e.target.closest("[data-rep-pay]");if(rp){posRepPay=rp.dataset.repPay;posRepProd=posRepRet=null;renderPosRep();scrollTo({top:0});return}
   const co=e.target.closest("[data-cake-o]");if(co){const live=orders.find(x=>x.id===co.dataset.cakeO),o=live||reportOrderRange?.orders?.find(x=>x.id===co.dataset.cakeO);if(o)openPreview(o,false,!live);return}
   const pr=e.target.closest("[data-sale-print]");if(pr){printSale(sales.find(s=>s.id===pr.dataset.salePrint));return}
@@ -13430,19 +13551,25 @@ $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";posShowAvailable=true;go("pos")});
 $("goItems").addEventListener("click",()=>go("items"));
 async function openReportModule(module){
-  if(module==="orders"?!canViewCakeReport():!canOpenSalesReport())return;
-  if(module==="sales")reportOrderRange=null;
+  if(module==="orders"?!canViewCakeReport():module==="sales"?!canOpenSalesReport():!can("admin"))return;
+  $("saleReportDateSel").value="today";
+  $("brandReportView").value="product";
+  if(module!=="orders"){initSo();initItems();for(const key of Object.keys(jsReportFilters))delete jsReportFilters[key]}
+  if(module==="sales"){reportOrderRange=null;$("saleReportDateSel").value="today"}
   posReportModule=module;posTab="report";
   $("cakeReportDateSel").value="all";cakeScoreFilter="pending";$("cakeReportMonth").value=todayISO().slice(0,7);$("cakeReportUserSel").value="";posRepDate=posRepTo=todayISO();posRepPay=posRepProd=posRepRet=null;
   go("pos");
 }
 $("goSaleRep").addEventListener("click",()=>{
-  if(saleBrand==="js"){openReportModule("sales");return}
   if(!canViewCakeReport()&&!canOpenSalesReport())return;
+  setSaleBrand("mb");
   posTab="reports";go("pos");
 });
 $("goOrderReport").addEventListener("click",()=>openReportModule("orders"));
 $("goSalesModule").addEventListener("click",()=>openReportModule("sales"));
+$("goMbReport").addEventListener("click",()=>openReportModule("mb"));
+$("goJsReport").addEventListener("click",()=>openReportModule("js"));
+$("brandReportView").addEventListener("change",renderPosRep);
 /* ---------- Items: the raw items list (collection "items", one doc per Short Code), brought in from the Items Excel by an Admin.
    Loaded the first time Sale, POS or Items is opened. ---------- */
 var items=[],itCol=null,itLoaded=false,itQ="",itCat="",itJs=false,itOk="",itLast=false;
@@ -13456,6 +13583,7 @@ function initItems(){
   itCol.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));itLoaded=true;
     if($("homePriceDialog").open)renderHomePrices();
     if(!$("bakStockDlg").hidden)renderBakeryStock();
+    if(view==="pos"&&posTab==="report"&&(posReportModule==="mb"||posReportModule==="js"))renderPosRep();
     if(view==="items"||!$("purPickDlg").hidden||!$("soPickDlg").hidden)renderItems();if(view==="inv")renderInv();if(!$("unitDlg").hidden)renderUnits();if(view==="pos"&&saleBrand==="js")renderPos();if(view==="sale"||view==="home"||view==="md")syncSaleBrand();if(typeof soOpen!=="undefined"&&soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}},()=>{itCol=null});
 }
 /* ---- Raw Material categories: each with its sub categories. The shop's list is kept in meta/itemCats; until it is first
