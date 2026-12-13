@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797153294"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797154901"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -55,6 +55,26 @@
   .cake-report-score{grid-column:1/-1}.cake-report-score>span{display:block;font-size:.8rem;font-weight:700}.cake-review-content .cake-report-score{grid-column:auto}
   .cake-report-photo{width:44px;height:44px}
 }
+@supports selector(:has(*)){.wrap:has(#viewInv:not([hidden]) #repFr){width:100%;max-width:none;box-sizing:border-box;padding-bottom:16px}}
+.inv-search-row{display:flex;align-items:flex-start;gap:8px}.inv-search-row #invQ{min-width:0}.inv-search-row select{width:min(40%,220px);height:44px;margin:0;min-width:0}
+#viewInv .inv-bar #invNewVoucher{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bot-h,66px) + env(safe-area-inset-bottom) + 14px);z-index:9;box-shadow:0 5px 18px #0002}
+#viewInv:has(#invNewVoucher:not([hidden])) #invList{padding-bottom:68px}
+#soHits .so-phit{grid-template-columns:54px minmax(0,1fr) auto auto}
+#soHits .so-phit > :is(img,.so-ph){width:54px;height:54px}
+.cn-stock-balance{margin-inline-start:auto;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.cn-btns .cn-print{min-width:44px;padding-inline:12px}
+.cn-picker-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:8px}
+.cn-picker-filters :is(input,select){width:100%;min-width:0}
+.it-linked-users{padding:10px 12px;border:1px solid var(--line,#e6dce0);border-radius:10px}
+#itDlg:has(#itStockPanel:not([hidden])) .side-panel{width:min(100%,1320px);max-width:none}
+.it-edit-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1050px){.it-edit-layout:has(#itStockPanel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(230px,28%)}#itStockPanel{position:sticky;top:0;max-height:calc(100dvh - 110px);overflow:auto}}
+@media(max-width:1049px){#itStockPanel{grid-row:1}}
+#itStockPanel :is(h3,h4){margin:0 0 6px}
+#itOwnStock{margin:0 0 14px;font-weight:700}
+#itLinkedStock{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+#itLinkedStock dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#itLinkedStock dt{overflow-wrap:anywhere}
 </style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -575,7 +595,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .ed-panel > *{flex:none}
 .ed-panel > .ed-stage,.ed-panel > .side-body{flex:1 1 auto;min-height:0}
 .editor#bakStockDlg{padding:0;place-items:stretch}.ed-panel.bak-stock-panel{width:100%;height:100%;max-height:100%;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#bakStockBtn{grid-column:1}
+
 .bak-stock-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;gap:12px;padding:12px;overflow:auto}
 .bak-stock-layout .ex-card{margin:0;min-width:0}
 .bak-stock-summary h3{margin:0}.bak-stock-summary p{margin-block:8px 12px}
@@ -801,7 +821,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .pr-shp.pr-shp-sz{width:calc(34px*var(--tz,1));height:calc(34px*var(--tz,1));vertical-align:middle;margin-right:5px}
 .pr-rule{border:0;border-top:.5px solid #d6d6d6;margin:5px 0}
 .pr-lbl{font-size:calc(8.5px*var(--tz,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
-.pr-cakebox{font-size:calc(13px*var(--tz,1));line-height:1.45}
+.pr-production-note{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.pr-cakebox{font-size:calc(13px*var(--tz,1));line-height:1.45}
 .pr-cake{font-size:calc(16.5px*var(--tz,1));font-weight:700;line-height:1.35}
 .pr-dc{font-family:var(--mono);font-weight:500;font-size:calc(15px*var(--tz,1))}
 #saleReportDateMode[hidden],#posRepRange[hidden],#posRepFromLabel[hidden],#posRepToLabel[hidden],#posRepToBox[hidden]{display:none}.shop-notes-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:8px}.shop-notes-toolbar .chips{margin:0}#shopNotesColor{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#shopNotesColor button{width:32px;height:32px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;cursor:pointer}#shopNotesColor button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}.shop-notes-editor{position:relative;display:block;border-radius:inherit}
@@ -1426,6 +1446,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .rep-f:hover,.rep-f[aria-expanded="true"]{background:var(--surface);color:var(--accent)}.rep-f.rep-on{background:var(--accent);color:var(--accent-ink)}.rep-f.rep-on svg{fill:currentColor}
 .rep-pop{position:fixed;z-index:40;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;display:grid;gap:8px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(60,20,40,.18)}.rep-pop[hidden]{display:none}
 .rep-t{font-size:14px}.rep-pop .rep-q{height:40px;min-height:0;margin:0;box-sizing:border-box}.rep-pop .rep-q[hidden]{display:none}
+.rep-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rep-range input{width:100%;min-width:0;padding-inline:5px;box-sizing:border-box}
 .rep-list{max-height:min(280px,40vh);overflow-y:auto;overscroll-behavior:contain}.rep-v{display:flex;align-items:center;gap:10px;min-height:38px;margin:0;padding:4px 6px;border-radius:8px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer;box-sizing:border-box}.rep-v:hover{background:var(--sunk)}
 .rep-v input{flex:none;width:18px;height:18px;min-height:0;margin:0;accent-color:var(--accent)}.rep-v span{flex:1;min-width:0;overflow-wrap:anywhere}.rep-v small{flex:none;color:var(--muted)}
 .rep-list .rep-only{display:block;width:auto;margin:2px 6px 6px;color:var(--accent)}.rep-b{display:flex;gap:8px}.rep-b .btn{flex:1;width:auto;height:40px;min-height:0;margin:0;padding:0 12px}.inv-repf .rep-off{flex:none;margin:0;color:var(--accent)}.cn-tbl.inv-rept td.rep-none{padding:20px 12px;color:var(--muted)}
@@ -1789,7 +1810,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .order-shortcuts .fab{position:static;pointer-events:auto}
 #homePriceSearch{display:grid;place-items:center;width:52px;height:52px;padding:0}
 #homePriceSearch[hidden],#bakStockStatus:empty{display:none}
-#homePriceClose{justify-self:end}
+.home-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.home-price-header .chips{margin:0}.home-price-header #homePriceClose{flex:none;margin:0}#homePriceDialog.birthday-full[open]{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;grid-template-rows:auto minmax(0,1fr) auto}#birthdayOrderActions:not([hidden]){display:flex;justify-content:flex-end}#birthdayNewOrder{width:auto;margin:0}#birthdayOrderActions[hidden]{display:none}.birthday-price-chart .birthday-price{width:100%;border:0;padding:6px 8px;background:transparent;color:inherit;cursor:pointer;border-radius:5px;font:inherit}.birthday-price-chart .birthday-price[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}#homePriceDialog.birthday-full #homePriceResults{max-height:none;min-height:0}#homePriceDialog.birthday-full .birthday-price-chart thead th{position:sticky;top:0;background:var(--sunk);z-index:1}#homePriceResults{overflow:auto}.birthday-price-chart{width:max-content;min-width:100%;border-collapse:collapse}.birthday-price-chart :is(th,td){padding:8px;border:1px solid var(--line);white-space:nowrap}.birthday-price-chart thead{background:var(--sunk)}
 .bak-stock-layout{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-content:start}
 .bak-stock-layout>:is(form,#bakStockStatus){grid-column:1/-1}
 .bak-stock-layout .bak-stock-summary{overflow:auto}#bakStockRows .bak-unit-first td{border-bottom:0}#bakStockRows th[rowspan="2"]{vertical-align:middle}.bak-stock-table input[data-bak-closing]{width:86px;min-width:64px;margin:0;padding:5px 8px;text-align:right;font:inherit}
@@ -2078,6 +2099,7 @@ span.star-ic{cursor:default}
             <div class="cup-qrow" id="cupOld"><label class="f"><span>Cream design</span><input id="fQty" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>
             <label class="f"><span>Fondant design</span><input id="fQtyF" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label></div></div>
           <label class="f" id="sizeWrap" style="margin-top:8px" hidden><span>Customized အရွယ်အစား <b>*</b></span><input id="fSizeCustom" placeholder="ဥပမာ – 18&quot; / 20 x 30 cm"></label>
+          <label class="f" style="margin-top:8px"><span>Production Note</span><textarea id="fProductionNote" rows="2"></textarea></label>
           <div id="optFlavor">
             <p class="grp">ပုံမှန်ကိတ်သား</p>
             <div class="flv flv-photo" id="flvMain"></div>
@@ -2199,6 +2221,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile ht-brand" id="goSale" aria-label="Mr.Bee Bakery"><img class="ht-logo" src="img/brand-mrbee.jpg" alt="Mr.Bee Bakery"><small id="homeSaleN"></small></button>
       <button type="button" class="home-tile ht-brand" id="goSaleJs" aria-label="JS Bakery Supply"><img class="ht-logo" src="img/brand-js.jpg" alt="JS Bakery Supply"><small id="homeSaleJsN"></small></button>
       <button type="button" class="home-tile" id="goTodo"><span class="ht-ic" aria-hidden="true">✅</span><b>To-do list</b><small id="homeTodoN"></small></button>
+      <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
       <button type="button" class="home-tile" id="goPur" hidden><span class="ht-ic" aria-hidden="true">🛒</span><b>Purchase</b><small id="homePurN"></small></button>
       <button type="button" class="home-tile" id="goPE"><span class="ht-ic" aria-hidden="true">🧾</span><b>Expense</b><small id="homePEN"></small></button>
       <button type="button" class="home-tile" id="goInv" hidden><span class="ht-ic" aria-hidden="true">🗃️</span><b>Inventory</b><small id="homeInvN">Opening · Location</small></button>
@@ -2206,7 +2229,7 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goRcv" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b><small id="homeRcvN"></small></button>
       <button type="button" class="home-tile" id="goMd"><span class="ht-ic" aria-hidden="true">📚</span><b>Master Data</b><small id="homeMdN"></small></button>
           <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
-      <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
+
     </div>
   </section>
 
@@ -2386,7 +2409,7 @@ span.star-ic{cursor:default}
   <section id="viewInv" hidden>
     <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" hidden aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
       <div class="chips pd-cats" id="invTabs"></div><button type="button" class="btn inv-opening-new" id="invNewVoucher" hidden>+ Stock In/Out</button><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
-    <input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off">
+    <div class="inv-search-row" id="invSearchRow"><input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><select id="invRepCategory" aria-label="Category" hidden></select></div>
     <div class="chips pd-cats inv-cats" id="invCats"></div>
     <p class="inv-meta" id="invMeta"></p>
     <div class="inv-asg" id="invAsg" hidden></div><div class="inv-tasks" id="invTasks" hidden></div>
@@ -2512,7 +2535,7 @@ span.star-ic{cursor:default}
 </div>
 <button type="button" class="to-top" id="toTop" hidden aria-label="အပေါ်ဆုံးသို့"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg><span>အပေါ်ဆုံး</span></button>
 <div class="toast" id="toast" hidden></div>
-<dialog id="homePriceDialog" class="cfm-box wide" aria-label="Search prices"><button type="button" class="x-close" id="homePriceClose" aria-label="Close">✕</button><div class="chips"><button type="button" class="chip" data-price-brand="mb">Bakery</button><button type="button" class="chip" data-price-brand="js">Raw</button><button type="button" class="chip" data-price-brand="orders">Mr.Bee</button></div><div class="chips"><button type="button" class="chip" id="homeBakeryOrders">Order</button><button type="button" class="chip" id="homeBakeryPos">POS</button><button type="button" class="chip" id="homeRawVoucher" hidden>Create voucher</button></div><input id="homePriceQuery" type="search" placeholder="Product name or short code" aria-label="Search prices"><div class="cfm-more" id="homePriceResults"></div></dialog><div id="printArea" aria-hidden="true"></div>
+<dialog id="homePriceDialog" class="cfm-box wide" aria-label="Search prices"><div class="home-price-header"><div class="chips"><button type="button" class="chip" data-price-brand="mb">Bakery</button><button type="button" class="chip" data-price-brand="js">Raw</button><button type="button" class="chip" data-price-brand="orders">Mr.Bee</button><button type="button" class="chip" data-price-brand="birthday">Birthday cake</button></div><button type="button" class="x-close" id="homePriceClose" aria-label="Close">✕</button></div><div class="chips"><button type="button" class="chip" id="homeBakeryOrders">Order</button><button type="button" class="chip" id="homeBakeryPos">POS</button><button type="button" class="chip" id="homeRawVoucher" hidden>Create voucher</button><button type="button" class="chip" id="homeWarehouseVoucher" hidden>Warehouse In/Out</button></div><input id="homePriceQuery" type="search" placeholder="Product name or short code" aria-label="Search prices"><div class="cfm-more" id="homePriceResults"></div><div id="birthdayOrderActions" hidden><button type="button" class="btn" id="birthdayNewOrder" disabled>+ New order</button></div></dialog><div id="printArea" aria-hidden="true"></div>
 <div class="editor" id="editor" hidden role="dialog" aria-modal="true" aria-label="ပုံပြင်ရန်">
   <div class="ed-panel">
     <div class="ed-tools" role="toolbar">
@@ -2571,7 +2594,7 @@ span.star-ic{cursor:default}
       <!-- ticked by hand once the slip has really been printed (the same tick as on the order card) -->
       <!-- ticked once the order is confirmed with the customer: only then can it be printed -->
       <button type="button" class="prt-chk pv-prt" id="pvCfmBox" aria-haspopup="dialog" hidden>Order Confirmed</button>
-      <label class="prt-chk pv-prt" id="pvPrtBox" hidden><input type="checkbox" id="pvPrinted"><span id="pvPrtT"></span></label>
+      <button type="button" class="prt-chk pv-prt" id="pvPrtBox" hidden>Save &amp; Print</button>
       <!-- icon-only buttons; the name shows on hover and is read out by screen readers -->
       <button type="button" class="btn ghost pv-ic" id="pvPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
       <button type="button" class="btn ghost pv-ic" id="pvShare" aria-label="Share" title="Share"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button>
@@ -2591,7 +2614,8 @@ span.star-ic{cursor:default}
       <span id="pvHandOver" class="pv-ho" hidden></span>
       <!-- finish now, photo later; and adding that photo afterwards -->
       <button type="button" class="btn" id="pvFinishLater" hidden>✓ Finish decorating</button>
-      <label class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span><input type="file" accept="image/*" id="pvAddPhotoIn" hidden></label>
+      <button type="button" class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span></button>
+      <input type="file" accept="image/*" id="pvAddPhotoIn" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
       <button type="button" class="btn ghost" id="pvDeletePhoto" hidden>Delete finish photo</button>
     </div>
   </div>
@@ -3042,7 +3066,7 @@ span.star-ic{cursor:default}
 <div class="editor" id="itDlg" hidden role="dialog" aria-modal="true" aria-label="Item">
   <div class="ed-panel side-panel">
     <div class="ed-tools pv-head"><b>📦 <span id="itDlgT">Item</span></b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
-    <form id="itForm" class="side-body" novalidate>
+    <div class="it-edit-layout side-body"><form id="itForm" novalidate>
       <div class="pd-fphoto" id="itPhotoBox"></div>
       <div class="it-grid">
         <label class="prf"><span>Category</span><select id="itCat"></select></label>
@@ -3074,7 +3098,7 @@ span.star-ic{cursor:default}
       <p class="side-help">JS ရောင်းဈေး ထည့်ထားရင် JS Bakery Supply မှာ ရောင်းပါမယ်။</p>
       <datalist id="itUnitList"></datalist>
       <div class="cfm-btns"><button type="button" class="btn ghost danger-t" id="itDel" hidden>Delete</button><button type="button" class="btn ghost" id="itDesign" hidden title="ဒီ Raw Material ရဲ့ Design အသစ် ထည့်ရန် (Code / Ref / Unit အလိုလို)">+ Design</button><button type="button" class="btn ghost" id="itMerge" hidden title="ဒီ item ကို တခြား item ရဲ့ Unit ထဲ ပေါင်းပြီး ဖျက်ရန်">🔀 ပေါင်းမည်</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
-    </form>
+    </form><aside id="itStockPanel" class="it-linked-users" aria-labelledby="itStockTitle" hidden><h3 id="itStockTitle">Stock on hand</h3><p id="itOwnStock"></p><h4>Used together with</h4><dl id="itLinkedStock"></dl><p id="itNoLinkedStock" hidden>No linked items.</p></aside></div>
   </div>
 </div>
 <!-- Raw Material categories and sub categories: add, rename, delete (kept in meta/itemCats) -->
@@ -3091,7 +3115,7 @@ span.star-ic{cursor:default}
 <!-- JS voucher: new / edit -->
 <div class="editor" id="soDlg" hidden role="dialog" aria-modal="true" aria-label="Voucher">
   <div class="ed-panel side-panel so-panel">
-    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
@@ -3923,7 +3947,7 @@ function readForm(){
     shape:sk==="cupcake"?"":document.querySelector('input[name="fShape"]:checked')?.value||"",
     shapeCustom:sk!=="cupcake"&&document.querySelector('input[name="fShape"]:checked')?.value==="custom"?$("fShapeCustom").value.trim():"",cakeType:$("fTiers").value,custom:$("fTiers").value!=="std"?$("fCustom").value.trim():"",...readTiers(),
     msg:$("fMsg").value.trim(),design:$("fDesign").value.trim().toUpperCase(),...($("fDesignNew").checked?{designNew:true,...($("fDsnSex").value?{designSex:$("fDsnSex").value}:{}),...($("fDsnAge").value?{designAge:$("fDsnAge").value}:{})}:{}),...($("fDesignGiven").checked?{designGiven:true}:{}),photos:formPhotos.filter(p=>p.id).map(p=>p.id),
-    designNote:$("fDesignNote").value.trim(),orderNote:$("fOrderNote").value.trim(),delivNote:delivery==="delivery"?$("fDelivNote").value.trim():"",
+    designNote:$("fDesignNote").value.trim(),productionNote:$("fProductionNote").value.trim(),orderNote:$("fOrderNote").value.trim(),delivNote:delivery==="delivery"?$("fDelivNote").value.trim():"",
     charges,discount:num("fDiscount"),delivAmt:delivery==="delivery"?num("fDelivAmt"):0,
     date:$("fDate").value,time:getTime(),
     delivery:(document.querySelector('input[name="fDeliv"]:checked')?.value||""),
@@ -4823,7 +4847,7 @@ function fillForm(o){
   $("fMsg").value=o.msg||"";$("fDesign").value=o.design||"";$("fDesignNew").checked=!!o.designNew;$("fDesignGiven").checked=!!o.designGiven;$("fDsnSex").value=o.designSex||"";$("fDsnAge").value=o.designAge||"";syncDcWho();
   /* older orders kept cream colour and one general note — fold them into the design note */
   $("fDesignNote").value=o.designNote??[o.color?"ခရင်မ် – "+o.color:"",o.note||""].filter(Boolean).join("\n");
-  $("fDelivNote").value=o.delivNote||"";$("fOrderNote").value=o.orderNote||"";
+  $("fProductionNote").value=o.productionNote||"";$("fDelivNote").value=o.delivNote||"";$("fOrderNote").value=o.orderNote||"";
   formPhotos=(o.photos||[]).map(id=>({id,url:photoUrl(id),fresh:false}));renderPhotos();
   minDate=o.date<todayISO()?o.date:todayISO();
   setDate(o.date);setTime(o.time);$("fAddr").value=o.addr||"";
@@ -5430,8 +5454,7 @@ function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvO
   cb.disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
   cb.textContent=cf?"✓ Order Confirmed":"Order Confirmed";
   cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";
-  $("pvPrinted").checked=!!o.printed;$("pvPrinted").disabled=!can("orders.printed");box.classList.toggle("on",!!o.printed);
-  $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":`🖨 ${unprintedLabel(o)}`;
+  box.disabled=!(can("orders.print")||can("orders.printed"));box.classList.toggle("on",!!o.printed);
   box.title=o.printed?.at?fmtDate(localDay(o.printed.at))+" "+new Date(o.printed.at).toTimeString().slice(0,5):""}
 const orderConfirmDialog=$("orderConfirmDialog");
 $("pvCfmBox").onclick=()=>{
@@ -5451,9 +5474,10 @@ async function setCustomerOrderConfirmed(confirmed){
 }
 $("orderConfirmYes").onclick=()=>setCustomerOrderConfirmed(true);
 $("orderConfirmNo").onclick=()=>setCustomerOrderConfirmed(false);
-$("pvPrinted").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvPrinted");if(!o)return;
-  if(!can("orders.printed")){c.checked=!c.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
-  try{await patchOrder(o.id,{printed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
+$("pvPrtBox").onclick=async()=>{
+  if($("pvPrtBox").disabled||!pvOrder)return;
+  await printOrder(orders.find(o=>o.id===pvOrder.id)||pvOrder,true);
+};
 function syncPvEdit(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   $("pvEdit").hidden=!(o&&canEditOrder(o));$("pvDel").hidden=!(o&&canDelete())}
 $("pvEdit").addEventListener("click",()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id);if(!o)return;
@@ -5717,6 +5741,14 @@ function syncPvAddPhoto(){
   $("pvDeletePhoto").hidden=button.hidden||!o?.deco?.photo;
   button.querySelector("span").textContent=o?.deco?.photo?"Replace finish photo":"Add finish photo";
 }
+$("pvAddPhoto").addEventListener("click",()=>{
+  const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
+  if(!canAddFinishPhoto(o)||finishPhotoChanges.has(o.id))return;
+  const input=$("pvAddPhotoIn");
+  input.value="";
+  // Open the Android file chooser directly during the button tap.
+  input.click();
+});
 $("pvAddPhotoIn").addEventListener("change",async e=>{
   const f=e.target.files?.[0];e.target.value="";
   const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
@@ -5840,13 +5872,14 @@ $("printArea").addEventListener("click",e=>{if($("slipDlg").hidden)return;const 
   const i=slipPics().indexOf(p);pickSlipPic(i===slipPick?-1:i)});
 $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipPic(-1)});
 /* Print first shows the slip live; the transparency is set there, then the slip is saved as a JPEG */
-async function printOrder(o){
+let slipSaveAndPrint=false;
+async function printOrder(o,saveAndPrint=false){
   if(!o)return;
   if(!isCfm(orders.find(x=>x.id===o.id)||o)){toast("Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်",4000);return}
   o=await ensureNo(o);if(!o)return;
   slipDeli=slipRoll=slipLand=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
   await layoutSlip(o);
-  slipOrder=o;slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
+  slipOrder=o;slipSaveAndPrint=saveAndPrint;$("slipPrint").querySelector("span").textContent=saveAndPrint?"Save & Print":"Print";slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
   slipBar();
   $("slipNote").textContent="";slipNoSync();
   $("slipPaper").append($("printArea"));$("slipDlg").hidden=false;
@@ -5925,9 +5958,37 @@ function printKeepingView(target){
   try{target.print()}catch(error){release();throw error}
 }
 function printBlocksBack(){return printBackGuards>0||Date.now()<printBackUntil}
-let slipPrinting=false;
-function runSlipPrint(){
-  if(!slipOrder||slipPrinting)return;
+let slipPrinting=false,printArchiveFolder=null,savingPrintArchive=false;
+async function savePrintArchive(order){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(order.date||""))throw new Error("Missing order date");
+  if(!printArchiveFolder || (await printArchiveFolder.queryPermission({mode:"readwrite"}))!=="granted"){
+    printArchiveFolder=await showDirectoryPicker({id:"golden-bee-print-archive",mode:"readwrite"});
+  }
+  const bytes=await toJpeg(await buildSlipPreview(order));
+  if(!bytes)throw new Error("Missing JPEG");
+  const day=await printArchiveFolder.getDirectoryHandle(order.date,{create:true});
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+  const ref=String(order.no||"Order").replace(/[^a-z0-9_-]/gi,"_");
+  const file=await day.getFileHandle(ref+"-"+stamp+".jpg",{create:true});
+  const writer=await file.createWritable();
+  await writer.write(bytes);
+  await writer.close();
+  toast("JPEG saved · "+order.date+"/"+file.name);
+}
+async function runSlipPrint(){
+  if(!slipOrder||slipPrinting||savingPrintArchive)return;
+  const archiveOrder=slipOrder,saveAndPrint=slipSaveAndPrint;
+  if(saveAndPrint){
+    if(typeof showDirectoryPicker!=="function"){
+      toast("Folder သိမ်းရန် Chrome သို့မဟုတ် Edge browser ဖြင့် ဖွင့်ပါ။",6000);return;
+    }
+    savingPrintArchive=true;
+    $("slipPrint").disabled=true;
+    try{await savePrintArchive(archiveOrder)}
+    catch(error){if(error.name!=="AbortError")toast("Print archive JPEG သိမ်းမရပါ။ Folder ရွေးပြီး ပြန်စမ်းပါ။",6000);return}
+    finally{savingPrintArchive=false;$("slipPrint").disabled=false}
+    if(slipOrder!==archiveOrder||$("slipDlg").hidden)return;
+  }
   slipPrinting=true;
   let opened=false;
   const area=$("printArea"),paper=$("slipPaper"),button=$("slipPrint");
@@ -5937,8 +5998,16 @@ function runSlipPrint(){
     if(!slipPrinting)return;
     slipPrinting=false;button.disabled=false;
     removeEventListener("beforeprint",mark);removeEventListener("afterprint",finish);
+
     $("rollPage")?.remove();
     if(!$("slipDlg").hidden){paper.append(area);fitSlip();button.focus({preventScroll:true})}
+    if(opened&&saveAndPrint&&can("orders.printed")&&!archiveOrder.printed){
+      setTimeout(async()=>{
+        if(!confirm("Print ထွက်ပြီးပါသလား။"))return;
+        try{await patchOrder(archiveOrder.id,{printed:{at:new Date().toISOString(),by:me.id||null}});syncPvPrinted()}
+        catch(error){toast("Print status သိမ်းမရပါ။")}
+      },0);
+    }
   }
   addEventListener("beforeprint",mark,{once:true});
   addEventListener("afterprint",finish,{once:true});
@@ -6001,6 +6070,7 @@ function slipHTML(o,live=false){
     ${(()=>{const g=custGrp(o);return g.length>1?`<div class="pr-grp">${esc(grpText(g).replace(/^📦\s*/,""))}</div>`:""})()}
     <hr class="pr-rule pr-rule-gap">
     ${tierTop?picRow:""}<div class="pr-cakebox">${isBak(o)?bakSlip(o):tierTop?"":`<div class="pr-cake">${shp}${esc(((sfit?String(o.flavorName||"").trim():`${o.sizeName||""} ${o.flavorName||""}`.trim())+fondTag(o)))}</div>`}
+    ${!isBak(o)&&o.productionNote?`<div class="pr-production-note"><strong>Production Note</strong> · ${esc(o.productionNote)}</div>`:""}
     ${dcLabel(o)||sub?`<div>${dcLabel(o)?`<span class="pr-dc">${esc(dcLabel(o))}</span>${sub?" · ":""}`:""}${esc(sub)}</div>`:""}
     ${(o.cupItems||[]).map(l=>`<div class="pl">${esc(cupLbl(l))} × ${l.qty}</div>`).join("")}
     ${o.custom?`<div class="pl">${esc(o.custom)}</div>`:""}
@@ -6346,6 +6416,7 @@ function render(){
         <p class="o-meta">${o.delivery==="delivery"?"<span>ပို့ရန် – "+(o.recvName&&!o.recvSame?`${esc(o.recvName)} (${esc(o.recvPhone)})၊ `:"")+esc(o.addr)+"</span>":""}${o.delivAmt?`<span>Delivery ${fmt(o.delivAmt)}</span>`:""}</p>
         ${o.delivNote?`<div class="o-notes"><span><b>Delivery မှတ်ချက် –</b> ${esc(o.delivNote)}</span></div>`:""}
         ${o.orderNote?`<div class="o-notes"><span><b>Order မှတ်ချက် –</b> ${esc(o.orderNote)}</span></div>`:""}
+        ${o.productionNote?`<p class="o-notes"><b>Production Note</b> · ${esc(o.productionNote)}</p>`:""}
         <div class="deco-main ${o.deco?.startAt?"":"dm-start"}">${decoBlock(o)}</div>
       </div>
       <div class="o-side">
@@ -6713,7 +6784,7 @@ $("orders").addEventListener("click",async e=>{
   if(t.dataset.cancelYes){const id=t.dataset.cancelYes,why=(t.closest(".confirm")?.querySelector("[data-cancel-why]")?.value||cancelDraft).trim();
     if(!why){toast("Cancel ရတဲ့ အကြောင်းရင်း ထည့်ပါ");t.closest(".confirm")?.querySelector("[data-cancel-why]")?.focus();return}
     pendingCancel=null;cancelDraft="";const o=orders.find(x=>x.id===id),now=new Date().toISOString();try{await patchOrder(id,{status:"cancel",cancelReason:why,cancelAt:now,cancelBy:me.id||null,updatedAt:now,updatedBy:me.id||null,history:addHist(o,"cancel",[`${statusName(o.status)} → ${statusName("cancel")}`,`Reason: ${why}`])});toast("အော်ဒါ ပယ်ဖျက်ပြီး")}catch(x){toast("ပယ်ဖျက်မရပါ");render()}return}
-  if(t.dataset.delYes){const id=t.dataset.delYes;pendingDelete=null;try{await removeOrder(id);toast("ဖျက်ပြီး")}catch(x){toast("ဖျက်မရပါ")}return}
+  if(t.dataset.delYes){const id=t.dataset.delYes,o=orders.find(x=>x.id===id);if(!o||!canDelete())return;const why=await askDelReason(o);if(why==null)return;pendingDelete=null;try{await removeOrder(id,why);toast("ဖျက်ပြီး")}catch(x){toast("ဖျက်မရပါ")}return}
   /* "ငွေချေရန်" opens a small payment form on the card: date, method and amount are entered by hand */
   if(t.dataset.paid){pendingPay=t.dataset.paid;payEd=null;pendingDelete=pendingCancel=null;render();
     document.querySelector(".qp .qp-m")?.focus();return}
@@ -8903,7 +8974,7 @@ async function removeInv(id){if(invCol){await invCol.doc(id).delete();return}inv
 function initInv(){initInvMoves();if(can("admin")||can("inv.count"))initInvCounts();if(!db){if(!invs.length)invs=invLocalLoad();return}if(invCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invCol=db.collection("inventory");
   invCol.onSnapshot(s=>{invs=s.docs.map(d=>({...d.data(),id:d.id}));invRefresh()},()=>{invCol=null})}
 /* while a quantity is being typed the list is not redrawn (only the count line), so the box keeps its place */
-function invRefresh(){if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&invCntEd)return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
+function invRefresh(){if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&invCntEd)return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
@@ -9052,8 +9123,15 @@ document.addEventListener("keydown",e=>{const box=e.target.closest?.(".loc-cas")
 function renderInv(){renderInvPage();locCasSync()}
 function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="sum";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
-  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","Stock In/Out"]]:[]),["sum","Stock list"],...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
-  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invQ").hidden=invMode==="move"||invMode==="count";$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
+  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["count","Stock In/Out"]]:[]),...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
+  $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invSearchRow").hidden=invMode==="move"||invMode==="count";
+  const category=$("invRepCategory");category.hidden=invMode!=="rep";
+  if(!category.hidden){
+    const categories=[...new Set(items.map(x=>x.cat||"Other"))].sort((a,b)=>a.localeCompare(b));
+    category.replaceChildren(new Option("All categories",""),...categories.map(name=>new Option(name,name)));
+    if(!categories.includes(invRepF.category))invRepF.category="";
+    category.value=invRepF.category;
+  }$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
   $("invNewVoucher").hidden=!!T||invMode!=="count";
   const q=pdNorm(invQ),inQ=items.filter(i=>(!T||(T.iids||[]).includes(i.id))&&(!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q)));
   const cats=[...new Set(inQ.map(i=>i.cat||"Other"))].sort();if(invCat&&!cats.includes(invCat))invCat="";
@@ -9149,7 +9227,7 @@ const invBalLine=b=>b.ms.length?`<small class="inv-bal">လက်ကျန် <b
 const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
 /* ---------- Stock movement report (stock ledger): every opening, count sheet and move in date order, with the balance before and after.
    A count sheet / opening sets the balance (shown as a Stock Adjustment / Opening); moves add or take. ---------- */
-var invRepF={from:"",to:"",loc:"",cols:{}};   /* cols: header filters, {column: Set of the texts shown} */
+var invRepF={from:"",to:"",category:"",cols:{}};   /* cols: header filters, {column: Set of the texts shown} */
 function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id);
   /* each event is put on the stock line it belongs to, in that line's unit, so the report ends on the same balance as Total */
   const put=(e,r)=>{const it=itOf(e.iid);r=r||invRecFor(it,e.iid,e.loc,e.part,e.unit);const eu=e.unit||invUnitOf(it),ru=r?(r.unit||invUnitOf(it)):eu,v=e.part?e.qty:invConv(it,e.qty,eu,ru);
@@ -9167,17 +9245,15 @@ function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id
     if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
     bal.set(e.key,invR3(cl));const it=itOf(e.iid);
     return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
-function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);return invLedger().filter(r=>(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!f.loc||r.loc===f.loc||locUnder(r.loc,f.loc))&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
+function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);const categories=f.category?new Map(items.map(x=>[x.id,x.cat||"Other"])):null;return invLedger().filter(r=>(!categories||(categories.get(r.iid)||"Other")===f.category)&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
 const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock IN / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
+const INV_REP_ORDER=[0,3,4,5,6,7,8,9,10,11,12,13,14,1,2];
 const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn?`${fmtQ(r.inn)} ${r.unit}`:"",r.out?`${fmtQ(r.out)} ${r.unit}`:"",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
 /* the cells as they are shown (what the header filters compare) */
 const invRepTxt=r=>invRepVals(r).map((x,i)=>(i===8?`${fmtQ(x)} ${r.unit}`:String(x)).trim());
-function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("loc"),nf=Object.keys(f.cols).length;
-  return`<div class="inv-repf"><label>From <input type="date" id="repFrom" value="${esc(f.from)}"></label><label>To <input type="date" id="repTo" value="${esc(f.to)}"></label>
-    <select id="repLoc" aria-label="Location"><option value="">📍 Location အားလုံး</option>${locs.map(l=>`<option value="${esc(l)}" ${l===f.loc?"selected":""}>${esc(l)}</option>`).join("")}</select>
-    <span class="inv-repn">${R.length} ကြောင်း</span>${nf?`<button type="button" class="chip rep-off" data-rep-off>✕ Filter ${nf} ခု ဖြုတ်မည်</button>`:""}<button type="button" class="btn ghost" data-rep-xl>📤 Excel</button></div>`
-   +(R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_H.map((h,i)=>`<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${f.cols[i]?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>
-      `<tr>${invRepTxt(r).map((x,i)=>`<td class="c${i}">${esc(x)}</td>`).join("")}</tr>`).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
+function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,nf=Object.keys(f.cols).length+Number(Boolean(f.from||f.to))+Number(Boolean(f.category));
+  return`${nf?`<div class="inv-repf"><button type="button" class="chip rep-off" data-rep-off>Clear filters</button></div>`:""}`
+   +(R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_ORDER.map(i=>{const h=INV_REP_H[i];return `<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${(f.cols[i]||(i===0&&(f.from||f.to)))?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`}).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>{const cells=invRepTxt(r);return `<tr>${INV_REP_ORDER.map(i=>`<td class="c${i}">${esc(cells[i])}</td>`).join("")}</tr>`}).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
    :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
 /* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; the ticked ones are
    the ones shown (no filter: all ticked), unticking one hides its lines. Closed with nothing ticked: no filter.
@@ -9185,10 +9261,20 @@ function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,locs=lstItems("lo
 /* the table is a frame that ends above the bar at the bottom of the screen, so its sideways scroll bar is always at hand;
    the lines scroll inside it under the headers. On a low screen it keeps a useful height and the page scrolls a little to it. */
 var repSigWas="";
-const repSig=()=>JSON.stringify([invRepF.from,invRepF.to,invRepF.loc,invQ,Object.entries(invRepF.cols).map(([c,S])=>[c,[...S]])]);
-function repFit(){const w=$("repFr");if(!w)return;const bar=$("botBar"),barH=bar&&!bar.hidden?bar.offsetHeight:0,top=w.getBoundingClientRect().top+scrollY,full=innerHeight-barH-16;
-  w.style.maxHeight=Math.round(Math.min(full,Math.max(380,full-top+8)))+"px"}
+const repSig=()=>JSON.stringify([invRepF.from,invRepF.to,invRepF.category,invQ,Object.entries(invRepF.cols).map(([c,S])=>[c,[...S]])]);
+function repFit(){
+  const report=$("repFr");if(!report||$("viewInv").hidden)return;
+  const bar=$("botBar"),barHeight=bar&&!bar.hidden?bar.offsetHeight:0;
+  const top=Math.max(0,report.getBoundingClientRect().top);
+  const height=Math.round(Math.max(100,innerHeight-barHeight-top-16))+"px";
+  if(report.style.maxHeight!==height)report.style.maxHeight=height;
+}
 addEventListener("resize",repFit);
+addEventListener("scroll",repFit,{passive:true});
+if(typeof ResizeObserver==="function"){
+  const observer=new ResizeObserver(repFit);
+  for(const id of ["dueBar","printNag","tdNag","botBar"])observer.observe($(id));
+}
 const REP_FUNNEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
 let repPopCol=-1,repPopVals=[],repPopQ="";
 const repPopEl=()=>{let p=$("repPop");if(!p){p=document.createElement("div");p.id="repPop";p.className="rep-pop";p.hidden=true;p.setAttribute("role","dialog");document.body.append(p)}return p};
@@ -9206,14 +9292,14 @@ function repPopRows(){const p=repPopEl(),S=invRepF.cols[repPopCol],q=pdNorm(repP
     +m.slice(0,200).map(v=>`<label class="rep-v"><input type="checkbox" data-rep-v="${v.i}" ${T.has(v.t)?"checked":""}><span translate="no">${v.t===""?"(အလွတ်)":esc(v.t)}</span><small>${v.n}</small></label>`).join("")
     +(m.length>200?`<p class="loc-none">နောက်ထပ် ${m.length-200} ခု ရှိပါသေးတယ် — ရှာပါ</p>`:m.length?"":`<p class="loc-none">မတွေ့ပါ</p>`);
   const all=L.querySelector("[data-rep-all]");if(all)all.indeterminate=on>0&&on<m.length;
-  L.scrollTop=top;p.querySelector("[data-rep-clear]").disabled=!S}
+  L.scrollTop=top;p.querySelector("[data-rep-clear]").disabled=!S&&!(repPopCol===0&&(invRepF.from||invRepF.to))}
 /* beside its header, always whole on the screen and above the bar at the bottom */
 function repPopPlace(){const p=$("repPop"),b=repBtn(repPopCol);if(!p||p.hidden)return;if(!b){repPopClose();return}
   const r=b.getBoundingClientRect(),bar=$("botBar"),end=innerHeight-(bar&&!bar.hidden&&bar.getBoundingClientRect().top<innerHeight?bar.offsetHeight:0)-8;
   p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,document.documentElement.clientWidth-p.offsetWidth-8))+"px";
   p.style.top=Math.max(8,Math.min(r.bottom+6,end-p.offsetHeight))+"px"}
 function repPopOpen(c){repPopCol=c;repPopQ="";repPopVals=[];const p=repPopEl();p.setAttribute("aria-label",INV_REP_H[c]+" filter");
-  p.innerHTML=`<b class="rep-t">${esc(INV_REP_H[c])}</b><input type="search" class="rep-q" placeholder="ရှာရန်" aria-label="ရှာရန်" autocomplete="off"><div class="rep-list"></div><div class="rep-b"><button type="button" class="btn ghost" data-rep-clear>Clear</button><button type="button" class="btn" data-rep-ok>Done</button></div>`;
+  p.innerHTML=`<b class="rep-t">${esc(INV_REP_H[c])}</b>${c===0?`<div class="rep-range"><label>From <input type="date" id="repFrom" value="${esc(invRepF.from)}"></label><label>To <input type="date" id="repTo" value="${esc(invRepF.to)}"></label></div>`:""}<input type="search" class="rep-q" placeholder="ရှာရန်" aria-label="ရှာရန်" autocomplete="off"><div class="rep-list"></div><div class="rep-b"><button type="button" class="btn ghost" data-rep-clear>Clear</button><button type="button" class="btn" data-rep-ok>Done</button></div>`;
   p.hidden=false;repPopRead();repPopRows();repPopPlace();repBtn(c)?.setAttribute("aria-expanded","true")}
 function repPopClose(){const p=$("repPop");if(!p||p.hidden)return false;p.hidden=true;const c=repPopCol;repBtn(c)?.setAttribute("aria-expanded","false");repPopCol=-1;
   if(invRepF.cols[c]&&!invRepF.cols[c].size){delete invRepF.cols[c];if(invMode==="rep")renderInv()}return true}
@@ -9221,13 +9307,21 @@ function repPopClose(){const p=$("repPop");if(!p||p.hidden)return false;p.hidden
 function repPopSet(S){if(S&&repPopVals.some(v=>!S.has(v.t)))invRepF.cols[repPopCol]=S;else delete invRepF.cols[repPopCol];renderInv();repPopRows();repPopPlace()}
 document.addEventListener("click",e=>{const t=e.target.closest?e.target:null;if(!t)return;
   const b=t.closest("[data-rep-f]");if(b){const c=Number(b.dataset.repF);if(repPopCol===c)repPopClose();else{repPopClose();repPopOpen(c)}return}
-  if(t.closest("[data-rep-off]")){repPopClose();invRepF.cols={};renderInv();return}
+  if(t.closest("[data-rep-off]")){repPopClose();invRepF={from:"",to:"",category:"",cols:{}};renderInv();return}
   if(t.closest("[data-rep-ok]")){const c=repPopCol;repPopClose();repBtn(c)?.focus({preventScroll:true});return}
-  if(t.closest("[data-rep-clear]")){repPopSet(null);return}
+  if(t.closest("[data-rep-clear]")){if(repPopCol===0){invRepF.from=invRepF.to="";$("repFrom").value=$("repTo").value="";repPopRead()}repPopSet(null);return}
   if(t.closest("[data-rep-only]")){repPopRead();repPopSet(new Set(repPopFound().map(v=>v.t)));$("repPop").querySelector("[data-rep-all]")?.focus({preventScroll:true});return}
   if(t.isConnected&&!t.closest("#repPop"))repPopClose()});
 document.addEventListener("change",e=>{if(!e.target.closest?.("#repPop"))return;
   /* read again first: lines may have come in while it was open */
+  if(e.target.matches("#repFrom,#repTo")){
+    const from=$("repFrom"),to=$("repTo");
+    if(from.value&&to.value&&from.value>to.value){
+      if(e.target===from)to.value=from.value;else from.value=to.value;
+    }
+    invRepF.from=from.value;invRepF.to=to.value;
+    renderInv();repPopRead();repPopRows();repPopPlace();return;
+  }
   const on=e.target.checked,all=e.target.matches("[data-rep-all]");if(!all&&!e.target.matches("[data-rep-v]"))return;
   const t=all?null:repPopVals[Number(e.target.dataset.repV)].t;repPopRead();const S=repPopTicked();
   (all?repPopFound().map(v=>v.t):[t]).forEach(x=>on?S.add(x):S.delete(x));repPopSet(S);
@@ -9236,15 +9330,6 @@ document.addEventListener("change",e=>{if(!e.target.closest?.("#repPop"))return;
 document.addEventListener("input",e=>{if(e.target.matches?.(".rep-q")){repPopQ=e.target.value.trim();repPopRows();repPopPlace()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&repPopCol>=0){const c=repPopCol;e.stopPropagation();repPopClose();repBtn(c)?.focus({preventScroll:true})}});
 addEventListener("scroll",e=>{if(repPopCol>=0&&!e.target.closest?.("#repPop"))repPopPlace()},true);addEventListener("resize",repPopPlace);
-$("invList").addEventListener("change",e=>{if(invMode!=="rep")return;if(e.target.id==="repFrom")invRepF.from=e.target.value;else if(e.target.id==="repTo")invRepF.to=e.target.value;else if(e.target.id==="repLoc")invRepF.loc=e.target.value;else return;renderInv()});
-$("invList").addEventListener("click",async e=>{if(invMode!=="rep"||!e.target.closest("[data-rep-xl]"))return;const R=invRepRows();if(!R.length){toast("ထုတ်စရာ မရှိပါ");return}
-  toast("Excel ပြင်ဆင်နေသည်…",8000);
-  try{await loadLib("lib/xlsx-0.18.5.full.min.js");
-    /* numbers stay numbers in Excel; the unit has its own column */
-    const H=[...INV_REP_H.slice(0,9),"Stock IN","Stock OUT","Closing Balance","Unit",...INV_REP_H.slice(12)],X=[H,...R.map(r=>[r.date,r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn||"",r.out||"",r.cl,r.unit,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""])];
-    const ws=XLSX.utils.aoa_to_sheet(X);ws["!cols"]=[12,16,16,12,34,22,22,22,10,10,10,10,8,18,18,24].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Stock movements");
-    await saveFile(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),`stock-movements-${todayISO()}.xlsx`,"Excel",false)}
-  catch(x){if(x?.code==="declined")return;toast("Excel မထုတ်နိုင်ပါ — ပြန်စမ်းကြည့်ပါ",4000)}});
 /* ---------- Inventory count sheets (စစ်ချက်), written like a voucher: the day, the location, who counted, and lines of
    raw material · part · qty · unit. A raw material can be on a sheet more than once (found on two shelves): saving adds the lines up
    (in its Stock Count Unit when the units convert) and sets that location's stock from the count.
@@ -9366,11 +9451,11 @@ function invCntHtml(){const c=invCntEd;
     <button type="button" class="btn inv-voucher-add" data-cn-focus>+ Add item</button>
     <div class="editor" id="cnItemPicker" role="dialog" aria-modal="true" aria-labelledby="cnItemTitle" hidden>
       <div class="ed-panel"><div class="ed-tools pv-head"><b id="cnItemTitle">Add item</b><button type="button" class="x-close" data-close-dlg aria-label="Close">✕</button></div>
-        <div class="side-body cn-picker-body"><input id="cnAdd" type="search" autocomplete="off" placeholder="Search raw material or short code" aria-label="Search raw material"><div id="cnSug" class="it-lisug cn-sug"></div></div>
+        <div class="side-body cn-picker-body"><div class="cn-picker-filters"><input id="cnAdd" type="search" autocomplete="off" placeholder="Search raw material or short code" aria-label="Search raw material"><select id="cnCategory" aria-label="Category"><option value="">All categories</option></select></div><div id="cnSug" class="it-lisug cn-sug"></div></div>
       </div>
     </div><div id="cnSum">${invCntSumHtml()}</div>
     <input id="cnNote" autocomplete="off" placeholder="Note (မထည့်လည်းရ)" aria-label="Note" value="${esc(c.note||"")}">
-    <div class="cn-btns">${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div></div></div></div>`}
+    <div class="cn-btns"><button type="button" class="btn ghost pv-ic cn-print" data-cn-print aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div></div></div></div>`}
 function invVoucherNeedsSourceStock(c){return ["out","xfer","dmg"].includes(invVoucherKind(c))}
 function invVoucherSourceStock(c){
   return invs.filter(r=>r.loc&&(!c.loc||r.loc===c.loc)&&invBalOf(r).bal>0);
@@ -9399,6 +9484,21 @@ async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("
     /* a line taken off an edited sheet: the stock it had set goes too */
     if(old)for(const r of invs.filter(r=>r.cnt===id&&!keep.has(r.id)))await invDropRec(r);
     invLocCur=c.loc;invCntEd=null;toast(`✓ ${c.no} သိမ်းပြီး`);renderInv()}catch(x){toast(x.message||"သိမ်းမရပါ");if(button)button.disabled=false}}
+function printInventoryVoucher(v){
+  const lines=v.lines.filter(l=>l.qty!==""&&l.qty!=null&&Number.isFinite(Number(l.qty)));
+  if(!v.loc||!lines.length){toast(!v.loc?"Location ရွေးပါ":"Item နဲ့ Qty ထည့်ပါ");return}
+  const frame=document.createElement("iframe");
+  frame.style.cssText="position:fixed;left:-20000px;top:0;width:74mm;height:100vh;border:0";
+  document.body.append(frame);
+  const rows=lines.map(l=>{const item=items.find(x=>x.id===l.iid);return `<tr><td>${esc([item?.name||l.name,item?.code,l.part,l.note].filter(Boolean).join(" · "))}</td><td>${esc([fmtQ(Number(l.qty)),l.unit].filter(Boolean).join(" "))}</td></tr>`}).join("");
+  const doc=frame.contentDocument;
+  try{
+    doc.open();
+    doc.write(`<!doctype html><meta charset="utf-8"><title>${esc(v.no||"Stock In/Out")}</title><style>@page{size:80mm auto;margin:3mm}body{margin:0;width:74mm;font:12px system-ui,sans-serif}h2,p{margin:0 0 5px}table{width:100%;border-collapse:collapse}th,td{padding:5px 2px;border-bottom:1px solid #000;text-align:left;overflow-wrap:anywhere}th:last-child,td:last-child{text-align:right;width:22mm}thead{display:table-header-group}tr{break-inside:avoid}</style><h2>${esc(invVoucherLabels()[invVoucherKind(v)]||"Stock In/Out")}</h2><p>${esc(v.no||"")} · ${esc(fmtDate(v.date))}</p><p>${esc(v.loc)}${v.to?" → "+esc(v.to):""}</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>${v.note?`<p>${esc(v.note)}</p>`:""}`);
+    doc.close();printKeepingView(frame.contentWindow);
+  }catch(error){toast("Print မရပါ။ ပြန်စမ်းပါ။")}
+  finally{setTimeout(()=>frame.remove(),60000)}
+}
 function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
 $("invNewVoucher").addEventListener("click",()=>{
   if(invMode!=="count"||(!can("admin")&&!can("inv.count")))return;
@@ -9427,6 +9527,7 @@ $("invList").addEventListener("click",async e=>{if(invMode!=="count")return;
   {const b=e.target.closest("[data-cn-ied]");if(b){const x=items.find(y=>y.id===b.dataset.cnIed);if(x&&can("items.edit")){openItForm(x);itAfterSave=()=>{if(invMode==="count"&&invCntEd)renderInv()}}return}}
   if(e.target.closest("[data-cn-rm]")){const r=e.target.closest(".cn-tr");invCntEd.lines.splice(Number(r.dataset.k),1);renderInv();return}
   if(e.target.closest("[data-cn-cancel]")){invCntEd=null;renderInv();$("invNewVoucher").focus({preventScroll:true});return}
+  if(e.target.closest("[data-cn-print]")){printInventoryVoucher(invCntEd);return}
   if(e.target.closest("[data-cn-save]")){invCntSave();return}
   if(e.target.closest("[data-cn-del]")){const c=invCntEd;if(!c.id||!can("admin"))return;
     if(!await askConfirm(`${c.no} ကို ဖျက်မလား?`,"ဒီစစ်ချက်နဲ့ ထည့်ထားတဲ့ stock ဂဏန်းတွေလည်း ပျက်ပါမယ်။"))return;
@@ -9442,6 +9543,7 @@ $("invList").addEventListener("input",e=>{if(invMode!=="count"||!invCntEd)return
   if(l&&e.target.matches(".cn-ln")){l.note=e.target.value;return}
   if(e.target.id==="cnNote")invCntEd.note=e.target.value;
   if(e.target.id==="cnAdd")invCntSug()});
+$("invList").addEventListener("change",e=>{if(e.target.id==="cnCategory")invCntSug()});
 function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;const q=pdNorm(inp.value.trim());
   const limited=invVoucherNeedsSourceStock(invCntEd);
   const available=limited?new Map():null;
@@ -9449,9 +9551,29 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
     if(!available.has(row.iid))available.set(row.iid,new Set());
     available.get(row.iid).add(row.loc);
   }
-  const m=items.filter(x=>(!available||available.has(x.id))&&(!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q))).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  const eligible=items.filter(x=>!available||available.has(x.id));
+  const category=$("cnCategory"),selected=category.value;
+  const categories=[...new Set(eligible.map(x=>x.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  category.replaceChildren(new Option("All categories",""),...categories.map(name=>new Option(name,name)));
+  category.value=categories.includes(selected)?selected:"";
+  const m=eligible.filter(x=>(!category.value||x.cat===category.value)&&(!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q))).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
+  const stockByItem=new Map();
+  for(const record of invs){
+    if(invCntEd.loc&&record.loc!==invCntEd.loc)continue;
+    if(!stockByItem.has(record.iid))stockByItem.set(record.iid,[]);
+    stockByItem.get(record.iid).push(record);
+  }
+  const stockLabel=(item,loc)=>{
+    const totals=new Map();
+    for(const record of stockByItem.get(item.id)||[]){
+      if(loc&&record.loc!==loc)continue;
+      const label=[record.part,record.unit||(!record.part?invUnitOf(item):"")].filter(Boolean).join(" · ");
+      totals.set(label,(totals.get(label)||0)+invBalOf(record,item).bal);
+    }
+    return [...totals].map(([label,qty])=>[fmtQ(qty),label].filter(Boolean).join(" ")).join(" / ")||"—";
+  };
   box.hidden=false;
-  box.innerHTML=m.length?m.flatMap(x=>[...(available?.get(x.id)||[""])].sort().map(loc=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}" ${loc?`data-cn-source="${esc(loc)}"`:""}>${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}${loc?` · 📍 ${esc(loc)}`:""}</small></span></button>`)).join(""):limited?"<p class=\"side-help\">ကိုက်ညီတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
+  box.innerHTML=m.length?m.flatMap(x=>[...(available?.get(x.id)||[""])].sort().map(loc=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}" ${loc?`data-cn-source="${esc(loc)}"`:""}>${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}${loc?` · 📍 ${esc(loc)}`:""}</small></span><strong class="cn-stock-balance" aria-label="Stock on hand">${esc(stockLabel(x,loc))}</strong></button>`)).join(""):limited?"<p class=\"side-help\">ကိုက်ညီတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
 function invCntAdd(id,source){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
   if(invVoucherNeedsSourceStock(invCntEd)){
@@ -9570,6 +9692,7 @@ ${locShow(m.type==="in"?m.from:m.loc)} → ${locShow(m.type==="in"?m.loc:m.to)} 
   catch(x){toast("သိမ်းမရပါ");if(B)B.disabled=false}});
 
 $("invCats").addEventListener("click",e=>{const b=e.target.closest("[data-invcat]");if(b){invCat=b.dataset.invcat;renderInv()}});
+$("invRepCategory").addEventListener("change",e=>{invRepF.category=e.target.value;renderInv()});
 $("invQ").addEventListener("input",e=>{invQ=e.target.value;renderInv()});
 $("invLoc").addEventListener("change",()=>{const v=$("invLoc").value;if(v!=="__new")invPickLoc(v)});
 /* ---------- R&D Testing Record: a product (mostly new ones) tested some days after it was made; colour, smell and taste scored 1–5.
@@ -13401,11 +13524,27 @@ function renderOrdRep(){
 function askDelReason(o){return new Promise(res=>{const d=document.createElement("div");d.className="editor";d.style.zIndex="50";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");
   d.innerHTML=`<div class="cfm-box"><h3>${esc(`Delete order ${o.no||""}?`.replace("  "," "))}</h3><p>${esc(`${o.name||""}${o.phone?" · "+o.phone:""}`)}\nThis order and its photos will be removed for good.</p>
     <label class="del-why"><span>ဖျက်ရတဲ့ အကြောင်းရင်း <b class="req">*</b></span><textarea rows="2" placeholder="ဥပမာ – Customer က Cancel လုပ်သွားလို့၊ ၂ ခါ သိမ်းမိလို့"></textarea></label>
+    <label class="del-why">Admin account<select data-delete-admin></select></label><label class="del-why">Admin password<input type="password" autocomplete="off" data-delete-password></label><p data-delete-error role="status"></p>
     <div class="cfm-btns"><button type="button" class="btn ghost" data-dw="no">Cancel</button><button type="button" class="btn danger" data-dw="yes">Delete</button></div></div>`;
-  document.body.append(d);const ta=d.querySelector("textarea");setTimeout(()=>ta.focus(),30);
+  document.body.append(d);const ta=d.querySelector("textarea"),select=d.querySelector("[data-delete-admin]"),password=d.querySelector("[data-delete-password]"),error=d.querySelector("[data-delete-error]");
+  const admins=Object.entries(accounts).filter(([id,account])=>!account.deleted&&account.status==="approved"&&(account.role==="admin"||isOwnerId("acct:"+id))&&pwOf(id));
+  select.innerHTML=admins.map(([id,account])=>`<option value="${esc(id)}">${esc(account.name)}</option>`).join("");
+  if(admins.some(([id])=>id===session?.u))select.value=session.u;
+  if(!admins.length){error.textContent="Password သတ်မှတ်ထားတဲ့ Admin account လိုအပ်ပါတယ်။";d.querySelector('[data-dw="yes"]').disabled=true}
+  setTimeout(()=>ta.focus(),30);
   const done=v=>{d.remove();res(v)};
-  d.addEventListener("click",e=>{if(e.target===d)return done(null);const b=e.target.closest("[data-dw]");if(!b)return;if(b.dataset.dw==="no")return done(null);
-    const why=ta.value.trim();if(!why){toast("ဖျက်ရတဲ့ အကြောင်းရင်း ရေးပါ");ta.focus();return}done(why)})})}
+  d.addEventListener("click",async e=>{if(e.target===d)return done(null);const b=e.target.closest("[data-dw]");if(!b)return;if(b.dataset.dw==="no")return done(null);
+    const why=ta.value.trim();if(!why){toast("ဖျက်ရတဲ့ အကြောင်းရင်း ရေးပါ");ta.focus();return}
+    const account=accounts[select.value],credentials=pwOf(select.value);
+    if(!credentials||account?.status!=="approved"||account.deleted||!(account.role==="admin"||isOwnerId("acct:"+select.value)))return;
+    if(!password.value){error.textContent="Admin password ထည့်ပါ။";password.focus();return}
+    b.disabled=true;
+    try{
+      if(await hashPw(password.value,credentials.salt,credentials.iter||PW_ITER)!==credentials.hash){error.textContent="Admin password မှားနေပါတယ်။";password.focus();return}
+      if(d.isConnected)done(why);
+    }catch{error.textContent="Admin password စစ်မရပါ။ ပြန်စမ်းပါ။"}
+    finally{password.value="";b.disabled=false}
+  })})}
 const delLocal=()=>{try{return JSON.parse(localStorage.getItem("cakeDelLog")||"[]")}catch(e){return[]}};
 async function logDeleted(o,why){if(!o)return;
   const e={id:o.id,no:o.no||"",name:o.name||"",phone:o.phone||"",date:o.date||"",time:o.time||"",total:o.total||0,cake:isBak(o)?"Bakery products":`${o.sizeName||""} ${o.flavorName||""}`.trim(),
@@ -13764,6 +13903,27 @@ function itCodeSync(){const h=$("itCodeHint"),c=$("itCode").value.trim(),k=pdNor
     +(nx&&pdNorm(nx)!==k?`<span class="ic-next">${after&&pdNorm(after)!==pdNorm(nx)?"နောက်ဆုံး code နောက်":"နောက်ထပ်လွတ်တဲ့ code"}: <button type="button" class="link" data-it-next="${esc(nx)}">${esc(nx)} သုံးမယ်</button></span>`:"");
   h.querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);h.hidden=!h.innerHTML}
 var itAfterSave=null;
+function renderItStockPanel(item){
+  $("itStockPanel").hidden=!item;
+  if(!item)return;
+  const stockText=x=>{
+    if(!invs.some(r=>r.iid===x.id))return "No stock count";
+    const parts=invOwnParts(x);
+    const qty=parts.length?Math.max(0,Math.min(...parts.map(p=>Math.floor(invTotOf(x.id,p.n)/itPartQ(x,p))))):invTotOf(x.id);
+    return [fmtQ(qty),invUnitOf(x)].filter(Boolean).join(" ");
+  };
+  $("itOwnStock").textContent=stockText(item);
+  const ids=new Set([...(item.parts||[]).map(p=>p.iid).filter(Boolean),...itLinkUsers(item.id).map(x=>x.id)]);
+  ids.delete(item.id);
+  const linked=items.filter(x=>ids.has(x.id)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  $("itLinkedStock").replaceChildren(...linked.flatMap(x=>{
+    const name=document.createElement("dt"),qty=document.createElement("dd");
+    name.textContent=[x.name,x.code].filter(Boolean).join(" · ")||x.id;
+    qty.textContent=stockText(x);
+    return [name,qty];
+  }));
+  $("itNoLinkedStock").hidden=!!linked.length;
+}
 function openItForm(i){if(!can("items.edit"))return;itEditing=i||null;itAfterSave=null;$("itDlgT").textContent=i?i.name:"New raw material";
   itPhoto=i?.photo?{id:i.photo,url:photoUrl(i.photo)}:null;itRenderPhoto();
   const uniq=f=>[...new Set(items.map(f).filter(Boolean))].sort();
@@ -13776,6 +13936,7 @@ function openItForm(i){if(!can("items.edit"))return;itEditing=i||null;itAfterSav
   itRefName();$("itRefHits").hidden=true;itCodeSync();
   itUnitsFill(i);
   $("itParts").innerHTML=(i?.parts||[]).map(itPartRow).join("");
+  renderItStockPanel(i);
   $("itAllList").innerHTML=items.filter(x=>x.id!==i?.id).map(x=>`<option value="${esc(itLinkLabel(x.id))}">`).join("");
   {const sets=new Map(),names=new Set();for(const x of items){if(x.id===i?.id||!(x.parts||[]).length)continue;x.parts.forEach(p=>{if(!p.iid)names.add(p.n)});const k=x.parts.map(p=>(p.iid?"🔗 ":"")+p.n+(p.q>1?" ×"+p.q:"")).join(" + ");if(!sets.has(k))sets.set(k,{P:x.parts,n:0});sets.get(k).n++}
    const L=[...sets.entries()].sort((a,b)=>b[1].n-a[1].n);itPartSets=L.map(([k,v])=>v.P);
@@ -13892,7 +14053,7 @@ function itLiShow(inp){itLiHide();const q=pdNorm(inp.value),cur=pdNorm(inp.value
   box.innerHTML=m.map(x=>`<button type="button" class="it-lis" role="option" data-it-lis="${esc(x.id)}">${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b data-t="${esc(x.name||"")}"></b><small>${esc(x.code||"")}</small></span></button>`).join("");
   box.querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);inp.closest(".it-prow").after(box);itLiInp=inp}
 var itLiInp=null;
-function itLiHide(){document.querySelectorAll(".it-lisug").forEach(b=>b.remove());itLiInp=null}
+function itLiHide(){$("itParts").querySelectorAll(".it-lisug").forEach(b=>b.remove());itLiInp=null}
 $("itParts").addEventListener("input",e=>{if(e.target.matches(".it-pli"))itLiShow(e.target)});
 $("itParts").addEventListener("focusin",e=>{if(!e.target.matches(".it-pper"))return;const cur=e.target.value,t=document.createElement("div");t.innerHTML=itPerSel(cur);const n=t.firstChild.innerHTML;if(e.target.innerHTML!==n){e.target.innerHTML=n;e.target.value=cur}});
 $("itParts").addEventListener("focusin",e=>{if(e.target.matches(".it-pli"))itLiShow(e.target)});
@@ -14672,15 +14833,27 @@ $("soDelList").addEventListener("click",async e=>{const b=e.target.closest("[dat
 /* the list: Quotation / Unfinished / Finished, what to buy, and every voucher. Orders made with the earlier Order screen
    still show here by their own stage. */
 const poStage=p=>{const s=poState(p);return s==="done"?"fin":s==="todo"&&!poMade(p).length?"pre":"unf"};
-let homePriceBrand="mb";
+let homePriceBrand="mb",birthdaySelection=null;
 function renderHomePrices(){
   const input=$("homePriceQuery"), orderMode=homePriceBrand==="orders";
   const query=pdNorm(input.value);
+  const birthday=homePriceBrand==="birthday";
+  input.hidden=birthday;
+  $("birthdayOrderActions").hidden=!birthday||!canWriteOrders();
+  $("birthdayNewOrder").disabled=!birthdaySelection;
+  $("homePriceDialog").classList.toggle("birthday-full",birthday);
   $("homeBakeryOrders").hidden=$("homeBakeryPos").hidden=homePriceBrand!=="mb";
   $("homeRawVoucher").hidden=homePriceBrand!=="js";
+  $("homeWarehouseVoucher").hidden=homePriceBrand!=="js"||!(can("admin")||can("inv.count"));
   input.placeholder=orderMode?"Order number, customer name or phone":"Product name or short code";
   input.setAttribute("aria-label",input.placeholder);
   $("homePriceDialog").querySelectorAll("[data-price-brand]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.priceBrand===homePriceBrand));
+  if(homePriceBrand==="birthday"){
+    const sizes=SIZES.map((size,index)=>({size,index})).filter(({size})=>["1","2","3","4","5","6"].includes(size.k));
+    const flavors=FLAVORS.filter(f=>f.k!=="other"&&sizes.some(({index})=>priceAt(f,index,"circle")>0));
+    $("homePriceResults").innerHTML=`<table class="ex-tbl birthday-price-chart"><thead><tr><th>Flavour</th>${sizes.map(({size})=>`<th>${esc(size.n)}</th>`).join("")}</tr></thead><tbody>${flavors.map(f=>`<tr><th scope="row">${esc(f.n)}</th>${sizes.map(({index})=>{const amount=priceAt(f,index,"circle");return `<td>${amount?`<button type="button" class="birthday-price" data-birthday-size="${SIZES[index].k}" data-birthday-flavor="${esc(f.k)}" aria-label="${esc(f.n+" "+SIZES[index].n+" "+fmt(amount))}" aria-pressed="${birthdaySelection?.size===SIZES[index].k&&birthdaySelection?.flavor===f.k}">${fmt(amount)}</button>`:"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+    return;
+  }
   if(orderMode){
     const hits=query?orders.filter(o=>!o.deleted&&!o.deletedAt&&[o.no,o.name,o.phone,o.recvPhone].some(value=>pdNorm(value).includes(query)))
       .sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||"")).slice(0,50):[];
@@ -14705,9 +14878,36 @@ $("homeRawVoucher").onclick=()=>{
   $("homePriceDialog").close();
   setSaleBrand("js");$("goSo").click();$("soNewBtn").click();
 };
+$("homeWarehouseVoucher").onclick=()=>{
+  if(!(can("admin")||can("inv.count")))return;
+  $("homePriceDialog").close();
+  invMode="count";go("inv");$("invNewVoucher").click();
+  if(can("admin")&&$("cnKind")){
+    invCntEd.kind="in";renderInv();$("cnKind")?.focus({preventScroll:true});
+  }
+};
 $("homePriceClose").onclick=()=>$("homePriceDialog").close();
 $("homePriceQuery").oninput=renderHomePrices;
-$("homePriceDialog").onclick=e=>{const hit=e.target.closest("[data-home-order]");
+$("birthdayNewOrder").onclick=()=>{
+  if(!birthdaySelection||!canWriteOrders())return;
+  const {size,flavor}=birthdaySelection;
+  $("homePriceDialog").close();
+  resetForm();
+  $("fabNew").click();
+  const choice=document.querySelector(`#optFlavor input[name="fFlavor"][value="${CSS.escape(flavor)}"]`);
+  if(!choice)return;
+  choice.checked=true;
+  renderSizes(size);syncPrice(true);updateReceipt();
+};
+$("homePriceDialog").onclick=e=>{
+  const price=e.target.closest("[data-birthday-size]");
+  if(price){
+    birthdaySelection={size:price.dataset.birthdaySize,flavor:price.dataset.birthdayFlavor};
+    $("homePriceResults").querySelectorAll("[data-birthday-size]").forEach(b=>b.setAttribute("aria-pressed",b===price));
+    $("birthdayNewOrder").disabled=false;
+    return;
+  }
+  const hit=e.target.closest("[data-home-order]");
   if(hit){const order=orders.find(o=>o.id===hit.dataset.homeOrder&&!o.deleted&&!o.deletedAt);if(order){
     $("homePriceDialog").close();
     setSaleBrand("mb");dateF=statusF="all";npF=false;$("q").value="";$("chFilter").value="";
@@ -15767,16 +15967,26 @@ function soRcHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toL
       <div class="two b" style="margin:2px 0"><span>ယခင်ကျန်ငွေ</span><span>${m(oweSum)}</span></div><div class="two" style="margin:2px 0"><span>ယခုဘောက်ချာ</span><span>${m(bal)}</span></div>${E.cr?`<div class="two" style="margin:2px 0"><span>ပိုငွေ (${esc(E.nos)})</span><span>-${m(E.cr)}</span></div>`:""}<div class="two b" style="margin:2px 0"><span>${E.tot<0?"ပိုငွေ ကျန်":"စုစုပေါင်း ပေးရန်"}</span><span>${m(Math.abs(E.tot))}</span></div></div>`:""}
     ${v.note?`<div class="sm" style="margin-top:6px">Note: ${esc(v.note)}</div>`:""}
     ${soHoldHtml(v)}${sign?SO_SIGN:""}</div>`}
-$("soPrintBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===soOpen);if(!v)return;const paper=$("soPaper").value,rc=paper==="RC";
+$("soPrintBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v)printSalesVoucher(v,$("soPaper").value,soLand())});
+$("soFormPrint").addEventListener("click",()=>{
+  const customer=$("soCustQ").value.trim(),lines=soLines.filter(l=>String(l.name||"").trim()&&Number(l.qty)>0);
+  if(!customer||!lines.length){toast(!customer?"Customer name ထည့်ပါ":"Item အနည်းဆုံး ၁ ခု ထည့်ပါ");return}
+  const date=readDate($("soDate").querySelector(".dp"))||todayISO(),paid=soFormQuo()?0:Number($("soPaid").value)||0;
+  const voucher={...soEditing,brand:soB,customer,lines,date,net:soNetOf(lines),phone:$("soPhone").value.trim(),
+    deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),
+    pre:soFormQuo(),prep:soFormQuo()?null:(soEditing?.prep||{at:new Date().toISOString()}),payments:soEditing?.payments||(paid?[{amt:paid,method:$("soPay").value||"Cash",date}]:[])};
+  printSalesVoucher(voucher,"A5",false).catch(()=>toast("Print မရပါ"));
+});
+async function printSalesVoucher(v,paper,landscape){const rc=paper==="RC";
   /* the frame is laid out at the printable width, so the voucher's height tells how many pages it will take */
-  const mm=paper==="A4"?[210,297]:[148,210],[pw,ph]=soLand()?[mm[1],mm[0]]:mm,px=x=>Math.round(x*96/25.4);
+  const mm=paper==="A4"?[210,297]:[148,210],[pw,ph]=landscape?[mm[1],mm[0]]:mm,px=x=>Math.round(x*96/25.4);
   const f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${rc?px(74):px(pw-16)}px;height:2000px;border:0`;document.body.appendChild(f);
-  const page=rc?"@page{size:80mm auto;margin:3mm}body{width:74mm}":`@page{size:${paper==="A4"?"A4":"A5"} ${soLand()?"landscape":"portrait"};margin:8mm}.vo .vo-tot{display:table-row-group}`;
+  const page=rc?"@page{size:80mm auto;margin:3mm}body{width:74mm}":`@page{size:${paper==="A4"?"A4":"A5"} ${landscape?"landscape":"portrait"};margin:8mm}.vo .vo-tot{display:table-row-group}`;
   const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(soLbl(v))}</title><base href="${esc(location.href)}"><style>${page}body{margin:0}${SO_CSS}${SO_RC_CSS}</style></head><body>${soIsLabel(paper)?soLabelHtml(v,paper):rc?soRcHtml(v,true):await soHtml(v,true)}</body></html>`);d.close();
   await new Promise(r=>{const ims=[...d.images];let n=ims.length;if(!n)return r();const one=()=>{if(--n<=0)r()};ims.forEach(im=>{if(im.complete)one();else{im.onload=im.onerror=one}});setTimeout(r,5000)});
   /* more than one page: "Page 1 of 2" at the bottom right of every page */
   if(!rc&&!soIsLabel(paper)&&d.body.scrollHeight>px(ph-16))d.head.insertAdjacentHTML("beforeend",`<style>@page{margin:8mm 8mm 12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt system-ui,sans-serif;color:#555}}</style>`);
-  try{printKeepingView(f.contentWindow)}catch(x){toast("Print မရပါ — Save image နဲ့ ပုံထုတ်ပြီး print လုပ်ပါ",5000)}setTimeout(()=>f.remove(),60000)});
+  try{printKeepingView(f.contentWindow)}catch(x){toast("Print မရပါ — Save image နဲ့ ပုံထုတ်ပြီး print လုပ်ပါ",5000)}setTimeout(()=>f.remove(),60000)}
 /* the voucher as a picture: an A5 / A4 page (portrait or landscape), or a receipt strip as long as it needs (no staff marks) */
 let soImgBusy=Promise.resolve();
 function soMakeImage(v,type="image/jpeg",paperAs=""){const job=soImgBusy.then(async()=>{const paper=paperAs||$("soPaper").value,rc=paper==="RC";
