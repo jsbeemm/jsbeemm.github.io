@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797154901"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797157413"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -61,7 +61,15 @@
 #viewInv:has(#invNewVoucher:not([hidden])) #invList{padding-bottom:68px}
 #soHits .so-phit{grid-template-columns:54px minmax(0,1fr) auto auto}
 #soHits .so-phit > :is(img,.so-ph){width:54px;height:54px}
-.cn-stock-balance{margin-inline-start:auto;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+#cnItemPicker .ed-panel{width:min(100%,820px)}
+#cnSug .it-lis{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(58px,34%);text-align:start;width:100%}
+#cnSug .it-lis small{display:block}
+#cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.cn-stock-balance{text-align:right;font-variant-numeric:tabular-nums}
+#itParts .it-prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#itParts :is(.it-pn,.it-pli){flex:1 1 180px;min-width:140px}
+#itParts .it-part-unit{width:84px;min-width:0}
+#homePriceResults .home-raw-balance{display:block;color:var(--muted);font-size:.8rem}
 .cn-btns .cn-print{min-width:44px;padding-inline:12px}
 .cn-picker-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%);gap:8px}
 .cn-picker-filters :is(input,select){width:100%;min-width:0}
@@ -8974,7 +8982,7 @@ async function removeInv(id){if(invCol){await invCol.doc(id).delete();return}inv
 function initInv(){initInvMoves();if(can("admin")||can("inv.count"))initInvCounts();if(!db){if(!invs.length)invs=invLocalLoad();return}if(invCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invCol=db.collection("inventory");
   invCol.onSnapshot(s=>{invs=s.docs.map(d=>({...d.data(),id:d.id}));invRefresh()},()=>{invCol=null})}
 /* while a quantity is being typed the list is not redrawn (only the count line), so the box keeps its place */
-function invRefresh(){if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&invCntEd)return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
+function invRefresh(){if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if($("homePriceDialog").open&&homePriceBrand==="js")renderHomePrices();if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&invCntEd)return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
@@ -9342,6 +9350,7 @@ async function saveInvCount(c){if(invCntCol){await invCntCol.doc(c.id).set(c);re
 async function removeInvCount(id){if(invCntCol){await invCntCol.doc(id).delete();return}invCounts=invCounts.filter(x=>x.id!==id);invCntLocal()}
 const invCntNo=()=>{let n=0;for(const c of invCounts){const m=/^IC-(\d+)$/.exec(c.no||"");if(m)n=Math.max(n,Number(m[1]))}return"IC-"+String(n+1).padStart(4,"0")};
 const invOwnParts=it=>(it?.parts||[]).filter(p=>!p.iid);
+const invPartUnit=(item,name)=>invOwnParts(item).find(p=>p.n===name)?.u||"";
 /* the lines added up: one per raw material (and part, and unit when it is counted in more than one) */
 function invCntGroups(c){const G=new Map();let err="";
   for(const l of c.lines){if(l.qty===""||l.qty==null||!(Number(l.qty)>=0))continue;const x=items.find(y=>y.id===l.iid);if(!x)continue;
@@ -9444,7 +9453,7 @@ function invCntHtml(){const c=invCntEd;
       return`<tr class="cn-tr" data-k="${k}"><td class="cn-n">${k+1}</td><td class="cn-ph">${x?.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span>📦</span>`}</td><td class="cn-code">${esc(x?.code||"")}</td><td class="cn-nm"><span class="cn-nmw"><span>${esc(x?.name||l.name||"?")}</span>${x&&can("items.edit")?`<button type="button" class="o-ic cn-ied" data-cn-ied="${esc(x.id)}" aria-label="Raw material ပြင်ရန်" title="Raw material ပြင်ရန်">${PAY_ED_IC}</button>`:""}</span></td>
         <td class="cn-pc">${P.length?`<select class="cn-part" aria-label="အစိတ်အပိုင်း">${P.map(p=>`<option ${p.n===l.part?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`:`<span class="cn-dash">–</span>`}</td>
         <td class="cn-qc"><input class="cn-q" type="number" inputmode="decimal" min="0" step="any" value="${l.qty===""||l.qty==null?"":esc(String(l.qty))}" aria-label="Qty"></td>
-        <td class="cn-uc">${P.length?`<span class="cn-dash">–</span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}</td>
+        <td class="cn-uc">${P.length?`<span class="cn-dash">${esc(invPartUnit(x,l.part)||"–")}</span>`:`<select class="cn-u" aria-label="Unit">${us.map(u=>`<option ${uSame(u,l.unit)?"selected":""}>${esc(u)}</option>`).join("")}</select>`}</td>
         <td class="cn-line-note"><input class="cn-ln" aria-label="Item note" autocomplete="off" maxlength="500" value="${esc(l.note||"")}"></td>
         <td class="cn-x"><button type="button" class="inv-tx" data-cn-rm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">✕</button></td></tr>`}).join("")}
       ${c.lines.length?"":`<tr><td class="cn-empty" colspan="9">ပစ္စည်း မထည့်ရသေးပါ။</td></tr>`}</tbody></table></div>
@@ -9490,11 +9499,11 @@ function printInventoryVoucher(v){
   const frame=document.createElement("iframe");
   frame.style.cssText="position:fixed;left:-20000px;top:0;width:74mm;height:100vh;border:0";
   document.body.append(frame);
-  const rows=lines.map(l=>{const item=items.find(x=>x.id===l.iid);return `<tr><td>${esc([item?.name||l.name,item?.code,l.part,l.note].filter(Boolean).join(" · "))}</td><td>${esc([fmtQ(Number(l.qty)),l.unit].filter(Boolean).join(" "))}</td></tr>`}).join("");
+  const rows=lines.map(l=>{const item=items.find(x=>x.id===l.iid);return `<tr><td>${esc([item?.name||l.name,item?.code,l.part,l.note].filter(Boolean).join(" · "))}</td><td>${esc([fmtQ(Number(l.qty)),l.part?invPartUnit(item,l.part):l.unit].filter(Boolean).join(" "))}</td><td class="cn-print-check">□</td></tr>`}).join("");
   const doc=frame.contentDocument;
   try{
     doc.open();
-    doc.write(`<!doctype html><meta charset="utf-8"><title>${esc(v.no||"Stock In/Out")}</title><style>@page{size:80mm auto;margin:3mm}body{margin:0;width:74mm;font:12px system-ui,sans-serif}h2,p{margin:0 0 5px}table{width:100%;border-collapse:collapse}th,td{padding:5px 2px;border-bottom:1px solid #000;text-align:left;overflow-wrap:anywhere}th:last-child,td:last-child{text-align:right;width:22mm}thead{display:table-header-group}tr{break-inside:avoid}</style><h2>${esc(invVoucherLabels()[invVoucherKind(v)]||"Stock In/Out")}</h2><p>${esc(v.no||"")} · ${esc(fmtDate(v.date))}</p><p>${esc(v.loc)}${v.to?" → "+esc(v.to):""}</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>${v.note?`<p>${esc(v.note)}</p>`:""}`);
+    doc.write(`<!doctype html><meta charset="utf-8"><title>${esc(v.no||"Stock In/Out")}</title><style>@page{size:80mm auto;margin:3mm}body{margin:0;width:74mm;font:12px system-ui,sans-serif}h2,p{margin:0 0 5px}table{width:100%;border-collapse:collapse}th,td{padding:5px 2px;border-bottom:1px solid #000;text-align:left;overflow-wrap:anywhere}th:nth-child(2),td:nth-child(2){text-align:right;width:16mm}.cn-print-check{text-align:center;width:11mm}footer{margin-top:8px;border-top:1px solid;padding-top:5px}thead{display:table-header-group}tr{break-inside:avoid}</style><h2>${esc(invVoucherLabels()[invVoucherKind(v)]||"Stock In/Out")}</h2><p>${esc(v.no||"")} · ${esc(fmtDate(v.date))}</p><p>${esc(v.loc)}${v.to?" → "+esc(v.to):""}</p><table><thead><tr><th>Item</th><th>Qty</th><th class="cn-print-check">ချ/စစ်</th></tr></thead><tbody>${rows}</tbody></table>${v.note?`<p>${esc(v.note)}</p>`:""}<footer>${esc(me.name||nameOf(me.id))} · ${esc(fmtStamp(new Date().toISOString()))}</footer>`);
     doc.close();printKeepingView(frame.contentWindow);
   }catch(error){toast("Print မရပါ။ ပြန်စမ်းပါ။")}
   finally{setTimeout(()=>frame.remove(),60000)}
@@ -9567,7 +9576,7 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
     const totals=new Map();
     for(const record of stockByItem.get(item.id)||[]){
       if(loc&&record.loc!==loc)continue;
-      const label=[record.part,record.unit||(!record.part?invUnitOf(item):"")].filter(Boolean).join(" · ");
+      const label=[record.part,record.part?invPartUnit(item,record.part):(record.unit||invUnitOf(item))].filter(Boolean).join(" · ");
       totals.set(label,(totals.get(label)||0)+invBalOf(record,item).bal);
     }
     return [...totals].map(([label,qty])=>[fmtQ(qty),label].filter(Boolean).join(" ")).join(" / ")||"—";
@@ -14065,9 +14074,11 @@ $("itParts").addEventListener("keydown",e=>{if(e.key==="Escape"&&e.target.matche
 function itPuSel(iid,cur){const x=items.find(y=>y.id===iid),us=x?invUnitsOf(x):[];if(cur&&!us.some(u=>uSame(u,cur)))us.push(cur);
   return`<select class="it-pu" title="Unit" aria-label="Unit">${us.length?us.map(u=>`<option ${uSame(u,cur)?"selected":""}>${esc(u)}</option>`).join(""):`<option value="">Unit</option>`}</select>`}
 /* a linked part's qty in the linked raw material's Stock Count Unit */
-function itLinkQ(p){const q=Number(p?.q)||1,x=items.find(y=>y.id===p?.iid);if(!x||!p.u)return q;const su=invUnitOf(x);if(uSame(p.u,su))return q;
-  const fL=itBaseOf(p.u,x.units||[],x.unit),fS=itBaseOf(su,x.units||[],x.unit);return fL&&fS?q*fL/fS:q}
-const itLinkRow=p=>`<div class="it-prow it-plink"><span class="it-plk" title="Design တွေ အတူသုံးတဲ့ Raw Material">🔗</span><input class="it-pli" autocomplete="off" placeholder="အတူသုံးတဲ့ Raw Material (Short Code / နာမည်)" value="${esc(p?.iid?itLinkLabel(p.iid):"")}" aria-label="အတူသုံးတဲ့ Raw Material">${itQIn(p,invUnitOf(items.find(x=>x.id===p?.iid)))}</div>`;
+function itLinkQ(main,p){
+  const item=items.find(x=>x.id===p.iid),q=itPartQ(main,p);
+  return item&&p.u?(invConv(item,q,p.u,invUnitOf(item))??q):q;
+}
+const itLinkRow=p=>`<div class="it-prow it-plink"><span class="it-plk" title="Design တွေ အတူသုံးတဲ့ Raw Material">🔗</span><input class="it-pli" autocomplete="off" placeholder="အတူသုံးတဲ့ Raw Material (Short Code / နာမည်)" value="${esc(p?.iid?itLinkLabel(p.iid):"")}" aria-label="အတူသုံးတဲ့ Raw Material">${itQIn(p,invUnitOf(items.find(x=>x.id===p?.iid))).replace("<button",`<span class="it-px">/ 1</span>${itPerSel(p?.per)}<button`)}</div>`;
 /* the units of the raw material being edited (as typed in the form, else as saved) */
 function itFormUnits(){const b=String($("itUnit")?.value||"").trim(),rows=[...($("itUnits")?.querySelectorAll(".it-urow")||[])].map(r=>String(r.querySelector(".it-un")?.value||"").trim()||String(r.querySelector(".it-uu")?.value||"").trim());
   const L=[...(itEditing?invUnitsOf(itEditing):[]),b,...rows].filter(Boolean),out=[];L.forEach(u=>{if(!out.some(x=>uSame(x,u)))out.push(u)});return out}
@@ -14075,7 +14086,7 @@ function itPerSel(cur){const us=itFormUnits();cur=cur||(itEditing?invUnitOf(itEd
   return`<select class="it-pper" title="ဘယ် unit 1 ခုမှာ ပါတာလဲ" aria-label="Per unit">${us.length?us.map(u=>`<option ${uSame(u,cur)?"selected":""}>${esc(u)}</option>`).join(""):`<option value="">Unit</option>`}</select>`}
 /* a part's qty in one Stock Count Unit of its raw material */
 function itPartQ(i,p){const q=Number(p?.q)||1,su=invUnitOf(i);if(!p?.per||uSame(p.per,su))return q;const fP=itBaseOf(p.per,i.units||[],i.unit),fS=itBaseOf(su,i.units||[],i.unit);return fP&&fS?q*fS/fP:q}
-const itPartRow=p=>p?.iid||p?.link?itLinkRow(p):`<div class="it-prow"><input class="it-pn" list="itPartList" autocomplete="off" placeholder="ဥပမာ ဘူး" value="${esc(p?.n||"")}" aria-label="အစိတ်အပိုင်း နာမည်"><span class="it-px">×</span><input class="it-pq" type="number" inputmode="numeric" min="1" step="1" value="${esc(String(p?.q||1))}" title="1 ခု ရောင်းရင် ပါတဲ့ အရေအတွက်" aria-label="1 ခုမှာ ပါတဲ့ အရေအတွက်"><span class="it-px">/ 1</span>${itPerSel(p?.per)}<button type="button" class="o-ic danger" data-it-prm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">${TRASH_IC}</button></div>`;
+const itPartRow=p=>p?.iid||p?.link?itLinkRow(p):`<div class="it-prow"><input class="it-pn" list="itPartList" autocomplete="off" placeholder="ဥပမာ ဘူး" value="${esc(p?.n||"")}" aria-label="အစိတ်အပိုင်း နာမည်"><span class="it-px">×</span><input class="it-pq" type="number" inputmode="numeric" min="1" step="1" value="${esc(String(p?.q||1))}" title="1 ခု ရောင်းရင် ပါတဲ့ အရေအတွက်" aria-label="1 ခုမှာ ပါတဲ့ အရေအတွက်"><input class="it-part-unit" aria-label="Component unit" placeholder="Pcs" value="${esc(p?.u||"Pcs")}"><span class="it-px">/ 1</span>${itPerSel(p?.per)}<button type="button" class="o-ic danger" data-it-prm aria-label="ဖယ်ရန်" title="ဖယ်ရန်">${TRASH_IC}</button></div>`;
 var itPartSets=[];
 $("itPartSet").addEventListener("change",e=>{const P=itPartSets[Number(e.target.value)];e.target.value="";if(!P)return;
   const box=$("itParts"),have=new Set([...box.querySelectorAll(".it-pn,.it-pli")].map(x=>pdNorm(x.value)).filter(Boolean));box.querySelectorAll(".it-prow").forEach(r=>{if(!r.querySelector(".it-pn,.it-pli").value.trim())r.remove()});
@@ -14087,20 +14098,25 @@ $("itParts").addEventListener("click",e=>{const b=e.target.closest("[data-it-prm
 /* what is left everywhere, moves included: a part in pieces, a raw material in its Stock Count Unit */
 const invTotOf=(id,part)=>{const it=items.find(x=>x.id===id),su=invUnitOf(it);return invR3(invs.filter(r=>r.iid===id&&(part?r.part===part:!r.part)).reduce((a,r)=>{const b=invBalOf(r,it).bal;return a+(part?b:invConv(it,b,r.unit||su,su)??b)},0))};
 /* how many of a shared raw material there are: counted by its own parts (cup + lid), the complete sets; else its own count */
-const invHaveOf=id=>{const x=items.find(y=>y.id===id);return x&&(x.parts||[]).some(p=>!p.iid)?Math.max(0,itPartStock(x)?.sets??0):invTotOf(id)};
+const itWholeUnits=(qty,per)=>Math.floor(qty/per+1e-9);
+const invHaveOf=id=>{
+  const item=items.find(x=>x.id===id),parts=invOwnParts(item);
+  if(!parts.length)return invTotOf(id);
+  return Math.max(0,Math.min(...parts.map(part=>itWholeUnits(invTotOf(id,part.n),itPartQ(item,part)))));
+};
 /* sets: how many of this design are complete from its own parts (or its own count when it has none);
    sell: that, held back by any shared raw material */
 function itPartStock(i){const P=i?.parts||[];if(!P.length)return null;const own=P.filter(p=>!p.iid),lk=P.filter(p=>p.iid),counted=invs.some(r=>r.iid===i.id);
   const Q=own.map(p=>({...p,have:counted?invTotOf(i.id,p.n):null}));
   const L=lk.map(p=>{const x=items.find(y=>y.id===p.iid);return{...p,n:x?.name||p.n||"?",link:1,have:invs.some(r=>r.iid===p.iid)?invHaveOf(p.iid):null}});
   if(!counted)return{P:[...Q,...L],sell:null,sets:null};
-  const sets=own.length?Math.min(...Q.map(p=>Math.floor(p.have/itPartQ(i,p)))):invTotOf(i.id);
-  return{P:[...Q,...L],sets,sell:Math.min(sets,...L.map(p=>p.have==null?Infinity:Math.floor(p.have/itLinkQ(p))))}}
+  const sets=own.length?Math.min(...Q.map(p=>itWholeUnits(p.have,itPartQ(i,p)))):invTotOf(i.id);
+  return{P:[...Q,...L],sets,sell:Math.min(sets,...L.map(p=>p.have==null?Infinity:itWholeUnits(p.have,itLinkQ(i,p))))}}
 /* the designs that use a shared raw material, how many of it they need together, and how many there are */
 let itLinkSrc=null,itLinkIdx=null;
 function itLinkUsers(id){if(itLinkSrc!==items||itLinkIdx?.n!==items.length){itLinkSrc=items;itLinkIdx=new Map();itLinkIdx.n=items.length;items.forEach(x=>(x.parts||[]).forEach(p=>{if(p.iid){if(!itLinkIdx.has(p.iid))itLinkIdx.set(p.iid,[]);itLinkIdx.get(p.iid).push(x)}}))}return itLinkIdx.get(id)||[]}
 function itShareShort(sid){const users=itLinkUsers(sid);if(!users.length)return null;let need=0;
-  for(const u of users){const st=itPartStock(u);if(st?.sets==null)continue;need+=Math.max(0,st.sets)*itLinkQ(u.parts.find(p=>p.iid===sid))}
+  for(const u of users){const st=itPartStock(u);if(st?.sets==null)continue;need+=Math.max(0,st.sets)*itLinkQ(u,u.parts.find(p=>p.iid===sid))}
   const have=invHaveOf(sid);return{users,need,have,short:need>have}}
 const itPartLine=(i,noSell)=>{const st=itPartStock(i);if(!st)return"";const nm=p=>(p.link?"🔗 ":"")+esc(p.n);
   if(st.sell==null)return st.P.map(p=>nm(p)+(p.q>1?" ×"+p.q:"")).join(" + ");
@@ -14266,8 +14282,8 @@ $("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEdi
   {const seen=new Set(),P=[];for(const r of $("itParts").querySelectorAll(".it-prow")){const q=Math.max(1,Math.round(Number(r.querySelector(".it-pq").value)||1));
      const pl=r.querySelector(".it-pli");if(pl){const t=pl.value.trim();if(!t)continue;const code=t.split(" · ")[0].trim(),x=items.find(y=>pdNorm(y.code)===pdNorm(code))||items.find(y=>pdNorm(y.name)===pdNorm(t));
        if(!x){toast(`"${t}" ဆိုတဲ့ Raw Material မတွေ့ပါ — စာရင်းထဲက ရွေးပါ`,4000);pl.focus();return}if(x.id===i?.id){toast("ကိုယ့်ကိုယ်ကို ချိတ်လို့ မရပါ");pl.focus();return}
-       if(seen.has("#"+x.id)){toast(`"${x.name}" နှစ်ခါ ပါနေပါတယ်`);return}seen.add("#"+x.id);const pu=r.querySelector("select.it-pu")?.value||"";P.push({iid:x.id,n:x.name||"",q,...(pu&&!uSame(pu,invUnitOf(x))?{u:pu}:{})});continue}
-     const n=r.querySelector(".it-pn").value.trim().replace(/\s+/g," ");if(!n)continue;if(seen.has(pdNorm(n))){toast(`အစိတ်အပိုင်း "${n}" နှစ်ခါ ပါနေပါတယ်`);return}seen.add(pdNorm(n));const per=r.querySelector(".it-pper")?.value||"";P.push({n,q,...(per&&!uSame(per,invUnitOf(d))?{per}:{})})}
+       if(seen.has("#"+x.id)){toast(`"${x.name}" နှစ်ခါ ပါနေပါတယ်`);return}seen.add("#"+x.id);const pu=r.querySelector("select.it-pu")?.value||"",per=r.querySelector(".it-pper")?.value||invUnitOf(d);P.push({iid:x.id,n:x.name||"",q,...(pu?{u:pu}:{}),...(per?{per}:{})});continue}
+     const n=r.querySelector(".it-pn").value.trim().replace(/\s+/g," ");if(!n)continue;if(seen.has(pdNorm(n))){toast(`အစိတ်အပိုင်း "${n}" နှစ်ခါ ပါနေပါတယ်`);return}seen.add(pdNorm(n));const per=r.querySelector(".it-pper")?.value||invUnitOf(d),u=r.querySelector(".it-part-unit").value.trim()||"Pcs";P.push({n,q,u,...(per?{per}:{})})}
    if(P.length===1&&!P[0].iid){toast("အစိတ်အပိုင်း ၂ ခု အနည်းဆုံး ထည့်ပါ (ဒါမှမဟုတ် ဖယ်ပါ)");return}if(P.length)d.parts=P;else delete d.parts}
   /* the unit rows; the first is also the item's Purchase Unit / Conversion (as before, and in Excel) */
   {itUnitsCalc();const lost=$("itUnits").querySelector(".it-uof.it-need");if(lost){toast("Quantity ဘေးက Unit ကို ပြန်ရွေးပါ — ရွေးထားတဲ့ unit မရှိတော့ပါ",5000);lost.focus();return}}
@@ -14863,9 +14879,9 @@ function renderHomePrices(){
   const products=homePriceBrand==="mb"?mbItems():items.filter(i=>Number(i.price)>0);
   const hits=query?products.filter(i=>pdNorm(i.name).includes(query)||pdNorm(i.code).includes(query)).slice(0,50):[];
 
-  $("homePriceResults").innerHTML=homePriceBrand==="js"&&!itLoaded?"Loading…":hits.length?hits.map(i=>`<div class="pr-row"><span>${esc(i.name)} <small>${esc(i.code||"")}</small></span><b>${fmt(i.price)}</b></div>`).join(""):query?"No matching products":"";
+  $("homePriceResults").innerHTML=homePriceBrand==="js"&&!itLoaded?"Loading…":hits.length?hits.map(i=>`<div class="pr-row"><span>${esc(i.name)} <small>${esc(i.code||"")}</small></span><b>${fmt(i.price)}${homePriceBrand==="js"?`<small class="home-raw-balance">Stock: ${invs.some(r=>r.iid===i.id)?esc([fmtQ(itPartStock(i)?.sell??invTotOf(i.id)),invUnitOf(i)].filter(Boolean).join(" ")):"—"}</small>`:""}</b></div>`).join(""):query?"No matching products":"";
 }
-$("homePriceSearch").onclick=()=>{$("homePriceDialog").showModal();if(homePriceBrand==="js")initItems();renderHomePrices();$("homePriceQuery").focus()};
+$("homePriceSearch").onclick=()=>{$("homePriceDialog").showModal();if(homePriceBrand==="js"){initItems();initInv()}renderHomePrices();$("homePriceQuery").focus()};
 $("homeBakeryOrders").onclick=()=>{
   $("homePriceDialog").close();
   setSaleBrand("mb");$("goOrders").click();
@@ -14914,7 +14930,7 @@ $("homePriceDialog").onclick=e=>{
     go("orders");showTab("list");
     requestAnimationFrame(()=>goToField([document.querySelector(`article.order[data-oid="${CSS.escape(order.id)}"]`)]));
   }return}
-  const b=e.target.closest("[data-price-brand]");if(b){homePriceBrand=b.dataset.priceBrand;if(homePriceBrand==="js")initItems();renderHomePrices();$("homePriceQuery").focus()}};
+  const b=e.target.closest("[data-price-brand]");if(b){homePriceBrand=b.dataset.priceBrand;if(homePriceBrand==="js"){initItems();initInv()}renderHomePrices();$("homePriceQuery").focus()}};
 function renderSoProducts(vouchers){
   const select=$("soProductCustomer"), previous=select.value;
   const keyOf=v=>String(v.custId||pdNorm(v.customer)||"unknown");
