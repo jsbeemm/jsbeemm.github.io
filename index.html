@@ -2308,7 +2308,7 @@ span.star-ic{cursor:default}
 
   <!-- PURCHASE: raw materials from suppliers, the payment asked from an Admin, the arrival and its transport charge -->
   <section id="viewPur" hidden>
-    <div class="prq-bar pd-bar"><input type="search" id="purQ" placeholder="Search supplier, item, gate…" aria-label="Search purchases" autocomplete="off"><button type="button" class="btn prq-new fab" id="purNewBtn">+ New purchase</button></div>
+    <div class="prq-bar pd-bar"><input type="search" id="purQ" placeholder="Search supplier, item, gate…" aria-label="Search purchases" autocomplete="off"><button type="button" class="btn prq-new fab" id="purNewBtn">+ New purchase</button><button type="button" class="btn ghost" id="purExport" hidden>📤 Export Purchase</button></div>
     <div class="chips pd-cats" id="purTabs"></div>
     <div class="rcv-list" id="purList"></div>
   </section>
@@ -8247,7 +8247,20 @@ function purPayBlock(p,k){const K=PUR_K[k],r=p[K.req],d=p[K.paid],admin=can("adm
       :sameId(r.by,me.id)||admin?`<div class="pur-btns">${admin&&!sameId(r.by,me.id)?`<button type="button" class="link" data-pa="refuse" ${dk}>ခွင့်မပြုပါ</button>`:`<button type="button" class="link" data-pa="unreq" ${dk}>Request ပြန်ရုပ်ရန်</button>`}</div>`:"")}
   return(r?.st==="no"?`<p class="pa-err">${esc(nameOf(r.ansBy))} က ${K.nm} ငွေလွှဲ request ကို ခွင့်မပြုပါ</p>`:`<p class="pur-mu">${K.nm} ငွေ မလွှဲရသေးပါ</p>`)
     +`<div class="pur-btns">${canPur()?`<button type="button" class="btn" data-pa="req" ${dk}>💸 ${K.nm} ငွေလွှဲ request</button>`:""}</div>`}
+$("purExport").addEventListener("click",async()=>{
+  if(!canPur()||!purs.length)return;
+  const button=$("purExport");
+  button.disabled=true;
+  try{
+    const data={app:"golden-bee-purchases",version:1,purchases:purs};
+    const file=new Blob([JSON.stringify(data)],{type:"application/json"});
+    await saveFile(file,"purchase-"+todayISO()+".json","Purchase export",false);
+  }catch(error){
+    if(error?.code!=="declined")toast("Purchase export မထုတ်နိုင်ပါ။ ပြန်စမ်းကြည့်ပါ။");
+  }finally{button.disabled=false}
+});
 function renderPur(){if($("viewPur").hidden)return;
+  $("purExport").hidden=!canPur();$("purExport").disabled=!purs.length;
   const q=purQ.trim().toLowerCase(),hit=p=>!q||[p.no,p.supplier,p.gate,p.note,...(p.lines||[]).flatMap(l=>[l.name,l.note])].join(" ").toLowerCase().includes(q);
   $("purTabs").innerHTML=PUR_TABS.map(([k,n,f])=>(k==="arr"?`<button type="button" class="chip" data-pur-gr title="စစ်ရန် / မှတ်ရန် ကျန်တာ ${rcvs.filter(rcvTodo).length}">📦 Goods Received <small>${rcvs.filter(rcvTodo).length}</small></button>`:"")+`<button type="button" class="chip" data-purtab="${k}" aria-pressed="${purTab===k}">${n} <small>${purs.filter(p=>hit(p)&&f(p)).length}</small></button>`).join("");
   const f=PUR_TABS.find(t=>t[0]===purTab)[2],list=purs.filter(p=>hit(p)&&f(p)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||""));
