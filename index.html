@@ -3539,14 +3539,14 @@ const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 const fmtDate=iso=>{if(!iso)return"--";const[y,m,d]=iso.split("-");return d+"-"+MONTHS[Number(m)-1]+"-"+y};
 /* "17:00" -> "5:00 PM" */
 /* "tbc" = the customer will confirm the time later */
-/* "any" = send it whenever it is ready */
+/* "any" = pick up whenever the order is ready */
 const timeWord=t=>t==="tbc"||t==="any";
-const fmtTime=t=>{if(!t)return"--";if(t==="tbc")return"အချိန်ပြန်ပြောမည်";if(t==="any")return"ရတဲ့ချိန်ပို့ပေးရန်";let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return`${h}:${String(m).padStart(2,"0")} ${ap}`};
+const fmtTime=t=>{if(!t)return"--";if(t==="tbc")return"အချိန်ပြန်ပြောမည်";if(t==="any")return"ရတဲ့ချိန်ယူမည်";let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return`${h}:${String(m).padStart(2,"0")} ${ap}`};
 /* pickup time: 8:00 AM – 6:00 PM every half hour */
 const TIME_OPTS=[];for(let m=8*60;m<=18*60;m+=30)TIME_OPTS.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
 /* last option "Special request" opens a second list of times outside shop hours */
 /* a new order starts with no time picked, so the time is always chosen on purpose (saving needs one) */
-$("fTime").innerHTML=`<option value="">-- အချိန်ရွေးရန် --</option>`+TIME_OPTS.map(t=>`<option value="${t}">${fmtTime(t)}</option>`).join("")+`<option value="special">⭐ Special request</option><option value="tbc">⏳ အချိန်ပြန်ပြောမည်</option><option value="any">🕒 ရတဲ့ချိန်ပို့ပေးရန်</option>`;
+$("fTime").innerHTML=`<option value="">-- အချိန်ရွေးရန် --</option>`+TIME_OPTS.map(t=>`<option value="${t}">${fmtTime(t)}</option>`).join("")+`<option value="special">⭐ Special request</option><option value="tbc">⏳ အချိန်ပြန်ပြောမည်</option><option value="any">🕒 ${fmtTime("any")}</option>`;
 /* special times: outside shop hours (5:00 AM onwards — nothing between midnight and 4:30 AM), on the hour or half hour only */
 const SPECIAL_OPTS=[];for(let m=5*60;m<24*60;m+=30){const t=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");if(!TIME_OPTS.includes(t))SPECIAL_OPTS.push(t)}
 function fillSpecial(extra){const list=extra&&!SPECIAL_OPTS.includes(extra)?[extra,...SPECIAL_OPTS].sort():SPECIAL_OPTS;
