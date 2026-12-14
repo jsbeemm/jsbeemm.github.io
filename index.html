@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797250968199"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797251244127"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9229,7 +9229,7 @@ function purHome(){$("goPur").hidden=!canPur();
    One record per raw material and location in the shared "inventory" collection: {iid, code, name, loc, qty, unit}. ---------- */
 var invs=[],invCol=null,invLocCur="",invQ="",invCat="",invMode="count";
 const PRODUCTION_LOC="Production";
-const stockLoc=loc=>/^(?:production(?:\s*›\s*(?:cake|bread) room)?|(?:cake|bread) room)$/i.test(String(loc||"").trim())?PRODUCTION_LOC:loc;
+const stockLoc=loc=>loc;
 const sameStockLoc=(a,b)=>stockLoc(a)===stockLoc(b);
 const invUnitOf=i=>i?.stockUnit||i?.uom||i?.unit||purUnitOf(i)||"";
 /* the units a quantity can be counted in: the Stock Count Unit first, then the Base Unit and each unit row (ct, pk …) */
@@ -11551,14 +11551,14 @@ const RCV_LISTS={
   loc:{doc:"meta/invLocs",local:"cakeInvLocs",field:"loc",sel:"invLoc",mng:"invLocMng",title:"📍 Locations",col:"Location",one:"location",defaults:[],list:null}};
 /* how many records use a name: arrivals for a city / gate, opening stock lines for a location */
 const lstUses=(k,c)=>k==="loc"?invs.filter(r=>sameStockLoc(r.loc,c)):rcvs.filter(r=>r[lstOf(k).field]===c);
-var lstKey="city",lstEdit=null,lstPick=false,lstQ="";
+var lstKey="city",lstEdit=null,lstPick=false,lstQ="",lstMoving=false,lstSaving=false;
 const lstOf=k=>RCV_LISTS[k];
 const LOC_SEP=" › ",locTop=c=>String(c).split(LOC_SEP)[0],locSub=c=>String(c).includes(LOC_SEP);
 /* locations in tree order: each location, then its sub-locations */
 const LOC_MAX=3,locDepth=c=>String(c).split(LOC_SEP).length-1,locParent=c=>String(c).split(LOC_SEP).slice(0,-1).join(LOC_SEP),locLeaf=c=>String(c).split(LOC_SEP).pop(),locUnder=(c,p)=>String(c).startsWith(p+LOC_SEP);
 const locTree=L=>{const out=[],add=p=>L.filter(c=>locParent(c)===p&&!out.includes(c)).forEach(c=>{out.push(c);add(c)});add("");L.forEach(c=>{if(!out.includes(c))out.push(c)});return out};
 const locShow=c=>locSub(c)?"　　".repeat(locDepth(c))+locLeaf(c):c;
-const lstItems=k=>{const L=(lstOf(k).list||lstOf(k).defaults).slice();return k==="loc"?locTree([...new Set([...L.map(stockLoc),PRODUCTION_LOC])]):L};
+const lstItems=k=>{const L=(lstOf(k).list||lstOf(k).defaults).slice();return k==="loc"?locTree([...new Set([...L,...invs.map(r=>r.loc),...invCounts.flatMap(c=>[c.loc,c.to])].filter(Boolean))]):L};
 const lstNorm=s=>String(s||"").trim().replace(/\s+/g," ");
 const lstHas=(k,n,skip)=>lstItems(k).find(c=>c!==skip&&c.toLowerCase()===n.toLowerCase());
 async function lstSave(k,list){const L=lstOf(k);
@@ -11584,34 +11584,88 @@ function renderLst(){const L=lstOf(lstKey);
       :`<span class="loc-row" style="--d:${d}"><span class="loc-dot" aria-hidden="true"></span>${nm}</span>`};
   $("cityRows").innerHTML=all.map((c,i)=>{if(!shown(c))return"";const n=lstUses(lstKey,c).length;
     return c===lstEdit
-      ?`<tr class="editing" data-i="${i}"><td><input type="text" class="city-name" value="${esc(lstKey==="loc"&&locSub(c)?locLeaf(c):c)}" aria-label="${L.col} name"></td><td>${n}</td>
+      ?`<tr class="editing" data-i="${i}"><td><input type="text" class="city-name" value="${esc(lstKey==="loc"&&locSub(c)?locLeaf(c):c)}" aria-label="${L.col} name" ${lstMoving?"readonly":""}>${lstMoving?`<select id="cityMoveParent" aria-label="Move under location"><option value="">Main location</option>${all.filter(parent=>validLocationParent(c,parent,all)).map(parent=>`<option value="${esc(parent)}" ${parent===locParent(c)?"selected":""}>${esc(parent)}</option>`).join("")}</select>`:""}</td><td>${n}</td>
         <td class="pm-acts"><span class="pm-ab"><button type="button" class="o-ic" data-city-ok aria-label="Save" title="Save">✓</button><button type="button" class="o-ic" data-city-no aria-label="Cancel" title="Cancel">✕</button></span></td></tr>`
       :`<tr data-i="${i}"${isLoc?` class="loc-t${c===open?" on":""}"`:""}><td>${isLoc?locCell(c):esc(c)}</td><td>${n}</td>
-        <td class="pm-acts"><span class="pm-ab"><button type="button" class="o-ic" data-city-edit aria-label="Edit" title="Edit" ${lstEdit!=null?"disabled":""}>${PENCIL}</button><button type="button" class="o-ic danger" data-city-del aria-label="Delete" title="Delete" ${lstEdit!=null?"disabled":""}>${TRASH_IC}</button></span></td></tr>`}).join("")
+        <td class="pm-acts"><span class="pm-ab"><button type="button" class="o-ic" data-city-edit aria-label="Edit" title="Edit" ${lstEdit!=null?"disabled":""}>${PENCIL}</button>${isLoc?`<button type="button" class="o-ic" data-city-move aria-label="Move location" title="Move location" ${lstEdit!=null?"disabled":""}>↳</button>`:""}<button type="button" class="o-ic danger" data-city-del aria-label="Delete" title="Delete" ${lstEdit!=null?"disabled":""}>${TRASH_IC}</button></span></td></tr>`}).join("")
     ||`<tr><td colspan="3" class="side-help">${fq?"မတွေ့ပါ":"Nothing yet — add the first one below."}</td></tr>`;
   /* while a name is being edited, "+ Add" and Done wait until it is saved (✓) or cancelled (✕) */
   const ed=lstEdit!=null;$("cityAddBtn").disabled=$("cityNew").disabled=ed;$("cityDlg").querySelector(".cfm-btns [data-close-dlg]").disabled=ed;
-  $("cityRows").querySelector(".city-name")?.focus()}
+  (lstMoving?$("cityMoveParent"):$("cityRows").querySelector(".city-name"))?.focus()}
 function lstDone(){const s=$(lstOf(lstKey).sel),cur=s.value;rcvFillList(lstKey,cur==="__new"?"":cur);if(lstKey==="loc"){if(view==="pt")renderPt();invPickLoc($("invLoc").value);return}if(!$("rcvDet").hidden)renderRcvDet();renderRcv()}
-async function lstRename(i){const L=lstOf(lstKey),old=lstItems(lstKey)[i],inp=$("cityRows").querySelector(".city-name");if(old==null||!inp)return;
-  let n=lstNorm(inp.value).split(LOC_SEP).join(" ");if(!n){toast(`${L.col} နာမည် ထည့်ပါ`);return}if(lstKey==="loc"&&locSub(old))n=locParent(old)+LOC_SEP+n;
-  if(n===old){lstEdit=null;renderLst();return}
-  if(lstHas(lstKey,n,old)){toast(`"${n}" ရှိပြီးသားပါ`);return}
-  try{const isL=lstKey==="loc",nl=l=>l===old?n:l&&locUnder(l,old)?n+l.slice(old.length):l;
-    /* read from the database, not from what this page has loaded (opened from Customers & Suppliers it may have none of it yet) */
-    const read=async(col,arr)=>db?(await db.collection(col).get()).docs.map(d=>({...d.data(),id:d.id})):arr.slice();
-    const R=isL?await Promise.all([read("inventory",invs),read("invMoves",invMoves),read("invCounts",invCounts),read("invTasks",invTasks)]):null;
-    const list=lstItems(lstKey);list[i]=n;if(lstKey==="loc")list.forEach((c,j)=>{if(locUnder(c,old))list[j]=n+c.slice(old.length)});await lstSave(lstKey,list);
-    if(isL){const now=new Date().toISOString(),[I,M,C,K]=R,ch=x=>nl(x.loc)!==x.loc||nl(x.from)!==x.from||nl(x.to)!==x.to,mv=x=>({...x,loc:nl(x.loc),...(x.from?{from:nl(x.from)}:{}),...(x.to?{to:nl(x.to)}:{})});
-      await Promise.all([...I.filter(ch).map(r=>saveInv({...r,loc:nl(r.loc),updatedAt:now,updatedBy:me.id||null})),...M.filter(ch).map(m=>saveInvMove(mv(m))),...C.filter(ch).map(c=>saveInvCount({...c,loc:nl(c.loc)})),...K.filter(ch).map(t=>saveInvTask({...t,loc:nl(t.loc)}))]);
-      invLocCur=nl(invLocCur);rcvFillList("loc",nl($("invLoc").value.startsWith("__")?"":$("invLoc").value));invRepF.loc=nl(invRepF.loc);for(const c of[6,7])if(invRepF.cols[c])invRepF.cols[c]=new Set([...invRepF.cols[c]].map(nl));if(invCntEd)invCntEd.loc=nl(invCntEd.loc);
-      const P=$("cityParent"),o=nl(P.value);if(o!==P.value){P.add(new Option(o,o));P.value=o}}
-    /* arrivals with the old name follow the new one */
-    const its=isL?[]:lstUses(lstKey,old),now=new Date().toISOString();
-    for(const r of its)await saveRcv({...r,[L.field]:n,updatedAt:now,updatedBy:me.id||null});
-    if($(L.sel).value===old)rcvFillList(lstKey,n);
-    lstEdit=null;renderLst();lstDone();toast(`${n} saved${its.length?` · ${its.length} arrival${its.length===1?"":"s"}`:""}`)}
-  catch(x){toast("သိမ်းမရပါ")}}
+function validLocationParent(path,parent,list){
+  if(!parent)return true;
+  if(parent===path||locUnder(parent,path)||!list.includes(parent))return false;
+  const deepest=Math.max(0,...list.filter(loc=>locUnder(loc,path)).map(loc=>locDepth(loc)-locDepth(path)));
+  return locDepth(parent)+1+deepest<LOC_MAX;
+}
+async function changeInventoryLocation(old,next,list){
+  const relocate=loc=>loc===old?next:loc&&locUnder(loc,old)?next+loc.slice(old.length):loc;
+  const paths=list.map(relocate);
+  if(new Set(paths.map(path=>path.toLowerCase())).size!==paths.length)throw Error("That location already exists.");
+  const fields=row=>Object.fromEntries(["loc","from","to"].filter(key=>row[key]&&relocate(row[key])!==row[key]).map(key=>[key,relocate(row[key])]));
+  initInv();initInvTasks();initSales();
+  const read=async(name,local)=>db?(await db.collection(name).get()).docs.map(doc=>({...doc.data(),id:doc.id})):local;
+  const sources=[["inventory",invs],["invMoves",invMoves],["invCounts",invCounts],["invTasks",invTasks],["sales",sales]];
+  const records=await Promise.all(sources.map(([name,local])=>read(name,local)));
+  const updates=records.map((rows,index)=>rows.flatMap(row=>{
+    let patch;
+    if(index===4){
+      if(!row.rawStockMoves?.some(move=>Object.keys(fields(move)).length))return [];
+      patch={rawStockMoves:row.rawStockMoves.map(move=>({...move,...fields(move)}))};
+    }else patch=fields(row);
+    return Object.keys(patch).length?[{row,patch}]:[];
+  }));
+    const changes=(index)=>new Map(updates[index].map(({row,patch})=>[row.id,patch]));
+  const apply=(rows,patches)=>rows.map(row=>patches.has(row.id)?{...row,...patches.get(row.id)}:row);
+  if(db){
+    if(updates.reduce((sum,rows)=>sum+rows.length,1)>500)throw Error("Too many linked records to move at once.");
+    const batch=db.batch();
+    updates.forEach((rows,index)=>rows.forEach(({row,patch})=>batch.update(db.collection(sources[index][0]).doc(row.id),patch)));
+    batch.set(db.doc(lstOf("loc").doc),{list:paths,updatedAt:new Date().toISOString(),updatedBy:me.id||null},{merge:true});
+    await batch.commit();lstOf("loc").list=paths;
+    invs=apply(invs,changes(0));invMoves=apply(invMoves,changes(1));invCounts=apply(invCounts,changes(2));
+    invTasks=apply(invTasks,changes(3));sales=apply(sales,changes(4));
+  }else{
+
+    invs=apply(invs,changes(0));invLocalSave();
+    invMoves=apply(invMoves,changes(1));invMvLocalSave();
+    invCounts=apply(invCounts,changes(2));invCntLocal();
+    invTasks=apply(invTasks,changes(3));invTaskLocalSave();
+    sales=apply(sales,changes(4));saveLocalSalesAndStock(sales,bakeryStock);
+    await lstSave("loc",paths);
+  }
+  invLocCur=relocate(invLocCur);invRepF.loc=relocate(invRepF.loc);
+  for(const c of [6,7])if(invRepF.cols[c])invRepF.cols[c]=new Set([...invRepF.cols[c]].map(relocate));
+  if(invCntEd)Object.assign(invCntEd,fields(invCntEd));
+  invVoucherSelection="";legacyOpeningEdit=null;
+}
+async function lstRename(i){
+  const L=lstOf(lstKey),list=lstItems(lstKey),old=list[i],inp=$("cityRows").querySelector(".city-name");
+  if(old==null||!inp||lstSaving)return;
+  const isLoc=lstKey==="loc",moving=isLoc&&lstMoving;
+  const name=moving?locLeaf(old):lstNorm(inp.value).split(LOC_SEP).join(" ");
+  if(!name){toast(`${L.col} နာမည် ထည့်ပါ`);return}
+  const parent=isLoc?(moving?$("cityMoveParent").value:locParent(old)):"";
+  if(isLoc&&!validLocationParent(old,parent,list)){toast("ဒီ Parent location အောက်ကို ရွှေ့လို့ မရပါ");return}
+  const next=parent?parent+LOC_SEP+name:name;
+  if(next===old){lstEdit=null;lstMoving=false;renderLst();return}
+  if(lstHas(lstKey,next,old)){toast(`"${next}" ရှိပြီးသားပါ`);return}
+  lstSaving=true;
+  try{
+    if(isLoc){
+      await changeInventoryLocation(old,next,list);
+      const parentSelect=$("cityParent");
+      if(parent&&!Array.from(parentSelect.options).some(option=>option.value===parent))parentSelect.add(new Option(parent,parent));
+      parentSelect.value=parent;
+    }else{
+      list[i]=next;await lstSave(lstKey,list);
+      const now=new Date().toISOString();
+      for(const r of lstUses(lstKey,old))await saveRcv({...r,[L.field]:next,updatedAt:now,updatedBy:me.id||null});
+    }
+    lstEdit=null;lstMoving=false;renderLst();lstDone();toast(`${next} saved`);
+  }catch(error){toast(error.message||"သိမ်းမရပါ")}finally{lstSaving=false}
+}
 const lstOpenAt=c=>{const P=$("cityParent");P.value=c;renderLst()};
 $("cityRows").addEventListener("click",e=>{const b=e.target.closest("[data-lst-open]");if(!b||lstEdit!=null)return;const c=b.dataset.lstOpen,cur=$("cityParent").value;
   if(lstQ){lstQ="";lstOpenAt(c)}else lstOpenAt(cur===c?locParent(c):c);
@@ -11619,8 +11673,8 @@ $("cityRows").addEventListener("click",e=>{const b=e.target.closest("[data-lst-o
 $("cityIn").addEventListener("click",e=>{if(!e.target.closest("#cityTop")||lstEdit!=null)return;lstOpenAt("");$("cityNew").focus()});
 $("lstQ").addEventListener("input",e=>{if(lstEdit!=null){e.target.value=lstQ;return}lstQ=e.target.value.trim();renderLst()});
 $("cityRows").addEventListener("click",async e=>{const tr=e.target.closest("tr[data-i]");if(!tr)return;const L=lstOf(lstKey),i=Number(tr.dataset.i),c=lstItems(lstKey)[i];
-  if(e.target.closest("[data-city-edit]")){lstEdit=c;renderLst();return}
-  if(e.target.closest("[data-city-no]")){lstEdit=null;renderLst();return}
+  if(e.target.closest("[data-city-edit],[data-city-move]")){if(lstSaving)return;lstEdit=c;lstMoving=!!e.target.closest("[data-city-move]");renderLst();return}
+  if(e.target.closest("[data-city-no]")){if(lstSaving)return;lstEdit=null;lstMoving=false;renderLst();return}
   if(e.target.closest("[data-city-ok]")){await lstRename(i);return}
   if(e.target.closest("[data-city-del]")){const n=lstUses(lstKey,c).length,what=lstKey==="loc"?"opening line":"arrival";
     if(!await askConfirm(`Delete “${c}”?`,(lstKey==="loc"&&lstItems("loc").some(x=>locUnder(x,c))?"Sublocation တွေပါ ဖျက်ပါမယ်။ ":"")+(n?`${n} ${what}${n===1?"":"s"} keep this name; it is only taken off the dropdown.`:"It is taken off the dropdown.")))return;
@@ -11636,7 +11690,7 @@ async function lstAddFromDlg(){const L=lstOf(lstKey);let n=lstNorm($("cityNew").
 $("cityAddBtn").addEventListener("click",lstAddFromDlg);
 $("cityParent").addEventListener("change",()=>{renderLst();$("cityNew").focus()});
 $("cityNew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lstAddFromDlg()}});
-function openLst(k,pick){lstKey=k;lstPick=!!pick;lstEdit=null;lstQ="";$("cityParent").value="";$("cityNew").value="";if(k==="loc")initInv();renderLst();$("cityDlg").hidden=false;if(pick)setTimeout(()=>$("cityNew").focus(),50)}
+function openLst(k,pick){lstKey=k;lstPick=!!pick;lstEdit=null;lstMoving=false;lstQ="";$("cityParent").value="";$("cityNew").value="";if(k==="loc")initInv();renderLst();$("cityDlg").hidden=false;if(pick)setTimeout(()=>$("cityNew").focus(),50)}
 Object.entries(RCV_LISTS).forEach(([k,L])=>{$(L.mng).innerHTML=PENCIL;$(L.mng).addEventListener("click",()=>openLst(k,false));
   $(L.sel).addEventListener("change",()=>{const s=$(L.sel);if(s.value==="__new"){s.value=s.dataset.prev||"";openLst(k,true)}else s.dataset.prev=s.value})});
 const rcvNewId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -12770,7 +12824,9 @@ function planPosRawMoves(s,requirements,records){
   const grouped=new Map();
   for(const req of requirements){
     for(const line of req.lines){
-      const record=invRecFor(line.item,line.item.id,PRODUCTION_LOC,line.part,line.unit,records);
+      const eligible=records.filter(r=>r.iid===line.item.id&&(uSame(locTop(r.loc),PRODUCTION_LOC)));
+      const candidateLocs=[...new Set(eligible.map(r=>r.loc))].sort((a,b)=>Number(!uSame(a,PRODUCTION_LOC))-Number(!uSame(b,PRODUCTION_LOC))||a.localeCompare(b));
+      const record=candidateLocs.map(loc=>invRecFor(line.item,line.item.id,loc,line.part,line.unit,eligible)).find(Boolean);
       if(!record)throw Error("Raw Usage: "+(line.item.name||req.name)+" · Production မှာ stock မှတ်တမ်း မရှိပါ");
       const loc=record.loc,unit=record.unit||invUnitOf(line.item);
       const qty=line.part?line.qty:invConv(line.item,line.qty,line.unit,unit);
