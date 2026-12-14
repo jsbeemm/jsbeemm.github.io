@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797247443661"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797247602104"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -92,7 +92,8 @@
 .daily-checklist summary{font-weight:700;cursor:pointer}.daily-checklist summary span{margin-inline-start:6px;color:var(--muted);font-weight:400}
 .daily-check-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.daily-check-head input{margin:0}
 .daily-check-room{margin-top:8px}.daily-check-room summary{padding-block:8px}.daily-check-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
-.daily-check-row span{flex:1;min-width:0}.daily-check-user{max-width:32%;color:var(--muted);font-size:.85em;text-align:end;overflow-wrap:anywhere}.daily-check-row select{width:auto;margin:0}.daily-check-row input{width:18px;height:18px;flex:none}
+.daily-check-row span{flex:1;min-width:0}#pdDlg{padding:0;place-items:stretch}#pdDlg>.side-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}#pdForm{width:min(100%,1440px);margin-inline:auto}.pd-form-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}.pd-form-columns:has(.pd-usage[hidden]){grid-template-columns:minmax(0,1fr)}.pd-usage{border:1px solid var(--line);border-radius:14px;padding:14px}.pd-usage h3{margin:0}.pd-usage .side-help{margin:6px 0 12px}.pd-usage-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.pd-usage-pick input{grid-column:1/-1}.pd-usage-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(58px,.35fr) minmax(65px,.45fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.pd-usage-row>span{overflow-wrap:anywhere}.pd-usage-row :is(input,select){margin:0;width:100%;min-width:0}.pd-usage-pick :is(input,select){margin:0;min-width:0}#pdUsageRows{margin-top:12px}@media(max-width:720px){.pd-form-columns{grid-template-columns:minmax(0,1fr);gap:12px}}@media(max-width:420px){.pd-usage-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.pd-usage-row>span{grid-column:1/-1}}
+.daily-check-user{max-width:32%;color:var(--muted);font-size:.85em;text-align:end;overflow-wrap:anywhere}.daily-check-row select{width:auto;margin:0}.daily-check-row input{width:18px;height:18px;flex:none}
 </style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2834,6 +2835,7 @@ span.star-ic{cursor:default}
   <div class="ed-panel side-panel">
     <div class="ed-tools pv-head"><b id="pdFormTitle">Add product</b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="pdForm" class="side-body" novalidate>
+      <div class="pd-form-columns"><div class="pd-product-fields">
       <label class="prf"><span>Category <b>*</b></span><select id="pdCatSel"></select></label>
       <!-- Birthday Cake: pick the cake flavor first, then its sizes — each size is its own product (ID / short code, barcode, prices) -->
       <div id="pdFlvW" hidden>
@@ -2870,6 +2872,12 @@ span.star-ic{cursor:default}
       </div>
       <!-- prices checked: the list splits into "to check" and "checked" -->
       <label class="it-okck pd-okck"><input type="checkbox" id="pdPriceOk"><span>✓ ဈေး စစ်ပြီး</span></label>
+      </div><section class="pd-usage" id="pdUsage" aria-labelledby="pdUsageTitle">
+        <h3 id="pdUsageTitle">Raw Usage</h3>
+        <p class="side-help">Quantity per 1 product</p>
+        <div class="pd-usage-pick"><input id="pdUsageSearch" type="search" placeholder="Search raw material or short code" aria-label="Search raw material or short code"><select id="pdUsagePick" aria-label="Raw material"></select><button type="button" class="chip" id="pdUsageAdd" disabled>+ Add</button></div>
+        <div id="pdUsageRows"></div>
+      </section></div>
       <div class="prq-actions"><button type="button" class="btn ghost danger-t" id="pdDel" hidden>Delete</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
     </form>
   </div>
@@ -10548,7 +10556,8 @@ function pdRowHtml(p){return`<div class="pd-row" data-id="${esc(p?.id||"")}">
     <div class="pd-shp" ${p?.cakeShape||p?.cakeTier?"hidden":""}><small>ရတဲ့ Shape များ (ID / Barcode / ဈေး သီးသန့်ရှိတဲ့ shape ကို "+ Add size" နဲ့ row သီးသန့် ထည့်ပြီး Shape ရွေးပါ)</small><div class="pd-shps">${SHAPES.map(s=>`<label class="pd-sh"><input type="checkbox" class="r-shp" value="${s.k}" ${(p?.shapeOff||[]).includes(s.k)?"":"checked"}><span>${shapeIcon(s.k,"")}${s.n}</span></label>`).join("")}</div></div></div>`}
 function pdAddRow(p){$("pdRows").insertAdjacentHTML("beforeend",pdRowHtml(p));const r=$("pdRows").lastElementChild;if(!p){r.querySelector(".r-bc").value=pdNextCodes(1)[0]||"";r.querySelector(".r-code").focus()}return r}
 /* which part of the form shows: the flavor sheet (Birthday Cake with a flavor) or the single-product fields */
-function pdSyncMode(){const bc=isBC();$("pdFlvW").hidden=!bc;const sheet=bc&&!!pdFlv;$("pdFlvBody").hidden=!sheet;$("pdSingleW").hidden=sheet;
+function pdSyncMode(){
+  $("pdUsage").hidden=isBC()&&!!pdFlv;const bc=isBC();$("pdFlvW").hidden=!bc;const sheet=bc&&!!pdFlv;$("pdFlvBody").hidden=!sheet;$("pdSingleW").hidden=sheet;
   $("pdFlvEdit").hidden=$("pdFlvDel").hidden=!pdFlv;$("pdDel").hidden=!pdEditing||sheet;
   if(sheet){const fl=FLAVORS.find(x=>x.k===pdFlv);$("pdFlvCustom").checked=fl?.custom!==false;$("pdFlvFondant").checked=fondantOk(pdFlv)}
   /* a flavor sheet is checked when every size of it is */
@@ -10557,8 +10566,53 @@ function pdLoadFlavor(k){pdFlv=k;pdRowsDel=[];$("pdRows").innerHTML="";setTimeou
   if(k){const ms=pds.filter(p=>p.cat===BC&&p.cakeFlavor===k).sort((a,b)=>(Number(a.cakeSize)||99)-(Number(b.cakeSize)||99)||String(a.barcode).localeCompare(String(b.barcode)));
     ms.forEach(p=>pdAddRow(p));if(!ms.length)pdAddRow(null)}
   pdSyncMode()}
+let pdUsageDraft=[];
+function pdUsageItems(){
+  const query=pdNorm($("pdUsageSearch").value),pick=$("pdUsagePick"),selected=pick.value;
+  const used=new Set(pdUsageDraft.map(row=>row.iid));
+  const matching=items.filter(item=>!used.has(item.id)&&(!query||[item.name,item.code].some(value=>pdNorm(value).includes(query))))
+    .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).slice(0,80);
+  pick.innerHTML=`<option value="">${matching.length?"— Select raw material —":"No matching raw materials"}</option>`+matching.map(item=>`<option value="${esc(item.id)}">${esc([item.name,item.code].filter(Boolean).join(" · "))}</option>`).join("");
+  pick.value=matching.some(item=>item.id===selected)?selected:"";
+  $("pdUsageAdd").disabled=!pick.value;
+}
+function renderPdUsage(){
+  pdUsageItems();
+  $("pdUsageRows").innerHTML=pdUsageDraft.map((row,index)=>{
+    const item=items.find(item=>item.id===row.iid),units=invUnitsOf(item);
+    if(row.unit&&!units.some(unit=>uSame(unit,row.unit)))units.unshift(row.unit);
+    return `<div class="pd-usage-row" data-pd-usage-row="${index}">
+      <span>${esc(item?.name||row.name||row.iid)}${item?.code?` <small>${esc(item.code)}</small>`:""}</span>
+      <input type="text" inputmode="decimal" value="${esc(row.qty)}" placeholder="Qty" aria-label="Quantity">
+      <select aria-label="Unit"><option value="">— Unit —</option>${units.map(unit=>`<option value="${esc(unit)}" ${uSame(unit,row.unit)?"selected":""}>${esc(unit)}</option>`).join("")}</select>
+      <button type="button" class="o-ic danger" data-pd-usage-remove aria-label="Remove raw material">${TRASH_IC}</button>
+    </div>`;
+  }).join("");
+}
+$("pdUsageSearch").oninput=pdUsageItems;
+$("pdUsagePick").onchange=()=>{$("pdUsageAdd").disabled=!$("pdUsagePick").value};
+$("pdUsageAdd").onclick=()=>{
+  const item=items.find(item=>item.id===$("pdUsagePick").value);
+  if(!item||pdUsageDraft.some(row=>row.iid===item.id))return;
+  pdUsageDraft.push({iid:item.id,name:item.name||"",unit:invUnitOf(item)||invUnitsOf(item)[0]||"",qty:""});
+  $("pdUsageSearch").value="";renderPdUsage();
+  $("pdUsageRows").lastElementChild?.querySelector("input").focus();
+};
+$("pdUsageRows").addEventListener("input",e=>{
+  const row=pdUsageDraft[Number(e.target.closest("[data-pd-usage-row]")?.dataset.pdUsageRow)];
+  if(row&&e.target.matches("input"))row.qty=e.target.value;
+});
+$("pdUsageRows").addEventListener("change",e=>{
+  const row=pdUsageDraft[Number(e.target.closest("[data-pd-usage-row]")?.dataset.pdUsageRow)];
+  if(row&&e.target.matches("select"))row.unit=e.target.value;
+});
+$("pdUsageRows").addEventListener("click",e=>{
+  const button=e.target.closest("[data-pd-usage-remove]");if(!button)return;
+  pdUsageDraft.splice(Number(button.closest("[data-pd-usage-row]").dataset.pdUsageRow),1);renderPdUsage();
+});
 function openPdForm(p){
   if(!can("admin"))return;pdEditing=p||null;
+  pdUsageDraft=(p?.rawUsage||[]).map(row=>({...row}));$("pdUsageSearch").value="";initItems();renderPdUsage();
   $("pdFormTitle").textContent=p?"Edit product":"Add product";
   $("pdCode").value=p?.code||"";$("pdName").value=p?.name||"";
   $("pdCatSel").innerHTML=`<option value="">— ရွေးပါ —</option>`+pdCats().map(c=>`<option value="${esc(c.name)}" ${c.name===(p?.cat||pdCat)?"selected":""}>${esc(c.name)} (${c.code})</option>`).join("");
@@ -10740,6 +10794,9 @@ $("pdForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!can("admin"))return;
   if(isBC()&&pdFlv){try{if(await savePdSheet()){$("pdDlg").hidden=true;pdEditing=null;toast("သိမ်းပြီး")}}catch(x){toast("သိမ်းမရပါ — Admin (Editor) သာ ပြင်နိုင်သည်")}return}
   if(pdPhoto?.busy){toast("ပုံတင်နေဆဲပါ");return}
+  const usage=pdUsageDraft.map(row=>({...row,qty:Number(String(row.qty).trim())}));
+  const invalidUsage=usage.findIndex(row=>!Number.isFinite(row.qty)||row.qty<=0||!row.unit);
+  if(invalidUsage>=0){toast("Raw Usage မှာ Qty နဲ့ Unit ထည့်ပါ");$("pdUsageRows").children[invalidUsage]?.querySelector(usage[invalidUsage].qty>0?"select":"input")?.focus();return}
   const code=$("pdCode").value.trim(),name=$("pdName").value.trim().replace(/\s+/g," "),cat=$("pdCatSel").value,barcode=$("pdBarcode").value.trim();
   const num=id=>{const v=$(id).value.trim();return v===""?null:Math.round(Number(v))};
   const retail=num("pdRetail"),distAuto=$("pdDistAuto").checked,dist=distAuto?(retail>0?distOf(retail):null):num("pdDist"),promo=num("pdPromo"),pandaAuto=$("pdPandaAuto").checked,panda=pandaAuto?pandaOf(retail):num("pdPanda");
@@ -10757,6 +10814,7 @@ $("pdForm").addEventListener("submit",async e=>{
     &&!await askConfirm(`Category ပြောင်းရင် Barcode ပြောင်းပါမယ်`,`ဒီ product မှာ Distribution price ရှိပါတယ်။ Barcode ${pdEditing.barcode||"—"} → ${barcode} ပြောင်းမှာ သေချာလား?`,"Change"))return;
   const now=new Date().toISOString(),p={...(pdEditing||{}),id:pdEditing?.id||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),code,name,cat,barcode,retail,pandaAuto,distAuto,
     ...(pdEditing?{updatedAt:now,updatedBy:me.id||null}:{at:now,by:me.id||null})};
+  if(usage.length)p.rawUsage=usage;else delete p.rawUsage;
   delete p.cakeFlavor;delete p.cakeSize;   /* a single item is not part of a cake flavor */
   for(const [k,v] of [["dist",dist],["panda",panda],["promo",promo],["shelf",$("pdShelf").value.trim()||null]])if(v==null)delete p[k];else p[k]=v;
   if($("pdPriceOk").checked)p.priceOk=true;else delete p.priceOk;
@@ -14194,6 +14252,7 @@ function initItems(){
   if(itCol)return;itCol=db.collection("items");
   db.doc("meta/itemCats").onSnapshot(s=>{itCatsDoc=s.exists?s.data().list||null:null;if(!$("itCatDlg").hidden)renderItCats()},()=>{});
   itCol.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));itLoaded=true;
+    if(!$("pdDlg").hidden)renderPdUsage();
     if($("homePriceDialog").open)renderHomePrices();
     if(!$("bakStockDlg").hidden)renderBakeryStock();
     if(view==="pos"&&posTab==="report"&&(posReportModule==="mb"||posReportModule==="js"))renderPosRep();
