@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797240655382"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797241969087"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -7680,6 +7680,8 @@ function canSeeMasterData(){
   const label=roleList().find(r=>r.k===role)?.n;
   return role==="admin"||[role,label].some(value=>/^(accountant|accounting|accounts?|စာရင်းကိုင်)$/i.test(String(value||"").trim()));
 }
+const decoratorJsPos=()=>saleBrand==="js"&&myRole()==="decoration";
+const jsWalkInOnly=()=>decoratorJsPos()&&!can("js.sale");
 function go(v){
   if(v==="md"&&!canSeeMasterData())v="home";
   if(!db)$("goNotes").hidden=false;
@@ -7754,8 +7756,7 @@ function renderHome(){
   /* Sales report: people allowed in Accounts ("View sales report"), plus anyone with money waiting for their confirmation */
   $("goSaleRep").hidden=!canOpenSalesReport()&&!canViewCakeReport();
   ["goSale","goSaleJs","goSaleRep"].forEach(id=>{const t=$(id);t.classList.remove("glow");t.querySelector(".ht-badge")?.remove()});
-  /* decorators work on cake orders only, so JS is not shown to them */
-  $("goSaleJs").hidden=!!db&&myRole()==="decoration"&&!can("js.sale");   /* a decorator sees JS only when an Admin ticked it for them */
+  $("goSaleJs").hidden=false;
   /* decorators: the Sale tile shows only today's order count (no money), and lights up while today's cakes are not all finished */
   if(db&&myRole()==="decoration"){const t=todayISO(),gs=$("goSale"),td=orders.filter(o=>o.date===t&&isOpen(o)),left=td.filter(o=>!isBak(o)&&!o.deco?.endAt&&o.status==="new").length;
     $("homeSaleN").textContent=`Today ${td.length} order${td.length===1?"":"s"}`;
@@ -12606,6 +12607,8 @@ const posCustObj=()=>posCustId?pts.find(p=>p.id===posCustId)||null:null;
 function posFillCust(){const sel=$("posCustSel");if(!sel)return;
   /* each shop sells to its own customers: Mr.Bee customers at Mr.Bee, JS customers at JS (JS has one price for everyone) */
   const ct=saleBrand==="js"?"js":"customer";
+  sel.disabled=decoratorJsPos();
+  if(sel.disabled){posCustId="";posTier="retail"}
   if(posCustObj()&&posCustObj().type!==ct){posCustId="";posTier="retail"}
   const cs=pts.filter(p=>p.type===ct).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   const opt=p=>`<option value="${esc(p.id)}" ${p.id===posCustId?"selected":""}>${esc(p.name)}</option>`;
@@ -12868,7 +12871,7 @@ $("posDone").addEventListener("click",async()=>{
   if(!posCart.length&&!posRet.length)return;const pay=$("posPay").value;if(!pay){toast("Payment method ရွေးပါ");return}
   const{sub,disc,ret,total}=posSums(),paid=total>0?Number($("posPaid").value)||0:0;
   if(paid&&paid<total){toast("ပေးငွေ မလောက်ပါ");$("posPaid").focus();return}
-  const cp=posCustObj(),cn=cp?.name||"",now=new Date(),d=todayISO();
+  const cp=decoratorJsPos()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=todayISO();
   const s={id:"sl"+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),no:nextSaleNo(d),...(saleBrand==="js"?{brand:"js"}:{}),date:d,at:now.toISOString(),by:me.id||null,byName:me.name||"",
     tier:posTier,items:posCart.map(l=>({...l})),sub,discount:disc,...(disc&&$("posDiscUnit").value==="%"?{discPct:Number($("posDisc").value)}:{}),total,pay,
     ...(posRet.length?{returns:posRet.map(l=>({...l,reason:l.reason||"Expired"})),retTotal:ret}:{}),
@@ -13663,7 +13666,14 @@ function renderPosRep(){
     if(posRepTo>maxDate)posRepTo=maxDate;
   }
   $("cakeReportUserFilter").hidden=!cakeReport||!canViewCakeReport();
-  const salesDateMode=$("saleReportDateSel").value;
+  const dateSelect=$("saleReportDateSel");
+  const todayOnly=posReportModule==="sales"&&!canSeeMasterData();
+  dateSelect.disabled=todayOnly;
+  if(todayOnly){
+    if(dateSelect.value!=="today"||posRepDate!==maxDate||posRepTo!==maxDate)posRepPay=posRepProd=posRepRet=null;
+    dateSelect.value="today";
+  }
+  const salesDateMode=dateSelect.value;
   const brandReport=posReportModule==="mb"||posReportModule==="js";
   $("brandReportMode").hidden=!brandReport;
   $("posRep").classList.toggle("financial-date-layout",!cakeReport);
@@ -15340,10 +15350,17 @@ $("soProductQuery").addEventListener("input",renderSo);
 $("soQuotationLayout").addEventListener("change",()=>{
   $("soView").hidden=true;soOpen=null;renderSo();
 });
+function jsWalkInSales(){
+  const ownOnly=jsWalkInOnly();
+  return sales.filter(s=>s.brand==="js"&&(!s.customer&&!s.custId||/^walk[ -]?in$/i.test(String(s.customer||"").trim()))&&(!ownOnly||!!me.id&&s.by===me.id));
+}
 function renderSo(){if($("viewSo").hidden)return;soXlSync();
   const q=pdNorm(soQ),[dF,dT]=soDRange(),hit=x=>(!dF||((x.date||"")>=dF&&(x.date||"")<=dT))&&(!q||[x.no,x.so,x.customer,x.phone,soDelivOf(x)].some(s=>pdNorm(s).includes(q)));
   /* this shop's vouchers; the earlier Order screen and "to buy" are JS's only */
-  const js=saleBrand==="js",vs=vos.filter(soMine).map(syncedVoucherCustomer),ps=js?pos.map(syncedVoucherCustomer):[];
+  const js=saleBrand==="js",walkIn=js?jsWalkInSales():[],walkInOnly=jsWalkInOnly();
+  $("soNewBtn").hidden=walkInOnly;
+  const vs=walkInOnly?[]:vos.filter(soMine).map(syncedVoucherCustomer),ps=js&&!walkInOnly?pos.map(syncedVoucherCustomer):[];
+  if(walkInOnly)soTab="walkin";
   /* Mr.Bee: only "money still to get" and All; JS keeps Quotation / Unfinished / Finished / to buy */
   if(!js&&soTab!=="all")soTab="owe";
   /* money still to get: JS leaves out Quotations (nothing given yet), as the debt list on a voucher does */
@@ -15353,7 +15370,7 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   /* Unfinished = Goods payable + Receivable; a Quotation is apart, above it */
   const uf=v=>gp(v)||owes(v),ufP=p=>poStage(p)==="unf";
   const n={pre:0,unf:0,fin:0};vs.forEach(v=>{const st=soStage(v);if(st!=="unf"||gp(v))n[st]++});ps.forEach(p=>n[poStage(p)]++);
-  $("soTabs").innerHTML=(js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length]]
+  $("soTabs").innerHTML=(walkInOnly?[["walkin","Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin],["buy","🛒 မှာရန်",poBuyRows().length],["walkin","Walk-in",walkIn.length],["all","📄 All",vs.length+walkIn.length]]
       :[["owe","💵 ငွေရရန်ကျန်",vs.filter(v=>soBal(v)>0).length],["all","📄 All",vs.length]])
     .map(([k,t,c])=>`<option value="${k}"${soTab===k?" selected":""}>${t} (${c})</option>`).join("");
   const quotation=js&&soTab==="pre";
@@ -15365,11 +15382,13 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   if(soTab==="buy"){$("soTot").hidden=true;renderBuyList(q)}
   else{const all=soTab==="all";
     const fv=vs.filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===soTab))&&hit(v));
+    const walkRows=soTab==="walkin"||all?walkIn.filter(s=>hit({...s,customer:"Walk-in"})):[];
     /* Admins see the totals of what the list shows: Net amount and what is still to get */
-    const T=$("soTot");T.hidden=!can("admin")||!soLoaded||!fv.length;
-    if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
-      T.innerHTML=`<span><small>Net · ${fv.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
+    const T=$("soTot");T.hidden=!can("admin")||!soLoaded||!(fv.length+walkRows.length);
+    if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0)+walkRows.reduce((a,s)=>a+Number(s.total||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
+      T.innerHTML=`<span><small>Net · ${fv.length+walkRows.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
     const list=[...fv.map(v=>({d:v.date,no:soNoTx(v),at:v.at,h:soRow(v)})),
+      ...walkRows.map(s=>({d:s.date,no:s.no,at:s.at,h:`<button type="button" class="ex-item so-r" data-so-walkin="${esc(s.id)}"><span>${esc(soDate(s.date))} · <b>Walk-in</b></span><span>${esc(s.no)} · ${fmt(s.total)}</span></button>`})),
       ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
       .sort((a,b)=>(b.d||"").localeCompare(a.d||"")||String(b.no).localeCompare(String(a.no))||String(b.at||"").localeCompare(String(a.at||"")));
     $("soList").innerHTML=!soLoaded?`<div class="prq-empty">Loading…</div>`:list.length?list.map(x=>x.h).join("")
@@ -15404,7 +15423,11 @@ $("soConfAll").addEventListener("click",async()=>{if(!can("admin"))return;const 
   for(const v of list){try{await saveSo({...v,payments:(v.payments||[]).map(p=>canApproveVoucherPayment(p)?{...p,conf:voucherPaymentMode(p)==="account-owner"?{...c,kind:"account-owner"}:c}:p),updatedAt:now,updatedBy:me.id||null});done++}catch(x){}}
   toast(`✓ Voucher ${done} စောင် ငွေစစ်ပြီး မှတ်ပြီး`,5000);soXlSync();renderSo()});
 /* opening Vouchers starts on Unfinished (JS) / money still to get (Mr.Bee) */
-$("goSo").addEventListener("click",()=>{soTab=saleBrand==="js"?"unfin":"owe";go("so")});
+$("goSo").addEventListener("click",()=>{soTab=jsWalkInOnly()?"walkin":saleBrand==="js"?"unfin":"owe";go("so")});
+$("soList").addEventListener("click",e=>{
+  const row=e.target.closest("[data-so-walkin]");
+  if(row&&saleBrand==="js")openSaleDet(jsWalkInSales().find(s=>s.id===row.dataset.soWalkin));
+});
 /* ---- the form ---- */
 /* Customer: typing filters the JS customers (name, short code, phone); picking one fills the voucher. Typed text that is not
    picked from the list is a walk-in / other customer. */
@@ -15515,7 +15538,7 @@ const soDlOn=()=>$("soIsDeliv").checked;
 function soDlSet(on){$("soIsDeliv").checked=on;$("soDlBox").classList.toggle("dl-off",!on);if(on)requestAnimationFrame(soGrow)}
 $("soIsDeliv").addEventListener("change",()=>{soDlSet(soDlOn());if(soDlOn()&&!$("soDeliv").value.trim()){const p=pts.find(x=>x.id===$("soCust").value);if(p)$("soDeliv").value=soDelivFor(p,ptDefOf(p))}if(soDlOn())$("soDeliv").focus()});
 /* the same form makes a preorder (mode "po"): no money on it */
-function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;v=syncedVoucherCustomer(v);soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
+function openSoForm(v,mode="so"){if((mode==="so"&&jsWalkInOnly())||(v&&!soCanEdit(v)))return;v=syncedVoucherCustomer(v);soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
   $("soDlgT").textContent=v?`Edit ${mode==="po"?v.no:soLbl(v)}`:mode==="po"?"New order":"New voucher";const js=mode!=="po"&&soB==="js";$("soNoK").textContent=mode==="po"?"Order No#":js?"Invoice No":"SO No#";$("soNoTxt").textContent=v?(mode==="po"?v.no:soNoTx(v)):js?"":"(new)";
   $("soSoK").hidden=$("soSoTxt").hidden=!js||(!!v&&!v.so&&soStage(v)!=="pre");$("soSoTxt").textContent=v?v.so||"":"(new)";soFillCust(v?.custId||"");
   $("soCustQ").value=v?.customer||$("soCustQ").value;
@@ -15536,7 +15559,7 @@ function soKindSync(){const on=soKindOn();$("soKindW").hidden=!on;$("soDlg").cla
   $("soKindW").querySelectorAll("[data-so-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.soKind===soKind));
   if(on)$("soNoTxt").textContent=soKind==="quo"?"":"(new)";soSyncTot()}
 $("soKindW").addEventListener("click",e=>{const b=e.target.closest("[data-so-kind]");if(!b)return;soKind=b.dataset.soKind;soKindSync()});
-$("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
+$("soNewBtn").addEventListener("click",()=>{if(jsWalkInOnly())return;initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
   /* Mr.Bee: lines still at their tier's price move to this customer's tier (a typed price stays) */
@@ -15728,7 +15751,7 @@ async function putSoDraft(d){if(db){const x={...d};delete x.id;await db.collecti
   const i=soDrafts.findIndex(x=>x.id===d.id);if(i>=0)soDrafts[i]=d;else soDrafts.push(d);soDraftLocal();renderSoDrafts()}
 async function dropSoDraft(id){if(db){await db.collection("jsDrafts").doc(id).delete();return}soDrafts=soDrafts.filter(x=>x.id!==id);soDraftLocal();renderSoDrafts()}
 function renderSoDrafts(){const el=$("soDraftBar");if(!el||$("viewSo").hidden)return;
-  const list=soDrafts.filter(d=>(d.form?.brand==="mb"?"mb":"js")===saleBrand).sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||""));
+  const list=(jsWalkInOnly()?[]:soDrafts.filter(d=>(d.form?.brand==="mb"?"mb":"js")===saleBrand)).sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||""));
   el.hidden=!list.length;if(!list.length){el.innerHTML="";return}
   el.innerHTML=`<p class="dr-h">📝 မပြီးသေးသော Voucher Draft ${list.length} ခု — ဆက်ရေးဖို့ မမေ့ပါနဲ့</p>`+list.map(d=>{const f=d.form||{},n=(f.lines||[]).length;
     return`<div class="dr-row"><div class="dr-who"><b data-t="${esc((f.mode==="po"?"📋 Order · ":"")+(f.customer||"(Customer မထည့်ရသေး)"))}"></b><small>${[n?`${n} line${n===1?"":"s"} · ${fmt(soNetOf(f.lines||[]))}`:"",fmtStamp(d.updatedAt),d.byName?"by "+d.byName:""].filter(Boolean).map(esc).join(" · ")}</small></div>
@@ -16477,7 +16500,7 @@ $("soShareBtn").addEventListener("click",async()=>{const v=vos.find(x=>x.id===so
 function initSales(){
   if(!db){if(!bakeryStockReady)loadLocalSalesAndStock();return}
   if(saleCol)return;saleCol=db.collection("sales");
-  saleCol.onSnapshot(s=>{sales=s.docs.map(d=>({...d.data(),id:d.id}));renderPrintNag();renderPos();if(view==="home"||view==="sale")renderHome()},()=>{saleCol=null});
+  saleCol.onSnapshot(s=>{sales=s.docs.map(d=>({...d.data(),id:d.id}));renderPrintNag();renderPos();if(view==="home"||view==="sale")renderHome();if(view==="so")renderSo()},()=>{saleCol=null});
 }
 
 /* ---------- amounts show thousands commas while typing (5,000). Every number box in the app is money, so each one becomes a
