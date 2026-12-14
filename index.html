@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797250771023"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797250968199"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1064,7 +1064,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .brand-btn img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none}
 .brand-btn[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 @media (max-width:560px){.brand-btn{padding:8px 10px;gap:8px;font-size:13px}.brand-btn img{width:40px;height:40px}}
-.it-list{display:grid;gap:6px}@media (max-width:560px){#viewItems .pd-bar{flex-wrap:wrap}#viewItems .pd-bar input[type=search]{flex:1 1 100%;max-width:none}}
+#itSort{flex:0 0 auto;width:auto;max-width:100%;margin:0}.it-list{display:grid;gap:6px}@media (max-width:560px){#viewItems .pd-bar{flex-wrap:wrap}#viewItems .pd-bar input[type=search]{flex:1 1 100%;max-width:none}}
 .it-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"pic nm pr" "pic meta pr";gap:2px 12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .it-row .it-pic{grid-area:pic;align-self:center}.it-row .it-pic img,.it-row .it-noph{display:block;width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--sunk)}
 .it-row .it-nm{grid-area:nm;align-self:end;font-weight:600;overflow-wrap:anywhere}
@@ -2304,6 +2304,7 @@ span.star-ic{cursor:default}
   </section>
   <section id="viewItems" hidden>
     <div class="prq-bar pd-bar"><input type="search" id="itQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off">
+      <select id="itSort" aria-label="Sort raw materials"><option value="">Sort: Category</option><option value="asc">Short code ↑</option><option value="desc">Short code ↓</option></select>
       <button type="button" class="chip" id="itJsOnly" aria-pressed="false">🛍️ JS sale only</button>
       <button type="button" class="chip" id="itCatBtn" hidden>🏷️ Categories</button>
       <button type="button" class="chip" id="itOkTodo" aria-pressed="false">⏳ မစစ်ရသေး</button><button type="button" class="chip" id="itOkDone" aria-pressed="false">✓ စစ်ပြီး</button><button type="button" class="chip" id="itLastBtn" aria-pressed="false" hidden title="JS voucher မှာ နောက်ဆုံး ရောင်းခဲ့တဲ့ item တွေကို အပေါ်ဆုံးမှာ စီပြရန်">↕ Sort: 🕒 နောက်ဆုံးရောင်းတာ အပေါ်ဆုံး</button><button type="button" class="chip" id="itSalesBtn" hidden>📊 အရောင်း</button>
@@ -14475,6 +14476,12 @@ function prMovePlan(i){const p=Number(i.price)||0,w=Number(i.whPrice)||0,m=Numbe
 function prMoveHold(i,rows){const r=rows.find(x=>x.p>0||x.w>0||x.m>0);if(!r)return false;
   return Number(r.c)>1&&((!!r.of&&!uSame(r.of,i.unit))||(!i.units?.length&&!i.stockUnit&&Number(r.c)<100))}
 var itOldShow=false;   /* the old Selling Price boxes show only for a ⏸ item */
+const itCodeCollator=new Intl.Collator(undefined,{numeric:true,sensitivity:"base"});
+function compareItemCodes(a,b,dir){
+  const A=String(a.code||"").trim(),B=String(b.code||"").trim();
+  if(!A||!B)return Number(!A)-Number(!B)||String(a.name||"").localeCompare(String(b.name||""));
+  return (dir==="desc"?-1:1)*itCodeCollator.compare(A,B)||String(a.name||"").localeCompare(String(b.name||""));
+}
 function renderItems(){
   if(typeof renderPurPick==="function"&&!$("purPickDlg").hidden)renderPurPick();
   if(typeof renderSoPick==="function"&&!$("soPickDlg").hidden)renderSoPick();
@@ -14491,7 +14498,8 @@ function renderItems(){
   const cats=[...new Set(inQ.map(i=>i.cat||"Other"))].sort();if(itCat&&!cats.includes(itCat))itCat="";
   $("itCats").innerHTML=`<button type="button" class="chip" data-itcat="" aria-pressed="${!itCat}">All <small>${inQ.length}</small></button>`
     +cats.map(c=>`<button type="button" class="chip" data-itcat="${esc(c)}" aria-pressed="${itCat===c}">${esc(c)} <small>${inQ.filter(i=>(i.cat||"Other")===c).length}</small></button>`).join("");
-  const list=inQ.filter(i=>!itCat||(i.cat||"Other")===itCat).sort((a,b)=>{if(ls){const A=ls.get(a.id),B=ls.get(b.id);if(A&&B)return B.k.localeCompare(A.k)||String(a.name).localeCompare(String(b.name));if(A||B)return A?-1:1}
+  const sort=$("itSort").value;
+  const list=inQ.filter(i=>!itCat||(i.cat||"Other")===itCat).sort((a,b)=>{if(sort)return compareItemCodes(a,b,sort);if(ls){const A=ls.get(a.id),B=ls.get(b.id);if(A&&B)return B.k.localeCompare(A.k)||String(a.name).localeCompare(String(b.name));if(A||B)return A?-1:1}
     return String(a.cat).localeCompare(String(b.cat))||String(a.sub||"").localeCompare(String(b.sub||""))||String(a.name).localeCompare(String(b.name))});
   const MAX=300,shown=list.slice(0,MAX),byCode=new Map(items.map(i=>[pdNorm(i.code),i]));
   $("itCount").textContent=!itLoaded?"Loading…":!items.length?(admin?"Items မရှိသေးပါ — 📥 Import Excel နဲ့ Items Excel ကို ထည့်ပါ":"Items မရှိသေးပါ"):
@@ -14960,11 +14968,12 @@ $("itPhFiles").addEventListener("change",async e=>{const fs=[...e.target.files];
   if(!db){try{localStorage.setItem("cakeItems",JSON.stringify(items))}catch(x){}renderItems()}
   toast(`✓ ပုံ ${done} ပုံ ထည့်ပြီး${fail?` · မတင်နိုင် ${fail}`:""}`,5000)});
 $("itQ").addEventListener("input",e=>{itQ=e.target.value;renderItems()});
+$("itSort").addEventListener("change",e=>{if(e.target.value)itLast=false;renderItems()});
 $("itCats").addEventListener("click",e=>{const b=e.target.closest("[data-itcat]");if(b){itCat=b.dataset.itcat;renderItems()}});
 $("itJsOnly").addEventListener("click",()=>{itJs=!itJs;renderItems()});
 $("itOkTodo").addEventListener("click",()=>{itOk=itOk==="todo"?"":"todo";if(itOk&&itLast)initSo();renderItems()});
 $("itOkDone").addEventListener("click",()=>{itOk=itOk==="done"?"":"done";renderItems()});
-$("itLastBtn").addEventListener("click",()=>{itLast=!itLast;if(itLast)initSo();renderItems()});
+$("itLastBtn").addEventListener("click",()=>{itLast=!itLast;if(itLast){$("itSort").value="";initSo()}renderItems()});
 $("itImport").addEventListener("click",()=>{if(can("admin"))$("itFile").click()});
 /* Export: every raw material, in the same columns as the import (so the file can be edited and imported again);
    a second sheet lists each item's unit rows with their prices */
