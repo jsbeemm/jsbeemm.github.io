@@ -7,7 +7,7 @@
    - libraries, fonts, pictures: the saved copy first, else the internet
    - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v45";
+const CACHE = "golden-bee-v46";
 const CORE = [
   "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
