@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797157413"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797221635"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -65,7 +65,7 @@
 #cnSug .it-lis{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(58px,34%);text-align:start;width:100%}
 #cnSug .it-lis small{display:block}
 #cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
-.cn-stock-balance{text-align:right;font-variant-numeric:tabular-nums}
+.cn-stock-balance{white-space:pre-line;text-align:right;font-variant-numeric:tabular-nums}
 #itParts .it-prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #itParts :is(.it-pn,.it-pli){flex:1 1 180px;min-width:140px}
 #itParts .it-part-unit{width:84px;min-width:0}
@@ -2602,7 +2602,7 @@ span.star-ic{cursor:default}
       <!-- ticked by hand once the slip has really been printed (the same tick as on the order card) -->
       <!-- ticked once the order is confirmed with the customer: only then can it be printed -->
       <button type="button" class="prt-chk pv-prt" id="pvCfmBox" aria-haspopup="dialog" hidden>Order Confirmed</button>
-      <button type="button" class="prt-chk pv-prt" id="pvPrtBox" hidden>Save &amp; Print</button>
+      <label class="prt-chk pv-prt" id="pvPrtBox" hidden><input type="checkbox" id="pvPrinted"><span id="pvPrtT"></span></label>
       <!-- icon-only buttons; the name shows on hover and is read out by screen readers -->
       <button type="button" class="btn ghost pv-ic" id="pvPrint" aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>
       <button type="button" class="btn ghost pv-ic" id="pvShare" aria-label="Share" title="Share"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button>
@@ -5462,7 +5462,8 @@ function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvO
   cb.disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
   cb.textContent=cf?"✓ Order Confirmed":"Order Confirmed";
   cb.title=o.confirmed?.at?fmtDate(localDay(o.confirmed.at))+" "+new Date(o.confirmed.at).toTimeString().slice(0,5):"";
-  box.disabled=!(can("orders.print")||can("orders.printed"));box.classList.toggle("on",!!o.printed);
+  $("pvPrinted").checked=!!o.printed;$("pvPrinted").disabled=!can("orders.printed");box.classList.toggle("on",!!o.printed);
+  $("pvPrtT").textContent=o.printed?"🖨 Print ပြီး":`🖨 ${unprintedLabel(o)}`;
   box.title=o.printed?.at?fmtDate(localDay(o.printed.at))+" "+new Date(o.printed.at).toTimeString().slice(0,5):""}
 const orderConfirmDialog=$("orderConfirmDialog");
 $("pvCfmBox").onclick=()=>{
@@ -5482,10 +5483,9 @@ async function setCustomerOrderConfirmed(confirmed){
 }
 $("orderConfirmYes").onclick=()=>setCustomerOrderConfirmed(true);
 $("orderConfirmNo").onclick=()=>setCustomerOrderConfirmed(false);
-$("pvPrtBox").onclick=async()=>{
-  if($("pvPrtBox").disabled||!pvOrder)return;
-  await printOrder(orders.find(o=>o.id===pvOrder.id)||pvOrder,true);
-};
+$("pvPrinted").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvPrinted");if(!o)return;
+  if(!can("orders.printed")){c.checked=!c.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
+  try{await patchOrder(o.id,{printed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
 function syncPvEdit(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   $("pvEdit").hidden=!(o&&canEditOrder(o));$("pvDel").hidden=!(o&&canDelete())}
 $("pvEdit").addEventListener("click",()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id);if(!o)return;
@@ -5880,14 +5880,13 @@ $("printArea").addEventListener("click",e=>{if($("slipDlg").hidden)return;const 
   const i=slipPics().indexOf(p);pickSlipPic(i===slipPick?-1:i)});
 $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipPic(-1)});
 /* Print first shows the slip live; the transparency is set there, then the slip is saved as a JPEG */
-let slipSaveAndPrint=false;
-async function printOrder(o,saveAndPrint=false){
+async function printOrder(o){
   if(!o)return;
   if(!isCfm(orders.find(x=>x.id===o.id)||o)){toast("Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်",4000);return}
   o=await ensureNo(o);if(!o)return;
   slipDeli=slipRoll=slipLand=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
   await layoutSlip(o);
-  slipOrder=o;slipSaveAndPrint=saveAndPrint;$("slipPrint").querySelector("span").textContent=saveAndPrint?"Save & Print":"Print";slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
+  slipOrder=o;slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
   slipBar();
   $("slipNote").textContent="";slipNoSync();
   $("slipPaper").append($("printArea"));$("slipDlg").hidden=false;
@@ -5966,37 +5965,9 @@ function printKeepingView(target){
   try{target.print()}catch(error){release();throw error}
 }
 function printBlocksBack(){return printBackGuards>0||Date.now()<printBackUntil}
-let slipPrinting=false,printArchiveFolder=null,savingPrintArchive=false;
-async function savePrintArchive(order){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(order.date||""))throw new Error("Missing order date");
-  if(!printArchiveFolder || (await printArchiveFolder.queryPermission({mode:"readwrite"}))!=="granted"){
-    printArchiveFolder=await showDirectoryPicker({id:"golden-bee-print-archive",mode:"readwrite"});
-  }
-  const bytes=await toJpeg(await buildSlipPreview(order));
-  if(!bytes)throw new Error("Missing JPEG");
-  const day=await printArchiveFolder.getDirectoryHandle(order.date,{create:true});
-  const stamp=new Date().toISOString().replace(/[:.]/g,"-");
-  const ref=String(order.no||"Order").replace(/[^a-z0-9_-]/gi,"_");
-  const file=await day.getFileHandle(ref+"-"+stamp+".jpg",{create:true});
-  const writer=await file.createWritable();
-  await writer.write(bytes);
-  await writer.close();
-  toast("JPEG saved · "+order.date+"/"+file.name);
-}
-async function runSlipPrint(){
-  if(!slipOrder||slipPrinting||savingPrintArchive)return;
-  const archiveOrder=slipOrder,saveAndPrint=slipSaveAndPrint;
-  if(saveAndPrint){
-    if(typeof showDirectoryPicker!=="function"){
-      toast("Folder သိမ်းရန် Chrome သို့မဟုတ် Edge browser ဖြင့် ဖွင့်ပါ။",6000);return;
-    }
-    savingPrintArchive=true;
-    $("slipPrint").disabled=true;
-    try{await savePrintArchive(archiveOrder)}
-    catch(error){if(error.name!=="AbortError")toast("Print archive JPEG သိမ်းမရပါ။ Folder ရွေးပြီး ပြန်စမ်းပါ။",6000);return}
-    finally{savingPrintArchive=false;$("slipPrint").disabled=false}
-    if(slipOrder!==archiveOrder||$("slipDlg").hidden)return;
-  }
+let slipPrinting=false;
+function runSlipPrint(){
+  if(!slipOrder||slipPrinting)return;
   slipPrinting=true;
   let opened=false;
   const area=$("printArea"),paper=$("slipPaper"),button=$("slipPrint");
@@ -6006,16 +5977,8 @@ async function runSlipPrint(){
     if(!slipPrinting)return;
     slipPrinting=false;button.disabled=false;
     removeEventListener("beforeprint",mark);removeEventListener("afterprint",finish);
-
     $("rollPage")?.remove();
     if(!$("slipDlg").hidden){paper.append(area);fitSlip();button.focus({preventScroll:true})}
-    if(opened&&saveAndPrint&&can("orders.printed")&&!archiveOrder.printed){
-      setTimeout(async()=>{
-        if(!confirm("Print ထွက်ပြီးပါသလား။"))return;
-        try{await patchOrder(archiveOrder.id,{printed:{at:new Date().toISOString(),by:me.id||null}});syncPvPrinted()}
-        catch(error){toast("Print status သိမ်းမရပါ။")}
-      },0);
-    }
   }
   addEventListener("beforeprint",mark,{once:true});
   addEventListener("afterprint",finish,{once:true});
@@ -9579,7 +9542,7 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
       const label=[record.part,record.part?invPartUnit(item,record.part):(record.unit||invUnitOf(item))].filter(Boolean).join(" · ");
       totals.set(label,(totals.get(label)||0)+invBalOf(record,item).bal);
     }
-    return [...totals].map(([label,qty])=>[fmtQ(qty),label].filter(Boolean).join(" ")).join(" / ")||"—";
+    return [...totals].map(([label,qty])=>[fmtQ(qty),label].filter(Boolean).join(" ")).join("\n")||"—";
   };
   box.hidden=false;
   box.innerHTML=m.length?m.flatMap(x=>[...(available?.get(x.id)||[""])].sort().map(loc=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}" ${loc?`data-cn-source="${esc(loc)}"`:""}>${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}${loc?` · 📍 ${esc(loc)}`:""}</small></span><strong class="cn-stock-balance" aria-label="Stock on hand">${esc(stockLabel(x,loc))}</strong></button>`)).join(""):limited?"<p class=\"side-help\">ကိုက်ညီတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
