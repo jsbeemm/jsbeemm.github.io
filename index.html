@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797243700777"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797243825806"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3050,7 +3050,7 @@ span.star-ic{cursor:default}
   <div class="ed-panel side-panel">
     <div class="ed-tools pv-head"><b id="saleDetT">Sale</b><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <div class="side-body"><div class="sale-det" id="saleDetBody"></div>
-      <div class="prq-actions"><button type="button" class="btn ghost danger-t" id="saleDetDel" hidden>Delete</button><button type="button" class="btn ghost" id="saleDetRet" hidden>↩ Return items</button><button type="button" class="btn" id="saleDetPrint">🖨 Print receipt</button></div>
+      <div class="prq-actions"><button type="button" class="btn ghost danger-t" id="saleDetDel" hidden>Delete</button><button type="button" class="btn ghost" id="saleDetRet" hidden>↩ Return items</button><button type="button" class="btn ghost" id="saleDetSave">Save image</button><button type="button" class="btn" id="saleDetPrint">🖨 Print receipt</button></div>
       <!-- returning items from this invoice: how many of each came back, why, and how the money goes back -->
       <form class="sd-ret" id="saleRetBox" hidden novalidate><p class="ac-h">↩ Return from this invoice</p><div id="saleRetLines" class="pos-lines"></div>
         <label class="prf"><span>Refund by</span><select id="saleRetPay"></select></label>
@@ -12923,10 +12923,36 @@ function receiptHTML(s){const money=n=>Number(n||0).toLocaleString("en-US"),row=
     ${s.total<0?row("Refund to customer",-s.total,"pr-tot"):row("Total",s.total,"pr-tot")}
     ${s.total<0?row(s.pay,-s.total):row(s.pay,s.paid||s.total)}${s.change?row("Change",s.change):""}
     <div class="rc-thanks">Thank you!</div>`}
-async function printSale(s){if(!s)return;const el=$("printArea");el.classList.remove("roll","land");
+async function saveSaleImage(s){if(!s)return;const el=$("printArea");el.classList.remove("roll","land");
   el.style.setProperty("--pc","#222");el.style.zoom="";el.style.removeProperty("--ph");el.style.minHeight="";
   el.innerHTML=receiptHTML(s);el.classList.add("rc");
   try{await exportSlip({no:s.no,name:s.customer||"receipt"})}finally{el.classList.remove("rc")}}
+function printSale(s){
+  if(!s)return;
+  const frame=document.createElement("iframe");
+  frame.style.cssText="position:fixed;left:-20000px;top:0;width:74mm;height:150mm;border:0";
+  frame.setAttribute("aria-hidden","true");
+  document.body.append(frame);
+  const doc=frame.contentDocument;
+  try{
+    doc.open();
+    doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(s.no||"Receipt")}</title><style>
+      @page{size:80mm auto;margin:3mm}
+      body{max-width:74mm;margin:0 auto;color:#222;font:13px/1.45 system-ui,"Myanmar Text",sans-serif}
+      .rc-shop{font-size:17px;font-weight:700;text-align:center}
+      .rc-meta,.pr-row{display:flex;justify-content:space-between;gap:8px}
+      .rc-meta{font-size:11px}.pr-row>span:last-child{white-space:nowrap}
+      .pr-rule{border:0;border-top:1px solid #aaa}.pr-tot,.pr-lbl{font-weight:700}
+      .pr-row{break-inside:avoid}.rc-thanks{text-align:center;margin-top:8px}
+    </style></head><body>${receiptHTML(s)}</body></html>`);
+    doc.close();
+    printKeepingView(frame.contentWindow);
+    setTimeout(()=>frame.remove(),60000);
+  }catch(error){
+    frame.remove();
+    toast("Print မရပါ — Save image ကို သုံးနိုင်ပါတယ်");
+  }
+}
 /* ---- daily sales report ---- */
 /* ---- money check: a payment method can have an account owner (Settings → Payment methods) who confirms the money arrived —
    each sale as it comes, or, for money a staff member holds during the day (Cash, Kpay(MML)), the day's total at closing ---- */
@@ -13976,6 +14002,7 @@ function openSaleDet(s,fromWalkIn=false){if(!s)return;
   $("saleDetDel").hidden=!can("admin");$("saleRetBox").hidden=true;$("saleDetRet").hidden=!canRetSale(s);
   {const rs=retOfSale(s);if(rs.length)$("saleDetBody").insertAdjacentHTML("beforeend",`<div class="sd-meta">↩ Returned: ${rs.map(r=>esc(r.no)).join(", ")}</div>`)}
   $("saleDetDlg").hidden=false;if(fromWalkIn){soMarkCur();$("saleDetBody").closest(".side-body").scrollTop=0}}
+$("saleDetSave").addEventListener("click",()=>saveSaleImage(saleDet));
 $("saleDetPrint").addEventListener("click",()=>printSale(saleDet));
 /* ---- returning items from an invoice (walk-in customers): today's invoices by anyone who sells, earlier days by Admins only.
    The return is saved as its own invoice (returns only, refOf = the original), at the price on the original invoice. ---- */
