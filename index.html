@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797247602104"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797248024122"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -57,7 +57,8 @@
 }
 @supports selector(:has(*)){.wrap:has(#viewInv:not([hidden]) #repFr){width:100%;max-width:none;box-sizing:border-box;padding-bottom:16px}}
 .inv-search-row{display:flex;align-items:flex-start;gap:8px}.inv-search-row #invRepClear{flex:none;align-self:flex-start;min-height:44px;white-space:nowrap}.inv-search-row #invQ{min-width:0}.inv-search-row select{width:min(40%,220px);height:44px;margin:0;min-width:0}
-#viewInv .inv-bar #invNewVoucher{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bot-h,66px) + env(safe-area-inset-bottom) + 14px);z-index:9;box-shadow:0 5px 18px #0002}
+#viewInv .inv-fabs{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bot-h,66px) + env(safe-area-inset-bottom) + 14px);z-index:9;display:flex;align-items:center;gap:8px}#viewInv .inv-fabs:has(#invNewVoucher[hidden]){display:none}#viewInv .inv-fabs .btn{margin:0;box-shadow:0 5px 18px #0002}#viewInv .inv-fabs #invStockSearch{width:52px;min-width:52px;padding:0;display:grid;place-items:center}
+#invStockLookup{box-sizing:border-box;max-width:calc(100% - 24px);padding:14px}#invStockLookup header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}#invStockLookup header h3{margin:0}#invStockLookup form,#invStockLookup input{margin:0;width:100%}#invStockResults{max-height:56dvh;overflow:auto;margin-top:10px}.inv-stock-hit{padding:10px 0;border-top:1px solid var(--line)}.inv-stock-hit h4{margin:0 0 5px;overflow-wrap:anywhere}.inv-stock-hit h4 small{color:var(--muted);font-weight:400}.inv-stock-hit dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px}.inv-stock-hit dt{overflow-wrap:anywhere}.inv-stock-hit dd{margin:0;text-align:right;font-weight:650;overflow-wrap:anywhere}.inv-stock-hit dd span{display:block}
 #viewInv:has(#invNewVoucher:not([hidden])) #invList{padding-bottom:68px}
 #soHits .so-phit{grid-template-columns:54px minmax(0,1fr) auto auto}
 #soHits .so-phit > :is(img,.so-ph){width:54px;height:54px}
@@ -2442,7 +2443,7 @@ span.star-ic{cursor:default}
   <!-- INVENTORY: the opening stock of each raw material at each location (Admins) -->
   <section id="viewInv" hidden>
     <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" hidden aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
-      <div class="chips pd-cats" id="invTabs"></div><button type="button" class="btn inv-opening-new" id="invNewVoucher" hidden>+ Stock In/Out</button><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
+      <div class="chips pd-cats" id="invTabs"></div><div class="inv-fabs"><button type="button" class="btn inv-opening-new" id="invStockSearch" aria-label="Search stock by location" title="Search stock by location"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button type="button" class="btn inv-opening-new" id="invNewVoucher" hidden>+ Stock In/Out</button></div><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
     <div class="inv-search-row" id="invSearchRow"><input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><select id="invRepCategory" aria-label="Category" hidden></select><button type="button" class="chip rep-off" id="invRepClear" data-rep-off hidden>Clear filters</button></div>
     <div class="chips pd-cats inv-cats" id="invCats"></div>
     <p class="inv-meta" id="invMeta"></p>
@@ -2569,6 +2570,7 @@ span.star-ic{cursor:default}
 </div>
 <button type="button" class="to-top" id="toTop" hidden aria-label="အပေါ်ဆုံးသို့"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg><span>အပေါ်ဆုံး</span></button>
 <div class="toast" id="toast" hidden></div>
+<dialog id="invStockLookup" class="cfm-box wide" aria-labelledby="invStockTitle"><header><h3 id="invStockTitle">Stock by location</h3><form method="dialog" style="width:auto"><button type="submit" class="x-close" aria-label="Close">✕</button></form></header><input type="search" id="invStockQuery" aria-label="Search raw material or short code" placeholder="Search raw material or short code"><div id="invStockResults" aria-live="polite"></div></dialog>
 <dialog id="homePriceDialog" class="cfm-box wide" aria-label="Search prices"><div class="home-price-header"><div class="chips"><button type="button" class="chip" data-price-brand="mb">Bakery</button><button type="button" class="chip" data-price-brand="js">JS</button><button type="button" class="chip" data-price-brand="warehouse">Warehouse</button><button type="button" class="chip" data-price-brand="orders">Mr.Bee</button><button type="button" class="chip" data-price-brand="birthday">Birthday cake</button></div><button type="button" class="x-close" id="homePriceClose" aria-label="Close">✕</button></div><div class="chips"><button type="button" class="chip" id="homeBakeryOrders">Order</button><button type="button" class="chip" id="homeBakeryPos">POS</button><button type="button" class="chip" id="homeWarehouseStock" hidden>Stock In/Out</button></div><input id="homePriceQuery" type="search" placeholder="Product name or short code" aria-label="Search prices"><div id="birthdaySmallPrices" class="birthday-small-prices" hidden></div><div class="cfm-more" id="homePriceResults"></div><div id="birthdayOrderActions" hidden><button type="button" class="btn" id="birthdayNewOrder" disabled>+ New order</button></div></dialog><div id="printArea" aria-hidden="true"></div>
 <div class="editor" id="editor" hidden role="dialog" aria-modal="true" aria-label="ပုံပြင်ရန်">
   <div class="ed-panel">
@@ -7712,7 +7714,7 @@ function go(v){
   if((v==="pe"&&canSeeEx())||v==="biz")v="ex";   /* one Expense page (Personal and Business together) */
   if(v==="pur"&&!canPur())v="home";
   if(v==="inv"&&!can("admin")&&!can("inv.count")&&!isMyInvTask(invTaskNow()))v="home";   /* Inventory: Admins, or someone given a check */
-  if(v!=="inv"){invTaskCur=null;invTaskView=null}
+  if(v!=="inv"){invTaskCur=null;invTaskView=null;if($("invStockLookup").open)$("invStockLookup").close()}
   if(v==="rcv"&&!canPur())v="home";   /* Goods Received: Admins and whoever buys */
   if(v==="trn"&&!trnCan())v="home";   /* Training: Admins, and the people it is given to */
   if(v==="trn"){trnShut();trnOpen=null;loadOrderHistory().then(()=>{if(view==="trn")renderTrn()}).catch(()=>toast("Training orders မဖတ်နိုင်ပါ"))}
@@ -9239,7 +9241,7 @@ async function removeInv(id){if(invCol){await invCol.doc(id).delete();return}inv
 function initInv(){initInvMoves();if(can("admin")||can("inv.count"))initInvCounts();if(!db){if(!invs.length)invs=invLocalLoad();return}if(invCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invCol=db.collection("inventory");
   invCol.onSnapshot(s=>{invs=s.docs.map(d=>({...d.data(),id:d.id}));invRefresh()},()=>{invCol=null})}
 /* while a quantity is being typed the list is not redrawn (only the count line), so the box keeps its place */
-function invRefresh(){if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if($("homePriceDialog").open&&["js","warehouse"].includes(homePriceBrand))renderHomePrices();if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&(invCntEd||legacyOpeningEdit))return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
+function invRefresh(){if($("invStockLookup").open)renderInvStockLookup();if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if($("homePriceDialog").open&&["js","warehouse"].includes(homePriceBrand))renderHomePrices();if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&(invCntEd||legacyOpeningEdit))return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
 const invPickLoc=v=>{if(v&&v!=="__new")invLocCur=v;renderInv()};
 const fmtQ=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:3});
 function invMetaSync(){const n=invs.filter(r=>r.loc===invLocCur).length;
@@ -9808,6 +9810,35 @@ function printInventoryVoucher(v){
   finally{setTimeout(()=>frame.remove(),60000)}
 }
 function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invCntEd.lines[Number(r.dataset.k)]:null}
+function invLookupBalances(item,records){
+  const locations=new Map();
+  for(const record of records){
+    const location=record.loc||"No location";
+    const part=record.part||"";
+    const unit=part?(invPartUnit(item,part)||record.unit||invUnitOf(item)):invUnitFix(item,record.unit||invUnitOf(item));
+    if(!locations.has(location))locations.set(location,new Map());
+    const rows=locations.get(location),label=[part,unit].filter(Boolean).join(" · ");
+    rows.set(label,(rows.get(label)||0)+invBalOf(record,item).bal);
+  }
+  return [...locations].sort(([a],[b])=>a.localeCompare(b));
+}
+function renderInvStockLookup(){
+  const query=pdNorm($("invStockQuery").value),result=$("invStockResults");
+  if(!query){result.innerHTML='<p class="side-help">Search by raw material name or short code.</p>';return}
+  const matches=items.filter(item=>[item.name,item.code].some(value=>pdNorm(value).includes(query)))
+    .sort((a,b)=>(pdNorm(b.code)===query)-(pdNorm(a.code)===query)||String(a.name||"").localeCompare(String(b.name||""))).slice(0,50);
+  const byId=new Map(matches.map(item=>[item.id,[]]));
+  for(const record of invs)byId.get(record.iid)?.push(record);
+  result.innerHTML=matches.map(item=>{
+    const locations=invLookupBalances(item,byId.get(item.id));
+    return `<section class="inv-stock-hit"><h4>${esc(item.name||"")} <small>${esc(item.code||"")}</small></h4>${locations.length?`<dl>${locations.map(([loc,rows])=>`<dt>${esc(loc)}</dt><dd>${[...rows].map(([label,qty])=>`<span>${esc([fmtQ(invR3(qty)),label].filter(Boolean).join(" "))}</span>`).join("")}</dd>`).join("")}</dl>`:'<p class="side-help">No stock recorded</p>'}</section>`;
+  }).join("")||`<p class="side-help">${itLoaded?"No matching raw materials":"Loading…"}</p>`;
+}
+$("invStockQuery").oninput=renderInvStockLookup;
+$("invStockSearch").onclick=()=>{
+  if(view!=="inv"||$("invNewVoucher").hidden)return;
+  $("invStockLookup").showModal();renderInvStockLookup();$("invStockQuery").focus();
+};
 $("invNewVoucher").addEventListener("click",()=>{
   if(invMode!=="count"||(!can("admin")&&!can("inv.count")))return;
   invCntEd={no:invCntNo(),kind:can("admin")?"opening":"count",date:todayISO(),loc:"",by:me.id||null,lines:[],note:""};
@@ -14253,6 +14284,7 @@ function initItems(){
   db.doc("meta/itemCats").onSnapshot(s=>{itCatsDoc=s.exists?s.data().list||null:null;if(!$("itCatDlg").hidden)renderItCats()},()=>{});
   itCol.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));itLoaded=true;
     if(!$("pdDlg").hidden)renderPdUsage();
+    if($("invStockLookup").open)renderInvStockLookup();
     if($("homePriceDialog").open)renderHomePrices();
     if(!$("bakStockDlg").hidden)renderBakeryStock();
     if(view==="pos"&&posTab==="report"&&(posReportModule==="mb"||posReportModule==="js"))renderPosRep();
