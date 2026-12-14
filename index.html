@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797243103988"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797243371631"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -139,6 +139,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mm);font-size:15px;
 .to-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:13;width:60px;padding:8px 4px 6px;display:grid;justify-items:center;gap:2px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:11px;line-height:1.2;cursor:pointer;box-shadow:var(--shadow)}
 .to-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .to-top:hover{border-color:var(--accent);color:var(--accent)}
+#purGoodsReceived{min-height:44px;padding:8px 16px;font-size:15px;font-weight:650}
 header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
 .brand h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0;letter-spacing:-.01em}
 .brand h1 span{color:var(--accent)}
@@ -1120,11 +1121,14 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
   body:has(#viewSo:not([hidden])) .wrap{padding-bottom:0}
   body:has(#viewSo:not([hidden])) .bot-bar{right:auto;width:33.333vw;box-sizing:border-box;border-right:1px solid var(--line)}   /* the bar stays under the voucher list column */
   body:has(#viewSo:not([hidden])) .bot-in{max-width:none;gap:10px}body:has(#viewSo:not([hidden])) .so-tot{gap:10px}body:has(#viewSo:not([hidden])) .so-tot b{font-size:13px}
+  body:has(#viewSo:not([hidden])) #saleDetDlg.so-walkin-detail{left:33.333vw;padding:0;place-items:stretch;background:transparent;box-shadow:-6px 0 24px rgba(0,0,0,.12)}
+  #saleDetDlg.so-walkin-detail .side-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;border-left:1px solid var(--line)}
+  #saleDetDlg.so-walkin-detail .side-body{width:min(100%,720px);margin-inline:auto}
   body:has(#viewSo:not([hidden])) #soView{left:33.333vw;background:transparent;box-shadow:-6px 0 24px rgba(0,0,0,.12)}
   body:has(#viewSo:not([hidden])) #soView .side-panel.so-panel{border-left:1px solid var(--line)}
-  body:has(#viewSo:not([hidden])):has(#soView[hidden]) .wrap::after{content:"👈 Voucher ကို နှိပ်ရင် ဒီမှာ ပေါ်ပါမယ်";position:fixed;left:33.333vw;right:0;top:45vh;text-align:center;color:var(--muted);font-size:15px;pointer-events:none}
+  body:has(#viewSo:not([hidden])):has(#soView[hidden]):not(:has(#saleDetDlg.so-walkin-detail:not([hidden]))) .wrap::after{content:"👈 Voucher ကို နှိပ်ရင် ဒီမှာ ပေါ်ပါမယ်";position:fixed;left:33.333vw;right:0;top:45vh;text-align:center;color:var(--muted);font-size:15px;pointer-events:none}
   body:has(#viewSo:not([hidden])) #soList .ex-side{justify-content:flex-end}
-  body:has(#soView:not([hidden])) #soList .so-cur{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}}.so-vtabs .so-padd{margin:0 0 0 auto;width:auto;flex:none;min-height:0;height:32px;padding:0 14px;font-size:13px}#soVBody:not([data-vtab="pay"]) .so-padd{display:none!important}.so-owechk{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.so-owechk+.so-owechk{margin-left:10px}.so-owechk input{width:18px;height:18px;margin:0}#soVBody:not([data-vtab="vo"]) .so-owechk{display:none!important}
+  body:has(#soView:not([hidden]),#saleDetDlg.so-walkin-detail:not([hidden])) #soList .so-cur{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}}.so-vtabs .so-padd{margin:0 0 0 auto;width:auto;flex:none;min-height:0;height:32px;padding:0 14px;font-size:13px}#soVBody:not([data-vtab="pay"]) .so-padd{display:none!important}.so-owechk{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.so-owechk+.so-owechk{margin-left:10px}.so-owechk input{width:18px;height:18px;margin:0}#soVBody:not([data-vtab="vo"]) .so-owechk{display:none!important}
 .so-vtabs{margin:0 0 10px}.so-pm-open{margin:0 0 10px}.so-pm{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.so-pm .ac-h{display:flex;justify-content:space-between;align-items:center}
 .so-pmr{display:flex;gap:6px;align-items:center;cursor:pointer}.so-pmr input{width:auto;margin:0}.so-ptbl .conf-chip{text-align:left;margin-top:2px}.so-ptbl td{vertical-align:middle}.so-ptbl .so-pnet td,.so-ptbl .so-ppaid td{color:var(--muted)}.so-ptbl .so-ppaid td,.so-ptbl .so-pbal td{border-top:1px solid var(--line)}.so-paysum{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;justify-items:end;font-size:14px;font-variant-numeric:tabular-nums}.so-paysum b:first-of-type{border-top:1px solid var(--line);padding-top:4px;justify-self:stretch;text-align:right}.so-paysum b:last-of-type{border-top:1px solid var(--line);padding-top:4px;justify-self:stretch;text-align:right}
 /* the paper, print, share, picture and payment tools belong to the Voucher tab: out of sight on Delivered */
@@ -7704,6 +7708,7 @@ function go(v){
   if(v==="trn"&&!trnCan())v="home";   /* Training: Admins, and the people it is given to */
   if(v==="trn"){trnShut();trnOpen=null;loadOrderHistory().then(()=>{if(view==="trn")renderTrn()}).catch(()=>toast("Training orders မဖတ်နိုင်ပါ"))}
   if(v==="rd"&&!can("rd.test"))v="home";   /* R&D Testing Record: who has the permission */
+  if(v!=="so"&&$("saleDetDlg").classList.contains("so-walkin-detail"))closeWalkInDetail();
   if(v!=="so"&&$("soView")&&!$("soView").hidden){$("soView").hidden=true;soOpen=null}   /* leaving the Vouchers page closes the voucher shown beside the list */
   if(v==="pt"&&isProdRole())v="home";   /* Customers & Suppliers: not for Production staff */
   if(v==="ex"||v==="biz"){if(exKind!=="all"){exDetail=null;exTab="list"}exKind="all";$("exList").innerHTML="";$("exReport").innerHTML=""}
@@ -13950,12 +13955,24 @@ $("orFMonth").addEventListener("change",e=>{orF.month=e.target.value||todayISO()
 $("orFFrom").addEventListener("change",()=>{orF.from=readDate($("orFFrom").querySelector(".dp"))||todayISO();renderOrdRep()});
 $("orFTo").addEventListener("change",()=>{orF.to=readDate($("orFTo").querySelector(".dp"))||todayISO();renderOrdRep()});
 let saleDet=null;
-function openSaleDet(s){if(!s)return;saleDet=s;const t=new Date(s.at);
+function closeWalkInDetail(){
+  const d=$("saleDetDlg");if(!d.classList.contains("so-walkin-detail"))return;
+  d.hidden=true;d.classList.remove("so-walkin-detail");d.setAttribute("aria-modal","true");soMarkCur();
+}
+$("saleDetDlg").addEventListener("click",e=>{if(e.target.closest("[data-close-dlg]"))closeWalkInDetail()});
+matchMedia("(min-width:1000px)").addEventListener("change",e=>{
+  const d=$("saleDetDlg");if(d.classList.contains("so-walkin-detail"))d.setAttribute("aria-modal",String(!e.matches));
+});
+function openSaleDet(s,fromWalkIn=false){if(!s)return;
+  const d=$("saleDetDlg");d.classList.toggle("so-walkin-detail",fromWalkIn);
+  d.setAttribute("aria-modal",String(!fromWalkIn||!matchMedia("(min-width:1000px)").matches));
+  if(fromWalkIn){$("soView").hidden=true;soOpen=null}
+  saleDet=s;const t=new Date(s.at);
   $("saleDetT").textContent=`🧾 ${s.no}`;
   $("saleDetBody").innerHTML=receiptHTML(s)+`<div class="sd-meta">${fmtDate(s.date)} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}${s.byName?` · Sold by ${esc(s.byName)}`:""}</div>`;
   $("saleDetDel").hidden=!can("admin");$("saleRetBox").hidden=true;$("saleDetRet").hidden=!canRetSale(s);
   {const rs=retOfSale(s);if(rs.length)$("saleDetBody").insertAdjacentHTML("beforeend",`<div class="sd-meta">↩ Returned: ${rs.map(r=>esc(r.no)).join(", ")}</div>`)}
-  $("saleDetDlg").hidden=false}
+  $("saleDetDlg").hidden=false;if(fromWalkIn){soMarkCur();$("saleDetBody").closest(".side-body").scrollTop=0}}
 $("saleDetPrint").addEventListener("click",()=>printSale(saleDet));
 /* ---- returning items from an invoice (walk-in customers): today's invoices by anyone who sells, earlier days by Admins only.
    The return is saved as its own invoice (returns only, refOf = the original), at the price on the original invoice. ---- */
@@ -13989,7 +14006,7 @@ $("saleRetBox").addEventListener("submit",async e=>{e.preventDefault();const s=s
   try{await saveSale(r);$("saleRetBox").hidden=true;toast(`${r.no} — refund ${fmt(ret)} (from ${s.no})`,4000);openSaleDet(r)}catch(x){toast("သိမ်းမရပါ");$("saleRetGo").disabled=false}});
 $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!s||!can("admin"))return;
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
-  try{await removeSale(s.id);$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+  try{await removeSale(s.id);closeWalkInDetail();$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("change",event=>{
   const jsFilter=event.target.closest("[data-js-report-filter]");
   if(jsFilter){
@@ -15403,7 +15420,7 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
     if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0)+walkRows.reduce((a,s)=>a+Number(s.total||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
       T.innerHTML=`<span><small>Net · ${fv.length+walkRows.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
     const list=[...fv.map(v=>({d:v.date,no:soNoTx(v),at:v.at,h:soRow(v)})),
-      ...walkRows.map(s=>({d:s.date,no:s.no,at:s.at,h:`<button type="button" class="ex-item so-r" data-so-walkin="${esc(s.id)}"><span>${esc(soDate(s.date))} · <b>Walk-in</b></span><span>${esc(s.no)} · ${fmt(s.total)}</span></button>`})),
+      ...walkRows.map(s=>({d:s.date,no:s.no,at:s.at,h:`<button type="button" class="ex-item so-r" data-so-walkin="${esc(s.id)}" style="width:100%;text-align:left"><span class="so-r1">${esc(soDate(s.date))} · <b>Walk-in</b></span><span class="so-r2"><span class="so-rno">${esc(s.no)}</span><b>${fmt(s.total)}</b></span></button>`})),
       ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
       .sort((a,b)=>(b.d||"").localeCompare(a.d||"")||String(b.no).localeCompare(String(a.no))||String(b.at||"").localeCompare(String(a.at||"")));
     $("soList").innerHTML=!soLoaded?`<div class="prq-empty">Loading…</div>`:list.length?list.map(x=>x.h).join("")
@@ -15412,7 +15429,15 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   soMarkCur();renderSoDrafts()}
 function soListFit(){const l=$("soList");if(!l||$("viewSo").hidden)return;const t=Math.max(0,l.getBoundingClientRect().top+window.scrollY);const bb=$("botBar"),h=bb&&!bb.hidden?bb.getBoundingClientRect().height:0,R=document.documentElement.style;R.setProperty("--soLT",Math.round(t)+"px");R.setProperty("--soBB",Math.round(h)+"px")}
 addEventListener("resize",()=>soListFit());
-function soMarkCur(){soListFit();$("soList").querySelectorAll("[data-so-open]").forEach(r=>r.classList.toggle("so-cur",r.dataset.soOpen===soOpen))}
+function soMarkCur(){
+  soListFit();
+  const detail=$("saleDetDlg"),id=!detail.hidden&&detail.classList.contains("so-walkin-detail")?saleDet?.id:null;
+  const list=$("soList");
+  list.querySelectorAll("[data-so-open]").forEach(r=>r.classList.toggle("so-cur",r.dataset.soOpen===soOpen));
+  let visible=false;
+  list.querySelectorAll("[data-so-walkin]").forEach(r=>{const on=r.dataset.soWalkin===id;r.classList.toggle("so-cur",on);r.setAttribute("aria-pressed",on);visible||=on});
+  if(id&&!visible)closeWalkInDetail();
+}
 $("soQ").addEventListener("input",e=>{soQ=e.target.value;renderSo()});
 /* date filter on the voucher list: a preset, or From – To */
 const soDIso=d=>{d=new Date(d);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
@@ -15441,7 +15466,7 @@ $("soConfAll").addEventListener("click",async()=>{if(!can("admin"))return;const 
 $("goSo").addEventListener("click",()=>{soTab=jsWalkInOnly()?"walkin":saleBrand==="js"?"unfin":"owe";go("so")});
 $("soList").addEventListener("click",e=>{
   const row=e.target.closest("[data-so-walkin]");
-  if(row&&saleBrand==="js")openSaleDet(jsWalkInSales().find(s=>s.id===row.dataset.soWalkin));
+  if(row&&saleBrand==="js")openSaleDet(jsWalkInSales().find(s=>s.id===row.dataset.soWalkin),true);
 });
 /* ---- the form ---- */
 /* Customer: typing filters the JS customers (name, short code, phone); picking one fills the voucher. Typed text that is not
@@ -16066,6 +16091,7 @@ const soOweCount=v=>v.custId?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soB
 function soHeadSync(v){const quo=soStage(v)==="pre";$("soView").classList.toggle("so-quo",quo);soInvSync(v);$("soPrepBtn").hidden=!quo||!soPrepOk(v)||!!soInv;
   if(quo&&$("soPaper").value!=="A5"){$("soPaper").value="A5";soSyncOrient()}}
 function openSoView(v){
+  closeWalkInDetail();
   if(!$("soProductPanel").hidden){$("soQuotationLayout").value="voucher";renderSo()}
 if(soOpen!==v.id||$("soView").hidden){const p=$("soPrev");p.innerHTML=`<p class="so-ld">⏳ ${esc(soLbl(v))} ဖွင့်နေပါတယ်…</p>`;p.style.transform="";p.style.marginLeft="";p.style.width="";p.style.padding="";if(p.parentElement)p.parentElement.style.height=""}
   soOpen=v.id;soInv=null;setTimeout(soMarkCur);soVTab="vo";soDEdit=null;soDRet=false;soRetCr=null;soPayMulti=null;soShowOwe=false;$("soPaper").value="A5";try{$("soOrient").value=localStorage.getItem("cakeSoOrient")==="L"?"L":"P"}catch(e){}soSyncOrient();$("soPayForm").hidden=$("soDelForm").hidden=true;
