@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797222181"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797222697"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -65,6 +65,8 @@
 #cnSug .it-lis{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(58px,34%);text-align:start;width:100%}
 #cnSug .it-lis small{display:block}
 #cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#soDlg #soFormPrint{flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink)}
+#soDlg #soFormPrint:hover{background:var(--sunk)}
 .cn-stock-balance{white-space:pre-line;text-align:right;font-variant-numeric:tabular-nums}
 #itParts .it-prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #itParts :is(.it-pn,.it-pli){flex:1 1 180px;min-width:140px}
@@ -9216,11 +9218,11 @@ function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id
   const bal=new Map();return E.map(e=>{const op=bal.get(e.key)||0;let cl,inn=0,out=0;
     if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
     bal.set(e.key,invR3(cl));const it=itOf(e.iid);
-    return{...e,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
+    return{...e,unit:e.part?(invPartUnit(it,e.part)||e.unit):e.unit,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
 function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);const categories=f.category?new Map(items.map(x=>[x.id,x.cat||"Other"])):null;return invLedger().filter(r=>(!categories||(categories.get(r.iid)||"Other")===f.category)&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
-const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock IN / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
-const INV_REP_ORDER=[0,3,4,5,6,7,8,9,10,11,12,13,14,1,2];
-const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn?`${fmtQ(r.inn)} ${r.unit}`:"",r.out?`${fmtQ(r.out)} ${r.unit}`:"",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
+const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock In/Out / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
+const INV_REP_ORDER=[0,3,4,5,6,7,8,9,11,12,13,14,1,2];
+const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn||r.out?[fmtQ(r.inn-r.out),r.unit].filter(Boolean).join(" "):"","",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
 /* the cells as they are shown (what the header filters compare) */
 const invRepTxt=r=>invRepVals(r).map((x,i)=>(i===8?`${fmtQ(x)} ${r.unit}`:String(x)).trim());
 function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,nf=Object.keys(f.cols).length+Number(Boolean(f.from||f.to))+Number(Boolean(f.category));
@@ -15110,7 +15112,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;v=syncedVoucherCusto
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  soKindSync();renderSoLines();$("soDlg").hidden=false;soKindFit();soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+  soKindSync();renderSoLines();$("soDlg").hidden=false;soKindFit();soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
    takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
 var soKind="inv";
@@ -15145,7 +15147,7 @@ function soSyncTot(){const m=n=>Number(n).toLocaleString("en-US"),e=soMode==="po
   $("soFormCrNo").textContent=[...new Set([...(used?(e.payments||[]).filter(p=>p.credit&&p.amt>0).map(p=>String(p.note||"").replace(/^ပိုငွေ ← /,"")):[]),...L.map(x=>x.no)])].join(", ");
   $("soFormRet").hidden=!ret;$("soFormRetAmt").textContent="-"+m(ret);
   $("soBalK").textContent=bal<0?"ပိုငွေ ကျန်":"Balance";$("soBalTxt").textContent=m(Math.abs(bal))}
-async function renderSoLines(){const pics=await Promise.all(soLines.map(l=>soPhoto(soLinePhoto(l)))),fm=soFamMap();
+async function renderSoLines(){soEnableSaveAfterEdit();const pics=await Promise.all(soLines.map(l=>soPhoto(soLinePhoto(l)))),fm=soFamMap();
   /* the "ပေးပြီး" column shows only while a voucher with deliveries is being edited */
   $("soLines").closest("table").classList.toggle("has-gv",!!(soEditing&&soMode!=="po"&&(soEditing.deliveries||[]).length));
   $("soLines").innerHTML=soLines.length?soLines.map((l,i)=>`<tr data-i="${i}"><td>${i+1}</td><td class="pic">${pics[i]?`<img src="${esc(pics[i])}" alt="">`:""}</td>
@@ -15249,12 +15251,12 @@ $("soHits").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
 $("soHits").addEventListener("click",async e=>{const ed=e.target.closest("[data-pur-ed]");if(ed){e.stopPropagation();const it=items.find(x=>x.id===ed.dataset.purEd);if(it)openItForm(it);return}
   const b=e.target.closest("[data-so-add]");if(!b)return;const i=soItem(b.dataset.soAdd);if(!i)return;
   const u=Number(b.dataset.soU??-1),o=soOptsOf(i).find(x=>x.k===u)||{it:i,k:-1,price:Number(i.price)||0};
-  let k=soLines.findIndex(l=>soOptOn(o,l));if(k<0){const l={pid:i.id,code:i.code||"",name:soOptName(o),qty:"",price:o.price,...(o.k>=0?{u:o.k}:{}),...(i.photo?{photo:i.photo}:{})};
+  const l={pid:i.id,code:i.code||"",name:soOptName(o),qty:"",price:o.price,...(o.k>=0?{u:o.k}:{}),...(i.photo?{photo:i.photo}:{})};
     /* Mr.Bee: the customer's price (Wholesale / Food Panda) when the product has it */
     const t=soCustTier(),pp=soPP(i,l);if(t&&soTierPrice(pp,t)!==pp.r){l.tier=t;l.price=soTierPrice(pp,t)}
-    soLines.push(l);k=soLines.length-1}
+    soLines.push(l);const k=soLines.length-1;
   $("soPickDlg").hidden=true;await renderSoLines();const qi=$("soLines").querySelector(`tr[data-i="${k}"] .so-lq`);if(qi){qi.focus();qi.select()}});
-$("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEditing;
+$("soForm").addEventListener("submit",async e=>{e.preventDefault();if($("soSave").disabled)return;const v0=soEditing;
   let name=$("soCustQ").value.trim();if(!name){toast("Customer name ထည့်ပါ");$("soCustQ").focus();return}
   /* a typed name that is exactly a JS customer's name links to that customer; anyone else is registered first */
   if(!$("soCust").value){const p=pts.find(x=>x.type===SO_SHOP[soB].ct&&pdNorm(x.name)===pdNorm(name));if(p){$("soCust").value=p.id;name=p.name;soSyncTot();
@@ -15300,9 +15302,10 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();const v0=soEd
   Object.keys(v).forEach(k=>{if(v[k]==null)delete v[k]});
   $("soSave").disabled=true;
   const C=soFormCrs().length?soCrApply(v,now):{n:v,from:[],done:0};
-  try{await saveSos([C.n,...C.from]);await poSync(v0,v).catch(()=>toast("Order ကို မပြင်နိုင်ပါ",4000));if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});soClose();toast(`✓ ${soLbl(C.n)} သိမ်းပြီး${C.done?` · ↪ ပိုငွေ ${fmt(C.done)} နှုတ်ပြီး`:""}`,C.done?4000:undefined);
+  const form=$("soForm");form.inert=true;
+  try{await saveSos([C.n,...C.from]);await poSync(v0,v).catch(()=>toast("Order ကို မပြင်နိုင်ပါ",4000));if(soDraftId)dropSoDraft(soDraftId).catch(()=>{});openSoForm(C.n);$("soSave").disabled=true;toast(`✓ ${soLbl(C.n)} သိမ်းပြီး${C.done?` · ↪ ပိုငွေ ${fmt(C.done)} နှုတ်ပြီး`:""}`,C.done?4000:undefined);
     /* a new one: the list goes to where it is (a Quotation, or Unfinished when money came in) */
-    if(!v0&&vBrand(v)==="js"&&soTab!=="all"){soTab=soStage(C.n)==="pre"?"pre":"unfin";renderSo()}openSoView(C.n)}catch(x){toast("သိမ်းမရပါ")}finally{$("soSave").disabled=false}});
+    if(!v0&&vBrand(v)==="js"&&soTab!=="all"){soTab=soStage(C.n)==="pre"?"pre":"unfin";renderSo()}}catch(x){$("soSave").disabled=false;toast("သိမ်းမရပါ")}finally{form.inert=false}});
 /* ---- leaving a voucher half-written: ✕ / Cancel / the phone's Back button ask whether to keep it as a draft.
    Drafts sit in their own "jsDrafts" collection (no voucher number, not in the list, counts or reports) and show on top
    of the voucher list until they are finished or deleted. ---- */
@@ -15326,6 +15329,12 @@ $("soDraftBar").addEventListener("click",async e=>{const go=e.target.closest("[d
   if(go){const d=soDrafts.find(x=>x.id===go.dataset.sodr);if(d)openSoDraft(d);return}
   if(del&&await askConfirm("Draft ဖျက်မလား?","ဖျက်ပြီးရင် ပြန်ယူလို့ မရပါ။","ဖျက်မည်")){try{await dropSoDraft(del.dataset.sodrDel)}catch(x){toast("ဖျက်မရပါ")}}});
 /* everything typed on the form, to tell whether anything changed since it opened */
+function soEnableSaveAfterEdit(){
+  if(!$("soForm").inert&&$("soSave").disabled&&soEditing&&soState()!==soSnap)$("soSave").disabled=false;
+}
+$("soForm").addEventListener("input",soEnableSaveAfterEdit);
+$("soForm").addEventListener("change",soEnableSaveAfterEdit);
+$("soDlg").addEventListener("click",()=>queueMicrotask(soEnableSaveAfterEdit));
 function soState(){return JSON.stringify([$("soCust").value,$("soCustQ").value,$("soPhone").value,$("soChannel").textContent,soDlOn()?$("soDeliv").value:"",$("soNote").value,$("soPaid").value,readDate($("soDate").querySelector(".dp"))||"",soLines,soDraftId?soKind:""])}
 function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode==="po"?"po":"so");soFromPo=f.fromPo?{id:f.fromPo}:null;soKind=f.kind==="quo"?"quo":"inv";
   $("soCust").value=f.cust||"";$("soCustQ").value=f.customer||"";$("soPhone").value=f.phone||"";$("soChannel").textContent=f.channel||"";
