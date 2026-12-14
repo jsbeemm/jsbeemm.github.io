@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797239441132"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797240030058"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -8442,22 +8442,25 @@ const purStructureLocked=()=>!!purEditing&&purArrs(purEditing).length>0;
 const purSameLine=(a,b)=>!!a.iid&&a.iid===b.iid&&uSame(a.unit,b.unit)&&(a.u??-1)===(b.u??-1);
 function purSplitOption(line){
   const item=items.find(x=>x.id===line.iid);
-  if(!item)return null;
+  if(!item)return {factor:1};
   const rows=item.units||[];
-  const matches=u=>uSame(u.u||u.n,line.unit);
-  const unit=[rows[line.u]].filter(Boolean).find(matches)||rows.find(u=>matches(u)&&Number(u.c)>1)||
+  const matches=u=>uSame(u.u,line.unit)||uSame(u.n,line.unit);
+  const savedUnit=rows[line.u];
+  const unit=(savedUnit&&matches(savedUnit)?savedUnit:rows.find(matches))||
     (uSame(item.purUnit,line.unit)?{c:item.purConv,of:item.stockUnit||item.unit}:null);
   const factor=Number(unit?.c),smaller=unit?.of;
-  if(!(factor>1)||!smaller||uSame(smaller,line.unit))return null;
-  const choices=purOptsOf(item);
-  const target=choices.find(o=>o.k>=0&&(uSame(o.un,smaller)||uSame(item.units[o.k]?.n,smaller)))||
-    choices.find(o=>uSame(o.un,smaller))||{it:item,k:-1,un:smaller};
-  return {target,factor};
+  if(!(factor>1)||!smaller||uSame(smaller,line.unit))return {factor:1};
+  const target=purOptsOf(item).find(o=>{
+    const row=rows[o.k];
+    if(row)return (uSame(o.un,smaller)||uSame(row.n,smaller))&&[row.p,row.w,row.m].some(price=>Number(price)>0);
+    return !rows.length&&uSame(o.un,smaller)&&uSame(soUnitOf(item),smaller)&&Number(item.price)>0;
+  });
+  return target?{target,factor}:{factor:1};
 }
 function purLineOperations(line,i){
   if(purStructureLocked())return "";
   const action=(key,icon,label,disabled=false)=>`<button type="button" class="o-ic" data-pur-line-op="${key}" aria-label="${label}" title="${label}" ${disabled?"disabled":""}>${icon}</button>`;
-  return `<span class="pur-line-ops">${purLines.length>1?`<button type="button" class="o-ic pur-move" aria-label="Move line ${i+1} with drag or arrow keys" title="Drag to move line">☰</button>`:""}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines in the smaller unit",!purSplitOption(line))}</span>`;
+  return `<span class="pur-line-ops">${purLines.length>1?`<button type="button" class="o-ic pur-move" aria-label="Move line ${i+1} with drag or arrow keys" title="Drag to move line">☰</button>`:""}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines")}</span>`;
 }
 async function changePurLine(i,op){
   const line=purLines[i];if(!line||purStructureLocked())return;
@@ -8471,14 +8474,14 @@ async function changePurLine(i,op){
     const first=purLines.indexOf(matching[0]);
     purLines=purLines.flatMap((x,k)=>k===first?[merged]:matching.includes(x)?[]:[x]);
   }else if(op==="split"){
-    const option=purSplitOption(line),total=Number(line.qty)*Number(option?.factor);
-    if(!option||!Number.isSafeInteger(total)||total<2){toast("အနည်းဆုံး ၂ ခု ခွဲလို့ရတဲ့ Qty ထည့်ပါ");return}
-    const first=await purAskSplit(total,option.target.un);
+    const option=purSplitOption(line),total=Number(line.qty)*option.factor;
+    if(!Number.isSafeInteger(total)||total<2){toast("အနည်းဆုံး ၂ ခု ခွဲလို့ရတဲ့ Qty ထည့်ပါ");return}
+    const first=await purAskSplit(total,option.target?.un||line.unit||"");
     if(first===null||purLines[i]!==line||purStructureLocked())return;
     const second=total-first;
     if(!Number.isSafeInteger(first)||first<=0||second<=0){toast("ပထမလိုင်း Qty ကို 1 နဲ့ "+(total-1)+" ကြား ထည့်ပါ");return}
     const amount=purAmt(line),part=Math.round(amount*first/total),blank=line.price===""||line.price==null;
-    const make=(qty,cost)=>{const copy={...line};purSetOpt(copy,option.target);return {...copy,qty,price:blank?"":cost/qty}};
+    const make=(qty,cost)=>{const copy={...line};if(option.target)purSetOpt(copy,option.target);return {...copy,qty,price:blank?"":cost/qty}};
     purLines.splice(i,1,make(first,part),make(second,amount-part));
   }else return;
   renderPurLines();
