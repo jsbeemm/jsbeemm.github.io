@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797246958470"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797247443661"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -10515,7 +10515,7 @@ $("pdXlFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!
 /* ---- the product form ---- */
 function pdRenderPhoto(){const u=pdPhoto?.url||"";
   $("pdPhotoBox").innerHTML=`<div class="pd-fph">${u?`<img src="${esc(u)}" alt="">`:`<span>📷</span>`}</div>
-    <div class="pd-fph-btns">${canStore()?`<label class="chip"><input type="file" id="pdFile" accept="image/png,image/jpeg,image/webp" hidden>${u?"Change photo":"+ Add photo"}</label>`:""}${u?`<button type="button" class="chip" id="pdPhotoRm">Remove</button>`:""}</div>`}
+    <div class="pd-fph-btns">${canStore()?`<label class="chip"><input type="file" id="pdFile" accept="image/png,image/jpeg,image/webp" hidden ${pdPhoto?.busy?"disabled":""}>${u?"Change photo":"+ Add photo"}</label>`:""}${u&&canStore()&&!pdPhoto?.busy?`<button type="button" class="chip" id="pdPhotoEdit">✎ Edit photo</button>`:""}${u&&!pdPhoto?.busy?`<button type="button" class="chip" id="pdPhotoRm">Remove</button>`:""}</div>`}
 function pdSyncBarcode(){const c=pdCats().find(x=>x.name===$("pdCatSel").value);
   /* an existing product keeps its barcode unless its category changes */
   if(pdEditing&&pdEditing.cat===$("pdCatSel").value)$("pdBarcode").value=pdEditing.barcode||"";
@@ -10667,12 +10667,37 @@ $("pdPandaAuto").addEventListener("change",()=>{if(!$("pdPandaAuto").checked)$("
 $("pdRetail").addEventListener("input",()=>{if($("pdPandaAuto").checked)pdSyncPanda();if($("pdDistAuto").checked)pdSyncDist()});
 /* unticking Auto clears the Distribution price (a product with none keeps no Distribution price) */
 $("pdDistAuto").addEventListener("change",()=>{if(!$("pdDistAuto").checked)$("pdDist").value="";pdSyncDist()});
-$("pdPhotoBox").addEventListener("change",async e=>{if(e.target.id!=="pdFile"||!e.target.files[0])return;
-  const f=e.target.files[0];pdPhoto={id:null,url:"",busy:true};
-  try{const b=await shrinkImage(f,900);pdPhoto.url=await blobToData(b);pdRenderPhoto();const s=await storePhoto(b);pdPhoto={id:s.id,url:s.url}}
-  catch(x){pdPhoto=null;toast("ပုံတင်မရပါ။ ပြန်ကြိုးစားပါ")}pdRenderPhoto()});
-$("pdPhotoBox").addEventListener("click",e=>{if(e.target.id==="pdPhotoRm"){pdPhoto=null;pdRenderPhoto();return}
-  if(e.target.closest(".pd-fph img")&&pdPhoto?.url)openPhotoSave(pdPhoto.url,`${pdEditing?.name||"product"}.jpg`)});
+function pdOpenPhotoEditor(src){
+  if(!canStore()||!src||pdPhoto?.busy)return;
+  const previous=pdPhoto;
+  openEditor([{src,onSave:blob=>pdSaveEditedPhoto(blob,previous)}]);
+}
+async function pdSaveEditedPhoto(blob,previous){
+  if($("pdDlg").hidden||pdPhoto!==previous)return;
+  const pending={id:null,url:previous?.url||"",busy:true};
+  pdPhoto=pending;pdRenderPhoto();
+  try{
+    const image=await shrinkImage(blob,900);
+    if(pdPhoto!==pending)return;
+    const saved=await storePhoto(image);
+    if(pdPhoto===pending)pdPhoto={id:saved.id,url:saved.url};
+  }catch(error){
+    if(pdPhoto!==pending)return;
+    pdPhoto=previous;toast("ပုံတင်မရပါ။ ပြန်ကြိုးစားပါ");
+  }
+  pdRenderPhoto();
+}
+$("pdPhotoBox").addEventListener("change",e=>{
+  const input=e.target;
+  if(input.id!=="pdFile"||!input.files?.[0])return;
+  const file=input.files[0];input.value="";
+  pdOpenPhotoEditor(file);
+});
+$("pdPhotoBox").addEventListener("click",e=>{
+  if(e.target.id==="pdPhotoEdit"){pdOpenPhotoEditor(pdPhoto?.url);return}
+  if(e.target.id==="pdPhotoRm"){pdPhoto=null;pdRenderPhoto();return}
+  if(e.target.closest(".pd-fph img")&&pdPhoto?.url)openPhotoSave(pdPhoto.url,`${pdEditing?.name||"product"}.jpg`);
+});
 /* saving a flavor sheet: every row is checked (ID, Name, Barcode and Cake Orders size may not repeat), then saved as its own product */
 async function savePdSheet(){
   const rows=[...$("pdRows").querySelectorAll(".pd-row")],num=v=>{v=String(v).trim();return v===""?null:Math.round(Number(v))};
