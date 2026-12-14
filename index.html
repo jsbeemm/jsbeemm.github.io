@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797225964"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797230375"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -14801,7 +14801,8 @@ $("soNoCustList").addEventListener("click",async e=>{const row=e.target.closest(
     /* once saved, the vouchers with this name are linked to the new customer */
     ptAfterSave=p=>{if(p.type!==SO_SHOP.js.ct)return;soLinkGroup(g,p).catch(()=>toast("Voucher ချိတ်မရပါ"))}}});
 /* JS26NOV01002 = JS + year + month + day + the day's running number */
-function soNo(d,b="js"){const pre=(b==="mb"?"MB":"JS")+d.slice(2,4)+SO_MON[Number(d.slice(5,7))-1]+d.slice(8,10);
+const soNoPrefix=(d,b="js")=>(b==="mb"?"MB":"JS")+d.slice(2,4)+SO_MON[Number(d.slice(5,7))-1]+d.slice(8,10);
+function soNo(d,b="js"){const pre=soNoPrefix(d,b);
   const n=vos.flatMap(v=>[v.no,...(v.xnos||[])]).filter(x=>String(x||"").startsWith(pre)).reduce((m,x)=>Math.max(m,Number(String(x).slice(pre.length))||0),0);return pre+String(n+1).padStart(3,"0")}
 const soDate=d=>{const[y,m,dd]=String(d||"").split("-");return y?`${Number(dd)}-${MONTHS[Number(m)-1]}-${y}`:""};
 /* ---- a voucher's stage. A new voucher is saved as an invoice, or as a Quotation ("pre": nothing given, nothing paid; its prices may still change) and can be printed or saved
@@ -15877,6 +15878,14 @@ function soSplit(q,pick,id,prep,price){const st={updatedAt:prep.at,updatedBy:pre
   const[a,b,...c]=[q.no,...(q.xnos||[])].filter(Boolean),{no,xnos,...o}=q;
   return[{...o,id,sg,at:prep.at,lines:mine,net,prep,...st,...(a?{no:a}:{})},
     {...o,sg,lines:rest,net:soNetOf(ls)===Number(q.net)?soNetOf(rest):Number(q.net||0)-soNetOf(part),...st,...(b?{no:b}:{}),...(c.length?{xnos:c}:{})}]}
+function soDateCreatedInvoice(invoice,date,quoteDate){
+  const {no,xnos,...fields}=invoice;
+  const reserved=[...new Set([no,...(xnos||[])].filter(Boolean))];
+  const prefix=soNoPrefix(date);
+  const current=reserved.find(n=>String(n).startsWith(prefix)&&/^\d+$/.test(String(n).slice(prefix.length)))||soNo(date);
+  const keep=reserved.filter(n=>n!==current);
+  return {...fields,date,no:current,quoteDate:quoteDate||date,...(keep.length?{xnos:keep}:{})};
+}
 /* an invoice put back into its Quotation: the same line gets its quantity back, and the number stays kept */
 function soJoin(q,v,st){const ls=(q.lines||[]).map(l=>({...l}));
   for(const l of v.lines||[]){const k=l.lk&&ls.find(x=>x.lk===l.lk&&x.name===l.name&&Number(x.price)===Number(l.price)&&(x.u??null)===(l.u??null)&&(x.note||"")===(l.note||""));
@@ -15938,7 +15947,8 @@ $("soInvBox").addEventListener("click",e=>{const v=vos.find(x=>x.id===soInv?.id)
 $("soInvBox").addEventListener("click",async e=>{const v=vos.find(x=>x.id===soInv?.id);if(!v||soInv.busy)return;if(e.target.closest("[data-iv-no]")){soInvShut();return}
   if(!e.target.closest("[data-iv-go]"))return;const pick=(v.lines||[]).map((l,i)=>soInvQty(l,soInv.rows[i])),price=(v.lines||[]).map((l,i)=>soInvPrice(v,l,soInv.rows[i])),newP=price.some((p,i)=>p!==(Number(v.lines[i].price)||0));if(pick.some(q=>q==null)||!soInv.rows.some(r=>r.on)||!soOnline())return;
   const me0=soInv,sig=soInv.sig,id="so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),prep={at:new Date().toISOString(),by:me.id||null,byName:me.name||""};me0.busy=true;soInvDraw(v);
-  try{const r=await soTogether([v.id],([c])=>{if(!c)throw new Error("gone");if(soStage(c)!=="pre"||soInvSig(c)!==sig)throw new Error("changed");if(newP&&!soCanEdit(c))throw new Error("perm");return{set:soSplit(c,pick,id,prep,newP?price:null)}});
+  const invoiceDate=localDay(prep.at);
+  try{const r=await soTogether([v.id],([c])=>{if(!c)throw new Error("gone");if(soStage(c)!=="pre"||soInvSig(c)!==sig)throw new Error("changed");if(newP&&!soCanEdit(c))throw new Error("perm");const [invoice,...remaining]=soSplit(c,pick,id,prep,newP?price:null);return{set:[soDateCreatedInvoice(invoice,invoiceDate,c.date),...remaining]}});
     const n=r.set[0],more=r.set[1];if(soInv===me0)soInv=null;
     try{if(soOpen===v.id&&!$("soView").hidden){if(n.id!==v.id)openSoView(n);await soPrepShow(n)}else renderSo();}catch(error){console.warn("Invoice saved; preview could not render",error)}
     toast(`🧾 ${n.no} — Invoice${more?` · ကျန်တာ ${more.so||"Quotation"} မှာ`:""}`,more?5000:undefined)}
@@ -15967,7 +15977,7 @@ function soDelAsk(v,q,extra){const why=soNoQuo(v),D=$("soDvDlg");return new Prom
   $("soDvQ").onclick=()=>done("quo");$("soDvX").onclick=()=>done("del");$("soDvNo").onclick=()=>done("");D.onclick=e=>{if(e.target===D)done("")}})}
 async function soToQuo(v,q){if(!soOnline())return;const now=new Date().toISOString(),st={updatedAt:now,updatedBy:me.id||null};$("soDelBtn").disabled=true;
   try{let n;if(q)n=(await soTogether([q.id,v.id],([a,c])=>{if(!soCanJoin(a,c)||soNoQuo(c))throw new Error("changed");return{set:[soJoin(a,c,st)],del:c.id}})).set[0];
-    else n=await soChange(v.id,c=>{if(soNoQuo(c))throw new Error("changed");const{prep,...r}=c;return{...r,...st}});
+    else n=await soChange(v.id,c=>{if(soNoQuo(c))throw new Error("changed");const{prep,quoteDate,...r}=c;return{...r,...(quoteDate?{date:quoteDate}:{}),...st}});
     if(soOpen===v.id&&!$("soView").hidden&&n.id!==v.id)openSoView(n);else if(soOpen===v.id)soVTabSet("vo");
     await soPrepShow(n);toast(`✓ ${soLbl(n)} — Quotation`)}
   catch(x){toast(x?.message==="changed"||x?.message==="gone"?"ဘောက်ချာ ပြောင်းသွားလို့ ပြန်စစ်ပြီး ထပ်လုပ်ပါ":"သိမ်းမရပါ",4000)}finally{$("soDelBtn").disabled=false}}
