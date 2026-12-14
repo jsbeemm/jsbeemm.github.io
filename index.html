@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797223186"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797223550"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1975,6 +1975,7 @@ span.star-ic{cursor:default}
           <div id="bkBox" hidden>
             <p class="set-title" style="margin-top:8px">Backup</p>
             <button type="button" class="set-btn" id="bkExport">⬇ Backup ထုတ်မည်</button>
+            <button type="button" class="set-btn" id="offlineZipExport" hidden>⬇ Export offline app &amp; data (ZIP)</button>
             <label class="set-btn bk-in">⬆ Backup ပြန်ထည့်မည်<input type="file" id="bkFile" accept=".json,application/json" hidden></label>
             <div class="bk-ask" id="bkAsk" hidden><span id="bkAskText"></span><span class="bk-btns"><button type="button" class="link danger" id="bkYes">ထည့်မည်</button><button type="button" class="link" id="bkNo">မလုပ်တော့ပါ</button></span></div>
           </div>
@@ -7034,7 +7035,7 @@ function setLang(l){
   translateTree(document.body);
 }
 /* settings panel */
-$("settingsBtn").addEventListener("click",e=>{e.stopPropagation();const p=$("settingsPanel");p.hidden=!p.hidden;$("settingsBtn").setAttribute("aria-expanded",!p.hidden)});
+$("settingsBtn").addEventListener("click",e=>{e.stopPropagation();const p=$("settingsPanel");$("offlineZipExport").hidden=!db||!can("admin");p.hidden=!p.hidden;$("settingsBtn").setAttribute("aria-expanded",!p.hidden)});
 document.addEventListener("click",e=>{if(!e.target.closest("#settingsPanel,#settingsBtn")){$("settingsPanel").hidden=true;$("settingsBtn").setAttribute("aria-expanded","false")}});
 document.querySelectorAll('input[name="lang"]').forEach(r=>r.addEventListener("change",()=>{setLang(r.value);try{localStorage.setItem("cakeLangPick",r.value)}catch(e){}}));
 i18nObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTRS});
@@ -7207,6 +7208,82 @@ const orderPhotoIds=o=>[...(o.photos||[]),o.deco?.photo,...(o.charges||[]).map(c
 /* a data: URL back to a picture, without fetch (the page may not be allowed to fetch data: URLs) */
 function dataToBlob(url){const[h,b64]=String(url).split(",");const mime=(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg";
   const bin=atob(b64||""),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
+const OFFLINE_ZIP_ASSETS=["manifest.json","icon-192.png","icon-512.png","img/brand-js.jpg","img/brand-mrbee-bee.jpg","img/brand-mrbee-head.jpg","img/brand-mrbee.jpg","img/flavor-1.jpg","img/flavor-2.jpg","img/flavor-3.jpg","img/flavor-4.jpg","img/flavor-5.jpg","img/flavor-6.jpg","img/flavor-7.jpg","img/flavor-8.jpg","lib/html2canvas-1.4.1.min.js","lib/xlsx-0.18.5.full.min.js","lib/zxing-0.21.3.min.js","prod/41660010001.jpg","prod/41660010018.jpg","prod/41660010023.jpg","prod/41660010024.jpg","prod/41660010027.jpg","prod/41660010032.jpg","prod/41660010033.jpg","prod/41660010034.jpg","prod/41660010035.jpg","prod/41660010036.jpg","prod/41660010045.jpg","prod/41660010047.jpg","prod/41660010051.jpg","prod/41660010052.jpg","prod/41660010061.jpg","prod/41660010063.jpg","prod/41660020018.jpg","prod/41660020019.jpg","prod/41660020022.jpg","prod/41660020024.jpg","prod/41660020026.jpg","prod/41660020027.jpg","prod/41660020030.jpg","prod/41660020031.jpg","prod/41660020034.jpg","prod/41660020047.jpg","prod/41660020048.jpg","prod/41660020050.jpg","prod/41660020052.jpg","prod/41660020053.jpg","prod/41660020055.jpg","prod/41660020056.jpg","prod/41660020058.jpg","prod/41660020059.jpg","prod/41660030002.jpg","prod/41660030005.jpg","prod/41660030007.jpg","prod/41660040005.jpg","prod/41660040007.jpg","prod/41660040009.jpg","prod/41660040020.jpg","prod/41660040021.jpg","prod/41660040025.jpg","prod/41660040026.jpg","prod/41660040030.jpg","prod/41660040043.jpg","prod/41660040044.jpg","prod/41660040045.jpg","prod/41660050007.jpg","prod/41660050008.jpg","prod/41660050011.jpg","prod/41660050014.jpg","prod/41660050015.jpg","prod/41660060005.jpg","prod/41660100022.jpg","prod/41660100085.jpg"];
+const OFFLINE_ZIP_COLLECTIONS={cakeOrders:"orders",cakeDrafts:"drafts",cakePR:"pr",cakePurchases:"purchases",cakeItems:"items",
+  cakeProducts:"products",cakeParties:"parties",cakeInv:"inventory",cakeInvMoves:"invMoves",cakeInvCounts:"invCounts",
+  cakeInvTasks:"invTasks",cakeJsSales:"jsSales",cakeJsDrafts:"jsDrafts",cakeJsPreorders:"jsPreorders",cakeRcv:"receipts",
+  cakeExpenses:"expenses",cakeBizEx:"bizex",cakeTodos:"todos",cakeRdTests:"rdTests",cakeTrainings:"trainings",cakeDelLog:"delLog",cakeSales:"sales"};
+const OFFLINE_ZIP_META={cakePayMethods:["payMethods","list"],cakeUnits:["units","list"],cakeProdCats:["prodCats","list"],
+  cakeItemCats:["itemCats","list"],cakeSizes:["cakeSizes","list"],cakeFlavors:["cakeFlavors","list"],cakeInvLocs:["invLocs","list"],
+  cakeRcvCities:["rcvCities","list"],cakeRcvGates:["rcvGates","list"],cakeLastNo:["orderNo","last"]};
+function offlineZipBootstrap(payload){
+  window.goldenBeeOffline=payload;
+  const previous=new Map();
+  try{
+    if(localStorage.getItem("goldenBeeOfflineSnapshot"))return;
+    for(const [key,value] of Object.entries(payload.data)){
+      previous.set(key,localStorage.getItem(key));
+      localStorage.setItem(key,key==="cakeLastNo"?String(value):JSON.stringify(value));
+    }
+    localStorage.setItem("goldenBeeOfflineSnapshot",payload.exportedAt);
+  }catch(error){
+    for(const [key,value] of previous){
+      try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}
+    }
+    window.goldenBeeOfflineError=true;
+  }
+}
+async function exportOfflineApp(){
+  const button=$("offlineZipExport");
+  if(!db||!can("admin")||button.disabled)return;
+  button.disabled=true;
+  toast("Offline ZIP ပြင်ဆင်နေပါတယ်…",15000);
+  try{
+    await loadLib("lib/xlsx-0.18.5.full.min.js");
+    const client=db;
+    const docs=async path=>(await client.collection(path).get({source:"server"})).docs.map(doc=>({...doc.data(),id:doc.id}));
+    const meta=async path=>(await client.doc("meta/"+path).get({source:"server"})).data();
+    const read=async path=>{const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw Error(path);return response};
+    const [collections,metadata,channels,bakery,html,files]=await Promise.all([
+      Promise.all(Object.entries(OFFLINE_ZIP_COLLECTIONS).map(async ([key,path])=>[key,await docs(path)])),
+      Promise.all(Object.entries(OFFLINE_ZIP_META).map(async ([key,[path,field]])=>[key,(await meta(path))?.[field]])),
+      meta("channels"),meta("bakeryStock"),read("index.html?offlineZip="+Date.now()).then(r=>r.text()),
+      Promise.all(OFFLINE_ZIP_ASSETS.map(async path=>[path,new Uint8Array(await (await read(path)).arrayBuffer())]))
+    ]);
+    const data=Object.fromEntries([...collections,...metadata].filter(([,value])=>value!=null));
+    if(channels)data.cakeChannels={cust:channels.cust||[],other:channels.other||[]};
+    data.cakeBakeryPOS={sales:data.cakeSales,stock:bakery?.products||{}};delete data.cakeSales;
+    const photoIds=new Set();
+    function findPhotos(value,key=""){
+      if(typeof value==="string"&&/^(photo|photos|pic|pics|image|images|ph)$/i.test(key)&&/^[\w:-]+$/.test(value))photoIds.add(value);
+      else if(Array.isArray(value))value.forEach(x=>findPhotos(x,key));
+      else if(value&&typeof value==="object")Object.entries(value).forEach(([k,v])=>findPhotos(v,k));
+    }
+    findPhotos(data);
+    const ids=[...photoIds],photos={};let missing=0;
+    for(let i=0;i<ids.length;i+=12)await Promise.all(ids.slice(i,i+12).map(async id=>{
+      const url=await fbPhotoGet(id);
+      if(/^data:image\//i.test(url))photos[id]=url;else missing++;
+    }));
+    const page=html.replace(/<script src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]+"[^>]*><\/script>/g,"")
+      .replace("<head>","<head><script src=\"backup-data.js\"><\/script>");
+    if(page===html||!page.includes("window.goldenBeeOffline?null:await fbReady()"))throw Error("Offline app build");
+    const textFile=value=>new TextEncoder().encode(value);
+    const archive=XLSX.CFB.utils.cfb_new();
+    const add=(path,bytes)=>XLSX.CFB.utils.cfb_add(archive,path,bytes);
+    files.forEach(([path,bytes])=>add(path,bytes));
+    add("index.html",textFile(page));
+    add("backup-data.js",textFile("("+offlineZipBootstrap.toString()+")("+JSON.stringify({exportedAt:new Date().toISOString(),data,photos})+");"));
+    add("README.txt",textFile("Extract all files into a new folder on this laptop. Open index.html in Chrome or Edge. Keep the files together.\r\nThe app opens with an editable offline copy. Changes stay in the laptop browser and do not sync to the live app. Keep this ZIP private.\r\nUnavailable photos: "+missing+"\r\n"));
+    const zip=XLSX.CFB.write(archive,{fileType:"zip",type:"buffer"});
+    const url=URL.createObjectURL(new Blob([zip],{type:"application/zip"})),link=document.createElement("a");
+    link.href=url;link.download="golden-bee-offline-"+todayISO()+".zip";document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast(missing?"Offline ZIP ထုတ်ပြီးပါပြီ · မရနိုင်တဲ့ပုံ "+missing+" ပုံ":"Offline ZIP ထုတ်ပြီးပါပြီ။",6000);
+  }catch(error){console.error("Offline ZIP export failed",error);toast("Offline ZIP ထုတ်မရပါ။ ချိတ်ဆက်မှုစစ်ပြီး ပြန်စမ်းပါ။",6500)}
+  finally{button.disabled=false}
+}
+$("offlineZipExport").addEventListener("click",exportOfflineApp);
 async function exportBackup(){
   try{await loadOrderHistory()}catch(error){toast("Order စာရင်း အပြည့် မဖတ်နိုင်ပါ။ ပြန်စမ်းပါ");return}
   toast("Backup ပြင်ဆင်နေသည်…",8000);
@@ -9243,7 +9320,7 @@ function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id
     return{...e,unit:e.part?(invPartUnit(it,e.part)||e.unit):e.unit,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
 function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);const categories=f.category?new Map(items.map(x=>[x.id,x.cat||"Other"])):null;return invLedger().filter(r=>(!categories||(categories.get(r.iid)||"Other")===f.category)&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
 const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock In/Out / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
-const INV_REP_ORDER=[0,3,4,5,6,7,8,9,11,12,13,14,1,2];
+const INV_REP_ORDER=[0,3,4,8,9,11,5,6,7,12,13,14,1,2];
 const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kind,r.from||"",r.to||"",r.op,r.inn||r.out?[fmtQ(r.inn-r.out),r.unit].filter(Boolean).join(" "):"","",`${fmtQ(r.cl)} ${r.unit}`,nameOf(r.by),r.appr?nameOf(r.appr):"",r.note||""];
 /* the cells as they are shown (what the header filters compare) */
 const invRepTxt=r=>invRepVals(r).map((x,i)=>(i===8?`${fmtQ(x)} ${r.unit}`:String(x)).trim());
@@ -9571,23 +9648,31 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
   box.hidden=false;
   box.innerHTML=m.length?m.flatMap(x=>[...(available?.get(x.id)||[""])].sort().map(loc=>`<button type="button" class="it-lis" data-cn-pick="${esc(x.id)}" ${loc?`data-cn-source="${esc(loc)}"`:""}>${x.photo?`<img src="${esc(photoUrl(x.photo))}" alt="" loading="lazy">`:`<span class="it-lis0" aria-hidden="true">📦</span>`}<span><b>${esc(x.name||"")}</b><small>${esc(x.code||"")}${x.cat?` · ${esc(x.cat)}`:""}${loc?` · 📍 ${esc(loc)}`:""}</small></span><strong class="cn-stock-balance" aria-label="Stock on hand">${esc(stockLabel(x,loc))}</strong></button>`)).join(""):limited?"<p class=\"side-help\">ကိုက်ညီတဲ့ လက်ကျန်ပစ္စည်း မရှိပါ။</p>":"<p class=\"side-help\">မတွေ့ပါ။</p>"}
 /* a raw material with parts brings a line for each part (and each linked raw material); the ones not counted are taken off after */
-function invCntAdd(id,source){const x=items.find(i=>i.id===id);if(!x||!invCntEd)return;const P=invOwnParts(x),n0=invCntEd.lines.length;
-  if(invVoucherNeedsSourceStock(invCntEd)){
-    const loc=invCntEd.loc||source;
-    const rows=loc?invVoucherSourceStock({...invCntEd,loc}).filter(r=>r.iid===id):[];
-    if(!rows.length){invCntSug();return}
-    invCntEd.loc=loc;
-    if(P.length){
-      for(const part of P)if(rows.some(r=>r.part===part.n))invCntEd.lines.push({iid:id,name:x.name||"",part:part.n,qty:"",unit:null});
-    }else invCntEd.lines.push({iid:id,name:x.name||"",qty:"",unit:rows[0].unit||invUnitOf(x)});
-    renderInv();$("invList").querySelectorAll(".cn-q")[n0]?.focus();return;
+function invCntAdd(id,source){
+  const item=items.find(x=>x.id===id);
+  if(!item||!invCntEd)return;
+  const entry=invCntEd,moving=invVoucherNeedsSourceStock(entry),loc=entry.loc||source;
+  const stock=moving&&loc?invVoucherSourceStock({...entry,loc}):[];
+  if(moving&&!stock.some(r=>r.iid===id)){invCntSug();return}
+  if(moving)entry.loc=loc;
+  const first=entry.lines.length,seen=new Set(),unavailable=[];
+  function add(x){
+    if(!x||seen.has(x.id))return;
+    seen.add(x.id);
+    const parts=invOwnParts(x),rows=stock.filter(r=>r.iid===x.id);
+    const links=(x.parts||[]).filter(p=>p.iid);
+    const base={iid:x.id,name:x.name||"",qty:""};
+    if(parts.length){
+      for(const part of parts)if(!moving||rows.some(r=>r.part===part.n))entry.lines.push({...base,part:part.n,unit:null});
+    }else if(moving?rows.length:!links.length){
+      entry.lines.push({...base,unit:rows.find(r=>!r.part)?.unit||invUnitOf(x)});
+    }
+    if(moving&&x.id!==id&&!rows.length)unavailable.push(x.name||x.code||x.id);
+    links.forEach(link=>add(items.find(y=>y.id===link.iid)));
   }
-  /* a linked raw material can have parts and links of its own: they come too (each raw material once) */
-  const seen=new Set(),put=(y,d)=>{if(!y||seen.has(y.id)||d>5)return;seen.add(y.id);const Q=invOwnParts(y),K=(y.parts||[]).filter(p=>p.iid);
-    if(Q.length)Q.forEach(p=>invCntEd.lines.push({iid:y.id,name:y.name||"",part:p.n,qty:"",unit:null}));else if(!K.length)invCntEd.lines.push({iid:y.id,name:y.name||"",qty:"",unit:invUnitOf(y)});
-    K.forEach(p=>put(items.find(i=>i.id===p.iid),d+1))};
-  if(P.length||(x.parts||[]).length)put(x,0);else invCntEd.lines.push({iid:x.id,name:x.name||"",qty:"",unit:invUnitOf(x)});
-  renderInv();const qs=$("invList").querySelectorAll(".cn-q");qs[n0]?.focus()}
+  add(item);renderInv();$("invList").querySelectorAll(".cn-q")[first]?.focus();
+  if(unavailable.length)toast("ရွေးထားတဲ့ Location မှာ လက်ကျန်မရှိပါ · "+unavailable.join(", "));
+}
 $("invList").addEventListener("mousedown",e=>{if(e.target.closest("[data-cn-pick]"))e.preventDefault()});   /* the search box keeps focus while a photo is picked */
 $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)return;const l=invCntRow(e);
   if(l&&e.target.matches("select.cn-u"))l.unit=e.target.value;if(l&&e.target.matches(".cn-part"))l.part=e.target.value;
@@ -16137,9 +16222,12 @@ const FB_BUILD=typeof fbReady==="function";
 const coverConnecting=on=>{document.body.classList.toggle("locked",on);$("authView").hidden=!on;if(on){$("authLoading").hidden=false;$("authForms").hidden=true}};
 coverConnecting(true);
 (async()=>{
-  assets=fbAssets;assetsReady=true;renderPhotos();
+  if(window.goldenBeeOfflineError){$("authLoading").textContent="Backup data မဖွင့်နိုင်ပါ။ Browser storage ကို စစ်ပါ။";return}
+  if(window.goldenBeeOffline)Object.assign(fbPhotoCache,window.goldenBeeOffline.photos);
+  assets=window.goldenBeeOffline?null:fbAssets;assetsReady=true;renderPhotos();
   downloads=null;
-  db=await fbReady();
+  db=window.goldenBeeOffline?null:await fbReady();
+  if(window.goldenBeeOffline){chExtra=JSON.parse(localStorage.getItem("cakeChannels")||"null")||chExtra;chExtraApply(chExtra)}
   if(!db){coverConnecting(false);try{const rl=JSON.parse(localStorage.getItem("cakeRoles")||"null");if(rl)applyRoles(rl)}catch(e){}
     orders=localLoad();prs=prLocalLoad();drafts=draftLocalLoad();exs=exLocalLoad();bxs=exLocalLoad("biz");payMethods=pmLocalLoad();unitDoc=unitLocalLoad();initPd();initPt();initTd();initSales();initRcv();initPur();initTrn();try{lastNo=localStorage.getItem("cakeLastNo")}catch(e){}
     localMode=true;setSync("local");renderMe();render();refreshNo();renderPhotos();
