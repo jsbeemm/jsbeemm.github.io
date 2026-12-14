@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797243825806"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797244123245"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2293,7 +2293,6 @@ span.star-ic{cursor:default}
   <!-- JS VOUCHERS (sales orders): a customer, the items with qty / price, delivery, paid amount and what is still owed -->
   <section id="viewSo" hidden>
     <div class="so-tabw so-tabtop"><select id="soTabs" aria-label="Voucher စာရင်း ရွေးရန်"></select><button type="button" class="chip" id="soXpBtn" hidden title="Voucher တွေကို JS Vouchers Excel format အတိုင်း ထုတ်ရန်">📤 Excel export</button></div>   <!-- the list choice sits above Search --><select id="soQuotationLayout" aria-label="Quotation display" hidden><option value="voucher">Shown by Voucher</option><option value="product">Shown by Products</option></select>
-    <div id="soFinishedTabs" class="chips" role="group" aria-label="Finished sales" hidden><button type="button" class="chip" data-finished-mode="fin">Vouchers</button><button type="button" class="chip" data-finished-mode="walkin">Walk-in</button></div>
     <div class="prq-bar pd-bar"><input type="search" id="soQ" placeholder="Search voucher no, customer or phone" aria-label="Search vouchers" autocomplete="off"><select id="soDF" class="so-df" aria-label="Date"><option value="">📅 All dates</option><option value="today">Today</option><option value="yday">Yesterday</option><option value="week">This week</option><option value="month">This month</option><option value="lmonth">Last month</option><option value="range">From – To</option></select>
       <button type="button" class="btn prq-new fab" id="soNewBtn">+ New voucher</button></div>
     <div class="chips so-xl"><button type="button" class="chip" id="soNoCustBtn" hidden title="JS Customer စာရင်းထဲ မရှိသေးတဲ့ voucher customer တွေ">👤 Customer မသွင်းရသေး <b>0</b></button><button type="button" class="chip" id="soConfAll" hidden title="ပစ္စည်းပေးပြီး ငွေပြည့်ပြီးသား voucher တွေကို ငွေစစ်ပြီး မှတ်ရန်">✓ ငွေစစ်ပြီး မှတ်ရန် <b>0</b></button><button type="button" class="chip" id="soXlBtn" hidden title="JS Vouchers.xlsm ထဲက ရောင်းပြီးသား voucher တွေ ထည့်ရန်">📥 Excel import</button><button type="button" class="chip" id="soXlDel" hidden title="Excel က ထည့်ထားတဲ့ voucher တွေ ဖျက်ရန်">Excel import ပြန်ဖျက်</button><input type="file" id="soXlFile" accept=".xlsx,.xlsm,.xls" hidden></div>
@@ -12938,12 +12937,12 @@ function printSale(s){
     doc.open();
     doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(s.no||"Receipt")}</title><style>
       @page{size:80mm auto;margin:3mm}
-      body{max-width:74mm;margin:0 auto;color:#222;font:13px/1.45 system-ui,"Myanmar Text",sans-serif}
-      .rc-shop{font-size:17px;font-weight:700;text-align:center}
+      html{background:#fff;color:#000}body{width:74mm;max-width:100%;margin:0 auto;color:#000;background:#fff;font:10.5pt/1.38 "Noto Sans Myanmar","Myanmar Text","Padauk",Arial,sans-serif;font-variant-numeric:tabular-nums}
+      .rc-shop{font-size:14pt;font-weight:700;text-align:center;margin-bottom:2mm}
       .rc-meta,.pr-row{display:flex;justify-content:space-between;gap:8px}
-      .rc-meta{font-size:11px}.pr-row>span:last-child{white-space:nowrap}
-      .pr-rule{border:0;border-top:1px solid #aaa}.pr-tot,.pr-lbl{font-weight:700}
-      .pr-row{break-inside:avoid}.rc-thanks{text-align:center;margin-top:8px}
+      .rc-meta,.pr-row small{font-size:9pt}.pr-row>span:first-child{min-width:0;overflow-wrap:anywhere}.pr-row>span:last-child{white-space:nowrap;text-align:right}
+      .pr-rule{border:0;border-top:.3mm solid #000;margin:1.5mm 0}.pr-tot,.pr-lbl{font-weight:700}.pr-tot{font-size:12pt}
+      .pr-row{break-inside:avoid;padding:.5mm 0}.rc-thanks{text-align:center;margin-top:8px}
     </style></head><body>${receiptHTML(s)}</body></html>`);
     doc.close();
     printKeepingView(frame.contentWindow);
@@ -15422,7 +15421,7 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   const js=saleBrand==="js",walkIn=js?jsWalkInSales():[],walkInOnly=jsWalkInOnly();
   $("soNewBtn").hidden=walkInOnly;
   const vs=walkInOnly?[]:vos.filter(soMine).map(syncedVoucherCustomer),ps=js&&!walkInOnly?pos.map(syncedVoucherCustomer):[];
-  if(walkInOnly)soTab="walkin";
+  if(walkInOnly&&soTab!=="fin")soTab="walkin";
   /* Mr.Bee: only "money still to get" and All; JS keeps Quotation / Unfinished / Finished / to buy */
   if(!js&&soTab!=="all")soTab="owe";
   /* money still to get: JS leaves out Quotations (nothing given yet), as the debt list on a voucher does */
@@ -15432,17 +15431,9 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   /* Unfinished = Goods payable + Receivable; a Quotation is apart, above it */
   const uf=v=>gp(v)||owes(v),ufP=p=>poStage(p)==="unf";
   const n={pre:0,unf:0,fin:0};vs.forEach(v=>{const st=soStage(v);if(st!=="unf"||gp(v))n[st]++});ps.forEach(p=>n[poStage(p)]++);
-  const finished=js&&["fin","walkin"].includes(soTab);
-  const finishedTabs=$("soFinishedTabs");finishedTabs.hidden=!finished;
-  for(const button of finishedTabs.querySelectorAll("[data-finished-mode]")){
-    const mode=button.dataset.finishedMode;
-    button.hidden=mode==="fin"&&walkInOnly;
-    button.textContent=mode==="fin"?`Vouchers (${n.fin})`:`Walk-in (${walkIn.length})`;
-    button.setAttribute("aria-pressed",mode===soTab);
-  }
-  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin+walkIn.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length+walkIn.length]]
+  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length],["walkin","　　🧾 Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin+walkIn.length],["finv","　　📄 Vouchers",n.fin],["walkin","　　🧾 Walk-in",walkIn.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length+walkIn.length]]
       :[["owe","💵 ငွေရရန်ကျန်",vs.filter(v=>soBal(v)>0).length],["all","📄 All",vs.length]])
-    .map(([k,t,c])=>`<option value="${k}"${(finished?"fin":soTab)===k?" selected":""}>${t} (${c})</option>`).join("");
+    .map(([k,t,c])=>`<option value="${k}"${soTab===k?" selected":""}>${t} (${c})</option>`).join("");
   const quotation=js&&soTab==="pre";
   const productView=quotation&&$("soQuotationLayout").value==="product";
   $("soQuotationLayout").hidden=!quotation;
@@ -15451,8 +15442,8 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   if(productView)renderSoProducts(vs.filter(v=>soStage(v)==="pre"&&hit(v)));
   if(soTab==="buy"){$("soTot").hidden=true;renderBuyList(q)}
   else{const all=soTab==="all";
-    const fv=vs.filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===soTab))&&hit(v));
-    const walkRows=soTab==="walkin"||all?walkIn.filter(s=>hit({...s,customer:"Walk-in"})):[];
+    const fv=vs.filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===(soTab==="finv"?"fin":soTab)))&&hit(v));
+    const walkRows=soTab==="walkin"||soTab==="fin"||all?walkIn.filter(s=>hit({...s,customer:"Walk-in"})):[];
     /* Admins see the totals of what the list shows: Net amount and what is still to get */
     const T=$("soTot");T.hidden=!can("admin")||!soLoaded||!(fv.length+walkRows.length);
     if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0)+walkRows.reduce((a,s)=>a+Number(s.total||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
@@ -15496,10 +15487,6 @@ function setSoListTab(tab){
   if(soOpen&&!$("soView").hidden&&!$("soList").querySelector("[data-so-open].so-cur")){$("soView").hidden=true;soOpen=null}
 }
 $("soTabs").addEventListener("change",e=>setSoListTab(e.target.value));
-$("soFinishedTabs").addEventListener("click",e=>{
-  const button=e.target.closest("[data-finished-mode]");
-  if(button&&!button.hidden)setSoListTab(button.dataset.finishedMode);
-});
 document.addEventListener("click",e=>{const r=e.target.closest("[data-so-open]");if(!r)return;const v=vos.find(x=>x.id===r.dataset.soOpen);if(v)openSoView(v)});
 $("soConfAll").addEventListener("click",async()=>{if(!can("admin"))return;const list=soConfAllList();if(!list.length)return;
   const amt=list.reduce((a,v)=>a+(v.payments||[]) .filter(canApproveVoucherPayment).reduce((x,p)=>x+Number(p.amt||0),0),0);
