@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797222697"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797223186"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -56,7 +56,7 @@
   .cake-report-photo{width:44px;height:44px}
 }
 @supports selector(:has(*)){.wrap:has(#viewInv:not([hidden]) #repFr){width:100%;max-width:none;box-sizing:border-box;padding-bottom:16px}}
-.inv-search-row{display:flex;align-items:flex-start;gap:8px}.inv-search-row #invQ{min-width:0}.inv-search-row select{width:min(40%,220px);height:44px;margin:0;min-width:0}
+.inv-search-row{display:flex;align-items:flex-start;gap:8px}.inv-search-row #invRepClear{flex:none;align-self:flex-start;min-height:44px;white-space:nowrap}.inv-search-row #invQ{min-width:0}.inv-search-row select{width:min(40%,220px);height:44px;margin:0;min-width:0}
 #viewInv .inv-bar #invNewVoucher{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--bot-h,66px) + env(safe-area-inset-bottom) + 14px);z-index:9;box-shadow:0 5px 18px #0002}
 #viewInv:has(#invNewVoucher:not([hidden])) #invList{padding-bottom:68px}
 #soHits .so-phit{grid-template-columns:54px minmax(0,1fr) auto auto}
@@ -2420,7 +2420,7 @@ span.star-ic{cursor:default}
   <section id="viewInv" hidden>
     <div class="prq-bar pd-bar inv-bar"><div class="rcv-wt inv-locw" id="invLocW"><select id="invLoc" aria-label="Location"></select><button type="button" class="o-ic" id="invLocMng" hidden aria-label="Edit locations" title="Add / edit / delete locations"></button></div>
       <div class="chips pd-cats" id="invTabs"></div><button type="button" class="btn inv-opening-new" id="invNewVoucher" hidden>+ Stock In/Out</button><button type="button" class="btn ghost" id="invExport" hidden>📤 Export Excel</button></div>
-    <div class="inv-search-row" id="invSearchRow"><input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><select id="invRepCategory" aria-label="Category" hidden></select></div>
+    <div class="inv-search-row" id="invSearchRow"><input type="search" id="invQ" placeholder="Search name or short code" aria-label="Search raw material" autocomplete="off"><select id="invRepCategory" aria-label="Category" hidden></select><button type="button" class="chip rep-off" id="invRepClear" data-rep-off hidden>Clear filters</button></div>
     <div class="chips pd-cats inv-cats" id="invCats"></div>
     <p class="inv-meta" id="invMeta"></p>
     <div class="inv-asg" id="invAsg" hidden></div><div class="inv-tasks" id="invTasks" hidden></div>
@@ -8323,8 +8323,19 @@ $("purNewBtn").addEventListener("click",()=>openPurForm());
 $("goPur").addEventListener("click",()=>go("pur"));
 
 /* the form: date, supplier, gate / logistic, and the raw materials bought (searched by name or short code) */
+let purSavedState=null;
+function purFormState(){
+  return JSON.stringify([readDate($("purDateBox").querySelector(".dp")),$("purSup").value,$("purGate").value,$("purNote").value,purLines]);
+}
+function purSyncSave(){
+  if(!$("purForm").inert)$("purSave").disabled=purSavedState!==null&&purFormState()===purSavedState;
+}
+$("purForm").addEventListener("input",()=>queueMicrotask(purSyncSave));
+$("purForm").addEventListener("change",()=>queueMicrotask(purSyncSave));
+$("purForm").addEventListener("click",()=>queueMicrotask(purSyncSave));
 function openPurForm(p){if(!canPur())return;
   if(p&&!purCanEdit(p)){toast("ငွေလွှဲပြီး (သို့) ရောက်ပြီးသား Purchase ကို Admin သာ ပြင်နိုင်ပါတယ်");return}
+  purSavedState=null;
   initItems();purEditing=p||null;purLines=(p?.lines||[]).map(l=>({...l}));
   $("purDlgT").textContent=p?"Edit purchase":"New purchase";$("purDlgNo").textContent=p?.no||"—";
   $("purDateBox").innerHTML=dateSelect("purD",p?.date||todayISO(),"Date","",false,todayISO());
@@ -8334,6 +8345,7 @@ function openPurForm(p){if(!canPur())return;
   renderPurLines();$("purDlg").hidden=false}
 const purLinePhoto=l=>items.find(x=>x.id===l.iid)?.photo||l.photo||"";
 function renderPurLines(){
+  purSyncSave();
   const fm=purFamMap();
   $("purLines").innerHTML=purLines.length?purLines.map((l,i)=>{const ph=purLinePhoto(l);return`<tr data-i="${i}"><td>${i+1}</td><td class="pic">${ph?`<img src="${esc(photoUrl(ph))}" alt="">`:""}</td>
     <td class="pur-ld">${(()=>{const it=items.find(x=>x.id===l.iid),fam=it&&fm.get(soFamKey(it)),many=fam&&fam.length>1;
@@ -8378,7 +8390,7 @@ function renderPurPick(){const q=pdNorm($("purPickQ").value),inQ=items.filter(i=
 $("purAddItem").addEventListener("click",()=>{initItems();purPickCat="";$("purPickQ").value="";$("purNewIt").hidden=!can("items.edit");renderPurPick();$("purPickDlg").hidden=false;$("purPickQ").focus()});
 /* a picked raw material goes on the purchase as a line (or the line it already has), and its quantity box is focused */
 function purPickPut(i,u){const o=purOptsOf(i).find(x=>x.k===u)||{it:i,k:-1,un:purUnitOf(i)};
-  let k=purLines.findIndex(l=>purOptOn(o,l));if(k<0){const l={qty:"",price:""};purSetOpt(l,o);purLines.push(l);k=purLines.length-1}
+  const l={qty:"",price:""};purSetOpt(l,o);purLines.push(l);const k=purLines.length-1
   $("purPickDlg").hidden=true;renderPurLines();const q=$("purLines").querySelector(`tr[data-i="${k}"] .pur-q`);if(q){q.focus();q.select()}}
 $("purNewIt").addEventListener("click",()=>{if(!can("items.edit"))return;const nm=$("purPickQ").value.trim();openItForm(null);if(nm)$("itName").value=nm;
   itAfterSave=it=>{const i=items.find(x=>x.id===it.id)||it;purPickPut(i,(purOptsOf(i)[0]||{k:-1}).k)}});
@@ -8393,7 +8405,7 @@ $("purHits").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e
 $("purHits").addEventListener("click",e=>{const ed=e.target.closest("[data-pur-ed]");if(ed){e.stopPropagation();const it=items.find(x=>x.id===ed.dataset.purEd);if(it)openItForm(it);return}
   const b=e.target.closest("[data-pur-it]");if(!b)return;const i=items.find(x=>x.id===b.dataset.purIt);if(!i)return;
   purPickPut(i,Number(b.dataset.purU??-1))});
-$("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur())return;
+$("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()||$("purSave").disabled)return;
   const date=readDate($("purDateBox").querySelector(".dp")),supplier=$("purSup").value.trim(),gate=$("purGate").value.trim();
   if(!date){toast("Date ထည့်ပါ");return}
   if(date>todayISO()){toast("နောက်ရက် ရွေးလို့ မရပါ");return}
@@ -8408,11 +8420,19 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
   /* changed after the goods arrived: the transport charge is shared again (a split by hand only while the lines stay the same) */
   if(p.arrived&&p.freight){const same=!!purEditing&&(purEditing.lines||[]).length===p.lines.length&&p.lines.every(l=>l.fr!=null),mode=p.frMode==="hand"&&!same?"amt":p.frMode||"amt";
     const sh=purFrSplit(p.lines,p.freight,mode,p.lines.map(l=>l.fr));p.frMode=mode;p.lines=p.lines.map((l,i)=>({...l,fr:sh[i]}))}
-  const isNew=!purEditing;delete p.noChk;
-  try{await savePur(p);if(!isNew)purChkFollow(p).catch(()=>{});$("purDlg").hidden=true;
-    /* a new one is shown in the 📋 Purchase order list, where its payment can be asked for */
-    if(isNew){purTab="po";purQ="";$("purQ").value="";if(view!=="pur")go("pur");renderPur();scrollTo(0,0);toast(`✓ ${p.no} — Purchase order ထဲ ရောက်ပါပြီ`,4000)}
-    else{toast("သိမ်းပြီး");openPurView(p.id)}}catch(x){toast("သိမ်းမရပါ")}});
+  const isNew=!purEditing,form=$("purForm");delete p.noChk;
+  form.inert=true;$("purSave").disabled=true;
+  try{
+    await savePur(p);if(!isNew)purChkFollow(p).catch(()=>{});
+    purEditing=p;purLines=p.lines.map(l=>({...l}));
+    $("purDlgT").textContent="Edit purchase";$("purDlgNo").textContent=p.no;
+    $("purSup").value=p.supplier;$("purGate").value=p.gate;$("purNote").value=p.note;
+    purSavedState=purFormState();renderPurLines();
+    if(isNew){purTab="po";purQ="";$("purQ").value="";renderPur()}
+    toast("✓ "+p.no+" သိမ်းပြီး");
+  }catch(error){toast("သိမ်းမရပါ")}
+  finally{form.inert=false;purSyncSave()}
+});
 
 /* one purchase: its lines, then asking for / recording the payment, then the arrival with its transport charge */
 var purVTab="vo";
@@ -9101,11 +9121,13 @@ function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),ad
   $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invSearchRow").hidden=invMode==="move"||invMode==="count";
   const category=$("invRepCategory");category.hidden=invMode!=="rep";
   if(!category.hidden){
-    const categories=[...new Set(items.map(x=>x.cat||"Other"))].sort((a,b)=>a.localeCompare(b));
+    const q=pdNorm(invQ),matches=items.filter(x=>!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q));
+    const categories=[...new Set(matches.map(x=>x.cat||"Other"))].sort((a,b)=>a.localeCompare(b));
     category.replaceChildren(new Option("All categories",""),...categories.map(name=>new Option(name,name)));
     if(!categories.includes(invRepF.category))invRepF.category="";
     category.value=invRepF.category;
-  }$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
+  }
+  $("invRepClear").hidden=category.hidden||!(invRepF.category||invRepF.from||invRepF.to||Object.keys(invRepF.cols).length);$("invCats").hidden=invMode==="move"||invMode==="count"||invMode==="rep";
   $("invNewVoucher").hidden=!!T||invMode!=="count";
   const q=pdNorm(invQ),inQ=items.filter(i=>(!T||(T.iids||[]).includes(i.id))&&(!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q)));
   const cats=[...new Set(inQ.map(i=>i.cat||"Other"))].sort();if(invCat&&!cats.includes(invCat))invCat="";
@@ -9226,8 +9248,7 @@ const invRepVals=r=>[r.date?soDate(r.date):"",r.tx,r.ref||"",r.code,r.name,r.kin
 /* the cells as they are shown (what the header filters compare) */
 const invRepTxt=r=>invRepVals(r).map((x,i)=>(i===8?`${fmtQ(x)} ${r.unit}`:String(x)).trim());
 function invRepHtml(){const R=invRepRows().reverse(),f=invRepF,nf=Object.keys(f.cols).length+Number(Boolean(f.from||f.to))+Number(Boolean(f.category));
-  return`${nf?`<div class="inv-repf"><button type="button" class="chip rep-off" data-rep-off>Clear filters</button></div>`:""}`
-   +(R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_ORDER.map(i=>{const h=INV_REP_H[i];return `<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${(f.cols[i]||(i===0&&(f.from||f.to)))?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`}).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>{const cells=invRepTxt(r);return `<tr>${INV_REP_ORDER.map(i=>`<td class="c${i}">${esc(cells[i])}</td>`).join("")}</tr>`}).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
+  return (R.length||nf?`<div class="cn-tblw rep-fr" id="repFr"><table class="cn-tbl inv-rept"><thead><tr>${INV_REP_ORDER.map(i=>{const h=INV_REP_H[i];return `<th><span class="rep-th"><span>${esc(h)}</span><button type="button" class="rep-f${(f.cols[i]||(i===0&&(f.from||f.to)))?" rep-on":""}" data-rep-f="${i}" aria-haspopup="dialog" aria-expanded="${repPopCol===i}" aria-label="${esc(h)} filter" title="Filter">${REP_FUNNEL}</button></span></th>`}).join("")}</tr></thead><tbody>${R.slice(0,500).map(r=>{const cells=invRepTxt(r);return `<tr>${INV_REP_ORDER.map(i=>`<td class="c${i}">${esc(cells[i])}</td>`).join("")}</tr>`}).join("")||`<tr><td class="rep-none" colspan="${INV_REP_H.length}">Filter နဲ့ ကိုက်ညီတာ မရှိပါ</td></tr>`}</tbody></table></div>${R.length>500?`<p class="inv-meta">နောက်ဆုံး 500 ကြောင်းပဲ ပြထားပါတယ် — Excel မှာ အကုန်ပါပါတယ်</p>`:""}`
    :`<div class="prq-empty">မှတ်တမ်း မရှိသေးပါ</div>`)}
 /* ---- a filter in each header of the report, like Excel's: the column's values with how many lines each has; the ticked ones are
    the ones shown (no filter: all ticked), unticking one hides its lines. Closed with nothing ticked: no filter.
