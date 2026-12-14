@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797231156"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797236810"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -90,6 +90,11 @@
 #itLinkedStock dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #itLinkedStock dt{overflow-wrap:anywhere}
 .pur-line-ops{display:inline-grid;grid-template-columns:repeat(2,28px);gap:2px;vertical-align:middle}.pur-line-ops .o-ic{width:28px;height:28px;padding:0}.pur-line-ops .o-ic:disabled{opacity:.3}
+.daily-checklist{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.daily-checklist summary{font-weight:700;cursor:pointer}.daily-checklist summary span{margin-inline-start:6px;color:var(--muted);font-weight:400}
+.daily-check-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.daily-check-head input{margin:0}
+.daily-check-room{margin-top:8px}.daily-check-room summary{padding-block:8px}.daily-check-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.daily-check-row span{flex:1}.daily-check-row select{width:auto;margin:0}.daily-check-row input{width:18px;height:18px;flex:none}
 </style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2335,6 +2340,7 @@ span.star-ic{cursor:default}
     </form>
   </section>
   <section id="viewMyTodo" hidden>
+    <details class="card daily-checklist" id="dailyChecklist"><summary>Daily checklist <span id="dailyCheckSummary"></span></summary><div id="dailyCheckBody"></div></details>
     <div class="td-list" id="tdList"></div>
     <button type="button" class="btn prq-new fab" id="tdNewBtn">+ New task</button>
   </section>
@@ -10949,11 +10955,72 @@ function tdSaveError(error){
   if(code==="unavailable"||code==="deadline-exceeded")return "Firebase ကို ဆက်သွယ်မရသေးပါ။ ခဏနေ ပြန်စမ်းပါ။";
   return "Task သိမ်းမရပါ။ ပြန်စမ်းပါ။";
 }
+let DAILY_CHECK_ROOMS=[],dailyCheckTemplateStop=null;
+function watchDailyChecklistTemplate(){
+  dailyCheckTemplateStop?.();dailyCheckTemplateStop=null;DAILY_CHECK_ROOMS=[];
+  if(!db||!tdMe())return;
+  dailyCheckTemplateStop=db.doc("meta/dailyChecklist").onSnapshot(snapshot=>{
+    DAILY_CHECK_ROOMS=snapshot.data()?.rooms||[];renderDailyChecklist();
+  },()=>{if(!$("viewMyTodo").hidden)toast("Daily checklist ဖတ်မရပါ")});
+}
+async function importDailyChecklist(file){
+  if(!file||!db||!can("admin"))return;
+  try{
+    await loadLib("lib/xlsx-0.18.5.full.min.js");
+    const book=XLSX.read(await file.arrayBuffer());
+    const rooms=["Cake","Bread"].map(room=>{
+      const sheet=book.SheetNames.find(name=>name.toLowerCase().includes("production("+room.toLowerCase()+" room)daily"));
+      if(!sheet)throw Error("Checklist sheet not found");
+      const rows=XLSX.utils.sheet_to_json(book.Sheets[sheet],{header:1,blankrows:false});
+      const items=rows.slice(2).filter(row=>typeof row[0]==="string"&&row[0].trim()&&row[0].trim()!=="စစ်ဆေးသူ")
+        .map((row,i)=>({id:room.toLowerCase()+(i+1),text:row[0].trim().replace(/\s*\r?\n\s*/g," "),...(row[0].includes("သန့်ရှင်းမှုအခြေအနေ")?{status:true}:{})}));
+      if(!items.length||items.length>100||items.some(item=>item.text.length>1000))throw Error("Invalid checklist");
+      return {label:room+" room",items};
+    });
+    await db.doc("meta/dailyChecklist").set({rooms,updatedAt:new Date().toISOString(),updatedBy:me.id||null});
+    DAILY_CHECK_ROOMS=rooms;renderDailyChecklist();toast("Daily checklist ထည့်ပြီးပါပြီ");
+  }catch(error){toast(error?.code?tdSaveError(error):"Daily checklist Excel ဖိုင်ကို ဖတ်မရပါ")}
+}
+$("dailyCheckBody").addEventListener("change",e=>{if(e.target.id==="dailyCheckImport")importDailyChecklist(e.target.files?.[0])});
+let dailyCheckDate="",dailyCheckRoom="";
+const dailyCheckKey=(owner,date)=>"daily-check-"+encodeURIComponent(owner||"device")+"-"+date;
+function renderDailyChecklist(){
+  const body=$("dailyCheckBody"),today=todayISO(),date=dailyCheckDate||today;
+  $("dailyChecklist").hidden=!DAILY_CHECK_ROOMS.length&&(!db||!can("admin"));
+  const saved=tds.find(t=>t.id===dailyCheckKey(tdMe(),date)),checks=saved?.checks||{};
+  const count=Object.values(checks).filter(Boolean).length,total=DAILY_CHECK_ROOMS.reduce((n,room)=>n+room.items.length,0);
+  $("dailyCheckSummary").textContent=count+"/"+total;
+  if(!$("dailyChecklist").open)return;
+  const locked=date!==today||(db&&!tdCol);
+  body.innerHTML=`${db&&can("admin")&&!DAILY_CHECK_ROOMS.length?`<label class="chip">Import Daily checklist <input type="file" id="dailyCheckImport" accept=".xlsx"></label>`:""}<div class="daily-check-head"><label>Date <input type="date" id="dailyCheckDate" value="${esc(date)}" max="${esc(today)}"></label></div>${DAILY_CHECK_ROOMS.map(room=>`<details class="daily-check-room" data-daily-room="${esc(room.label)}" ${dailyCheckRoom===room.label?"open":""}><summary>${esc(room.label)} · ${room.items.filter(item=>checks[item.id]).length}/${room.items.length}</summary>${room.items.map(item=>`<label class="daily-check-row"><span>${esc(item.text)}</span>${item.status?`<select data-daily-check="${item.id}" ${locked?"disabled":""}><option value="">—</option><option value="clean" ${checks[item.id]==="clean"?"selected":""}>သန့်</option><option value="dirty" ${checks[item.id]==="dirty"?"selected":""}>မပြောင်ပါ</option></select>`:`<input type="checkbox" data-daily-check="${item.id}" ${checks[item.id]?"checked":""} ${locked?"disabled":""}>`}</label>`).join("")}</details>`).join("")}`;
+}
+$("dailyChecklist").addEventListener("toggle",e=>{if(e.target===$("dailyChecklist")&&e.target.open)renderDailyChecklist()});
+$("dailyCheckBody").addEventListener("toggle",e=>{if(e.target.open&&e.target.dataset.dailyRoom)dailyCheckRoom=e.target.dataset.dailyRoom},true);
+$("dailyCheckBody").addEventListener("change",async e=>{
+  const input=e.target;
+  if(input.id==="dailyCheckDate"){dailyCheckDate=input.value&&input.value<todayISO()?input.value:"";renderDailyChecklist();return}
+  const item=input.dataset.dailyCheck,date=todayISO(),owner=tdMe();
+  if(!item||dailyCheckDate&&dailyCheckDate!==date||db&&(!owner||!tdCol))return;
+  const value=input.type==="checkbox"?input.checked:input.value,id=dailyCheckKey(owner,date);
+  const create={id,owner:owner||"device",date,text:"Daily checklist",dailyChecklist:true,done:true,at:new Date().toISOString()};
+  input.disabled=true;
+  try{
+    if(tdCol){
+      const ref=tdCol.doc(id);
+      await ref.set({...create,checks:{[item]:value}},{merge:true});
+    }else{
+      const previous=tds.find(t=>t.id===id);
+      await saveTd({...create,...previous,checks:{...previous?.checks,[item]:value}});
+    }
+  }catch(error){toast(tdSaveError(error));renderDailyChecklist()}
+  finally{input.disabled=false}
+});
 function renderTd(){
   if(!$("viewMyTodo")||$("viewMyTodo").hidden)return;
+  renderDailyChecklist();
   const waiting=tds.filter(t=>tdPendingReview(t)&&tdIsOwner(t));
   const t0=todayISO(),open=tds.filter(t=>!t.done&&!waiting.includes(t)).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.at||"").localeCompare(b.at||"")),
-    done=tds.filter(t=>t.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+    done=tds.filter(t=>t.done&&!t.dailyChecklist).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
   const row=t=>`<div class="td-item ${t.done?"done":""} ${dueCls(t.due,t.done)}" data-td="${esc(t.id)}">
       <label class="td-chk"><input type="checkbox" ${t.done||tdPendingReview(t)?"checked":""} ${tdPendingReview(t)||(t.assignTo&&!sameId(t.assignTo,t.owner)&&(!tdMine(t)||t.done))?"disabled":""} aria-label="${t.assignTo?"Submit for review":"Done"}"></label>
       <div class="td-main"><span class="td-text" translate="no" data-t="${esc(t.text)}"></span>
@@ -11176,7 +11243,7 @@ $("goTodo").addEventListener("click",()=>go("todo"));
 $("goMyTodo").addEventListener("click",()=>go("mytodo"));
 /* follow whoever is signed in */
 function initTd(){
-  const u=tdMe();if(u===tdOwner)return;tdOwner=u;
+  const u=tdMe();if(u===tdOwner)return;tdOwner=u;watchDailyChecklistTemplate();
   try{tdUnsub?.()}catch(x){}tdUnsub=null;tdCol=null;tds=[];
   if(!db){try{tds=JSON.parse(localStorage.getItem("cakeTodos")||"[]")}catch(e){tds=[]}return}
   if(!u)return;
