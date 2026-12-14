@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797248881375"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797250771023"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9227,6 +9227,9 @@ function purHome(){$("goPur").hidden=!canPur();
    Locations are a shared list (meta/invLocs), managed like the cities / gates of Goods Received.
    One record per raw material and location in the shared "inventory" collection: {iid, code, name, loc, qty, unit}. ---------- */
 var invs=[],invCol=null,invLocCur="",invQ="",invCat="",invMode="count";
+const PRODUCTION_LOC="Production";
+const stockLoc=loc=>/^(?:production(?:\s*›\s*(?:cake|bread) room)?|(?:cake|bread) room)$/i.test(String(loc||"").trim())?PRODUCTION_LOC:loc;
+const sameStockLoc=(a,b)=>stockLoc(a)===stockLoc(b);
 const invUnitOf=i=>i?.stockUnit||i?.uom||i?.unit||purUnitOf(i)||"";
 /* the units a quantity can be counted in: the Stock Count Unit first, then the Base Unit and each unit row (ct, pk …) */
 const invUnitsOf=i=>{const pref=[i?.unit,...(i?.units||[]).map(u=>u.u||u.n)].map(x=>String(x||"").trim()).filter(Boolean),sp=x=>pref.find(p=>p.toLowerCase()===x.toLowerCase())||x,seen=new Set();
@@ -9470,27 +9473,27 @@ const invR3=n=>Math.round(n*1000)/1000;
 const invConv=(it,q,from,to)=>{if(uSame(from,to))return q;const rows=it?.units||[],a=itBaseOf(from,rows,it?.unit),b=itBaseOf(to,rows,it?.unit);return a&&b?q*a/b:null};
 /* the stock line a move belongs to: the part's line; else the line in the same unit; else one its unit converts to.
    (an item counted in several units keeps a line for each; a counted line comes before one made by itself) */
-function invRecFor(it,iid,loc,part,unit,records=invs){const L=records.filter(r=>r.iid===iid&&r.loc===loc&&(r.part||"")===(part||"")).sort((a,b)=>(a.auto?1:0)-(b.auto?1:0)||String(a.id).localeCompare(String(b.id)));
+function invRecFor(it,iid,loc,part,unit,records=invs){const L=records.filter(r=>r.iid===iid&&sameStockLoc(r.loc,loc)&&(r.part||"")===(part||"")).sort((a,b)=>Number(b.loc===loc)-Number(a.loc===loc)||(a.auto?1:0)-(b.auto?1:0)||String(a.id).localeCompare(String(b.id)));
   if(!L.length)return null;if(part)return L[0];const u=unit||invUnitOf(it),uo=r=>r.unit||invUnitOf(it),ex=L.find(r=>uSame(uo(r),u));if(ex)return ex;
   if(invMulti(it)?.some(x=>uSame(x,u)))return null;return L.find(r=>invConv(it,1,u,uo(r))!=null)||null}
 /* stock of one opening line: {open, inn, out, bal, ms}, moves in another unit turned into the line's */
 function invBalOf(r,it){it=it||items.find(x=>x.id===r.iid);const u=r.unit||invUnitOf(it),from=invOpenDay(r);let inn=0,out=0;
-  const ms=[...invMoves,...(posRawMovesByItem().get(r.iid)||[])].filter(m=>m.iid===r.iid&&m.loc===r.loc&&(m.part||"")===(r.part||"")&&(!from||String(m.date||"")>=from)&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id);
+  const ms=[...invMoves,...(posRawMovesByItem().get(r.iid)||[])].filter(m=>m.iid===r.iid&&sameStockLoc(m.loc,r.loc)&&(m.part||"")===(r.part||"")&&(!from||String(m.date||"")>=from)&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id);
   for(const m of ms){const q=Number(m.qty)||0,v=r.part?q:invConv(it,q,m.unit||invUnitOf(it),u)??0;if(m.type==="in")inn+=v;else out+=v}
   const open=Number(r.qty)||0;return{open,inn:invR3(inn),out:invR3(out),bal:invR3(open+inn-out),ms}}
 /* what is left of a raw material, in words: at one location, or everywhere (no location); "" when it has no stock line */
 function invStockText(it,loc){const P=invOwnParts(it),by=new Map();
-  invs.filter(r=>r.iid===it.id&&(!loc||r.loc===loc)&&(P.length?P.some(p=>p.n===r.part):!r.part)).forEach(r=>{const k=P.length?r.part:invUnitFix(it,r.unit||invUnitOf(it));by.set(k,invR3((by.get(k)||0)+invBalOf(r,it).bal))});
+  invs.filter(r=>r.iid===it.id&&(!loc||sameStockLoc(r.loc,loc))&&(P.length?P.some(p=>p.n===r.part):!r.part)).forEach(r=>{const k=P.length?r.part:invUnitFix(it,r.unit||invUnitOf(it));by.set(k,invR3((by.get(k)||0)+invBalOf(r,it).bal))});
   return[...by].map(([k,q])=>P.length?`${k} ${fmtQ(q)}`:`${fmtQ(q)} ${k}`).join(" · ")}
 const invStockLine=it=>{const here=invStockText(it,invLocCur),all=invStockText(it,"");return`လက်ကျန် ${locLeaf(invLocCur)}: ${here||"မရှိသေး"}${all&&all!==here?` · စုစုပေါင်း: ${all}`:""}`};
 /* where a move is added: the stock line it belongs to, else a new line that starts at 0 */
 function invAnchor(it,loc,part,unit,now){if(invRecFor(it,it.id,loc,part,unit))return{};
   const multi=invMulti(it)?.some(x=>uSame(x,unit));
-  if(!part&&!multi&&invs.some(r=>r.iid===it.id&&r.loc===loc&&!r.part))return{err:`${locLeaf(loc)} မှာ ရှိတဲ့ Stock ကို ${unit} နဲ့ ပေါင်းလို့ မရပါ (Unit conversion မရှိ)`};
+  if(!part&&!multi&&invs.some(r=>r.iid===it.id&&sameStockLoc(r.loc,loc)&&!r.part))return{err:`${locLeaf(loc)} မှာ ရှိတဲ့ Stock ကို ${unit} နဲ့ ပေါင်းလို့ မရပါ (Unit conversion မရှိ)`};
   const su=invUnitOf(it);return{add:{id:"iv"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),iid:it.id,code:it.code||"",name:it.name||"",loc,qty:0,unit:part?su:multi?unit:invConv(it,1,unit,su)!=null?su:unit,...(part?{part}:{}),auto:true,at:now,by:me.id||null}}}
 /* a stock line is taken off; when moves still hang on it, it goes back to starting at 0 instead */
 async function invDropRec(r){const it=items.find(x=>x.id===r.iid);
-  if(![...invMoves,...(posRawMovesByItem().get(r.iid)||[])].some(m=>m.iid===r.iid&&m.loc===r.loc&&(m.part||"")===(r.part||"")&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id))return removeInv(r.id);
+  if(![...invMoves,...(posRawMovesByItem().get(r.iid)||[])].some(m=>m.iid===r.iid&&sameStockLoc(m.loc,r.loc)&&(m.part||"")===(r.part||"")&&invRecFor(it,m.iid,m.loc,m.part,m.unit)?.id===r.id))return removeInv(r.id);
   const{hist,cnt,cntNo,updatedAt,updatedBy,...k}=r;return saveInv({...k,qty:0,auto:true})}
 const invBalLine=b=>b.ms.length?`<small class="inv-bal">လက်ကျန် <b>${fmtQ(b.bal)}</b> <span>(Opening ${fmtQ(b.open)}${b.inn?` · +${fmtQ(b.inn)}`:""}${b.out?` · −${fmtQ(b.out)}`:""})</span></small>`:"";
 const invMvLabel=i=>`${i.name||""}${i.code?` · ${i.code}`:""}`;
@@ -9513,7 +9516,7 @@ function invLedger(legacyOnly=false){const E=[],itOf=id=>items.find(x=>x.id===id
   const bal=new Map();return E.map(e=>{const op=bal.get(e.key)||0;let cl,inn=0,out=0;
     if(e.set){cl=e.qty;if(cl>op)inn=cl-op;else out=op-cl}else{if(e.dir>0)inn=e.qty;else out=e.qty;cl=op+inn-out}
     bal.set(e.key,invR3(cl));const it=itOf(e.iid);
-    return{...e,unit:e.part?(invPartUnit(it,e.part)||e.unit):e.unit,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),from:e.from??"",to:e.to??e.loc,op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
+    return{...e,unit:e.part?(invPartUnit(it,e.part)||e.unit):e.unit,code:it?.code||"",name:(it?.name||"?")+(e.part?` (${e.part})`:""),loc:stockLoc(e.loc),from:stockLoc(e.from??""),to:stockLoc(e.to??e.loc),op:invR3(op),inn:invR3(inn),out:invR3(out),cl:invR3(cl)}})}
 function invRepRows(skip=-1){const q=pdNorm(invQ),f=invRepF,C=Object.entries(f.cols).filter(([c])=>Number(c)!==skip);const categories=f.category?new Map(items.map(x=>[x.id,x.cat||"Other"])):null;return invLedger().filter(r=>(!categories||(categories.get(r.iid)||"Other")===f.category)&&(!f.from||r.date>=f.from)&&(!f.to||r.date<=f.to)&&(!q||pdNorm(r.name).includes(q)||pdNorm(r.code).includes(q)||pdNorm(r.ref).includes(q))&&(!C.length||(t=>C.every(([c,S])=>S.has(t[c])))(invRepTxt(r))))}
 const INV_REP_H=["Date","Transaction ID","Reference / Voucher No.","Short code","Product Name","Movement Type","From Location","To Location","Opening Balance","Stock In/Out / Unit","Stock OUT / Unit","Closing Balance","Recorded By","Approved By","Remarks"];
 const INV_REP_ORDER=[0,3,4,8,9,11,5,6,7,12,13,14,1,2];
@@ -9731,7 +9734,7 @@ function invVoucherDetail(entry){
 }
 function invVoucherBrowser(){
   const entries=[
-    ...invCounts.map(record=>({key:"voucher:"+record.id,record,title:(record.no||"—")+" · "+(invVoucherLabels()[invVoucherKind(record)]||""),date:record.date||"",location:record.to?[record.loc,record.to].join(" → "):record.loc,count:(record.lines||[]).length})),
+    ...invCounts.map(record=>({key:"voucher:"+record.id,record,title:(record.no||"—")+" · "+(invVoucherLabels()[invVoucherKind(record)]||""),date:record.date||"",location:record.to?[stockLoc(record.loc),stockLoc(record.to)].join(" → "):stockLoc(record.loc),count:(record.lines||[]).length})),
     ...invPreviousStockGroups(invLedger(true)).map(group=>({key:"history:"+JSON.stringify([group.date,group.kind,group.locations]),group,title:group.kind,date:group.date,location:group.locations,count:group.lines.length}))
   ].sort((a,b)=>b.date.localeCompare(a.date)||String(b.record?.at||"").localeCompare(String(a.record?.at||"")));
   if(!entries.length)return '<div class="prq-empty">Stock In/Out စာရင်း မရှိသေးပါ။</div>';
@@ -9746,10 +9749,10 @@ function invVoucherBrowser(){
 function invCntHtml(){const c=invCntEd;
   if(!c)return invVoucherBrowser();
   const opts=Object.entries(accounts||{}).filter(([u,a])=>a&&a.status!=="disabled"&&a.name).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([u,a])=>["acct:"+u,a.name]);
-  if(!opts.some(o=>sameId(o[0],c.by)))opts.unshift([c.by||"",nameOf(c.by)]);const locs=lstItems("loc");for(const loc of [c.loc,c.to])if(loc&&!locs.includes(loc))locs.push(loc);
+  if(!opts.some(o=>sameId(o[0],c.by)))opts.unshift([c.by||"",nameOf(c.by)]);const locs=lstItems("loc");for(const loc of [stockLoc(c.loc),stockLoc(c.to)])if(loc&&!locs.includes(loc))locs.push(loc);
   const hasDestination=invHasDestination(invVoucherKind(c)),locationLabel=hasDestination?"From location":"Location";
   return`<div class="editor inv-opening-frame" role="dialog" aria-modal="true" aria-label="Inventory stock entry"><div class="ed-panel inv-opening-panel"><div class="side-body inv-opening-body"><div class="inv-mvf inv-cnf inv-voucher"><div class="inv-cnh inv-opening-meta">
-      <div class="inv-opening-meta-left"><label class="inv-voucher-type"><span>Stock entry</span><select id="cnKind" ${c.id||!can("admin")?"disabled":""}>${Object.entries(invVoucherLabels()).filter(([key])=>!["adjp","adjm"].includes(key)||(c.id&&invVoucherKind(c)===key)).map(([key,label])=>`<option value="${key}" ${invVoucherKind(c)===key?"selected":""}>${label}</option>`).join("")}</select></label><div class="inv-opening-location"><label for="cnLoc">${locationLabel}</label><select id="cnLoc" aria-label="${locationLabel}"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.loc?"selected":""}>📍 ${esc(l)}</option>`).join("")}${can("admin")?`<option value="__mng">+ Add / edit location…</option>`:""}</select></div><label class="inv-voucher-type" id="cnToField" ${hasDestination?"":"hidden"}><span>To location</span><select id="cnTo"><option value="">— To location —</option>${locs.map(l=>`<option value="${esc(l)}" ${l===c.to?"selected":""}>${esc(l)}</option>`).join("")}</select></label></div>
+      <div class="inv-opening-meta-left"><label class="inv-voucher-type"><span>Stock entry</span><select id="cnKind" ${c.id||!can("admin")?"disabled":""}>${Object.entries(invVoucherLabels()).filter(([key])=>!["adjp","adjm"].includes(key)||(c.id&&invVoucherKind(c)===key)).map(([key,label])=>`<option value="${key}" ${invVoucherKind(c)===key?"selected":""}>${label}</option>`).join("")}</select></label><div class="inv-opening-location"><label for="cnLoc">${locationLabel}</label><select id="cnLoc" aria-label="${locationLabel}"><option value="">— Location —</option>${locs.map(l=>`<option value="${esc(l)}" ${sameStockLoc(l,c.loc)?"selected":""}>📍 ${esc(l)}</option>`).join("")}${can("admin")?`<option value="__mng">+ Add / edit location…</option>`:""}</select></div><label class="inv-voucher-type" id="cnToField" ${hasDestination?"":"hidden"}><span>To location</span><select id="cnTo"><option value="">— To location —</option>${locs.map(l=>`<option value="${esc(l)}" ${sameStockLoc(l,c.to)?"selected":""}>${esc(l)}</option>`).join("")}</select></label></div>
       <div class="inv-opening-meta-right"><div class="inv-opening-number"><span>Transaction number</span><b>📋 ${esc(c.no)}</b></div><label class="inv-voucher-date"><span>Date</span><input type="date" id="cnDate" value="${esc(c.date||"")}"></label></div>
     </div>
     <div class="cn-tblw"><table class="cn-tbl"><thead><tr><th class="cn-n">#</th><th class="cn-ph"></th><th class="cn-code">Short code</th><th>Raw material</th><th class="cn-pc">အစိတ်အပိုင်း</th><th class="cn-qc">Qty</th><th class="cn-uc">Unit</th><th class="cn-line-note">Note</th><th class="cn-x"></th></tr></thead><tbody>${c.lines.map((l,k)=>{const x=items.find(y=>y.id===l.iid),P=invOwnParts(x),us=invUnitsOf(x);if(l.unit&&!us.some(u=>uSame(u,l.unit)))us.push(l.unit);
@@ -9770,7 +9773,7 @@ function invCntHtml(){const c=invCntEd;
     <div class="cn-btns"><button type="button" class="btn ghost pv-ic cn-print" data-cn-print aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button>${c.id&&can("admin")?`<button type="button" class="btn ghost danger-t" data-cn-del>Delete</button>`:""}<button type="button" class="btn ghost" data-cn-cancel>Cancel</button><button type="button" class="btn" data-cn-save>သိမ်းမည်</button></div></div></div></div></div>`}
 function invVoucherNeedsSourceStock(c){return ["out","xfer","dmg"].includes(invVoucherKind(c))}
 function invVoucherSourceStock(c){
-  return invs.filter(r=>r.loc&&(!c.loc||r.loc===c.loc)&&invBalOf(r).bal>0);
+  return invs.filter(r=>r.loc&&(!c.loc||sameStockLoc(r.loc,c.loc))&&invBalOf(r).bal>0);
 }
 function openInvItemPicker(){
   const picker=$("cnItemPicker"),input=$("cnAdd");
@@ -9781,7 +9784,7 @@ async function invCntSave(){const c=invCntEd,button=$("invList").querySelector("
   const kind=invVoucherKind(c),moving=invVoucherMoves(c);
   if(!Object.hasOwn(invVoucherLabels(),kind)||(kind!=="count"&&!can("admin")))return;
   if(!c.loc){toast(invHasDestination(kind)?"From location ရွေးပါ":"Location ရွေးပါ");locCasFocus("cnLoc");return}
-  if(invHasDestination(kind)&&(!c.to||uSame(c.to,c.loc))){toast("ရင်းမြစ်နဲ့ မတူတဲ့ To location ရွေးပါ။");$("cnTo")?.focus();return}if(!c.lines.length){toast("Raw material ထည့်ပါ");openInvItemPicker();return}
+  if(invHasDestination(kind)&&(!c.to||sameStockLoc(c.to,c.loc))){toast("ရင်းမြစ်နဲ့ မတူတဲ့ To location ရွေးပါ။");$("cnTo")?.focus();return}if(!c.lines.length){toast("Raw material ထည့်ပါ");openInvItemPicker();return}
   const miss=c.lines.findIndex(l=>l.qty===""||l.qty==null||!Number.isFinite(Number(l.qty))||(moving?Number(l.qty)<=0:Number(l.qty)<0));if(miss>=0){toast("Qty ထည့်ပါ");$("invList").querySelectorAll(".cn-q")[miss]?.focus();return}
   const{G,err}=invCntGroups(c);if(err||!G.length){toast(err||"Raw material ထည့်ပါ",5000);return}
   const now=new Date().toISOString(),id=c.id||"ic"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=c.id?invCounts.find(x=>x.id===c.id):null,by=c.by||me.id||null,date=c.date||todayISO();
@@ -9806,7 +9809,7 @@ function printInventoryVoucher(v){
   const doc=frame.contentDocument;
   try{
     doc.open();
-    doc.write(`<!doctype html><meta charset="utf-8"><title>${esc(v.no||"Stock In/Out")}</title><style>@page{size:80mm auto;margin:3mm}body{margin:0;width:74mm;font:12px system-ui,sans-serif}h2,p{margin:0 0 5px}table{width:100%;border-collapse:collapse}th,td{padding:5px 2px;border-bottom:1px solid #000;text-align:left;overflow-wrap:anywhere}th:nth-child(2),td:nth-child(2){text-align:right;width:16mm}.cn-print-sign{display:flex;gap:8px;margin-bottom:8px}.cn-print-sign span{flex:1;white-space:nowrap}.cn-print-sign b{display:inline-block;width:19mm;border-bottom:1px solid}footer{margin-top:8px;border-top:1px solid;padding-top:5px}thead{display:table-header-group}tr{break-inside:avoid}</style><h2>${esc(invVoucherLabels()[invVoucherKind(v)]||"Stock In/Out")}</h2><p>${esc(v.no||"")} · ${esc(fmtDate(v.date))}</p><p>${v.to?"From: ":""}${esc(v.loc)}${v.to?`<br>To: ${esc(v.to)}`:""}</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>${v.note?`<p>${esc(v.note)}</p>`:""}<footer><div class="cn-print-sign"><span>ချ <b></b></span><span>စစ် <b></b></span></div>${esc(me.name||nameOf(me.id))} · ${esc(fmtStamp(new Date().toISOString()))}</footer>`);
+    doc.write(`<!doctype html><meta charset="utf-8"><title>${esc(v.no||"Stock In/Out")}</title><style>@page{size:80mm auto;margin:3mm}body{margin:0;width:74mm;font:12px system-ui,sans-serif}h2,p{margin:0 0 5px}table{width:100%;border-collapse:collapse}th,td{padding:5px 2px;border-bottom:1px solid #000;text-align:left;overflow-wrap:anywhere}th:nth-child(2),td:nth-child(2){text-align:right;width:16mm}.cn-print-sign{display:flex;gap:8px;margin-bottom:8px}.cn-print-sign span{flex:1;white-space:nowrap}.cn-print-sign b{display:inline-block;width:19mm;border-bottom:1px solid}footer{margin-top:8px;border-top:1px solid;padding-top:5px}thead{display:table-header-group}tr{break-inside:avoid}</style><h2>${esc(invVoucherLabels()[invVoucherKind(v)]||"Stock In/Out")}</h2><p>${esc(v.no||"")} · ${esc(fmtDate(v.date))}</p><p>${v.to?"From: ":""}${esc(stockLoc(v.loc))}${v.to?`<br>To: ${esc(stockLoc(v.to))}`:""}</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody>${rows}</tbody></table>${v.note?`<p>${esc(v.note)}</p>`:""}<footer><div class="cn-print-sign"><span>ချ <b></b></span><span>စစ် <b></b></span></div>${esc(me.name||nameOf(me.id))} · ${esc(fmtStamp(new Date().toISOString()))}</footer>`);
     doc.close();printKeepingView(frame.contentWindow);
   }catch(error){toast("Print မရပါ။ ပြန်စမ်းပါ။")}
   finally{setTimeout(()=>frame.remove(),60000)}
@@ -9815,7 +9818,7 @@ function invCntRow(e){const r=e.target.closest(".cn-tr");return r&&invCntEd?invC
 function invLookupBalances(item,records){
   const locations=new Map();
   for(const record of records){
-    const location=record.loc||"No location";
+    const location=stockLoc(record.loc)||"No location";
     const part=record.part||"";
     const unit=part?(invPartUnit(item,part)||record.unit||invUnitOf(item)):invUnitFix(item,record.unit||invUnitOf(item));
     if(!locations.has(location))locations.set(location,new Map());
@@ -9900,7 +9903,7 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
   const available=limited?new Map():null;
   if(available)for(const row of invVoucherSourceStock(invCntEd)){
     if(!available.has(row.iid))available.set(row.iid,new Set());
-    available.get(row.iid).add(row.loc);
+    available.get(row.iid).add(stockLoc(row.loc));
   }
   const eligible=items.filter(x=>!available||available.has(x.id));
   const category=$("cnCategory"),selected=category.value;
@@ -9910,14 +9913,14 @@ function invCntSug(){const inp=$("cnAdd"),box=$("cnSug");if(!inp||!box)return;co
   const m=eligible.filter(x=>(!category.value||x.cat===category.value)&&(!q||pdNorm(x.name).includes(q)||pdNorm(x.code).includes(q))).sort((a,b)=>(pdNorm(b.code)===q)-(pdNorm(a.code)===q)||String(a.name).localeCompare(String(b.name))).slice(0,30);
   const stockByItem=new Map();
   for(const record of invs){
-    if(invCntEd.loc&&record.loc!==invCntEd.loc)continue;
+    if(invCntEd.loc&&!sameStockLoc(record.loc,invCntEd.loc))continue;
     if(!stockByItem.has(record.iid))stockByItem.set(record.iid,[]);
     stockByItem.get(record.iid).push(record);
   }
   const stockLabel=(item,loc)=>{
     const totals=new Map();
     for(const record of stockByItem.get(item.id)||[]){
-      if(loc&&record.loc!==loc)continue;
+      if(loc&&!sameStockLoc(record.loc,loc))continue;
       const label=[record.part,record.part?invPartUnit(item,record.part):(record.unit||invUnitOf(item))].filter(Boolean).join(" · ");
       totals.set(label,(totals.get(label)||0)+invBalOf(record,item).bal);
     }
@@ -9957,8 +9960,8 @@ $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)retur
   if(e.target.id==="cnKind"&&!invCntEd.id&&can("admin")){
     invCntEd.kind=e.target.value;if(!invHasDestination(invCntEd.kind))invCntEd.to="";renderInv();$("cnKind")?.focus({preventScroll:true});
   }
-  if(e.target.id==="cnTo")invCntEd.to=e.target.value;
-  if(e.target.id==="cnDate")invCntEd.date=e.target.value;if(e.target.id==="cnLoc"){if(e.target.value==="__mng"){e.target.value=invCntEd.loc||"";openLst("loc",true);return}invCntEd.loc=e.target.value}if(e.target.id==="cnBy")invCntEd.by=e.target.value;
+  if(e.target.id==="cnTo"&&!sameStockLoc(invCntEd.to,e.target.value))invCntEd.to=e.target.value;
+  if(e.target.id==="cnDate")invCntEd.date=e.target.value;if(e.target.id==="cnLoc"){if(e.target.value==="__mng"){e.target.value=invCntEd.loc||"";openLst("loc",true);return}if(!sameStockLoc(invCntEd.loc,e.target.value))invCntEd.loc=e.target.value}if(e.target.id==="cnBy")invCntEd.by=e.target.value;
   if($("cnSum"))$("cnSum").innerHTML=invCntSumHtml()});
 
 /* the form and this location's moves */
@@ -10619,7 +10622,7 @@ function renderPdUsage(){
       <input type="text" inputmode="decimal" value="${esc(row.qty)}" placeholder="Qty" aria-label="Quantity">
       <select aria-label="Unit"><option value="">— Unit —</option>${units.map(unit=>`<option value="${esc(unit)}" ${uSame(unit,row.unit)?"selected":""}>${esc(unit)}</option>`).join("")}</select>
       <button type="button" class="o-ic danger" data-pd-usage-remove aria-label="Remove raw material">${TRASH_IC}</button>
-      <select class="pd-usage-location" aria-label="Stock room"><option value="">Auto · Cake Room or Bread Room</option>${["Cake Room","Bread Room"].map(room=>`<option value="${room}" ${uSame(row.loc,room)?"selected":""}>${room}</option>`).join("")}</select>
+      <small class="pd-usage-location">Stock location: Production</small>
     </div>`;
   }).join("");
 }
@@ -10661,7 +10664,7 @@ $("pdUsageRows").addEventListener("input",e=>{
 });
 $("pdUsageRows").addEventListener("change",e=>{
   const row=pdUsageDraft[Number(e.target.closest("[data-pd-usage-row]")?.dataset.pdUsageRow)];
-  if(row&&e.target.matches("select")){if(e.target.matches(".pd-usage-location"))row.loc=e.target.value;else row.unit=e.target.value}
+  if(row&&e.target.matches("select"))row.unit=e.target.value;
 });
 $("pdUsageRows").addEventListener("click",e=>{
   const button=e.target.closest("[data-pd-usage-remove]");if(!button)return;
@@ -10851,7 +10854,7 @@ $("pdForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!can("admin"))return;
   if(isBC()&&pdFlv){try{if(await savePdSheet()){$("pdDlg").hidden=true;pdEditing=null;toast("သိမ်းပြီး")}}catch(x){toast("သိမ်းမရပါ — Admin (Editor) သာ ပြင်နိုင်သည်")}return}
   if(pdPhoto?.busy){toast("ပုံတင်နေဆဲပါ");return}
-  const usage=pdUsageDraft.map(row=>({...row,qty:Number(String(row.qty).trim())}));
+  const usage=pdUsageDraft.map(({loc,...row})=>({...row,qty:Number(String(row.qty).trim())}));
   const invalidUsage=usage.findIndex(row=>!Number.isFinite(row.qty)||row.qty<=0||!row.unit);
   if(invalidUsage>=0){toast("Raw Usage မှာ Qty နဲ့ Unit ထည့်ပါ");$("pdUsageRows").children[invalidUsage]?.querySelector(usage[invalidUsage].qty>0?"select":"input")?.focus();return}
   const code=$("pdCode").value.trim(),name=$("pdName").value.trim().replace(/\s+/g," "),cat=$("pdCatSel").value,barcode=$("pdBarcode").value.trim();
@@ -11546,7 +11549,7 @@ const RCV_LISTS={
   gate:{doc:"meta/rcvGates",local:"cakeRcvGates",field:"gate",sel:"rcvGate",mng:"rcvGateMng",title:"🚌 Bus gates",col:"Gate",one:"gate",defaults:[],list:null},
   loc:{doc:"meta/invLocs",local:"cakeInvLocs",field:"loc",sel:"invLoc",mng:"invLocMng",title:"📍 Locations",col:"Location",one:"location",defaults:[],list:null}};
 /* how many records use a name: arrivals for a city / gate, opening stock lines for a location */
-const lstUses=(k,c)=>k==="loc"?invs.filter(r=>r.loc===c):rcvs.filter(r=>r[lstOf(k).field]===c);
+const lstUses=(k,c)=>k==="loc"?invs.filter(r=>sameStockLoc(r.loc,c)):rcvs.filter(r=>r[lstOf(k).field]===c);
 var lstKey="city",lstEdit=null,lstPick=false,lstQ="";
 const lstOf=k=>RCV_LISTS[k];
 const LOC_SEP=" › ",locTop=c=>String(c).split(LOC_SEP)[0],locSub=c=>String(c).includes(LOC_SEP);
@@ -11554,7 +11557,7 @@ const LOC_SEP=" › ",locTop=c=>String(c).split(LOC_SEP)[0],locSub=c=>String(c).
 const LOC_MAX=3,locDepth=c=>String(c).split(LOC_SEP).length-1,locParent=c=>String(c).split(LOC_SEP).slice(0,-1).join(LOC_SEP),locLeaf=c=>String(c).split(LOC_SEP).pop(),locUnder=(c,p)=>String(c).startsWith(p+LOC_SEP);
 const locTree=L=>{const out=[],add=p=>L.filter(c=>locParent(c)===p&&!out.includes(c)).forEach(c=>{out.push(c);add(c)});add("");L.forEach(c=>{if(!out.includes(c))out.push(c)});return out};
 const locShow=c=>locSub(c)?"　　".repeat(locDepth(c))+locLeaf(c):c;
-const lstItems=k=>{const L=(lstOf(k).list||lstOf(k).defaults).slice();return k==="loc"?locTree(L):L};
+const lstItems=k=>{const L=(lstOf(k).list||lstOf(k).defaults).slice();return k==="loc"?locTree([...new Set([...L.map(stockLoc),PRODUCTION_LOC])]):L};
 const lstNorm=s=>String(s||"").trim().replace(/\s+/g," ");
 const lstHas=(k,n,skip)=>lstItems(k).find(c=>c!==skip&&c.toLowerCase()===n.toLowerCase());
 async function lstSave(k,list){const L=lstOf(k);
@@ -12741,7 +12744,7 @@ function posRawMovesByItem(){
   return posRawMoveIndex;
 }
 const inventoryStockMoves=()=>[...invMoves,...[...posRawMovesByItem().values()].flat()];
-const isPosRawRoom=loc=>["Cake Room","Bread Room"].some(room=>uSame(loc,room));
+
 function posRawRequirements(s){
   const raw=new Map(items.map(item=>[item.id,item])),products=new Map(pds.map(product=>[product.id,product]));
   function expand(id,qty,unit,seen){
@@ -12758,20 +12761,17 @@ function posRawRequirements(s){
     });
   }
   return s.items.flatMap(line=>(products.get(line.pid)?.rawUsage||[]).map(row=>({
-    name:row.name||raw.get(row.iid)?.name||row.iid,loc:row.loc||"",
+    name:row.name||raw.get(row.iid)?.name||row.iid,
     lines:expand(row.iid,Number(row.qty)*Number(line.qty),row.unit,new Set())
   })));
 }
 function planPosRawMoves(s,requirements,records){
-  const grouped=new Map(),locations=[...new Set(records.map(r=>r.loc).filter(isPosRawRoom))];
-  const recordAt=(line,loc)=>invRecFor(line.item,line.item.id,loc,line.part,line.unit,records);
+  const grouped=new Map();
   for(const req of requirements){
-    const eligible=locations.filter(loc=>(!req.loc||uSame(req.loc,loc))&&req.lines.every(line=>recordAt(line,loc)));
-    if(eligible.length>1)throw Error("Raw Usage: "+req.name+" · Cake Room / Bread Room ရွေးပါ");
-    const loc=eligible[0];
-    if(!loc)throw Error("Raw Usage: "+req.name+" · "+(req.loc||"Cake Room / Bread Room")+" မှာ stock မှတ်တမ်း မရှိပါ");
     for(const line of req.lines){
-      const record=recordAt(line,loc),unit=record.unit||invUnitOf(line.item);
+      const record=invRecFor(line.item,line.item.id,PRODUCTION_LOC,line.part,line.unit,records);
+      if(!record)throw Error("Raw Usage: "+(line.item.name||req.name)+" · Production မှာ stock မှတ်တမ်း မရှိပါ");
+      const loc=record.loc,unit=record.unit||invUnitOf(line.item);
       const qty=line.part?line.qty:invConv(line.item,line.qty,line.unit,unit);
       if(!(qty>0))throw Error("Raw Usage: "+line.item.name+" · Unit conversion မရှိပါ");
       const current=grouped.get(record.id);
