@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797238645728"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797239441132"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -87,7 +87,7 @@
 #itLinkedStock dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #itLinkedStock dt{overflow-wrap:anywhere}
 .pur-line-ops{display:inline-grid;grid-template-columns:repeat(2,28px);gap:2px;vertical-align:middle}.pur-line-ops .o-ic{width:28px;height:28px;padding:0}.pur-line-ops .o-ic:disabled{opacity:.3}
-.pur-move{position:relative;display:grid;place-items:center;width:28px;height:28px;cursor:pointer}.pur-move:focus-within{outline:2px solid var(--accent);border-radius:4px}.pur-move select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pur-split-form{display:grid;gap:12px}.pur-split-form label{display:grid;gap:4px}.pur-split-form menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:0}
+.pur-move{cursor:grab;touch-action:none;user-select:none}.pur-move:active{cursor:grabbing}.pur-dragging>td{background:var(--sunk)}.pur-split-form{display:grid;gap:12px}.pur-split-form label{display:grid;gap:4px}.pur-split-form menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:0}
 .daily-checklist{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .daily-checklist summary{font-weight:700;cursor:pointer}.daily-checklist summary span{margin-inline-start:6px;color:var(--muted);font-weight:400}
 .daily-check-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.daily-check-head input{margin:0}
@@ -802,7 +802,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 }
 /* slip text sizes are multiplied by --tz: layoutSlip raises it (up to 1.7×) when the paper has room to spare */
 #printArea{position:fixed;left:-9999px;top:0;width:3.5in;box-sizing:border-box;flex-direction:column;font-family:var(--mm);font-size:calc(11px*var(--tz,1));line-height:1.45;color:var(--pc);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-@media print{#printArea{position:static}}
+@media print{#printArea{position:static;margin:0 auto}}
 #printArea.measure{display:flex}
 /* like the shop's paper slip: customer on the left, order number boxed in faint grey in the middle, date on the right */
 /* an additional charge with a photo shows a small picture before its name */
@@ -882,7 +882,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .slip-bar label{display:flex;align-items:center;gap:8px;flex:1 1 260px;color:var(--ink)}
 .slip-bar input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--accent)}
 .slip-bar output{font-family:var(--mono);font-size:calc(13px*var(--tz,1));min-width:44px;text-align:right}
-.slip-stage{overflow:auto;place-items:start center}
+.slip-stage{overflow:auto;align-content:start;place-items:start center}
 .slip-paper{background:#fff;width:4in;padding:.25in .25in 0 .25in;box-shadow:var(--shadow);flex:none}
 .slip-paper #printArea{position:static;display:flex;left:auto}
 /* in Print setup each photo can be picked (dashed frame, shown only here, never saved) to set its own transparency */
@@ -6140,7 +6140,7 @@ async function exportSlip(o){
     const DPI=384,page=roll?shot:document.createElement("canvas");const land=el.classList.contains("land"),PW=land?5.85:4,PH=land?4:5.85;if(!roll){page.width=Math.round(PW*DPI);page.height=Math.round(PH*DPI);
     const pg=page.getContext("2d");pg.fillStyle="#fff";pg.fillRect(0,0,page.width,page.height);
     const k=Math.min((PW-.5)*DPI/shot.width,(PH-.25)*DPI/shot.height);                             /* fill the paper inside the margins */
-    pg.drawImage(shot,.25*DPI,.25*DPI,shot.width*k,shot.height*k)}
+    pg.drawImage(shot,(page.width-shot.width*k)/2,.25*DPI,shot.width*k,shot.height*k)}
     let blob=await new Promise(r=>page.toBlob(r,"image/jpeg",.92));
     if(!blob)blob=await (await fetch(page.toDataURL("image/jpeg",.92))).blob();
     const name=`${o.no||"order"} ${o.name||""}`.trim()+(roll?".jpg":" print.jpg");
@@ -8457,7 +8457,7 @@ function purSplitOption(line){
 function purLineOperations(line,i){
   if(purStructureLocked())return "";
   const action=(key,icon,label,disabled=false)=>`<button type="button" class="o-ic" data-pur-line-op="${key}" aria-label="${label}" title="${label}" ${disabled?"disabled":""}>${icon}</button>`;
-  return `<span class="pur-line-ops">${purLines.length>1?`<label class="pur-move" title="Move line"><span aria-hidden="true">☰</span><select aria-label="Move line ${i+1} to position" data-pur-move>${purLines.map((_,k)=>`<option value="${k}" ${k===i?"selected":""}>${k+1}</option>`).join("")}</select></label>`:""}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines in the smaller unit",!purSplitOption(line))}</span>`;
+  return `<span class="pur-line-ops">${purLines.length>1?`<button type="button" class="o-ic pur-move" aria-label="Move line ${i+1} with drag or arrow keys" title="Drag to move line">☰</button>`:""}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines in the smaller unit",!purSplitOption(line))}</span>`;
 }
 async function changePurLine(i,op){
   const line=purLines[i];if(!line||purStructureLocked())return;
@@ -8487,14 +8487,17 @@ function purAskSplit(total,unit){
   const dialog=document.createElement("dialog");
   dialog.className="cfm-box";
   dialog.setAttribute("aria-label","Split purchase line");
-  dialog.innerHTML=`<form method="dialog" class="pur-split-form"><strong>Split line · ${total} ${esc(unit)}</strong><label>First line (${esc(unit)})<input type="number" required min="1" max="${total-1}" step="1" value="${Math.floor(total/2)}" autofocus></label><label>Second line (${esc(unit)})<output></output></label><menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="split">Split</button></menu></form>`;
+  dialog.innerHTML=`<form method="dialog" class="pur-split-form"><strong>Split line · ${total} ${esc(unit)}</strong><label>First line (${esc(unit)})<input type="text" inputmode="numeric" value="${Math.floor(total/2)}" autofocus></label><label>Second line (${esc(unit)})<output></output></label><menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="split">Split</button></menu></form>`;
   document.body.append(dialog);
   const input=dialog.querySelector("input"),output=dialog.querySelector("output");
-  const update=()=>{output.textContent=input.validity.valid?total-input.valueAsNumber:"—"};
+  const split=dialog.querySelector('button[value="split"]');
+  const qty=()=>{const n=Number(input.value.trim());return /^\d+$/.test(input.value.trim())&&Number.isSafeInteger(n)&&n>0&&n<total?n:null};
+  const update=()=>{const first=qty();output.textContent=first===null?"—":total-first;split.disabled=first===null};
+  dialog.querySelector("form").addEventListener("submit",e=>{if(e.submitter===split&&qty()===null)e.preventDefault()});
   input.addEventListener("input",update);update();
   return new Promise(resolve=>{
     dialog.addEventListener("close",()=>{
-      resolve(dialog.returnValue==="split"?input.valueAsNumber:null);
+      resolve(dialog.returnValue==="split"?qty():null);
       dialog.remove();
     },{once:true});
     dialog.showModal();input.select();
@@ -8518,13 +8521,42 @@ $("purLines").addEventListener("input",e=>{const r=e.target.closest("[data-i]");
   if(e.target.matches(".pur-ln")){l.note=e.target.value;return}
   if(e.target.matches(".pur-q"))l.qty=Number(e.target.value)||0;if(e.target.matches(".pur-p"))l.price=Number(e.target.value)||0;
   r.querySelector(".pur-la").textContent=purAmt(l).toLocaleString("en-US");purSyncTot()});
+function purMoveLine(from,to){
+  if(purStructureLocked()||!purLines[from]||!purLines[to]||from===to)return;
+  purLines.splice(to,0,purLines.splice(from,1)[0]);
+  renderPurLines();$("purLines").querySelector(`[data-i="${to}"] .pur-move`)?.focus({preventScroll:true});
+}
+$("purLines").addEventListener("keydown",e=>{
+  const handle=e.target.closest(".pur-move");
+  if(!handle||!["ArrowUp","ArrowDown"].includes(e.key))return;
+  e.preventDefault();
+  const from=Number(handle.closest("[data-i]").dataset.i);
+  purMoveLine(from,from+(e.key==="ArrowUp"?-1:1));
+});
+$("purLines").addEventListener("pointerdown",e=>{
+  const handle=e.target.closest(".pur-move");
+  if(!handle||!e.isPrimary||e.button!==0||purStructureLocked())return;
+  e.preventDefault();
+  const box=$("purLines"),row=handle.closest("[data-i]"),from=Number(row.dataset.i),id=e.pointerId;
+  row.classList.add("pur-dragging");
+  const move=ev=>{
+    if(ev.pointerId!==id||row.parentElement!==box)return;
+    const before=[...box.children].find(r=>{const b=r.getBoundingClientRect();return r!==row&&ev.clientY<b.top+b.height/2})||null;
+    if(before!==row.nextElementSibling)box.insertBefore(row,before);
+  };
+  const end=ev=>{
+    if(ev.pointerId!==id)return;
+    window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end);
+    row.classList.remove("pur-dragging");
+    if(row.parentElement!==box)return;
+    if(ev.type==="pointercancel"){renderPurLines();return}
+    move(ev);
+    const to=[...box.children].indexOf(row);
+    purMoveLine(from,to);
+  };
+  window.addEventListener("pointermove",move);window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+});
 $("purLines").addEventListener("change",e=>{
-  if(e.target.matches("[data-pur-move]")){
-    const from=Number(e.target.closest("[data-i]").dataset.i),to=Number(e.target.value);
-    if(purStructureLocked()||!purLines[from]||!purLines[to]||from===to)return;
-    purLines.splice(to,0,purLines.splice(from,1)[0]);
-    renderPurLines();$("purLines").querySelector(`[data-i="${to}"] [data-pur-move]`)?.focus();return;
-  }
   if(!e.target.matches(".pur-lu"))return;const l=purLines[Number(e.target.closest("[data-i]").dataset.i)],[id,k]=e.target.value.split("|");
   const it=items.find(x=>x.id===id),o=it&&purOptsOf(it).find(x=>x.k===Number(k));if(!o)return;
   purSetOpt(l,o);renderPurLines()});
@@ -15851,7 +15883,7 @@ async function soPhoto(id){if(!id)return"";try{if(typeof fbPhotoGet==="function"
    customer's others); below zero, the credit left. Mr.Bee's has no credit to use. */
 function soOweEnd(v,oweSum){const js=vBrand(v)!=="mb",own=js?soCredit(v):0,L=js?soCrSrc(v):[],cr=own+L.reduce((a,x)=>a+soCredit(x),0);
   return{cr,nos:[...(own?[v.no]:[]),...L.map(x=>x.no)].join(", "),tot:oweSum+soBal(v)-cr}}
-async function soHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
+async function soHtml(v,sign,showAcceptedBy=false){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toLocaleString("en-US"),crIn=soCrIn(v),paid=soPaid(v)-crIn,bal=soBal(v);
   const pics=await Promise.all((v.lines||[]).map(l=>soPhoto(soLinePhoto(l))));
   /* an order voucher: each order's cake design photos under the items (with its order number when there are several) */
   const opics=await Promise.all((v.orderPhotos||[]).map(async g=>({no:g.no||"",urls:(await Promise.all((g.ids||[]).map(soPhoto))).filter(Boolean)})));
@@ -15880,7 +15912,7 @@ async function soHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0)
       <tr><td colspan="3"><b>${E.tot<0?"ပိုငွေ ကျန်":"စုစုပေါင်း ပေးရန်"} (ယခုဘောက်ချာ အပါအဝင်)</b></td><td class="r"><b>${m(Math.abs(E.tot))}</b></td></tr></tbody></table></div>`:""}
     ${v.note?`<div class="vo-note">Note: ${esc(v.note)}</div>`:""}
     ${opics.filter(g=>g.urls.length).map(g=>`<div class="vo-opics">${g.no?`<b class="vo-opno">${esc(g.no)}</b>`:""}${g.urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`).join("")}
-    ${soHoldHtml(v)}${vBrand(v)==="js"?`<div style="margin-top:12px;text-align:left;font-size:.85em">Order accepted by ${esc(v.byName|| (v.by?nameOf(v.by):"—"))}</div>`:""}${sign?SO_SIGN:""}</div>`}
+    ${soHoldHtml(v)}${showAcceptedBy&&vBrand(v)==="js"?`<div style="margin-top:12px;text-align:left;font-size:.85em">Order accepted by ${esc(v.byName|| (v.by?nameOf(v.by):"—"))}</div>`:""}${sign?SO_SIGN:""}</div>`}
 /* at the foot of a JS voucher with no money in and nothing given yet (a Quotation, or an invoice just created): how long its
    prices hold. It goes as soon as a payment or a delivery is recorded. "Show price note" turns it off for that voucher, kept on it
    (noHold), so it is left out wherever the voucher is printed or shared from. */
@@ -15935,7 +15967,7 @@ async function renderSoView(v){v=syncedVoucherCustomer(v);$("soViewT").textConte
    $("soVTabs").innerHTML=js?`<button type="button" class="chip" data-vtab="vo">📄 Voucher</button><button type="button" class="chip" data-vtab="pay">💵 Payment <small>${(v.payments||[]).length}</small></button><button type="button" class="chip" data-vtab="del">🚚 Delivered <small>${n}${(v.returns||[]).length?` · ↩ ${v.returns.length}`:""}</small></button>${soBal(v)>0?`<button type="button" class="btn ghost so-padd" data-so-padd>+ Add new payment</button>`:""}${(n=>n?`<label class="so-owechk"><input type="checkbox" id="soOweChk" ${soShowOwe?"checked":""}> Show receivable <small>${n}</small></label>`:"")(soOweCount(v))}${soHold(v)?`<label class="so-owechk"><input type="checkbox" id="soHoldChk" ${v.noHold?"":"checked"}> Show price note</label>`:""}`:"";soPayPlace();
    if(!js||!soRetOk(v))soDRet=false;soRetDraw(js?v:null);$("soDelList").innerHTML=js?soDelListHtml(v):"";if(js&&!soDelEntry(v))$("soDelForm").hidden=true;$("soDelList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);soVTabSet(soVTab)}
   /* only the latest draw lands (a slower earlier one, e.g. waiting for photos, must not cover it) */
-  const seq=++soViewSeq,rc=$("soPaper").value==="RC";let html;try{html=soIsLabel()?soLabelHtml(v,$("soPaper").value):rc?soRcHtml(v):await soHtml(v)}catch(x){console.error(x);html=`<p class="so-ld">Voucher ပြလို့ မရပါ — ပြန်နှိပ်ကြည့်ပါ</p>`}if(seq!==soViewSeq)return;
+  const seq=++soViewSeq,rc=$("soPaper").value==="RC";let html;try{html=soIsLabel()?soLabelHtml(v,$("soPaper").value):rc?soRcHtml(v):await soHtml(v,false,true)}catch(x){console.error(x);html=`<p class="so-ld">Voucher ပြလို့ မရပါ — ပြန်နှိပ်ကြည့်ပါ</p>`}if(seq!==soViewSeq)return;
   /* the preview is a sheet of the paper picked: A5 / A4 portrait or landscape (the voucher sits inside its margins), or the receipt strip */
   const land=!rc&&soLand(),p=$("soPrev"),W=rc?320:land?1150:812;
   p.style.width=W+"px";p.style.padding=rc?"10px":Math.round(W*.05)+"px";p.style.minHeight="";   /* as tall as the voucher, no empty paper below */
