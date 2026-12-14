@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797224325"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797225787"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -65,6 +65,10 @@
 #cnSug .it-lis{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(58px,34%);text-align:start;width:100%}
 #cnSug .it-lis small{display:block}
 #cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#soDlg .so-form-print-tools{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+#soFormPaperTools,#soFormPaperTools .so-paper{display:flex;align-items:center;gap:6px;margin:0}
+#soFormPaperTools select{width:auto;min-width:0;height:40px;margin:0;padding:0 8px}
+@media(max-width:560px){#soDlg .so-form-print-tools:has(#soFormPaperTools:not([hidden])){flex:1 0 100%;justify-content:flex-end}}
 #soDlg #soFormPrint{flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink)}
 #soDlg #soFormPrint:hover{background:var(--sunk)}
 .cn-stock-balance{white-space:pre-line;text-align:right;font-variant-numeric:tabular-nums}
@@ -3127,7 +3131,7 @@ span.star-ic{cursor:default}
 <!-- JS voucher: new / edit -->
 <div class="editor" id="soDlg" hidden role="dialog" aria-modal="true" aria-label="Voucher">
   <div class="ed-panel side-panel so-panel">
-    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><div class="so-form-print-tools"><div id="soFormPaperTools" hidden><label class="so-paper"><span>Paper</span><select id="soFormPaper" aria-label="Paper"><option value="A5">A5</option><option value="A4">A4</option><option value="RC">Receipt 80mm</option><option value="LN">🏷 Label · သာမန်</option><option value="LC">🏷 Label · အအေး</option></select></label><select id="soFormOrient" aria-label="Orientation"><option value="P">Portrait</option><option value="L">Landscape</option></select></div><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
@@ -15269,7 +15273,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;v=syncedVoucherCusto
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  soKindSync();renderSoLines();$("soDlg").hidden=false;soKindFit();soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+  soKindSync();renderSoLines();syncSoFormPaper(true);$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
    takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
 var soKind="inv";
@@ -15279,11 +15283,6 @@ function soKindSync(){const on=soKindOn();$("soKindW").hidden=!on;$("soDlg").cla
   $("soKindW").querySelectorAll("[data-so-kind]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.soKind===soKind));
   if(on)$("soNoTxt").textContent=soKind==="quo"?"":"(new)";soSyncTot()}
 $("soKindW").addEventListener("click",e=>{const b=e.target.closest("[data-so-kind]");if(!b)return;soKind=b.dataset.soKind;soKindSync()});
-/* the two buttons end where the SO No / Date block ends (its place moves with the window and the form's scrollbar) */
-function soKindFit(){const w=$("soKindW"),h=w.parentElement;if(w.hidden||$("soDlg").hidden)return;
-  const gap=h.getBoundingClientRect().right-parseFloat(getComputedStyle(h).paddingRight)-document.querySelector("#soForm .vo-no").getBoundingClientRect().right;w.style.marginRight=Math.max(0,gap)+"px"}
-addEventListener("resize",soKindFit);
-if(window.ResizeObserver)new ResizeObserver(soKindFit).observe(document.querySelector("#soForm .vo-edit"));
 $("soNewBtn").addEventListener("click",()=>{initItems();openSoForm(null,"so")});
 $("soCust").addEventListener("change",()=>{soSyncTot();const p=pts.find(x=>x.id===$("soCust").value);if(!p)return;
   $("soPhone").value=soCustPhone(p);$("soChannel").textContent=p.channel||"";soFillAddrs(p);$("soDeliv").value=soDelivFor(p,ptDefOf(p));soGrow();
@@ -15747,7 +15746,7 @@ const soLand=()=>$("soOrient").value==="L";
 const soIsLabel=p=>/^L[NC]$/.test(p||$("soPaper").value);
 const SO_LB_SUN="*နေပူထဲမထားရ။";
 const SO_LB_COLD="အအေးချိန်လျော့လျှင်\nပစ္စည်းပျက်စီးလွယ်ပါသဖြင့်\nဖွင့်ဖောက်စစ်ဆေးပြီးလျှင်\nကျေးဇူးပြုပြီး\nသေချာပြန်ပိတ်ပေးပါရှင်";
-function soLabelHtml(v,kind){v=syncedVoucherCustomer(v);const land=soLand(),to=(soDelivOf(v)||[v.customer,v.phone].filter(Boolean).join("\n")).trim();
+function soLabelHtml(v,kind,land=soLand()){v=syncedVoucherCustomer(v);const to=(soDelivOf(v)||[v.customer,v.phone].filter(Boolean).join("\n")).trim();
   const nl=t=>esc(t).replace(/\n/g,"<br>");
   return`<style>.lb{container-type:inline-size;aspect-ratio:${land?"194/132":"132/194"};width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;font-family:Georgia,"Pyidaungsu","Myanmar Text",serif;background:#fff}
   .lb-to{color:#555;text-align:center;font-size:${land?"5.4cqw":"7cqw"};line-height:1.25;overflow-wrap:anywhere;max-width:92%}
@@ -16114,6 +16113,14 @@ function soRcHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toL
     ${v.note?`<div class="sm" style="margin-top:6px">Note: ${esc(v.note)}</div>`:""}
     ${soHoldHtml(v)}${sign?SO_SIGN:""}</div>`}
 $("soPrintBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v)printSalesVoucher(v,$("soPaper").value,soLand())});
+function syncSoFormPaper(reset=false){
+  const paper=$("soFormPaper"),orient=$("soFormOrient");
+  $("soFormPaperTools").hidden=soB!=="js"||soMode==="po";
+  if(reset){paper.value=$("soPaper").value||"A5";orient.value=$("soOrient").value||"P"}
+  if(soIsLabel(paper.value))orient.value=paper.value==="LN"?"L":"P";
+  orient.hidden=paper.value==="RC"||soIsLabel(paper.value);
+}
+$("soFormPaper").addEventListener("change",()=>syncSoFormPaper());
 $("soFormPrint").addEventListener("click",()=>{
   const customer=$("soCustQ").value.trim(),lines=soLines.filter(l=>String(l.name||"").trim()&&Number(l.qty)>0);
   if(!customer||!lines.length){toast(!customer?"Customer name ထည့်ပါ":"Item အနည်းဆုံး ၁ ခု ထည့်ပါ");return}
@@ -16121,14 +16128,15 @@ $("soFormPrint").addEventListener("click",()=>{
   const voucher={...soEditing,brand:soB,customer,lines,date,net:soNetOf(lines),phone:$("soPhone").value.trim(),
     deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),
     pre:soFormQuo(),prep:soFormQuo()?null:(soEditing?.prep||{at:new Date().toISOString()}),payments:soEditing?.payments||(paid?[{amt:paid,method:$("soPay").value||"Cash",date}]:[])};
-  printSalesVoucher(voucher,"A5",false).catch(()=>toast("Print မရပါ"));
+  const js=!$("soFormPaperTools").hidden;
+  printSalesVoucher(voucher,js?$("soFormPaper").value:"A5",js&&$("soFormOrient").value==="L").catch(()=>toast("Print မရပါ"));
 });
 async function printSalesVoucher(v,paper,landscape){const rc=paper==="RC";
   /* the frame is laid out at the printable width, so the voucher's height tells how many pages it will take */
   const mm=paper==="A4"?[210,297]:[148,210],[pw,ph]=landscape?[mm[1],mm[0]]:mm,px=x=>Math.round(x*96/25.4);
   const f=document.createElement("iframe");f.style.cssText=`position:fixed;left:-20000px;top:0;width:${rc?px(74):px(pw-16)}px;height:2000px;border:0`;document.body.appendChild(f);
   const page=rc?"@page{size:80mm auto;margin:3mm}body{width:74mm}":`@page{size:${paper==="A4"?"A4":"A5"} ${landscape?"landscape":"portrait"};margin:8mm}.vo .vo-tot{display:table-row-group}`;
-  const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(soLbl(v))}</title><base href="${esc(location.href)}"><style>${page}body{margin:0}${SO_CSS}${SO_RC_CSS}</style></head><body>${soIsLabel(paper)?soLabelHtml(v,paper):rc?soRcHtml(v,true):await soHtml(v,true)}</body></html>`);d.close();
+  const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(soLbl(v))}</title><base href="${esc(location.href)}"><style>${page}body{margin:0}${SO_CSS}${SO_RC_CSS}</style></head><body>${soIsLabel(paper)?soLabelHtml(v,paper,landscape):rc?soRcHtml(v,true):await soHtml(v,true)}</body></html>`);d.close();
   await new Promise(r=>{const ims=[...d.images];let n=ims.length;if(!n)return r();const one=()=>{if(--n<=0)r()};ims.forEach(im=>{if(im.complete)one();else{im.onload=im.onerror=one}});setTimeout(r,5000)});
   /* more than one page: "Page 1 of 2" at the bottom right of every page */
   if(!rc&&!soIsLabel(paper)&&d.body.scrollHeight>px(ph-16))d.head.insertAdjacentHTML("beforeend",`<style>@page{margin:8mm 8mm 12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt system-ui,sans-serif;color:#555}}</style>`);
