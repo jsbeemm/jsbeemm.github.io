@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797237278337"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797238645728"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -66,9 +66,6 @@
 #cnSug .it-lis small{display:block}
 #cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #soDlg .so-form-print-tools{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
-#soFormPaperTools,#soFormPaperTools .so-paper{display:flex;align-items:center;gap:6px;margin:0}
-#soFormPaperTools select{width:auto;min-width:0;height:40px;margin:0;padding:0 8px}
-@media(max-width:560px){#soDlg .so-form-print-tools:has(#soFormPaperTools:not([hidden])){flex:1 0 100%;justify-content:flex-end}}
 #soDlg #soFormPrint{flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink)}
 #soDlg #soFormPrint:hover{background:var(--sunk)}
 .cn-stock-balance{white-space:pre-line;text-align:right;font-variant-numeric:tabular-nums}
@@ -90,6 +87,7 @@
 #itLinkedStock dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #itLinkedStock dt{overflow-wrap:anywhere}
 .pur-line-ops{display:inline-grid;grid-template-columns:repeat(2,28px);gap:2px;vertical-align:middle}.pur-line-ops .o-ic{width:28px;height:28px;padding:0}.pur-line-ops .o-ic:disabled{opacity:.3}
+.pur-move{position:relative;display:grid;place-items:center;width:28px;height:28px;cursor:pointer}.pur-move:focus-within{outline:2px solid var(--accent);border-radius:4px}.pur-move select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pur-split-form{display:grid;gap:12px}.pur-split-form label{display:grid;gap:4px}.pur-split-form menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:0}
 .daily-checklist{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .daily-checklist summary{font-weight:700;cursor:pointer}.daily-checklist summary span{margin-inline-start:6px;color:var(--muted);font-weight:400}
 .daily-check-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.daily-check-head input{margin:0}
@@ -3139,7 +3137,7 @@ span.star-ic{cursor:default}
 <!-- JS voucher: new / edit -->
 <div class="editor" id="soDlg" hidden role="dialog" aria-modal="true" aria-label="Voucher">
   <div class="ed-panel side-panel so-panel">
-    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><div class="so-form-print-tools"><div id="soFormPaperTools" hidden><label class="so-paper"><span>Paper</span><select id="soFormPaper" aria-label="Paper"><option value="A5">A5</option><option value="A4">A4</option><option value="RC">Receipt 80mm</option><option value="LN">🏷 Label · သာမန်</option><option value="LC">🏷 Label · အအေး</option></select></label><select id="soFormOrient" aria-label="Orientation"><option value="P">Portrait</option><option value="L">Landscape</option></select></div><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><div class="so-form-print-tools"><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
@@ -8443,23 +8441,27 @@ const purLinePhoto=l=>items.find(x=>x.id===l.iid)?.photo||l.photo||"";
 const purStructureLocked=()=>!!purEditing&&purArrs(purEditing).length>0;
 const purSameLine=(a,b)=>!!a.iid&&a.iid===b.iid&&uSame(a.unit,b.unit)&&(a.u??-1)===(b.u??-1);
 function purSplitOption(line){
-  const item=items.find(x=>x.id===line.iid),unit=item?.units?.[line.u];
-  const factor=Number(unit?.c);
-  if(!(factor>1)||!unit.of)return null;
-  const target=purOptsOf(item).find(o=>uSame(o.un,unit.of));
-  return target?{target,factor}:null;
+  const item=items.find(x=>x.id===line.iid);
+  if(!item)return null;
+  const rows=item.units||[];
+  const matches=u=>uSame(u.u||u.n,line.unit);
+  const unit=[rows[line.u]].filter(Boolean).find(matches)||rows.find(u=>matches(u)&&Number(u.c)>1)||
+    (uSame(item.purUnit,line.unit)?{c:item.purConv,of:item.stockUnit||item.unit}:null);
+  const factor=Number(unit?.c),smaller=unit?.of;
+  if(!(factor>1)||!smaller||uSame(smaller,line.unit))return null;
+  const choices=purOptsOf(item);
+  const target=choices.find(o=>o.k>=0&&(uSame(o.un,smaller)||uSame(item.units[o.k]?.n,smaller)))||
+    choices.find(o=>uSame(o.un,smaller))||{it:item,k:-1,un:smaller};
+  return {target,factor};
 }
 function purLineOperations(line,i){
   if(purStructureLocked())return "";
   const action=(key,icon,label,disabled=false)=>`<button type="button" class="o-ic" data-pur-line-op="${key}" aria-label="${label}" title="${label}" ${disabled?"disabled":""}>${icon}</button>`;
-  return `<span class="pur-line-ops">${action("up","↑","Move up",i===0)}${action("down","↓","Move down",i===purLines.length-1)}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines in the smaller unit",!purSplitOption(line))}</span>`;
+  return `<span class="pur-line-ops">${purLines.length>1?`<label class="pur-move" title="Move line"><span aria-hidden="true">☰</span><select aria-label="Move line ${i+1} to position" data-pur-move>${purLines.map((_,k)=>`<option value="${k}" ${k===i?"selected":""}>${k+1}</option>`).join("")}</select></label>`:""}${action("merge","⇉","Merge same item and unit",!purLines.some((x,k)=>k!==i&&purSameLine(x,line)))}${action("split","↔","Split into two lines in the smaller unit",!purSplitOption(line))}</span>`;
 }
-function changePurLine(i,op){
+async function changePurLine(i,op){
   const line=purLines[i];if(!line||purStructureLocked())return;
-  if(op==="up"||op==="down"){
-    const target=i+(op==="up"?-1:1);if(target<0||target>=purLines.length)return;
-    [purLines[i],purLines[target]]=[purLines[target],purLines[i]];
-  }else if(op==="merge"){
+  if(op==="merge"){
     const matching=purLines.filter(x=>purSameLine(x,line));
     if(matching.length<2||matching.some(x=>!(Number(x.qty)>0))){toast("Qty ထည့်ပြီးမှ Merge လုပ်ပါ");return}
     const qty=matching.reduce((sum,x)=>sum+Number(x.qty),0),amount=matching.reduce((sum,x)=>sum+purAmt(x),0);
@@ -8471,15 +8473,32 @@ function changePurLine(i,op){
   }else if(op==="split"){
     const option=purSplitOption(line),total=Number(line.qty)*Number(option?.factor);
     if(!option||!Number.isSafeInteger(total)||total<2){toast("အနည်းဆုံး ၂ ခု ခွဲလို့ရတဲ့ Qty ထည့်ပါ");return}
-    const value=prompt("ပထမလိုင်း Qty · "+option.target.un+" (စုစုပေါင်း "+total+")",String(Math.floor(total/2)));
-    if(value===null)return;
-    const first=Number(value),second=total-first;
+    const first=await purAskSplit(total,option.target.un);
+    if(first===null||purLines[i]!==line||purStructureLocked())return;
+    const second=total-first;
     if(!Number.isSafeInteger(first)||first<=0||second<=0){toast("ပထမလိုင်း Qty ကို 1 နဲ့ "+(total-1)+" ကြား ထည့်ပါ");return}
     const amount=purAmt(line),part=Math.round(amount*first/total),blank=line.price===""||line.price==null;
     const make=(qty,cost)=>{const copy={...line};purSetOpt(copy,option.target);return {...copy,qty,price:blank?"":cost/qty}};
     purLines.splice(i,1,make(first,part),make(second,amount-part));
   }else return;
   renderPurLines();
+}
+function purAskSplit(total,unit){
+  const dialog=document.createElement("dialog");
+  dialog.className="cfm-box";
+  dialog.setAttribute("aria-label","Split purchase line");
+  dialog.innerHTML=`<form method="dialog" class="pur-split-form"><strong>Split line · ${total} ${esc(unit)}</strong><label>First line (${esc(unit)})<input type="number" required min="1" max="${total-1}" step="1" value="${Math.floor(total/2)}" autofocus></label><label>Second line (${esc(unit)})<output></output></label><menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn" value="split">Split</button></menu></form>`;
+  document.body.append(dialog);
+  const input=dialog.querySelector("input"),output=dialog.querySelector("output");
+  const update=()=>{output.textContent=input.validity.valid?total-input.valueAsNumber:"—"};
+  input.addEventListener("input",update);update();
+  return new Promise(resolve=>{
+    dialog.addEventListener("close",()=>{
+      resolve(dialog.returnValue==="split"?input.valueAsNumber:null);
+      dialog.remove();
+    },{once:true});
+    dialog.showModal();input.select();
+  });
 }
 function renderPurLines(){
   purSyncSave();
@@ -8499,7 +8518,14 @@ $("purLines").addEventListener("input",e=>{const r=e.target.closest("[data-i]");
   if(e.target.matches(".pur-ln")){l.note=e.target.value;return}
   if(e.target.matches(".pur-q"))l.qty=Number(e.target.value)||0;if(e.target.matches(".pur-p"))l.price=Number(e.target.value)||0;
   r.querySelector(".pur-la").textContent=purAmt(l).toLocaleString("en-US");purSyncTot()});
-$("purLines").addEventListener("change",e=>{if(!e.target.matches(".pur-lu"))return;const l=purLines[Number(e.target.closest("[data-i]").dataset.i)],[id,k]=e.target.value.split("|");
+$("purLines").addEventListener("change",e=>{
+  if(e.target.matches("[data-pur-move]")){
+    const from=Number(e.target.closest("[data-i]").dataset.i),to=Number(e.target.value);
+    if(purStructureLocked()||!purLines[from]||!purLines[to]||from===to)return;
+    purLines.splice(to,0,purLines.splice(from,1)[0]);
+    renderPurLines();$("purLines").querySelector(`[data-i="${to}"] [data-pur-move]`)?.focus();return;
+  }
+  if(!e.target.matches(".pur-lu"))return;const l=purLines[Number(e.target.closest("[data-i]").dataset.i)],[id,k]=e.target.value.split("|");
   const it=items.find(x=>x.id===id),o=it&&purOptsOf(it).find(x=>x.k===Number(k));if(!o)return;
   purSetOpt(l,o);renderPurLines()});
 $("purLines").addEventListener("click",e=>{const pen=e.target.closest(".so-lue");if(pen){const sel=pen.closest("td").querySelector(".pur-lu");sel.hidden=!sel.hidden;if(!sel.hidden){sel.focus();try{sel.showPicker?.()}catch(x){}}return}
@@ -15398,7 +15424,7 @@ function openSoForm(v,mode="so"){if(v&&!soCanEdit(v))return;v=syncedVoucherCusto
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  soKindSync();renderSoLines();syncSoFormPaper(true);$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+  soKindSync();renderSoLines();$("soFormPrint").parentElement.hidden=soB==="js"&&soMode!=="po";$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
    takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
 var soKind="inv";
@@ -16247,14 +16273,6 @@ function soRcHtml(v,sign){v=syncedVoucherCustomer(v);const m=n=>Number(n||0).toL
     ${v.note?`<div class="sm" style="margin-top:6px">Note: ${esc(v.note)}</div>`:""}
     ${soHoldHtml(v)}${sign?SO_SIGN:""}</div>`}
 $("soPrintBtn").addEventListener("click",()=>{const v=vos.find(x=>x.id===soOpen);if(v)printSalesVoucher(v,$("soPaper").value,soLand())});
-function syncSoFormPaper(reset=false){
-  const paper=$("soFormPaper"),orient=$("soFormOrient");
-  $("soFormPaperTools").hidden=soB!=="js"||soMode==="po";
-  if(reset){paper.value=$("soPaper").value||"A5";orient.value=$("soOrient").value||"P"}
-  if(soIsLabel(paper.value))orient.value=paper.value==="LN"?"L":"P";
-  orient.hidden=paper.value==="RC"||soIsLabel(paper.value);
-}
-$("soFormPaper").addEventListener("change",()=>syncSoFormPaper());
 $("soFormPrint").addEventListener("click",()=>{
   const customer=$("soCustQ").value.trim(),lines=soLines.filter(l=>String(l.name||"").trim()&&Number(l.qty)>0);
   if(!customer||!lines.length){toast(!customer?"Customer name ထည့်ပါ":"Item အနည်းဆုံး ၁ ခု ထည့်ပါ");return}
@@ -16262,8 +16280,7 @@ $("soFormPrint").addEventListener("click",()=>{
   const voucher={...soEditing,brand:soB,customer,lines,date,net:soNetOf(lines),phone:$("soPhone").value.trim(),
     deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),
     pre:soFormQuo(),prep:soFormQuo()?null:(soEditing?.prep||{at:new Date().toISOString()}),payments:soEditing?.payments||(paid?[{amt:paid,method:$("soPay").value||"Cash",date}]:[])};
-  const js=!$("soFormPaperTools").hidden;
-  printSalesVoucher(voucher,js?$("soFormPaper").value:"A5",js&&$("soFormOrient").value==="L").catch(()=>toast("Print မရပါ"));
+  printSalesVoucher(voucher,"A5",false).catch(()=>toast("Print မရပါ"));
 });
 async function printSalesVoucher(v,paper,landscape){const rc=paper==="RC";
   /* the frame is laid out at the printable width, so the voucher's height tells how many pages it will take */
