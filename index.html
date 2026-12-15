@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797315608887"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797319449493"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2393,7 +2393,7 @@ span.star-ic{cursor:default}
   <section id="viewPur" hidden>
     <div class="prq-bar pd-bar"><input type="search" id="purQ" placeholder="Search supplier, item, gate…" aria-label="Search purchases" autocomplete="off"><button type="button" class="btn prq-new fab" id="purNewBtn">+ New purchase</button><button type="button" class="btn ghost" id="purExport" hidden>📤 Export Purchase</button></div>
     <button type="button" class="btn ghost" id="purHistoryBtn" hidden>Excel purchase history</button>
-    <div class="chips pd-cats" id="purTabs"></div>
+    <div class="so-tabw" id="purTabs"><select id="purStatusFilter" aria-label="Purchase status" style="width:min(100%,290px);margin-bottom:12px"></select></div>
     <div class="rcv-list" id="purList"></div>
   </section>
 
@@ -8431,7 +8431,7 @@ function initEx(){
    A purchase has the supplier, the bus gate / logistic it comes by and its item lines. Whoever made it asks an Admin to
    pay (payReq: wait → ok / no, the Admin records the payment in paid); when the goods arrive the transport charge (ကားခ)
    is entered and shared over the lines — by their value, by quantity, or by hand — so each line has its cost with transport. ---------- */
-var purs=[],purCol=null,purQ="",purTab="all",purEditing=null,purLines=[],purOpen=null,purAct=null,purArr=null;
+var purs=[],purCol=null,purQ="",purTab="unfinished",purEditing=null,purLines=[],purOpen=null,purAct=null,purArr=null;
 const canPur=()=>can("po.add")||can("admin");
 const purAmt=l=>Math.round(Number(l.qty||0)*Number(l.price||0));
 const purTot=p=>(p.lines||[]).reduce((a,l)=>a+purAmt(l),0);
@@ -8498,7 +8498,12 @@ function purPillsOld(p){const out=[],pill=(k,ok,wt,no)=>{const r=p[PUR_K[k].req]
   pill("f","✓ ကားခ လွှဲပြီး","🚚 ကားခ လွှဲရန်","ကားခ ခွင့်မပြု");return out.join("")}
 /* 📋 Purchase order: ordered only — nothing asked to be paid, paid or arrived yet (a refused or withdrawn request comes back here) */
 const purIsPo=p=>!purGReq(p)&&!purGPays(p).length&&!purArrs(p).length&&!p.short;
-const PUR_TABS=[["all","All",()=>true],["po","📋 Purchase order",purIsPo],["wait","💸 ငွေလွှဲရန်",p=>!!purGReq(p)||purArrs(p).some(a=>a.frReq?.st==="wait"&&!a.frPaid)],["open","မရောက်သေး",p=>purArrState(p)!=="full"&&!p.short],["arr","📦 ရောက်ပြီ",p=>purArrState(p)==="full"||!!p.short]];
+const purGoodsReceivable=p=>purArrState(p)!=="full"&&!p.short;
+const purPayable=p=>purBal(p)>0||purArrs(p).some(arrival=>Number(arrival.freight)>Number(arrival.frPaid?.amt||0));
+const purUnfinished=p=>purGoodsReceivable(p)||purPayable(p);
+const PUR_TABS=[["unfinished","⏳ Unfinished",purUnfinished],
+  ["open","　　📦 Goods receivable",purGoodsReceivable],["payable","　　💸 Payable",purPayable],
+  ["finished","✓ Finished",p=>!purUnfinished(p)],["all","All",()=>true]];
 const PUR_TABS_OLD=[["all","All",()=>true],["wait","💸 ငွေလွှဲရန်",purWaitAny],["open","မရောက်သေး",p=>!p.arrived],["arr","📦 ရောက်ပြီ",p=>!!p.arrived]];
 /* the screenshots being added to a payment that is being recorded */
 const purPaPhs=()=>purPayPh.map((x,i)=>`<div class="ph ${x.id?"":"busy"}"><img src="${esc(x.url)}" alt="Screenshot ${i+1}"><button type="button" class="x" data-parm="${i}" aria-label="Remove">×</button></div>`).join("");
@@ -8620,7 +8625,9 @@ function renderPur(){if($("viewPur").hidden)return;
   $("purGoodsReceived").hidden=!canPur();$("purGoodsReceivedCount").textContent=rcvs.filter(rcvTodo).length;
   $("purExport").hidden=!canPur();$("purExport").disabled=!purs.length;
   const q=purQ.trim().toLowerCase(),hit=p=>!q||[p.no,p.supplier,p.gate,p.note,...(p.lines||[]).flatMap(l=>[l.name,l.note])].join(" ").toLowerCase().includes(q);
-  $("purTabs").innerHTML=PUR_TABS.map(([k,n,f])=>`<button type="button" class="chip" data-purtab="${k}" aria-pressed="${purTab===k}">${n} <small>${purs.filter(p=>hit(p)&&f(p)).length}</small></button>`).join("");
+  const filter=$("purStatusFilter");
+  filter.innerHTML=PUR_TABS.map(([k,n,f])=>`<option value="${k}">${n} (${purs.filter(p=>hit(p)&&f(p)).length})</option>`).join("");
+  filter.value=purTab;
   const f=PUR_TABS.find(t=>t[0]===purTab)[2],list=purs.filter(p=>hit(p)&&f(p)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||"").localeCompare(a.at||""));
   $("purList").innerHTML=list.length?list.map(p=>{const n=(p.lines||[]).length;
     return`<div class="pur-card" data-pur="${esc(p.id)}"><button type="button" class="pur-cm"><b>${esc(p.no||"")} · <span data-t="${esc(p.supplier||"")}"></span></b>
@@ -8630,7 +8637,7 @@ function renderPur(){if($("viewPur").hidden)return;
   $("purList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("purQ").addEventListener("input",e=>{purQ=e.target.value;renderPur()});
 $("purGoodsReceived").onclick=()=>{if(canPur())goRcv("Purchase")};
-$("purTabs").addEventListener("click",e=>{const b=e.target.closest("[data-purtab]");if(!b)return;purTab=b.dataset.purtab;renderPur()});
+$("purStatusFilter").addEventListener("change",e=>{purTab=e.target.value;renderPur()});
 $("purList").addEventListener("click",e=>{const b=e.target.closest("[data-pur]");if(!b)return;
   if(e.target.closest("[data-pur-rq]"))openPurReq(b.dataset.pur);else if(!e.target.closest(".pur-cbtns"))openPurView(b.dataset.pur)});
 $("purNewBtn").addEventListener("click",()=>openPurForm());
@@ -8896,7 +8903,7 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
     $("purDlgT").textContent="Edit purchase";$("purDlgNo").textContent=p.no;
     $("purSup").value=p.supplier;$("purGate").value=p.gate;$("purNote").value=p.note;
     purSavedState=purFormState();renderPurLines();
-    if(isNew){purTab="po";purQ="";$("purQ").value="";renderPur()}
+    if(isNew){purTab="unfinished";purQ="";$("purQ").value="";renderPur()}
     toast("✓ "+p.no+" သိမ်းပြီး");
   }catch(error){toast("သိမ်းမရပါ")}
   finally{form.inert=false;purSyncSave()}
