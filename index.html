@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797327635743"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797328344424"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1598,7 +1598,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 #purDlg{padding:0;place-items:stretch}#purDlg .side-panel.pur-panel{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
 #purDlg .side-body{width:min(100%,1000px);margin:0 auto}
 .pur-vt{margin:2px 0 6px;text-align:center;font:600 22px/1.2 Georgia,"Times New Roman",serif;color:var(--vc);letter-spacing:.5px}
-.pur-vo .vo-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.pur-gw input{margin-top:4px}
+.pur-vo .vo-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.pur-gw input{margin-top:4px}.pur-city-field select{width:100%;min-width:0;margin-top:4px}@media(min-width:701px){.pur-vo .vo-meta:has(.pur-city-field){grid-template-columns:repeat(3,minmax(0,1fr)) auto}}
 .pur-gin{display:flex;align-items:flex-end;gap:6px}.pur-gin input{flex:1;min-width:0}.pur-gin .o-ic{flex:none;align-self:stretch;width:40px;height:auto;margin-top:4px;color:var(--muted)}.pur-gin .o-ic:hover{color:var(--accent)}
 .pur-gin .o-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .vo-edit #purDateBox .dp-btn{border:0;background:none;padding:0;min-height:0;font:inherit;color:inherit;box-shadow:none;cursor:pointer}.vo-edit #purDateBox .dp-ic{display:none}
@@ -2800,6 +2800,7 @@ span.star-ic{cursor:default}
         <h2 class="pur-vt">Purchase Voucher</h2>
         <div class="vo-meta">
           <div class="vo-cust"><h3>Supplier <b class="req">*</b></h3><input id="purSup" list="purSupList" autocomplete="off" placeholder="Supplier name" aria-label="Supplier"><datalist id="purSupList"></datalist></div>
+          <div class="pur-city-field"><h3>Supplier’s location</h3><select id="purSupplierCity" aria-label="Supplier’s location"></select></div>
           <div class="pur-gw"><h3>ပို့မယ့် ဂိတ် / Logistic</h3><div class="so-pick pur-gpick"><input id="purGate" autocomplete="off" placeholder="ဂိတ် (သို့) logistic နာမည် (ရိုက်ပြီးရှာပါ)" aria-label="ပို့မယ့် ဂိတ် / Logistic"><div class="so-hits" id="purGateHits" hidden></div></div></div>
           <div class="vo-no"><span class="k">PU No#</span><span id="purDlgNo">—</span><span class="k">Date</span><span id="purDateBox"></span></div>
         </div>
@@ -8634,7 +8635,7 @@ function renderPur(){if($("viewPur").hidden)return;
   $("purHistoryBtn").hidden=!canPur();
   $("purGoodsReceived").hidden=!canPur();$("purGoodsReceivedCount").textContent=rcvs.filter(rcvTodo).length;
   $("purExport").hidden=!canPur();$("purExport").disabled=!purs.length;
-  const q=purQ.trim().toLowerCase(),hit=p=>!q||[p.no,p.supplier,p.gate,p.note,...(p.lines||[]).flatMap(l=>[l.name,l.note])].join(" ").toLowerCase().includes(q);
+  const q=purQ.trim().toLowerCase(),hit=p=>!q||[p.no,p.supplier,p.supplierCity,p.gate,p.note,...(p.lines||[]).flatMap(l=>[l.name,l.note])].join(" ").toLowerCase().includes(q);
   const filter=$("purStatusFilter");
   filter.innerHTML=PUR_TABS.map(([k,n,f])=>`<option value="${k}">${n} (${purs.filter(p=>hit(p)&&f(p)).length})</option>`).join("");
   filter.value=purTab;
@@ -8656,7 +8657,7 @@ $("goPur").addEventListener("click",()=>go("pur"));
 /* the form: date, supplier, gate / logistic, and the raw materials bought (searched by name or short code) */
 let purSavedState=null;
 function purFormState(){
-  return JSON.stringify([readDate($("purDateBox").querySelector(".dp")),$("purSup").value,$("purGate").value,$("purNote").value,purLines]);
+  return JSON.stringify([readDate($("purDateBox").querySelector(".dp")),$("purSup").value,$("purSupplierCity").value,$("purGate").value,$("purNote").value,purLines]);
 }
 function purSyncSave(){
   if(!$("purForm").inert)$("purSave").disabled=purSavedState!==null&&purFormState()===purSavedState;
@@ -8670,7 +8671,7 @@ function openPurForm(p){if(!canPur())return;
   initItems();purEditing=p||null;purLines=(p?.lines||[]).map(l=>({...l}));
   $("purDlgT").textContent=p?"Edit purchase":"New purchase";$("purDlgNo").textContent=p?.no||"—";
   $("purDateBox").innerHTML=dateSelect("purD",p?.date||todayISO(),"Date","",false,todayISO());
-  $("purSup").value=p?.supplier||"";$("purGate").value=p?.gate||"";$("purNote").value=p?.note||"";
+  $("purSup").value=p?.supplier||"";purFillSupplierCity(p?.supplierCity||"");$("purGate").value=p?.gate||"";$("purNote").value=p?.note||"";
   $("purSupList").innerHTML=pts.filter(x=>x.type==="supplier").map(x=>`<option value="${esc(x.name)}"${x.short?` label="${esc(x.short)} · ${esc(x.name)}"`:""}>${x.short?esc(x.short):""}</option>`).join("");
   $("purGateHits").hidden=true;
   renderPurLines();$("purDlg").hidden=false}
@@ -8899,7 +8900,7 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
   const bad=purLines.findIndex(l=>!(Number(l.qty)>0));if(bad>=0){toast("Qty ထည့်ပါ");$("purLines").querySelectorAll(".pur-q")[bad]?.focus();return}
   const now=new Date().toISOString(),sup=pts.find(x=>x.type==="supplier"&&String(x.name||"").toLowerCase()===supplier.toLowerCase());
   const p={...(purEditing||{}),id:purEditing?.id||("pu"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),no:purEditing?.no||purNextNo(date),
-    date,supplier:sup?.name||supplier,supId:sup?.id||null,gate,note:$("purNote").value.trim(),
+    date,supplier:sup?.name||supplier,supId:sup?.id||null,supplierCity:$("purSupplierCity").value,gate,note:$("purNote").value.trim(),
     lines:purLines.map(l=>({iid:l.iid||null,code:l.code||"",name:l.name||"",unit:l.unit||"",qty:Number(l.qty)||0,price:Number(l.price)||0,...(purLinePhoto(l)?{photo:purLinePhoto(l)}:{}),...(l.u!=null?{u:l.u}:{}),...(l.fr!=null?{fr:l.fr}:{}),...(String(l.note||"").trim()?{note:String(l.note).trim()}:{})})),
     ...(purEditing?{updatedAt:now,updatedBy:me.id||null}:{at:now,by:me.id||null})};
   /* changed after the goods arrived: the transport charge is shared again (a split by hand only while the lines stay the same) */
@@ -8941,7 +8942,7 @@ function purVoHtml(p){const m=n=>Number(n||0).toLocaleString("en-US"),tot=purTot
   return`<div class="vo">
     <div class="vo-meta" style="margin-top:0">
       <div class="vo-cust"><h3>Supplier</h3><b>${esc(p.supplier||"")}</b>${sup?.phone?`<div>${esc(sup.phone)}</div>`:""}</div>
-      <div class="vo-dl">${p.gate?`<h3>Gate / Logistic</h3><div>${esc(p.gate)}</div>`:""}</div>
+      <div class="vo-dl">${p.supplierCity?`<h3>Supplier’s location</h3><div>${esc(p.supplierCity)}</div>`:""}${p.gate?`<h3>Gate / Logistic</h3><div>${esc(p.gate)}</div>`:""}</div>
       <div class="vo-no"><span class="k">PO No#</span><span>${esc(p.no||"")}</span><span class="k">Date</span><span>${esc(soDate(p.date))}</span>${A.length?`<span class="k">Arrived</span><span>${esc([...new Set(A.map(a=>soDate(a.date)))].join(", "))}</span>`:""}</div>
     </div>
     <table><thead><tr><th>No</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">ရောက်</th><th class="r">Price</th><th class="r">Amount</th><th>Note</th>${fr?`<th class="r">ကားခ</th><th class="r">ကားခ စုစုပေါင်း</th>`:""}</tr></thead><tbody>
@@ -11795,6 +11796,18 @@ function rcvFillList(k,cur){const L=lstOf(k),list=lstItems(k),s=$(L.sel);
   if(k==="gate")for(const p of pts)if(p.type==="gate"&&p.name&&!list.some(c=>c.toLowerCase()===p.name.toLowerCase()))list.push(p.name);if(cur&&!list.includes(cur))list.push(cur);
   s.innerHTML=`<option value="">— Choose ${L.one} —</option>`+list.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(k==="loc"?locShow(c):c)}</option>`).join("")+`<option value="__new">+ Add ${k==="loc"?"/ edit ":""}${L.one}…</option>`;
   s.dataset.prev=cur||""}
+let purchaseCityManager=false;
+function purFillSupplierCity(value=$("purSupplierCity").value){
+  const select=$("purSupplierCity"),cities=lstItems("city");
+  if(value&&!cities.includes(value))cities.push(value);
+  select.replaceChildren(new Option("— Choose city —",""),...cities.map(city=>new Option(city,city)),new Option("+ Add / edit / delete city…","__manage_city"));
+  select.value=value;select.dataset.prev=value;
+}
+$("purSupplierCity").addEventListener("change",e=>{
+  const select=e.target;
+  if(select.value!=="__manage_city"){select.dataset.prev=select.value;return}
+  select.value=select.dataset.prev||"";openLst("city",false);purchaseCityManager=true;
+});
 function renderLst(){const L=lstOf(lstKey);
   $("cityDlgT").textContent=L.title;$("cityColH").textContent=L.col;$("cityNew").placeholder=`New ${L.one} name`;
   $("cityCntH").textContent=lstKey==="loc"?"Items":"Arrivals";
@@ -11817,7 +11830,7 @@ function renderLst(){const L=lstOf(lstKey);
   /* while a name is being edited, "+ Add" and Done wait until it is saved (✓) or cancelled (✕) */
   const ed=lstEdit!=null;$("cityAddBtn").disabled=$("cityNew").disabled=ed;$("cityDlg").querySelector(".cfm-btns [data-close-dlg]").disabled=ed;
   (lstMoving?$("cityMoveParent"):$("cityRows").querySelector(".city-name"))?.focus()}
-function lstDone(){const s=$(lstOf(lstKey).sel),cur=s.value;rcvFillList(lstKey,cur==="__new"?"":cur);if(lstKey==="loc"){if(view==="pt")renderPt();invPickLoc($("invLoc").value);return}if(!$("rcvDet").hidden)renderRcvDet();renderRcv()}
+function lstDone(){const s=$(lstOf(lstKey).sel),cur=s.value;rcvFillList(lstKey,cur==="__new"?"":cur);if(lstKey==="city"&&!$("purDlg").hidden)purFillSupplierCity();if(lstKey==="loc"){if(view==="pt")renderPt();invPickLoc($("invLoc").value);return}if(!$("rcvDet").hidden)renderRcvDet();renderRcv()}
 function validLocationParent(path,parent,list){
   if(!parent)return true;
   if(parent===path||locUnder(parent,path)||!list.includes(parent))return false;
@@ -11885,6 +11898,7 @@ async function lstRename(i){
       parentSelect.value=parent;
     }else{
       list[i]=next;await lstSave(lstKey,list);
+      if(lstKey==="city"&&!$("purDlg").hidden&&$("purSupplierCity").value===old)purFillSupplierCity(next);
       const now=new Date().toISOString();
       for(const r of lstUses(lstKey,old))await saveRcv({...r,[L.field]:next,updatedAt:now,updatedBy:me.id||null});
     }
@@ -11911,11 +11925,12 @@ async function lstAddFromDlg(){const L=lstOf(lstKey);let n=lstNorm($("cityNew").
   if(lstHas(lstKey,n)){toast(`"${n}" ရှိပြီးသားပါ`);return}
   try{await lstSave(lstKey,[...lstItems(lstKey),n]);$("cityNew").value="";lstQ="";renderLst();lstDone();if(lstKey==="loc")$("cityRows").querySelector(`tr[data-i="${lstItems("loc").indexOf(n)}"]`)?.scrollIntoView({block:"nearest"});
     /* opened from "+ Add …": the new name is picked and the form closes */
+    if(purchaseCityManager){purFillSupplierCity(n);$("cityDlg").hidden=true;purchaseCityManager=false}
     if(lstPick){lstPick=false;rcvFillList(lstKey,n);$("cityDlg").hidden=true;if(lstKey==="loc"){if(invCntEd&&invMode==="count")invCntEd.loc=n;invPickLoc(n)}}toast(`${n} added`)}catch(x){toast("သိမ်းမရပါ")}}
 $("cityAddBtn").addEventListener("click",lstAddFromDlg);
 $("cityParent").addEventListener("change",()=>{renderLst();$("cityNew").focus()});
 $("cityNew").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lstAddFromDlg()}});
-function openLst(k,pick){lstKey=k;lstPick=!!pick;lstEdit=null;lstMoving=false;lstQ="";$("cityParent").value="";$("cityNew").value="";if(k==="loc")initInv();renderLst();$("cityDlg").hidden=false;if(pick)setTimeout(()=>$("cityNew").focus(),50)}
+function openLst(k,pick){purchaseCityManager=false;lstKey=k;lstPick=!!pick;lstEdit=null;lstMoving=false;lstQ="";$("cityParent").value="";$("cityNew").value="";if(k==="loc")initInv();renderLst();$("cityDlg").hidden=false;if(pick)setTimeout(()=>$("cityNew").focus(),50)}
 Object.entries(RCV_LISTS).forEach(([k,L])=>{$(L.mng).innerHTML=PENCIL;$(L.mng).addEventListener("click",()=>openLst(k,false));
   $(L.sel).addEventListener("change",()=>{const s=$(L.sel);if(s.value==="__new"){s.value=s.dataset.prev||"";openLst(k,true)}else s.dataset.prev=s.value})});
 const rcvNewId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -11978,6 +11993,7 @@ function rcvBRec(r,j){const b=rcvBs(r)[j];if(!b)return null;const C=r.chk||[];
 /* the quantities typed in the sheet, until they are sent: {record: {item: qty}}, kept on this device */
 var rcvTq={};try{rcvTq=JSON.parse(localStorage.getItem("cakeRcvTq")||"{}")||{}}catch(e){}
 const rcvQtyRound=n=>Math.round(n*1e12)/1e12;
+const rcvDisplayQty=n=>Math.abs(n-Math.round(n))<1e-8?Math.round(n):Number(n.toPrecision(9));
 function rcvCheckUnits(r,c){
   if(!c)return [];
   const p=rcvPur(r),keys=p?purChkKeys(p):[];
@@ -12006,7 +12022,7 @@ function rcvCheckInput(r,c,k,left){
   const units=options[0]?.unit||options.length>1?'<select data-gr-tu="'+esc(k)+'" aria-label="Unit · '+esc(c.name)+'">'+
     (selected?'':'<option value="" disabled selected>Choose unit</option>')+
     options.map((x,i)=>'<option value="'+esc(i?x.unit:"")+'" '+(x===selected?"selected":"")+'>'+esc(x.unit||"—")+'</option>').join("")+'</select>':"";
-  const remaining=rcvQtyRound(left/(selected?.factor||1));
+  const remaining=rcvDisplayQty(left/(selected?.factor||1));
   return {qty:draft.qty===""?remaining:draft.qty,placeholder:poNum(remaining),units};
 }
 function rcvTqStore(){try{const o=Object.fromEntries(Object.entries(rcvTq).map(([id,m])=>[id,Object.fromEntries(Object.entries(m||{}).filter(([,v])=>String(v??"").trim()!==""))]).filter(([,m])=>Object.keys(m).length));
@@ -12634,7 +12650,7 @@ $("prRcvBtn").addEventListener("click",()=>goRcv("To Buy List"));
 function initRcv(){
   if(!db){try{rcvs=JSON.parse(localStorage.getItem("cakeRcv")||"[]");rcvLoaded=true;Object.values(RCV_LISTS).forEach(L=>{try{L.list=JSON.parse(localStorage.getItem(L.local)||"null")}catch(x){}})}catch(e){rcvs=[]}rcvLocalPhotos();return}
   if(rcvCol)return;rcvCol=db.collection("receipts");
-  Object.values(RCV_LISTS).forEach(L=>db.doc(L.doc).onSnapshot(s=>{L.list=s.exists?s.data().list||null:null},()=>{}));
+  Object.entries(RCV_LISTS).forEach(([key,L])=>db.doc(L.doc).onSnapshot(s=>{L.list=s.exists?s.data().list||null:null;if(key==="city"&&!$("purDlg").hidden)purFillSupplierCity()},()=>{}));
   rcvCol.onSnapshot(s=>{rcvs=s.docs.map(d=>({...d.data(),id:d.id}));rcvLoaded=true;rcvRefresh()},()=>{rcvCol=null});
 }
 /* ---------- Sale is split by shop: Mr.Bee Bakery ("mb") and JS Bakery Supply ("js"). Each has its own POS, its own sale
