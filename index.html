@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797329424805"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797329474119"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -12049,6 +12049,16 @@ function rcvCheckUnits(r,c){
   if(subunit&&!uSame(subunit,unit)&&Number.isFinite(count)&&count>1)result.push({unit:subunit,factor:1/count});
   return result;
 }
+function rcvMixedQty(qty,[order,small]){
+  const label=(n,unit)=>poNum(n)+(unit?" "+unit:"");
+  if(!small||qty<=0)return label(qty,order?.unit);
+  const count=rcvDisplayQty(1/small.factor),raw=qty/small.factor,whole=Math.round(raw);
+  // Older receipt totals were stored to three decimal places in the purchase unit.
+  const tolerance=Math.abs(qty*1000-Math.round(qty*1000))<1e-8?count/2000+1e-9:1e-8;
+  const total=Math.abs(raw-whole)<=tolerance?whole:rcvDisplayQty(raw);
+  const major=Math.floor(total/count),minor=rcvDisplayQty(total-major*count);
+  return [major?label(major,order.unit):"",minor?label(minor,small.unit):""].filter(Boolean).join(" ")||label(0,order.unit);
+}
 function rcvCheckDraft(r,k){
   const draft=rcvTq[r.id]?.[k];
   if(!draft||typeof draft!=="object")return {qty:draft??"",unit:""};
@@ -12071,7 +12081,7 @@ function rcvTqStore(){try{const o=Object.fromEntries(Object.entries(rcvTq).map((
   if(Object.keys(o).length)localStorage.setItem("cakeRcvTq",JSON.stringify(o));else localStorage.removeItem("cakeRcvTq")}catch(e){}}
 function rcvSheet(r,inf,act,show){const np=(r.packages||[]).length,ni=rcvItemCount(r),only=rcvOnlyChk(r);
   const ent=rcvEntry(r),D=ent?rcvDr[r.id]:null;
-  const I=(r.chk||[]).length?r.chk.map((c,i)=>{const k=rcvCKey(c,i);const ap=rcvAppr(r,c,i);return{name:c.name,photo:c.photo,qty:rcvQtyTxt(c),appr:ap==null?"–":esc(poNum(ap)),pend:esc(poNum(Math.max(0,rcvQtyRound((Number(c.qty)||0)-(ap||0))))),tk:k,left:rcvLeft(r,c,i),got:"",note:[...new Set([c.note,...rcvBs(r).map(b=>b.note?.[k])].filter(Boolean))].join(" · ")}})
+  const I=(r.chk||[]).length?r.chk.map((c,i)=>{const k=rcvCKey(c,i);const ap=rcvAppr(r,c,i),units=rcvCheckUnits(r,c);return{name:c.name,photo:c.photo,qty:rcvQtyTxt(c),appr:ap==null?"–":esc(rcvMixedQty(ap,units)),pend:esc(rcvMixedQty(Math.max(0,rcvQtyRound((Number(c.qty)||0)-(ap||0))),units)),tk:k,left:rcvLeft(r,c,i),got:"",note:[...new Set([c.note,...rcvBs(r).map(b=>b.note?.[k])].filter(Boolean))].join(" · ")}})
     :(r.packages||[]).flatMap(p=>p.items||[]).map(i=>({name:i.name,photo:i.photo,qty:"–",got:`<b>${esc(poNum(Number(i.qty)||0))}${i.unit?` ${esc(i.unit)}`:""}</b>`,note:""}));
   if(!I.length)I.push({name:"",qty:"–",got:"–",note:""});
   const K=rcvKeys(r);
@@ -12106,7 +12116,7 @@ function rcvFHead(all,inf,act){const opts=(k,label)=>{const vals=k==="date"?[...
     return`<select class="gr-f" data-gf="${k}" aria-label="Filter ${label}"><option value="">All</option>${vals.map(x=>`<option value="${esc(x)}" ${rcvF[k]===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`};
   const txt=(k,label)=>`<input type="search" class="gr-f" data-gf="${k}" value="${esc(rcvF[k])}" placeholder="Filter" aria-label="Filter ${label}" autocomplete="off">`;
   const th=(c,label,ctl)=>`<th${c?` class="${c}"`:""}><span>${label}</span>${ctl||""}</th>`;
-  return`<thead><tr><th class="gr-ck"></th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th>${th("gr-nm","Item",txt("item","Item"))}${th("r","Qty")}${th("r","Approved arrival")}${th("r","Pending to receive")}${th("r","Qty to check",`<select class="gr-f" data-gf="chk" aria-label="Filter Qty to check"><option value="">All</option>${[["wait","ကျန်သေး"],["done","အကုန်ပို့ပြီး"]].map(([k,n])=>`<option value="${k}" ${rcvF.chk===k?"selected":""}>${n}</option>`).join("")}</select>`)}${th("gr-note","Note",txt("note","Note"))}${th("","Date",opts("date","Date"))}${th("gr-sup","Supplier",opts("sup","Supplier"))}${th("gr-sup","Gate / Logistic",opts("gate","Gate / Logistic"))}${th("","By",opts("by","By"))}${inf?th("gr-inf","Arrival",txt("arr","Arrival")):""}${act?`<th class="gr-act"></th>`:""}</tr></thead>`}
+  return`<thead><tr><th class="gr-ck"></th><th class="gr-ck gr-ic"></th><th class="gr-ph"></th>${th("gr-nm","Item",txt("item","Item"))}${th("r","Qty")}${th("r","Approved Goods Received")}${th("r","Pending to receive")}${th("r","Qty to check",`<select class="gr-f" data-gf="chk" aria-label="Filter Qty to check"><option value="">All</option>${[["wait","ကျန်သေး"],["done","အကုန်ပို့ပြီး"]].map(([k,n])=>`<option value="${k}" ${rcvF.chk===k?"selected":""}>${n}</option>`).join("")}</select>`)}${th("gr-note","Note",txt("note","Note"))}${th("","Date",opts("date","Date"))}${th("gr-sup","Supplier",opts("sup","Supplier"))}${th("gr-sup","Gate / Logistic",opts("gate","Gate / Logistic"))}${th("","By",opts("by","By"))}${inf?th("gr-inf","Arrival",txt("arr","Arrival")):""}${act?`<th class="gr-act"></th>`:""}</tr></thead>`}
 /* the page shown: "all" (the sheet) or "gr" (the GRs as cards, like the orders) */
 let rcvTab="all",rcvBOpen=[];   /* rcvBOpen: the batches in the Goods Received window, [[record, batch]] */
 /* the Goods Received papers: [{key, no, at, list: [[record, batch]], sup: [], gate: []}], newest first */
