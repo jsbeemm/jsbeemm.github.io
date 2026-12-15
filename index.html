@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797350133284"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797350423499"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -14314,7 +14314,7 @@ function saleClosingTotals(day,cake,vouchers){
   }
   day.forEach(s=>add(s.pay,brandOf(s),s.total));
   cake.forEach(({p})=>add(p.method,"mb",p.amt));
-  vouchers.forEach(({v,p})=>add(p.method,vBrand(v),p.amt));
+  vouchers.forEach(({v,p})=>add(vBrand(v)==="js"?jsPaymentMethod(p.method):p.method,vBrand(v),p.amt));
   return [...methods.values()];
 }
 const closingExcludedMethods=new Set(),jsReportFilters={};
@@ -14515,7 +14515,7 @@ function renderPosRep(){
     .sort((a,b)=>String(a.o.no||"").localeCompare(String(b.o.no||"")));
   const cakeSum=cake.reduce((s,x)=>s+Number(x.p.amt),0);cake.forEach(x=>{const m=x.p.method||"Cash";byPay[m]=(byPay[m]||0)+Number(x.p.amt)});
   /* JS: money received on vouchers in the period (each payment by its own date) */
-  const vop=vos.flatMap(v=>(v.payments||[]).map(p=>({v,p}))).filter(x=>inRng(x.p.date)&&!x.p.credit&&(Number(x.p.amt)>0||x.p.refund)).sort((a,b)=>String(a.v.no).localeCompare(String(b.v.no)));
+  const vop=vos.flatMap(v=>jsVoucherPayments(v).map(p=>({v,p}))).filter(x=>inRng(x.p.date)&&!x.p.credit&&(Number(x.p.amt)>0||x.p.refund)).sort((a,b)=>String(a.v.no).localeCompare(String(b.v.no)));
   /* JS: lines typed with "+ Other line" (not a raw material) on the period's vouchers, added up by what they say — an Admin can link them to a raw material later */
   /* by voucher date in the period, or ("ကာလ အားလုံး") every one still to be linked */
   const oth=saleBrand!=="js"?[]:othGroups(vos.filter(v=>soMine(v)&&(othAllTime||inRng(v.date)))),othElse=saleBrand!=="js"||othAllTime?0:othGroups(vos.filter(soMine)).reduce((a,g)=>a+g.refs.length,0)-oth.reduce((a,g)=>a+g.refs.length,0);
@@ -15623,8 +15623,20 @@ var vos=[],soCol=null,soLoaded=false,soQ="",soTab="unf",soEditing=null,soLines=[
 const SO_MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 const canJsPaymentsReport=()=>can("admin")||can("js.sale")||canSeeMasterData();
 const jsPayCustomerKey=v=>v.custId?"id:"+v.custId:"name:"+pdNorm(v.customer||"Walk-in");
+function jsPaymentMethod(value){
+  const original=String(value??"").trim(),methods=pmList();
+  if(!original||methods.some(method=>method.name===original))return original;
+  const key=name=>String(name).normalize("NFKC").toLowerCase().replace(/[\s()._-]+/g,"");
+  const matches=[...new Set(methods.filter(method=>key(method.name)===key(original)).map(method=>method.name))];
+  return matches.length===1?matches[0]:original;
+}
+function jsVoucherPayments(v){
+  const payments=v.payments||[];
+  if(vBrand(v)!=="js")return payments;
+  return payments.map(p=>p.credit?p:{...p,method:jsPaymentMethod(p.method)});
+}
 function jsPaymentReportRows(vouchers){
-  return vouchers.flatMap(v=>(v.payments||[]).filter(p=>!p.credit&&!p.refund&&Number(p.amt)>0).map(p=>({
+  return vouchers.flatMap(v=>jsVoucherPayments(v).filter(p=>!p.credit&&!p.refund&&Number(p.amt)>0).map(p=>({
     voucher:v,date:p.date||localDay(p.at)||v.date||"",method:p.method||"",amount:Number(p.amt)
   }))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.voucher.no||"").localeCompare(String(a.voucher.no||"")));
 }
@@ -15639,7 +15651,7 @@ function renderJsPaymentsReport(){
   const shown=vouchers.filter(v=>!select.value||jsPayCustomerKey(v)===select.value),payments=jsPaymentReportRows(shown);
   const empty=soLoaded?"No matching records.":"Loading…";
   $("jsPayVouchers").innerHTML=shown.map(v=>`<tr><td>${esc(soLbl(v))}<small>${esc(v.customer||"Walk-in")}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
-  $("jsPayPayments").innerHTML=payments.map(row=>`<tr><td>${esc(row.date?soDate(row.date):"—")}</td><td>${esc(soLbl(row.voucher))}<small>${esc(row.voucher.customer||"Walk-in")}</small></td><td>${esc(row.method?pmLabel(row.method):"—")}</td><td class="r">${fmt(row.amount)}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
+  $("jsPayPayments").innerHTML=payments.map(row=>`<tr><td>${esc(row.date?soDate(row.date):"—")}</td><td>${esc(soLbl(row.voucher))}<small>${esc(row.voucher.customer||"Walk-in")}</small></td><td>${esc(row.method?pmLabel(row.method):"—")}${pmList().some(m=>m.name===row.method)?"":'<small>Unlinked method</small>'}</td><td class="r">${fmt(row.amount)}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
   $("jsPayReceivedTotal").textContent=fmt(payments.reduce((sum,row)=>sum+row.amount,0));
 }
 $("goJsPayments").addEventListener("click",()=>go("jsPayments"));
@@ -15728,7 +15740,7 @@ function soXlPlan(rows,pre=false,pays=null,taken=null){const h=rows[0].map(x=>xl
     const v={id:"xl"+no,no,date,at:date+"T00:00:00.000Z",by:me.id||null,byName:"Excel",xl:true,xlAt:now,customer:p?.name||cn,...(p?{custId:p.id}:{}),
       ...(xlStr(get("phone"))?{phone:xlStr(get("phone"))}:{}),...(ch&&ch!=="0"&&ch!=="undefined"&&!/^#/.test(ch)?{channel:ch}:{}),
       ...(xlStr(get("deliv"))?{deliv:xlStr(get("deliv"))}:{}),...(other?{note:"Other name: "+other}:{}),
-      lines,net,payments:pays?.has(no)?pays.get(no).map(p=>({...p,at:now,by:me.id||null})):pre?[]:[{amt:net,method:XL_PAY,date,at:now,by:me.id||null}],
+      lines,net,payments:pays?.has(no)?pays.get(no).map(p=>({...p,method:jsPaymentMethod(p.method),at:now,by:me.id||null})):pre?[]:[{amt:net,method:XL_PAY,date,at:now,by:me.id||null}],
       ...(pre?{pre:true}:{}),...(sum!==net?{xlSum:sum}:{})};
     out.push(v)}
   out.sort((a,b)=>a.no.localeCompare(b.no));return{out,skip,noCust:[...noCust],noItem:[...noItem],bad}}
@@ -15812,7 +15824,7 @@ async function soXlExport(){if(!can("admin"))return;
     XLSX.utils.book_append_sheet(wb,xlSheet(XL_HEAD,open.flatMap(soXlRows),XL_W,[1],M),"Sale_Order_Invoices");
     /* every payment taken, by its own date */
     /* the Payments sheet as in the old Excel: Shop, No, Date, Invoice Number, Customer/Supplier, Order No, Payment Method:, Paid Amount, Note */
-    const pays=vs.flatMap(v=>(v.payments||[]).map(p=>[xlSerial(p.date||v.date),v.no,v.customer||"",v.poNo||"",p.method||"",Number(p.amt)||0,p.note||""]))
+    const pays=vs.flatMap(v=>jsVoucherPayments(v).map(p=>[xlSerial(p.date||v.date),v.no,v.customer||"",v.poNo||"",p.method||"",Number(p.amt)||0,p.note||""]))
       .sort((a,b)=>a[0]-b[0]||String(a[1]).localeCompare(String(b[1]))).map((r,i)=>["JS Myanmar",i+1,...r.slice(0,2),...r.slice(2)]);
     XLSX.utils.book_append_sheet(wb,xlSheet(["Shop","No","Date","Invoice Number","Customer/Supplier","Order No","Payment Method:","Paid Amount","Note"],pays,[12,6,10,16,22,14,14,12,30],[2],[7]),"Payments");
     /* what is still owed or still to give, for chasing */
@@ -16912,7 +16924,7 @@ if(soOpen!==v.id||$("soView").hidden){const p=$("soPrev");p.innerHTML=`<p class=
   if(vBrand(v)==="js"&&!v.so&&soStage(v)==="pre")soChange(v.id,c=>c).then(n=>{renderSo();if(soOpen===n.id&&!$("soView").hidden)renderSoView(n)}).catch(()=>{})}
 async function renderSoView(v){v=syncedVoucherCustomer(v);$("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";$("soViewC").title=v.customer||"";soHeadSync(v);
   $("soEditBtn").hidden=!soCanEdit(v);$("soDelBtn").hidden=!can("admin");$("soPayBtn").hidden=soBal(v)<=0||vBrand(v)!=="mb";   /* JS: payments are taken on the 💵 Payment tab */$("soDelivBtn").hidden=true;   /* deliveries are entered on the 🚚 Delivered tab now */
-  const ps=v.payments||[];
+  const ps=jsVoucherPayments(v);
   $("soPayList").after($("soPayForm"));   /* take the form out before the list is drawn again */
   $("soPayList").innerHTML=!ps.length&&vBrand(v)==="mb"?"":`${vBrand(v)==="mb"?`<p class="ac-h">💵 Payments</p>`:""}<table class="ex-tbl so-ptbl"><tbody>${vBrand(v)!=="mb"?`<tr class="so-pnet"><td>Net Amount</td><td class="ex-r">${fmt(v.net)}</td><td></td></tr>`:""}${ps.map((p,i)=>`<tr><td>${esc(soDate(p.date))} · ${p.refund?`💵 ငွေပြန်အမ်း · ${esc(pmLabel(p.method||"Cash"))}`:p.credit?`↪ ${esc(p.note||"ပိုငွေ")}`:esc(pmLabel(p.method||"Cash"))} ${v.xl||p.refund||p.credit?"":payConfChip(p)}${p.grp?`<br><small class="ex-c">👥 ${esc(p.note||"ပေါင်းရှင်း")}</small>`:""}</td><td class="ex-r">${fmt(p.amt)}</td><td class="ex-v so-pact">${soPayEditable(v,p)?`<button type="button" class="o-ic" data-so-ped="${i}" aria-label="Edit payment" title="Edit payment">${PENCIL}</button>`:""}${can("admin")?`<button type="button" class="o-ic danger" data-so-prm="${i}" aria-label="Remove payment" title="Remove payment">${TRASH_IC}</button>`:""}</td></tr>`).join("")}${vBrand(v)!=="mb"?`${ps.length>1?`<tr class="so-ppaid"><td>${soCrIn(v)?"Paid + ပိုငွေ":"Paid Amount"}</td><td class="ex-r">${fmt(soPaid(v))}</td><td></td></tr>`:""}<tr class="so-pfrow" hidden><td colspan="3" id="soPFormCell"></td></tr>${soRetAmt(v)?`<tr class="so-pnet"><td>↩ Return</td><td class="ex-r">−${fmt(soRetAmt(v))}</td><td></td></tr>`:""}${soCredit(v)>0?`<tr class="so-pbal"><td><b>💰 ပိုငွေ (Credit)</b></td><td class="ex-r"><b>${fmt(soCredit(v))}</b></td><td></td></tr>`:`<tr class="so-pbal"><td><b>Balance</b></td><td class="ex-r"><b>${fmt(soBal(v))}</b></td><td></td></tr>`}`:""}</tbody></table>`;
   soPayPlace();
@@ -17438,7 +17450,7 @@ coverConnecting(true);
   prCol=db.collection("pr");
   prCol.onSnapshot(s=>{prs=s.docs.map(d=>({...d.data(),id:d.id}));renderPR();if(view==="home"||view==="todo")renderHome()},()=>{prCol=null;prs=prLocalLoad();renderPR()});
   watchRecentOrders();
-  db.doc("meta/payMethods").onSnapshot(s=>{payMethods=s.exists?s.data().list||null:null;render()},()=>{});
+  db.doc("meta/payMethods").onSnapshot(s=>{payMethods=s.exists?s.data().list||null:null;render();if(view==="jsPayments")renderJsPaymentsReport()},()=>{});
   db.doc("meta/channels").onSnapshot(s=>{if(!s.exists)return;const d=s.data();chExtra={cust:d.cust||[],other:d.other||[]};chExtraApply(chExtra);try{localStorage.setItem("cakeChannels",JSON.stringify(chExtra))}catch(x){}},()=>{});
   db.doc("meta/units").onSnapshot(s=>{unitDoc=s.exists?s.data().list||null:null;if(!$("unitDlg").hidden)renderUnits()},()=>{});
   db.doc("meta/exPeople").onSnapshot(s=>{exPplDoc=s.exists?s.data().list||null:null;initEx();renderEx();renderHome()},()=>{});
