@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797319449493"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797324585713"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2383,9 +2383,9 @@ span.star-ic{cursor:default}
   <dialog id="rentalPicker" class="cfm-box wide" aria-labelledby="rentalTitle"><header class="inv-stock-head"><strong id="rentalTitle">Mr.Bee ပစ္စည်းအငှား</strong> <button type="button" class="o-ic" id="rentalClose" aria-label="Close">✕</button></header><input type="search" id="rentalSearch" aria-label="Search rental items" placeholder="Search by name or short code"><div id="rentalChoices"></div></dialog>
   <dialog id="purHistory" class="cfm-box" style="width:min(96vw,1050px);max-width:none">
     <header class="inv-stock-head"><strong>Excel purchase history</strong> <button type="button" class="o-ic" id="purHistoryClose" aria-label="Close">✕</button></header>
-    <p>Saved on this device. Rates are in MMK per 1 unit of foreign currency.</p>
+    <p>Import the workbook first. Purchase history is saved on this device.</p>
     <label class="f"><span>Import purchase workbook</span><input type="file" id="purHistoryFile" accept=".xlsx"></label>
-    <div class="row"><label class="f"><span>Today’s CNY rate</span><input id="purFxCny" type="number" min="0" step="any" inputmode="decimal"></label><label class="f"><span>Today’s THB rate</span><input id="purFxThb" type="number" min="0" step="any" inputmode="decimal"></label></div>
+    <details id="purHistoryRates" hidden><summary>Today’s exchange rates (optional)</summary><p>Enter MMK per 1 unit of foreign currency.</p><div class="row"><label class="f"><span>Today’s CNY rate</span><input id="purFxCny" type="text" inputmode="decimal"></label><label class="f"><span>Today’s THB rate</span><input id="purFxThb" type="text" inputmode="decimal"></label></div></details>
     <label class="f"><span>Search PO, supplier or item</span><input type="search" id="purHistoryQ"></label>
     <p id="purHistoryStatus" role="status"></p><div style="overflow:auto;max-height:42vh"><table class="pur-tbl"><thead><tr><th>Date / PO</th><th>Supplier / Item</th><th>Qty</th><th>Original MMK</th><th>Original rate</th><th>Today’s MMK</th></tr></thead><tbody id="purHistoryRows"></tbody></table></div>
     <button type="button" class="btn ghost" id="purHistoryMore" hidden>Show more</button>
@@ -8558,13 +8558,13 @@ const purHistoryKey="goldenBeeExcelPurchases";
 let purHistoryData=[],purHistoryLimit=100;
 function parsePurchaseHistory(book){
   const rows=name=>XLSX.utils.sheet_to_json(book.Sheets[name],{header:1,blankrows:false});
-  const sheet=book.SheetNames.find(n=>/^Purchase.*2025.*2026/i.test(n));
-  if(!sheet||!book.Sheets.Payments)throw Error("Purchase or Payments sheet missing.");
-  const [header,...purchases]=rows(sheet), [paidHeader,...payments]=rows("Payments");
+  const sheet=book.SheetNames.find(n=>/^Purchase$/i.test(n.trim()))||book.SheetNames.find(n=>/^Purchase.*2025.*2026/i.test(n));
+  const preSheet=book.SheetNames.find(n=>/^Pre[ _-]?Purchase$/i.test(n.trim()));
+  const paymentsSheet=book.SheetNames.find(n=>/^Payments$/i.test(n.trim()));
+  if(!sheet)throw Error("Purchase sheet missing.");
+  const [paidHeader=[],...payments]=paymentsSheet?rows(paymentsSheet):[];
   const col=(headers,name)=>headers.findIndex(v=>String(v??"").replace(/\s+/g," ").trim()===name);
-  const columns=["Date","Supplier","PO No","ID","Description","Qty","Total","Exchange rate"].map(n=>col(header,n));
   const paymentColumns=["Invoice Number","Currency"].map(n=>col(paidHeader,n));
-  if([...columns,...paymentColumns].includes(-1))throw Error("Required workbook columns are missing.");
   const currencies=new Map();
   for(const payment of payments){
     const [po,currency]=paymentColumns.map(i=>String(payment[i]??"").trim().toUpperCase());
@@ -8572,16 +8572,22 @@ function parsePurchaseHistory(book){
     const prior=currencies.get(po);
     currencies.set(po,prior===undefined||prior===currency?currency:"");
   }
-  return purchases.flatMap(row=>{
+  const readSheet=(name,pre=false)=>{
+    const [header=[],...purchases]=rows(name);
+    const columns=["Date","Supplier","PO No","Short Code","Description","Qty","Total","Exchange rate"].map(n=>col(header,n==="Short Code"&&col(header,n)<0?"ID":n));
+    if(columns.includes(-1))throw Error("Required columns are missing in "+name+".");
+    return purchases.flatMap(row=>{
     const [serial,supplier,po,code,item,qty,total,rate]=columns.map(i=>row[i]);
     if(!po||!item)return [];
     const d=XLSX.SSF.parse_date_code(Number(serial),{date1904:!!book.Workbook?.WBProps?.date1904});
     const date=d?[d.y,d.m,d.d].map((v,i)=>String(v).padStart(i===0?4:2,"0")).join("-"):"";
     const fx=Number(rate)>1?Number(rate):0;
     return [{date,supplier:String(supplier??""),po:String(po),code:String(code??""),item:String(item),
-      qty:qty??"",mmk:typeof total==="number"&&Number.isFinite(total)?total:null,fx,
+      qty:qty??"",...(pre?{pre:true}:{}),mmk:typeof total==="number"&&Number.isFinite(total)?total:null,fx,
       currency:fx?currencies.get(String(po).trim().toUpperCase())||"":""}];
-  }).sort((a,b)=>b.date.localeCompare(a.date));
+    });
+  };
+  return [...readSheet(sheet),...(preSheet?readSheet(preSheet,true):[])].sort((a,b)=>b.date.localeCompare(a.date));
 }
 function purchaseHistoryEstimate(row,rates){
   const today=rates[row.currency];
@@ -8589,13 +8595,15 @@ function purchaseHistoryEstimate(row,rates){
 }
 function renderPurchaseHistory(){
   const q=$("purHistoryQ").value.trim().toLowerCase();
-  const rates={CNY:$("purFxCny").valueAsNumber,THB:$("purFxThb").valueAsNumber};
+  $("purHistoryRates").hidden=!purHistoryData.length;
+  const rate=id=>Number($(id).value.trim().replace(/,/g,""));
+  const rates={CNY:rate("purFxCny"),THB:rate("purFxThb")};
   const matches=purHistoryData.filter(r=>[r.po,r.supplier,r.code,r.item].join(" ").toLowerCase().includes(q));
   $("purHistoryStatus").textContent=matches.length.toLocaleString()+" purchase lines · Today’s MMK estimates exclude separate charges and use the original line total and rate.";
   $("purHistoryMore").hidden=matches.length<=purHistoryLimit;
   $("purHistoryRows").innerHTML=matches.slice(0,purHistoryLimit).map(r=>{
     const estimate=purchaseHistoryEstimate(r,rates);
-    return "<tr><td>"+esc(r.date)+"<br>"+esc(r.po)+"</td><td>"+esc(r.supplier)+"<br>"+esc(r.item)+" <small>"+esc(r.code)+"</small></td><td>"+esc(r.qty)+"</td><td>"+(r.mmk===null?"—":fmt(r.mmk))+"</td><td>"+(r.fx?esc(r.fx+" · "+(r.currency||"Currency unknown")):"—")+"</td><td>"+(estimate===null?"—":fmt(estimate))+"</td></tr>";
+    return "<tr><td>"+esc(r.date)+"<br>"+esc(r.po)+(r.pre?"<br><small>Pre-purchase</small>":"")+"</td><td>"+esc(r.supplier)+"<br>"+esc(r.item)+" <small>"+esc(r.code)+"</small></td><td>"+esc(r.qty)+"</td><td>"+(r.mmk===null?"—":fmt(r.mmk))+"</td><td>"+(r.fx?esc(r.fx+" · "+(r.currency||"Currency unknown")):"—")+"</td><td>"+(estimate===null?"—":fmt(estimate))+"</td></tr>";
   }).join("");
 }
 $("purHistoryBtn").onclick=()=>{
