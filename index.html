@@ -1681,7 +1681,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .par-nm{font-size:14px;overflow-wrap:anywhere}.par-of,.par-sh,.par-cu{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}.par-cu{grid-column:1/-1}
 .pur-hl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.pur-hl:first-of-type{border-top:0}.pur-hl .rcv-thumbs{flex-basis:100%}
 .pur-bal{margin:8px 0 0;text-align:right}
-@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-price-wrap,.pur-delivery{display:inline-flex;align-items:center;gap:6px}.pur-delivery{margin-inline-start:12px}.pur-delivery input{width:105px;margin:0}.pur-price-wrap select{width:auto;margin:0;padding-inline:5px}.pur-rate{display:flex;align-items:center;gap:5px}.pur-rate input{width:88px;margin:0}.pur-vtools{margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.pur-vtools .btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:0;min-height:0;height:48px;margin:0;padding:0}.pur-vtools [data-pv-create]{width:auto;padding-inline:12px;white-space:nowrap}.pur-hacts{display:inline-flex;gap:6px}.pur-hacts .btn{margin:0}.pur-hacts:empty{display:none}.pur-hacts .pur-vdel{color:var(--accent)}.pur-vpills{margin:0 0 10px}
+@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-price-wrap,.pur-delivery{display:inline-flex;align-items:center;gap:6px}.pur-delivery{margin-inline-start:12px}.pur-delivery input{width:105px;margin:0}.pur-price-wrap select{width:auto;margin:0;padding-inline:5px}.pur-rate{display:flex;align-items:center;gap:5px}.pur-rate input{width:88px;margin:0}.pur-invoice-lines{max-height:48vh;overflow:auto;margin-block:8px}.pur-invoice-lines input[type=number]{width:90px}.pur-invoice-lines input[type=checkbox]{width:18px;height:18px}.pur-vtools{margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.pur-vtools .btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:0;min-height:0;height:48px;margin:0;padding:0}.pur-vtools [data-pv-create]{width:auto;padding-inline:12px;white-space:nowrap}.pur-hacts{display:inline-flex;gap:6px}.pur-hacts .btn{margin:0}.pur-hacts:empty{display:none}.pur-hacts .pur-vdel{color:var(--accent)}.pur-vpills{margin:0 0 10px}
 .pur-prevw{margin-bottom:12px}#purPrev{width:812px;padding:40px;transform-origin:0 0;background:#fff;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 
 .pur-sec h4{margin:0 0 6px;font-size:14.5px}.pur-sec p{margin:4px 0;font-size:13.5px}
@@ -8620,7 +8620,7 @@ function syncPurKind(){
   for(const button of $("purKind").querySelectorAll("[data-pur-kind]")){
     const pre=button.dataset.purKind==="pre";
     button.setAttribute("aria-pressed",String(pre===purPreOrder));
-    button.disabled=$("purForm").inert||(pre&&!!purEditing&&!purEditing.preOrder);
+    button.disabled=$("purForm").inert||(!!purEditing&&pre!==!!purEditing.preOrder);
   }
 }
 $("purKind").addEventListener("click",e=>{
@@ -9047,7 +9047,7 @@ function renderPurViewOld(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purVi
   if(String(purAct||"").startsWith("pay:")||String(purAct||"").startsWith("req:"))purVTab="pay";else if(purAct==="arr")purVTab="arr";
   const vt=purVTab,tb=(k,t)=>`<button type="button" class="chip" data-pvt="${k}" aria-pressed="${vt===k}">${t}</button>`;
   const tabs=`<div class="chips so-vtabs pur-vtabs">${tb("vo","📄 Purchase")}${tb("pay","💸 Payment")}${tb("arr","📦 ရောက်ပြီ · ကားခ")}
-    ${vt==="vo"?`<span class="pur-vtools">${ed&&p.preOrder?`<button type="button" class="btn" data-pv-create>Create voucher</button>`:""}<button type="button" class="btn ghost" data-pvx="print" title="Print">🖨<span class="pur-tl"> Print</span></button><button type="button" class="btn ghost" data-pvx="img" title="Save image">⬇<span class="pur-tl"> Save</span></button><button type="button" class="btn ghost" data-pvx="share" title="Share">↗<span class="pur-tl"> Share</span></button></span>`:""}</div>`;
+    ${vt==="vo"?`<span class="pur-vtools">${ed&&p.preOrder?`<button type="button" class="btn" data-pv-create>Create invoice</button>`:""}<button type="button" class="btn ghost" data-pvx="print" title="Print">🖨<span class="pur-tl"> Print</span></button><button type="button" class="btn ghost" data-pvx="img" title="Save image">⬇<span class="pur-tl"> Save</span></button><button type="button" class="btn ghost" data-pvx="share" title="Share">↗<span class="pur-tl"> Share</span></button></span>`:""}</div>`;
   if(vt==="vo"){$("purBody").innerHTML=tabs+`<div class="pur-pills pur-vpills">${purPills(p)}</div><div class="so-preview pur-prevw"><div id="purPrev">${purVoHtml(p)}</div></div>`
       +(ed||del?`<div class="prq-actions">${del?`<button type="button" class="btn ghost" data-pa="del">Delete</button>`:""}${ed?`<button type="button" class="btn" data-pa="edit">Edit</button>`:""}</div>`:"");
     $("purBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);requestAnimationFrame(purFit);
@@ -9466,7 +9466,7 @@ function renderPurView(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purView"
   $("purVActs").innerHTML=`${ed?`<button type="button" class="btn ghost pv-hd pv-hdic" data-pa="edit" aria-label="Edit" title="Edit">${ic("pvEdit")}</button>`:""}${del?`<button type="button" class="btn ghost pv-hd pv-hdic pur-vdel" data-pa="del" aria-label="Delete" title="Delete">${ic("pvDel")}</button>`:""}`;
   const tb=(k,t)=>`<button type="button" class="chip" data-pvt="${k}" aria-pressed="${vt===k}">${t}</button>`,n=v=>` <small>${v}</small>`;
   const tabs=`<div class="chips so-vtabs pur-vtabs">${tb("vo","📄 Voucher")}${tb("pay","💵 Payment"+n(purGPays(p).length))}${tb("arr","📦 Goods received"+n(purArrs(p).length))}${
-    vt==="vo"?`<span class="pur-vtools">${ed&&p.preOrder?`<button type="button" class="btn" data-pv-create>Create voucher</button>`:""}<button type="button" class="btn ghost" data-pvx="print" aria-label="Print" title="Print">${ic("pvPrint")}</button><button type="button" class="btn ghost" data-pvx="share" aria-label="Share" title="Share">${ic("pvShare")}</button><button type="button" class="btn" data-pvx="img" aria-label="Save image" title="Save image">${ic("pvSave")}</button></span>`
+    vt==="vo"?`<span class="pur-vtools">${ed&&p.preOrder?`<button type="button" class="btn" data-pv-create>Create invoice</button>`:""}<button type="button" class="btn ghost" data-pvx="print" aria-label="Print" title="Print">${ic("pvPrint")}</button><button type="button" class="btn ghost" data-pvx="share" aria-label="Share" title="Share">${ic("pvShare")}</button><button type="button" class="btn" data-pvx="img" aria-label="Save image" title="Save image">${ic("pvSave")}</button></span>`
     :vt==="pay"&&purCanReq(p)?`<button type="button" class="btn ghost pur-vadd" data-pv-req>💸 Payment request</button>`
     :vt==="arr"&&purCanArr(p)?`<button type="button" class="btn ghost pur-vadd" data-pv-arr>+ Goods received</button>`:""}</div>`;
   $("purBody").innerHTML=tabs+(vt==="pay"?purPayTabHtml(p):vt==="arr"?purArrTabHtml(p)
@@ -9474,10 +9474,77 @@ function renderPurView(){const p=purs.find(x=>x.id===purOpen);if(!p){$("purView"
   $("purBody").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);const w=$("purBody").querySelector(".so-dtw");if(w)w.scrollLeft=x0;
   if(vt!=="vo")return;
   requestAnimationFrame(purFit);$("purPrev").querySelectorAll("img").forEach(im=>{if(!im.complete)im.addEventListener("load",purFit,{once:true})});purPrepShare(p)}
+function purInvoiceSplit(p, quantities, rates, id, date, no, now){
+  const lines=[],remaining=[];
+  if(!p.preOrder||quantities.length!==p.lines.length)throw new Error("changed");
+  p.lines.forEach((line,i)=>{
+    const ordered=Number(line.qty),qty=quantities[i];
+    if(!Number.isFinite(qty)||qty<0||qty>ordered)throw new Error("qty");
+    if(qty){
+      const currency=purCurrency(line),exchangeRate=currency==="MMK"?1:Number(rates[currency]||line.exchangeRate)||0;
+      if(Number(line.price)>0&&!(exchangeRate>0))throw new Error("rate");
+      lines.push({...line,qty,exchangeRate});
+    }
+    if(qty<ordered)remaining.push({...line,qty:Number((ordered-qty).toPrecision(14))});
+  });
+  if(!lines.length)throw new Error("qty");
+  const audit={updatedAt:now,updatedBy:me.id||null};
+  const invoice={...p,...audit,id:remaining.length?id:p.id,no,date,preOrder:false,poNo:purPoNo(p),preOrderId:p.id,lines,exchangeRates:rates};
+  return {invoice,remainder:remaining.length?{...p,...audit,lines:remaining,deliveryFee:0,exchangeRates:rates}:null};
+}
+function openPurInvoice(p){
+  const dialog=document.createElement("dialog");
+  dialog.className="cfm-box wide";
+  dialog.setAttribute("aria-label","Create invoice");
+  const currencies=[...new Set(p.lines.filter(l=>Number(l.price)>0&&purCurrency(l)!=="MMK").map(purCurrency))];
+  dialog.innerHTML=`<form><h3>Create invoice · ${esc(purPoNo(p))}</h3><div class="pur-invoice-lines"><table class="ex-tbl"><thead><tr><th><input type="checkbox" data-all aria-label="Select all items" checked></th><th>Item</th><th>Available</th><th>Invoice qty</th></tr></thead><tbody>${p.lines.map((line,i)=>`<tr><td><input type="checkbox" data-pick="${i}" aria-label="Include ${esc(line.name)}" checked></td><td>${esc(line.name)}</td><td>${line.qty} ${esc(line.unit||"")}</td><td><input type="number" data-qty min="0" max="${line.qty}" step="any" value="${line.qty}" aria-label="Invoice qty for ${esc(line.name)}"></td></tr>`).join("")}</tbody></table></div>${currencies.map(c=>`<label class="pur-rate"><span>MMK per 1 ${esc(c)}</span><input type="number" min="0" step="any" data-rate="${esc(c)}" value="${esc(String(p.exchangeRates?.[c]||""))}"></label>`).join("")}${purDeliveryFee(p)?`<p>Delivery fee for this invoice: ${fmt(purDeliveryFee(p))}</p>`:""}<p role="alert"></p><div class="cfm-btns"><button type="button" class="btn ghost" data-cancel>Cancel</button><button type="submit" class="btn">Create invoice</button></div></form>`;
+  const form=dialog.querySelector("form"),all=form.querySelector("[data-all]"),picks=[...form.querySelectorAll("[data-pick]")],inputs=[...form.querySelectorAll("[data-qty]")],submit=form.querySelector("[type=submit]"),error=form.querySelector("[role=alert]");
+  const sync=()=>{const n=picks.filter(box=>box.checked).length;all.checked=n===picks.length;all.indeterminate=n>0&&n<picks.length;submit.disabled=n===0;inputs.forEach((input,i)=>input.disabled=!picks[i].checked)};
+  all.addEventListener("change",()=>{picks.forEach(box=>box.checked=all.checked);sync()});
+  picks.forEach(box=>box.addEventListener("change",sync));
+  dialog.querySelector("[data-cancel]").onclick=()=>dialog.close();
+  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+  dialog.addEventListener("cancel",e=>{if(form.inert)e.preventDefault()});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();if(form.inert||!canPur())return;
+    const qty=inputs.map((input,i)=>picks[i].checked?Number(input.value):0);
+    const rates={...p.exchangeRates};
+    form.querySelectorAll("[data-rate]").forEach(input=>{if(Number(input.value)>0)rates[input.dataset.rate]=Number(input.value)});
+    const now=new Date().toISOString(),date=todayISO(),id="pu"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),no=purNextNo(date);
+    const split=current=>{
+      if(!current?.preOrder||!purCanEdit(current)||(current.updatedAt||current.at)!==(p.updatedAt||p.at))throw new Error("changed");
+      return purInvoiceSplit(current,qty,rates,id,date,no,now);
+    };
+    form.inert=true;error.textContent="";
+    try{
+      let result;
+      if(db){
+        if(!purCol)throw new Error("save");
+        const source=purCol.doc(p.id);
+        result=await db.runTransaction(async tx=>{
+          const snap=await tx.get(source),next=split(snap.exists?{...snap.data(),id:p.id}:null);
+          if(next.remainder)tx.set(source,next.remainder);
+          tx.set(purCol.doc(next.invoice.id),next.invoice);
+          return next;
+        });
+      }else{
+        result=split(purs.find(row=>row.id===p.id));
+        const next=purs.flatMap(row=>row.id===p.id?[...(result.remainder?[result.remainder]:[]),result.invoice]:[row]);
+        localStorage.setItem("cakePurchases",JSON.stringify(next));purs=next;
+      }
+      const saved=[result.invoice,...(result.remainder?[result.remainder]:[])];
+      const ids=new Set(saved.map(row=>row.id));purs=[...purs.filter(row=>!ids.has(row.id)),...saved];
+      dialog.close();purTab="unfinished";purQ="";$("purQ").value="";
+      openPurView(result.invoice.id);purRefresh();toast("✓ "+result.invoice.no+" — Invoice");
+    }catch(err){error.textContent=({qty:"Enter a quantity within the available amount for at least one item.",rate:"Enter the exchange rate for each selected foreign-currency item.",changed:"The Pre Order changed. Reopen Create invoice to check the remaining quantities."})[err.message]||"Invoice could not be saved."; }
+    finally{form.inert=false}
+  });
+  document.body.append(dialog);dialog.showModal();
+}
 $("purBody").addEventListener("click",e=>{if(e.target.closest("[data-pv-create]")){
   const purchase=purs.find(p=>p.id===purOpen);
   if(!purchase?.preOrder||!purCanEdit(purchase))return;
-  openPurForm(purchase);purPreOrder=false;syncPurKind();purSyncSave();
+  openPurInvoice(purchase);
 }else if(e.target.closest("[data-pv-req]"))openPurReq(purOpen);else if(e.target.closest("[data-pv-arr]")){initItems();openPurArr(purOpen)}});
 $("purBody").addEventListener("click",async e=>{const p=purs.find(x=>x.id===purOpen);if(!p)return;const now=new Date().toISOString();
   const z=e.target.closest(".rcv-th[data-zoom]");if(z)return;
