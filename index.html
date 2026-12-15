@@ -1681,7 +1681,7 @@ select.loc-src{display:none!important}select.loc-src[hidden]+.loc-cas{display:no
 .par-nm{font-size:14px;overflow-wrap:anywhere}.par-of,.par-sh,.par-cu{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}.par-cu{grid-column:1/-1}
 .pur-hl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.pur-hl:first-of-type{border-top:0}.pur-hl .rcv-thumbs{flex-basis:100%}
 .pur-bal{margin:8px 0 0;text-align:right}
-@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-vtools{margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.pur-vtools .btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:0;min-height:0;height:48px;margin:0;padding:0}.pur-vtools [data-pv-create]{width:auto;padding-inline:12px;white-space:nowrap}.pur-hacts{display:inline-flex;gap:6px}.pur-hacts .btn{margin:0}.pur-hacts:empty{display:none}.pur-hacts .pur-vdel{color:var(--accent)}.pur-vpills{margin:0 0 10px}
+@media (max-width:700px){.par-ln{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.par-nm{grid-column:1/-1}.prq-row{grid-template-columns:minmax(0,1fr) 100px}}.pur-grp{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;display:grid;gap:6px}.pur-grp .ac-h{margin:0}.pur-grpa{margin-left:auto;font-weight:600}.pur-grp .so-pmr{display:flex}.pur-grpt{border-top:1px solid var(--line);padding-top:6px}.pur-grp small{color:var(--muted)}.pur-price-wrap,.pur-delivery{display:inline-flex;align-items:center;gap:6px}.pur-delivery{margin-inline-start:12px}.pur-delivery input{width:105px;margin:0}.pur-price-wrap select{width:auto;margin:0;padding-inline:5px}.pur-rate{display:flex;align-items:center;gap:5px}.pur-rate input{width:88px;margin:0}.pur-vtools{margin-left:auto;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.pur-vtools .btn{display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:0;min-height:0;height:48px;margin:0;padding:0}.pur-vtools [data-pv-create]{width:auto;padding-inline:12px;white-space:nowrap}.pur-hacts{display:inline-flex;gap:6px}.pur-hacts .btn{margin:0}.pur-hacts:empty{display:none}.pur-hacts .pur-vdel{color:var(--accent)}.pur-vpills{margin:0 0 10px}
 .pur-prevw{margin-bottom:12px}#purPrev{width:812px;padding:40px;transform-origin:0 0;background:#fff;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 
 .pur-sec h4{margin:0 0 6px;font-size:14.5px}.pur-sec p{margin:4px 0;font-size:13.5px}
@@ -2824,11 +2824,11 @@ span.star-ic{cursor:default}
           <div class="vo-cust"><h3>Supplier <b class="req">*</b></h3><div class="so-pick" id="purSupplierPick"><input id="purSup" autocomplete="off" placeholder="Supplier name / short code" aria-label="Supplier" aria-controls="purSupHits"><div class="so-hits" id="purSupHits" hidden></div></div></div>
           <div class="pur-city-field"><h3>Supplier’s location</h3><select id="purSupplierCity" aria-label="Supplier’s location"></select></div>
           <div class="pur-gw"><h3>ပို့မယ့် ဂိတ် / Logistic</h3><div class="so-pick pur-gpick"><input id="purGate" autocomplete="off" placeholder="ဂိတ် (သို့) logistic နာမည် (ရိုက်ပြီးရှာပါ)" aria-label="ပို့မယ့် ဂိတ် / Logistic"><div class="so-hits" id="purGateHits" hidden></div></div></div>
-          <div class="vo-no"><span class="k" id="purDlgPoLabel" hidden>PO No</span><span id="purDlgPoNo" hidden></span><span class="k">PU No</span><span id="purDlgNo">—</span><span class="k">Date</span><span id="purDateBox"></span></div>
+          <div class="vo-no"><span class="k" id="purDlgPoLabel" hidden>PO No</span><span id="purDlgPoNo" hidden></span><span class="k">PU No</span><span id="purDlgNo">—</span><span class="k">Date</span><span id="purDateBox"></span><span class="k">Exchange rate</span><span id="purRates"></span></div>
         </div>
-        <table class="pur-tbl"><thead><tr><th>No</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th><th><button type="button" class="o-ic" id="purLineTools" aria-label="Merge or split lines" title="Merge or split lines">⇄</button></th></tr></thead>
+        <table class="pur-tbl"><thead><tr><th>No</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">Price / Currency</th><th class="r">Amount (MMK)</th><th><button type="button" class="o-ic" id="purLineTools" aria-label="Merge or split lines" title="Merge or split lines">⇄</button></th></tr></thead>
           <tbody id="purLines"></tbody>
-          <tbody class="pur-add"><tr><td colspan="7"><button type="button" class="btn" id="purAddItem">+ Add item</button></td></tr></tbody>
+          <tbody class="pur-add"><tr><td colspan="7"><button type="button" class="btn" id="purAddItem">+ Add item</button><label class="pur-delivery">Delivery fee (MMK) <input id="purDeliveryFee" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label></td></tr></tbody>
           <tfoot class="vo-tot"><tr class="ln"><td colspan="5" class="r k">Net Amount</td><td class="r v" id="purTotTxt">0</td><td class="c">MMK</td></tr></tfoot></table>
         <label class="vo-note pur-vnote"><span>Voucher Note</span><textarea id="purNote" rows="2" placeholder="ဒီ voucher အတွက် မှတ်ချက်" aria-label="Voucher note"></textarea></label>
       </div>
@@ -8463,14 +8463,17 @@ function initEx(){
    is entered and shared over the lines — by their value, by quantity, or by hand — so each line has its cost with transport. ---------- */
 var purs=[],purCol=null,purQ="",purTab="unfinished",purEditing=null,purLines=[],purOpen=null,purAct=null,purArr=null;
 const canPur=()=>can("po.add")||can("admin");
-const purAmt=l=>Math.round(Number(l.qty||0)*Number(l.price||0));
+const purCurrency=l=>l.currency||"MMK";
+const purRate=l=>purCurrency(l)==="MMK"?1:Number(l.exchangeRate)||0;
+const purAmt=(l,qty=l.qty)=>Math.round(Number(qty||0)*Number(l.price||0)*purRate(l));
+const purDeliveryFee=p=>Number(p.deliveryFee)||0;
 const purTot=p=>(p.lines||[]).reduce((a,l)=>a+purAmt(l),0);
 const PUR_FR=[["amt","ပစ္စည်းတန်ဖိုးအလိုက်"],["qty","အရေအတွက်အလိုက်"],["hand","ကိုယ်တိုင်ခွဲ"]];
 const purCanEdit=p=>can("admin")||(!purGPays(p).length&&!purArrs(p).length&&sameId(p.by,me.id));
 const purCanDel=p=>can("admin")||(!purGPays(p).length&&sameId(p.by,me.id));
 /* the unit a raw material is bought in, and the price it was bought at last time */
 const purUnitOf=i=>i?.units?.[0]?.u||i?.purUnit||i?.stockUnit||i?.uom||i?.unit||"";
-function purLastPrice(id,u=-1){let best=null;for(const p of purs)for(const l of p.lines||[])if(l.iid===id&&(l.u??-1)===u&&(!best||(p.date||"")>best.d))best={d:p.date||"",price:l.price};return best?best.price:""}
+function purLastPrice(id,u=-1,currency="MMK"){let best=null;for(const p of purs)for(const l of p.lines||[])if(l.iid===id&&(l.u??-1)===u&&purCurrency(l)===currency&&(!best||(p.date||"")>best.d))best={d:p.date||"",price:l.price};return best?best.price:""}
 /* what a raw material can be bought in, like on a JS voucher: each of its unit rows (1ct=12pk, 1pk=1kg …) and its count unit;
    items of one family (the same item in other sizes) are offered together */
 function purOptsOf(i){const o=(i.units||[]).map((u,k)=>({it:i,k,label:soULabel(u),un:u.u||u.n||""})).filter(x=>x.un);
@@ -8480,7 +8483,7 @@ function purFamMap(){const m=new Map();for(const i of items){const k=soFamKey(i)
 const purOptName=o=>o.k<0?o.it.name:`${o.it.name} ${soULabel(o.it.units[o.k])}`.trim();
 const purOptOn=(o,l)=>l.iid===o.it.id&&(l.u??-1)===o.k;
 function purSetOpt(l,o){Object.assign(l,{iid:o.it.id,code:o.it.code||"",name:purOptName(o),unit:o.un||""});if(o.k>=0)l.u=o.k;else delete l.u;
-  if(o.it.photo)l.photo=o.it.photo;else delete l.photo;l.price=purLastPrice(o.it.id,o.k)}   /* another unit costs differently: its own last price, or empty */
+  if(o.it.photo)l.photo=o.it.photo;else delete l.photo;l.price=purLastPrice(o.it.id,o.k,purCurrency(l))}   /* another unit costs differently: its own last price, or empty */
 function purNextNo(date,pre=false){const k=(pre?"PO":"PU")+date.slice(2).replace(/-/g,""),n=purs.filter(p=>String(p.no||"").startsWith(k+"-")).map(p=>Number(String(p.no).split("-")[1])||0);
   return`${k}-${String(Math.max(0,...n)+1).padStart(2,"0")}`}
 /* the transport charge over the lines: by value or quantity (the Kyat left by rounding go to the biggest lines), or as typed */
@@ -8501,7 +8504,7 @@ function purRefresh(){renderPur();purAutoSoon();if(!$("purView").hidden)renderPu
 const purSeen=new Set();
 /* two payments, each asked of an Admin and recorded by one: the goods (payReq → paid) and, once the goods are in, the
    transport charge (frReq → frPaid). The Admin can attach the transfer screenshots, which whoever asked then sees. */
-const PUR_K={g:{req:"payReq",paid:"paid",nm:"ပစ္စည်းဖိုး",amt:p=>purTot(p)},f:{req:"frReq",paid:"frPaid",nm:"ကားခ",amt:p=>Number(p.freight||0)}};
+const PUR_K={g:{req:"payReq",paid:"paid",nm:"ပစ္စည်းဖိုး",amt:p=>purDue(p)},f:{req:"frReq",paid:"frPaid",nm:"ကားခ",amt:p=>Number(p.freight||0)}};
 const purWaitK=(p,k)=>!p[PUR_K[k].paid]&&p[PUR_K[k].req]?.st==="wait";
 const purWaitAny=p=>purWaitK(p,"g")||purWaitK(p,"f");
 const purPayer=r=>r?.owner?sameId(r.owner,me.id):can("admin");
@@ -8581,7 +8584,7 @@ function renderPur(){if($("viewPur").hidden)return;
   $("purList").innerHTML=list.length?list.map(p=>{const n=(p.lines||[]).length;
     return`<div class="pur-card" data-pur="${esc(p.id)}"><button type="button" class="pur-cm" aria-current="${!$("purView").hidden&&purOpen===p.id}"><b>${esc(p.no||"")} · <span data-t="${esc(p.supplier||"")}"></span></b>
       <small>${esc(fmtDate(p.date))}${p.gate?` · 🚌 <span data-t="${esc(p.gate)}"></span>`:""} · ${n} item${n===1?"":"s"}</small><span class="pur-pills">${purPills(p)}</span></button>
-      <span class="pur-amt">${esc(fmt(purTot(p)))}${purFrTot(p)?`<small>+ ကားခ ${esc(fmt(purFrTot(p)))}</small>`:""}</span>${(b=>b?`<span class="pur-cbtns">${b}</span>`:"")((purCanReq(p)?`<button type="button" class="chip pur-rq" data-pur-rq>💸 Payment request</button>`:""))}</div>`}).join("")
+      <span class="pur-amt">${esc(fmt(purTot(p)+purDeliveryFee(p)))}${purFrTot(p)?`<small>+ ကားခ ${esc(fmt(purFrTot(p)))}</small>`:""}</span>${(b=>b?`<span class="pur-cbtns">${b}</span>`:"")((purCanReq(p)?`<button type="button" class="chip pur-rq" data-pur-rq>💸 Payment request</button>`:""))}</div>`}).join("")
     :`<div class="prq-empty">${q||purTab!=="all"?"No match.":"No purchases yet. Tap “+ New purchase”."}</div>`;
   $("purList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("purQ").addEventListener("input",e=>{purQ=e.target.value;renderPur()});
@@ -8594,7 +8597,18 @@ $("goPurchaseList").addEventListener("click",()=>go("pur"));
 $("goPurchaseReceiving").addEventListener("click",()=>{if(canPur()){goRcv("Purchase");BACK_TO.rcv="purchaseHub"}});
 
 /* the form: date, supplier, gate / logistic, and the raw materials bought (searched by name or short code) */
-let purSavedState=null,purPreOrder=false;
+let purSavedState=null,purPreOrder=false,purExchangeRates={},purDefaultCurrency="MMK";
+function purRenderRates(){
+  const currencies=[...new Set([purDefaultCurrency,...purLines.map(purCurrency),...Object.keys(purExchangeRates)])].filter(c=>c!=="MMK");
+  $("purRates").innerHTML=currencies.map(c=>`<label class="pur-rate"><span>${esc(c)}</span><input type="number" min="0" step="any" inputmode="decimal" data-pur-rate="${esc(c)}" aria-label="MMK per 1 ${esc(c)}" placeholder="MMK / 1" value="${esc(String(purExchangeRates[c]||""))}"></label>`).join("")||"—";
+}
+const purFormLine=l=>({...l,exchangeRate:purExchangeRates[purCurrency(l)]||0});
+$("purRates").addEventListener("input",e=>{
+  const currency=e.target.dataset.purRate;if(!currency)return;
+  purExchangeRates[currency]=Number(e.target.value)||0;
+  purSyncTot();
+});
+$("purDeliveryFee").addEventListener("input",purSyncTot);
 const purPoNo=p=>p?.poNo||(p?.preOrder?p.no:"")||"";
 function syncPurKind(){
   const po=purPoNo(purEditing);
@@ -8614,7 +8628,7 @@ $("purKind").addEventListener("click",e=>{
   purPreOrder=button.dataset.purKind==="pre";syncPurKind();purSyncSave();
 });
 function purFormState(){
-  return JSON.stringify([purPreOrder,readDate($("purDateBox").querySelector(".dp")),$("purSup").value,$("purSupplierCity").value,$("purGate").value,$("purNote").value,purLines]);
+  return JSON.stringify([purExchangeRates,$("purDeliveryFee").value,purPreOrder,readDate($("purDateBox").querySelector(".dp")),$("purSup").value,$("purSupplierCity").value,$("purGate").value,$("purNote").value,purLines]);
 }
 function purSyncSave(){
   if(!$("purForm").inert)$("purSave").disabled=purSavedState!==null&&purFormState()===purSavedState;
@@ -8625,7 +8639,9 @@ $("purForm").addEventListener("click",()=>queueMicrotask(purSyncSave));
 function openPurForm(p){if(!canPur())return;
   if(p&&!purCanEdit(p)){toast("ငွေလွှဲပြီး (သို့) ရောက်ပြီးသား Purchase ကို Admin သာ ပြင်နိုင်ပါတယ်");return}
   purSavedState=null;
-  initItems();purEditing=p||null;purLines=(p?.lines||[]).map(l=>({...l}));
+  initItems();purEditing=p||null;purLines=(p?.lines||[]).map(l=>({...l,currencyOverride:true}));
+  purDefaultCurrency=(pts.find(x=>x.id===p?.supId)||purMatchSupplier(p?.supplier))?.currency||"MMK";
+  purExchangeRates={...p?.exchangeRates};$("purDeliveryFee").value=p?.deliveryFee||"";
   purPreOrder=!!p?.preOrder;syncPurKind();
   $("purDateBox").innerHTML=dateSelect("purD",p?.date||todayISO(),"Date","",false,todayISO());
   $("purSup").value=p?.supplier||"";purSelectedSupplierId=p?.supId||null;purSupplierNameKey=pdNorm($("purSup").value);purFillSupplierCity(p?.supplierCity||"");$("purGate").value=p?.gate||"";$("purNote").value=p?.note||"";
@@ -8634,7 +8650,7 @@ function openPurForm(p){if(!canPur())return;
   renderPurLines();$("purDlg").hidden=false}
 const purLinePhoto=l=>items.find(x=>x.id===l.iid)?.photo||l.photo||"";
 const purStructureLocked=()=>!!purEditing&&purArrs(purEditing).length>0;
-const purSameLine=(a,b)=>!!a.iid&&a.iid===b.iid&&uSame(a.unit,b.unit)&&(a.u??-1)===(b.u??-1);
+const purSameLine=(a,b)=>purCurrency(a)===purCurrency(b)&&!!a.iid&&a.iid===b.iid&&uSame(a.unit,b.unit)&&(a.u??-1)===(b.u??-1);
 function purSplitOption(line){
   const item=items.find(x=>x.id===line.iid);
   if(!item)return {factor:1};
@@ -8663,7 +8679,7 @@ function purMergeLines(selected){
   const first=matching[0];
   if(matching.length!==selected.size||!matching.every(line=>Number(line.qty)>0&&purSameLine(first,line)))return;
   const qty=matching.reduce((sum,line)=>sum+Number(line.qty),0);
-  const amount=matching.reduce((sum,line)=>sum+purAmt(line),0);
+  const amount=matching.reduce((sum,line)=>sum+Number(line.qty)*Number(line.price||0),0);
   const price=matching.every(line=>line.price===""||line.price==null)?"":amount/qty;
   const note=[...new Set(matching.map(line=>String(line.note||"").trim()).filter(Boolean))].join(" · ");
   const merged={...first,qty,price,note};
@@ -8724,7 +8740,7 @@ async function changePurLine(i){
     const {option,first}=result,total=option.total;
     const second=total-first;
     if(!Number.isSafeInteger(first)||first<=0||second<=0){toast("ပထမလိုင်း Qty ကို 1 နဲ့ "+(total-1)+" ကြား ထည့်ပါ");return}
-    const amount=purAmt(line),part=Math.round(amount*first/total),blank=line.price===""||line.price==null;
+    const amount=Number(line.qty)*Number(line.price||0),part=amount*first/total,blank=line.price===""||line.price==null;
     const make=(qty,cost)=>{const copy={...line};if(option.target)purSetOpt(copy,option.target);return {...copy,qty,price:blank?"":cost/qty}};
     purLines.splice(i,1,make(first,part),make(second,amount-part));
   renderPurLines();
@@ -8760,16 +8776,30 @@ function renderPurLines(){
       return`<span class="so-ldn"><span class="so-ldt"><span data-t="${esc(l.name||"")}"></span>${l.code?` <code>${esc(l.code)}</code>`:""}</span>${many?`<button type="button" class="so-lue" aria-label="Change size / unit" title="Size / unit ပြောင်းရန်"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14 6l3 3"/></svg></button>`:""}</span>`
         +(many?`<select class="pur-lu" hidden aria-label="Size / unit">${fam.map(o=>`<option value="${esc(o.it.id)}|${o.k}" ${purOptOn(o,l)?"selected":""}>${esc(purOptName(o))}${o.k<0&&o.un?` (${esc(o.un)})`:""}</option>`).join("")}</select>`:"")})()}<input class="pur-ln" value="${esc(l.note||"")}" placeholder="Note" aria-label="Item note" autocomplete="off"></td>
     <td class="r"><span class="pur-qw"><input class="pur-q" type="number" inputmode="decimal" min="0" step="any" value="${esc(String(l.qty??""))}" aria-label="Qty"><span class="pur-qu" title="${esc(l.unit||"")}">${esc(l.unit||"")}</span></span></td>
-    <td class="r"><input class="pur-p" type="number" inputmode="decimal" min="0" step="any" value="${esc(String(l.price??""))}" aria-label="Price"></td>
-    <td class="r pur-la">${purAmt(l).toLocaleString("en-US")}</td>
+    <td class="r"><span class="pur-price-wrap"><input class="pur-p" type="number" inputmode="decimal" min="0" step="any" value="${esc(String(l.price??""))}" aria-label="Price"><select class="pur-currency" aria-label="Price currency">${CURRENCIES.map(c=>`<option ${c===purCurrency(l)?"selected":""}>${c}</option>`).join("")}</select></span></td>
+    <td class="r pur-la">${purAmt(purFormLine(l)).toLocaleString("en-US")}</td>
     <td class="pur-x">${purLineOperations(i)}<button type="button" class="o-ic danger" data-pur-rm aria-label="Remove" title="Remove">✕</button></td></tr>`}).join("")
     :`<tr><td colspan="7" class="so-empty">“+ Add item” နဲ့ Raw Material ထည့်ပါ</td></tr>`;
-  $("purLines").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);purSyncTot()}
-function purSyncTot(){$("purTotTxt").textContent=purLines.reduce((a,l)=>a+purAmt(l),0).toLocaleString("en-US")}
-$("purLines").addEventListener("input",e=>{const r=e.target.closest("[data-i]");if(!r)return;const l=purLines[Number(r.dataset.i)];
+  $("purLines").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);purRenderRates();purSyncTot()}
+function purSyncTot(){
+  let total=Number($("purDeliveryFee").value)||0,missing=false;
+  const rows=$("purLines").rows;
+  purLines.forEach((line,i)=>{
+    const l=purFormLine(line),pending=Number(l.price)>0&&!purRate(l),amount=purAmt(l);
+    rows[i].querySelector(".pur-la").textContent=pending?"—":amount.toLocaleString("en-US");
+    missing||=pending;total+=amount;
+  });
+  $("purTotTxt").textContent=missing?"—":total.toLocaleString("en-US");
+}
+$("purLines").addEventListener("input",e=>{
+  const r=e.target.closest("[data-i]");if(!r)return;
+  const l=purLines[Number(r.dataset.i)];
   if(e.target.matches(".pur-ln")){l.note=e.target.value;return}
-  if(e.target.matches(".pur-q"))l.qty=Number(e.target.value)||0;if(e.target.matches(".pur-p"))l.price=Number(e.target.value)||0;
-  r.querySelector(".pur-la").textContent=purAmt(l).toLocaleString("en-US");purSyncTot()});
+  if(e.target.matches(".pur-q"))l.qty=Number(e.target.value)||0;
+  if(e.target.matches(".pur-p"))l.price=Number(e.target.value)||0;
+  if(e.target.matches(".pur-currency")){l.currency=e.target.value;l.currencyOverride=true;purRenderRates()}
+  purSyncTot();
+});
 function purMoveLine(from,to){
   if(purStructureLocked()||!purLines[from]||!purLines[to]||from===to)return;
   purLines.splice(to,0,purLines.splice(from,1)[0]);
@@ -8823,9 +8853,9 @@ function renderPurPick(){const q=pdNorm($("purPickQ").value),inQ=items.filter(i=
   $("purHits").innerHTML=m.length?m.map(i=>{const k=soFamKey(i),fam=fm.get(k)||purOptsOf(i);
     if(fam.length>1){if(seen.has(k))return"";seen.add(k);const its=[...new Set(fam.map(o=>o.it))],on=fam.some(o=>purLines.some(l=>purOptOn(o,l)));
       return`<div class="so-hit so-phit so-fam${on?" on":""}">${img(its.find(x=>x.photo)?.photo)}
-        <span><span class="pur-fn"><span data-t="${esc(soFamName(k,its))}"></span>${(h=>h?`<span class="pur-pens">${h}</span>`:"")(its.map(it=>purEdBtn(it,its.length>1)).join(""))}</span><span class="so-uchips">${fam.map(o=>{const q=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k);
+        <span><span class="pur-fn"><span data-t="${esc(soFamName(k,its))}"></span>${(h=>h?`<span class="pur-pens">${h}</span>`:"")(its.map(it=>purEdBtn(it,its.length>1)).join(""))}</span><span class="so-uchips">${fam.map(o=>{const q=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k,purDefaultCurrency);
           return`<button type="button" class="chip so-uchip${q!=null?" on":""}" data-pur-it="${esc(o.it.id)}" data-pur-u="${o.k}" title="${esc(purOptName(o))} · ${esc(o.it.code||"")}">${esc(o.label||o.un||"—")}${lp!==""?` <b>${fmt(lp)}</b>`:""}${q?` × ${q}`:""}</button>`}).join("")}</span></span></div>`}
-    const o=fam[0],n=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k);
+    const o=fam[0],n=purLines.find(l=>purOptOn(o,l))?.qty,lp=purLastPrice(o.it.id,o.k,purDefaultCurrency);
     return`<div class="so-hit so-phit pur-one${n!=null?" on":""}" data-pur-it="${esc(o.it.id)}" data-pur-u="${o.k}" role="button" tabindex="0">${img(o.it.photo)}
       <span><span class="pur-fn"><span data-t="${esc(o.it.name||"")}"></span></span><code>${esc(o.it.code||"")}</code>${o.label||o.un?` <small class="so-pu">${esc(o.label||o.un)}</small>`:""}</span><b>${lp!==""?fmt(lp):""}</b>${n?`<span class="so-pn">× ${n}</span>`:""}${purEdBtn(o.it,false)}</div>`}).join("")
     :`<p class="side-help">မတွေ့ပါ</p>`;
@@ -8833,7 +8863,7 @@ function renderPurPick(){const q=pdNorm($("purPickQ").value),inQ=items.filter(i=
 $("purAddItem").addEventListener("click",()=>{initItems();purPickCat="";$("purPickQ").value="";$("purNewIt").hidden=!can("items.edit");renderPurPick();$("purPickDlg").hidden=false;$("purPickQ").focus()});
 /* a picked raw material goes on the purchase as a line (or the line it already has), and its quantity box is focused */
 function purPickPut(i,u){const o=purOptsOf(i).find(x=>x.k===u)||{it:i,k:-1,un:purUnitOf(i)};
-  const l={qty:"",price:""};purSetOpt(l,o);purLines.push(l);const k=purLines.length-1
+  const l={qty:"",price:"",currency:purDefaultCurrency};purSetOpt(l,o);purLines.push(l);const k=purLines.length-1
   $("purPickDlg").hidden=true;renderPurLines();const q=$("purLines").querySelector(`tr[data-i="${k}"] .pur-q`);if(q){q.focus();q.select()}}
 $("purNewIt").addEventListener("click",()=>{if(!can("items.edit"))return;const nm=$("purPickQ").value.trim();openItForm(null);if(nm)$("itName").value=nm;
   itAfterSave=it=>{const i=items.find(x=>x.id===it.id)||it;purPickPut(i,(purOptsOf(i)[0]||{k:-1}).k)}});
@@ -8855,7 +8885,7 @@ $("purSup").addEventListener("change",()=>{
   if(key===purSupplierNameKey)return;
   const supplier=purMatchSupplier(value);
   if(supplier){choosePurSupplier(supplier);return}
-  purSelectedSupplierId=null;purSupplierNameKey=key;
+  purSelectedSupplierId=null;purSupplierNameKey=key;purDefaultCurrency="MMK";purRenderRates();
   purFillSupplierCity("");
 });
 function renderPurSupplierHits(){
@@ -8872,6 +8902,9 @@ function choosePurSupplier(supplier){
   $("purSup").value=supplier.name;
   purSelectedSupplierId=supplier.id;purSupplierNameKey=pdNorm(supplier.name);
   purFillSupplierCity(supplier.city||"");
+  purDefaultCurrency=supplier.currency||"MMK";
+  for(const line of purLines){if(!line.currencyOverride&&!Number(line.price))line.currency=purDefaultCurrency}
+  renderPurLines();
   $("purSupHits").hidden=true;
 }
 $("purSup").addEventListener("input",renderPurSupplierHits);
@@ -8910,11 +8943,13 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
   if(!purLines.length){toast("ပစ္စည်း ထည့်ပါ");$("purAddItem").focus();return}
   const bad=purLines.findIndex(l=>!(Number(l.qty)>0));if(bad>=0){toast("Qty ထည့်ပါ");$("purLines").querySelectorAll(".pur-q")[bad]?.focus();return}
   const now=new Date().toISOString(),sup=(pdNorm(supplier)===purSupplierNameKey&&purSupplierContacts().find(x=>x.id===purSelectedSupplierId))||purMatchSupplier(supplier);
+  const missing=purLines.map(purFormLine).find(l=>Number(l.price)>0&&!purRate(l));
+  if(missing&&!purPreOrder){toast("Exchange rate ထည့်ပါ · "+purCurrency(missing));$("purRates").querySelector(`[data-pur-rate="${purCurrency(missing)}"]`)?.focus();return}
   const poNo=purPoNo(purEditing)||(purPreOrder?purNextNo(date,true):"");
   const no=purPreOrder?poNo:(!purEditing?.preOrder&&purEditing?.no)||purNextNo(date);
   const p={...(purEditing||{}),id:purEditing?.id||("pu"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),no,...(poNo?{poNo}:{}),
-    date,preOrder:purPreOrder,supplier:sup?.name||supplier,supId:sup?.id||null,supplierCity:$("purSupplierCity").value,gate,note:$("purNote").value.trim(),
-    lines:purLines.map(l=>({iid:l.iid||null,code:l.code||"",name:l.name||"",unit:l.unit||"",qty:Number(l.qty)||0,price:Number(l.price)||0,...(purLinePhoto(l)?{photo:purLinePhoto(l)}:{}),...(l.u!=null?{u:l.u}:{}),...(l.fr!=null?{fr:l.fr}:{}),...(String(l.note||"").trim()?{note:String(l.note).trim()}:{})})),
+    date,preOrder:purPreOrder,deliveryFee:Number($("purDeliveryFee").value)||0,exchangeRates:Object.fromEntries(Object.entries(purExchangeRates).filter(([,rate])=>rate>0)),supplier:sup?.name||supplier,supId:sup?.id||null,supplierCity:$("purSupplierCity").value,gate,note:$("purNote").value.trim(),
+    lines:purLines.map(l=>({iid:l.iid||null,code:l.code||"",name:l.name||"",unit:l.unit||"",qty:Number(l.qty)||0,price:Number(l.price)||0,currency:purCurrency(l),exchangeRate:purRate(purFormLine(l)),...(purLinePhoto(l)?{photo:purLinePhoto(l)}:{}),...(l.u!=null?{u:l.u}:{}),...(l.fr!=null?{fr:l.fr}:{}),...(String(l.note||"").trim()?{note:String(l.note).trim()}:{})})),
     ...(purEditing?{updatedAt:now,updatedBy:me.id||null}:{at:now,by:me.id||null})};
   /* changed after the goods arrived: the transport charge is shared again (a split by hand only while the lines stay the same) */
   if(p.arrived&&p.freight){const same=!!purEditing&&(purEditing.lines||[]).length===p.lines.length&&p.lines.every(l=>l.fr!=null),mode=p.frMode==="hand"&&!same?"amt":p.frMode||"amt";
@@ -8923,7 +8958,7 @@ $("purForm").addEventListener("submit",async e=>{e.preventDefault();if(!canPur()
   form.inert=true;$("purSave").disabled=true;syncPurKind();
   try{
     await savePur(p);if(!isNew)purChkFollow(p).catch(()=>{});
-    purEditing=p;purLines=p.lines.map(l=>({...l}));
+    purEditing=p;purExchangeRates={...p.exchangeRates};purLines=p.lines.map(l=>({...l,currencyOverride:true}));
     syncPurKind();
     $("purSup").value=p.supplier;$("purGate").value=p.gate;$("purNote").value=p.note;
     purSavedState=purFormState();renderPurLines();
@@ -8956,12 +8991,13 @@ function purVoHtml(p){const m=n=>Number(n||0).toLocaleString("en-US"),tot=purTot
     <div class="vo-meta" style="margin-top:0">
       <div class="vo-cust"><h3>Supplier</h3><b>${esc(p.supplier||"")}</b>${sup?.phone?`<div>${esc(sup.phone)}</div>`:""}</div>
       <div class="vo-dl">${p.supplierCity?`<h3>Supplier’s location</h3><div>${esc(p.supplierCity)}</div>`:""}${p.gate?`<h3>Gate / Logistic</h3><div>${esc(p.gate)}</div>`:""}</div>
-      <div class="vo-no">${purPoNo(p)?`<span class="k">PO No</span><span>${esc(purPoNo(p))}</span>`:""}${p.preOrder?"":`<span class="k">PU No</span><span>${esc(p.no||"")}</span>`}<span class="k">Date</span><span>${esc(soDate(p.date))}</span>${A.length?`<span class="k">Arrived</span><span>${esc([...new Set(A.map(a=>soDate(a.date)))].join(", "))}</span>`:""}</div>
+      <div class="vo-no">${purPoNo(p)?`<span class="k">PO No</span><span>${esc(purPoNo(p))}</span>`:""}${p.preOrder?"":`<span class="k">PU No</span><span>${esc(p.no||"")}</span>`}<span class="k">Date</span><span>${esc(soDate(p.date))}</span>${Object.entries(p.exchangeRates||{}).filter(([,rate])=>rate>0).map(([currency,rate])=>`<span class="k">${esc(currency)} rate</span><span>${m(rate)} MMK</span>`).join("")}${A.length?`<span class="k">Arrived</span><span>${esc([...new Set(A.map(a=>soDate(a.date)))].join(", "))}</span>`:""}</div>
     </div>
     <table><thead><tr><th>No</th><th>Picture</th><th>Description</th><th class="r">Qty</th><th class="r">ရောက်</th><th class="r">Price</th><th class="r">Amount</th><th>Note</th>${fr?`<th class="r">ကားခ</th><th class="r">ကားခ စုစုပေါင်း</th>`:""}</tr></thead><tbody>
-      ${(p.lines||[]).map((l,i)=>{const ph=purLinePhoto(l),lf=A.reduce((a,r)=>a+(Number(r.fr?.[i])||0),0),gq=purGotQ(p,i);return`<tr><td>${i+1}</td><td class="pic">${ph?`<img src="${esc(photoUrl(ph))}" alt="">`:""}</td><td>${esc(l.name||"")}</td><td class="r">${m(l.qty)}${l.unit?` <span class="vo-u">${esc(l.unit)}</span>`:""}</td><td class="r">${A.length?m(purGotQ(p,i)):"-"}</td><td class="r">${m(l.price)}</td><td class="r">${m(purAmt(l))}</td><td>${esc(l.note||"")}</td>${fr?`<td class="r">${lf&&gq?m(Math.round(lf/gq)):"-"}</td><td class="r">${lf?m(lf):"-"}</td>`:""}</tr>`}).join("")}
+      ${(p.lines||[]).map((l,i)=>{const ph=purLinePhoto(l),lf=A.reduce((a,r)=>a+(Number(r.fr?.[i])||0),0),gq=purGotQ(p,i);return`<tr><td>${i+1}</td><td class="pic">${ph?`<img src="${esc(photoUrl(ph))}" alt="">`:""}</td><td>${esc(l.name||"")}</td><td class="r">${m(l.qty)}${l.unit?` <span class="vo-u">${esc(l.unit)}</span>`:""}</td><td class="r">${A.length?m(purGotQ(p,i)):"-"}</td><td class="r">${m(l.price)} ${esc(purCurrency(l))}</td><td class="r">${Number(l.price)>0&&!purRate(l)?"—":m(purAmt(l))}</td><td>${esc(l.note||"")}</td>${fr?`<td class="r">${lf&&gq?m(Math.round(lf/gq)):"-"}</td><td class="r">${lf?m(lf):"-"}</td>`:""}</tr>`}).join("")}
     </tbody><tfoot class="vo-tot">
-      <tr><td colspan="6" class="r k">Net Amount</td><td class="r v">${m(tot)}</td><td class="c">MMK</td>${fr?`<td class="r k">ကားခများ</td><td class="r v">${m(fr)}</td>`:""}</tr>
+      ${purDeliveryFee(p)?`<tr><td colspan="6" class="r k">Delivery fee</td><td class="r v">${m(purDeliveryFee(p))}</td><td class="c">MMK</td></tr>`:""}
+      <tr><td colspan="6" class="r k">Net Amount</td><td class="r v">${(p.lines||[]).some(l=>Number(l.price)>0&&!purRate(l))?"—":m(tot+purDeliveryFee(p))}</td><td class="c">MMK</td>${fr?`<td class="r k">ကားခများ</td><td class="r v">${m(fr)}</td>`:""}</tr>
       ${p.short?`<tr><td colspan="6" class="r k">ရောက်တာပဲ ယူ (ကျန်တာ မရ)</td><td class="r v">${m(due)}</td><td class="c">MMK</td></tr>`:""}
       <tr><td colspan="6" class="r k">Paid Amount</td><td class="r v">${paid?m(paid):"-"}</td><td class="c">MMK</td></tr>
       <tr class="ln"><td colspan="6" class="r k">${bal<0?"ပိုငွေ (Credit)":"Balance"}</td><td class="r v">${m(Math.abs(bal))}</td><td class="c">MMK</td></tr>
@@ -9122,8 +9158,8 @@ const purGReq=p=>p.gReq?(p.gReq.st==="wait"?p.gReq:null):(!p.gpays&&!p.paid&&p.p
 const purGotQ=(p,i)=>purArrs(p).reduce((a,r)=>a+(Number(r.q?.[i])||0),0);
 const purLeftQ=(p,i)=>Math.max(0,(Number(p.lines?.[i]?.qty)||0)-purGotQ(p,i));
 const purArrState=p=>!purArrs(p).length?"none":(p.lines||[]).every((l,i)=>purLeftQ(p,i)<=0)?"full":"part";
-const purGotVal=p=>(p.lines||[]).reduce((a,l,i)=>a+Math.round(Math.min(purGotQ(p,i),Number(l.qty)||0)*Number(l.price||0)),0);
-const purDue=p=>p.short?purGotVal(p):purTot(p);
+const purGotVal=p=>(p.lines||[]).reduce((a,l,i)=>a+purAmt(l,Math.min(purGotQ(p,i),Number(l.qty)||0)),0);
+const purDue=p=>(p.short?purGotVal(p):purTot(p))+purDeliveryFee(p);
 const purPaidG=p=>purGPays(p).reduce((a,x)=>a+(Number(x.amt)||0),0);
 const purBal=p=>purDue(p)-purPaidG(p);
 const purFrTot=p=>purArrs(p).reduce((a,r)=>a+(Number(r.freight)||0),0);
@@ -9214,7 +9250,7 @@ function openPurArr(id){if(!canPur())return;const one=parCands().find(p=>p.id===
 /* each line's share of the transport charge: {pid:{line:Ks}} */
 const purPer=l=>{const it=items.find(x=>x.id===l.iid),u=l.u!=null?it?.units?.[l.u]:null;return u&&Number(u.c)>0?`${poNum(Number(u.c))} ${u.of||""}`.trim():""};
 function parShares(){const out={},sel=parCands().filter(p=>par.sel.has(p.id)),qOf=(p,i)=>Number(par.q[p.id]?.[i])||0;
-  const lines=p=>(p.lines||[]).map((l,i)=>({i,qty:qOf(p,i),price:Number(l.price)||0})).filter(x=>x.qty>0);
+  const lines=p=>(p.lines||[]).map((l,i)=>({i,qty:qOf(p,i),price:(Number(l.price)||0)*purRate(l)})).filter(x=>x.qty>0);
   const w=x=>par.basis==="qty"?x.qty:x.qty*x.price;
   const split=(arr,total)=>purFrSplit(arr.map(x=>({qty:par.basis==="qty"?x.qty:1,price:par.basis==="qty"?1:w(x)})),total,"amt");
   if(par.mode==="auto"){const all=sel.flatMap(p=>lines(p).map(x=>({...x,pid:p.id}))),sh=split(all,par.fr);all.forEach((x,k)=>{(out[x.pid]??={})[x.i]=sh[k]})}
@@ -9242,7 +9278,7 @@ function renderPurArr(){par.sel=new Set(Object.keys(par.q).filter(id=>Object.key
         <span class="par-vact">${par.mode==="vou"?`<label class="par-vfr">ကားခ <input type="number" inputmode="numeric" min="0" step="1" data-par-vfr="${esc(p.id)}" value="${esc(String(par.vou[p.id]??""))}"></label>`:""}<button type="button" class="o-ic danger" data-par-vrm="${esc(p.id)}" aria-label="ဖယ်ရန်" title="ဖယ်ရန်">${TRASH_IC}</button></span></div>
         <div class="par-tw"><table class="ex-tbl par-tbl"><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">ယခုရောက်</th><th class="r">1Qty ပါဝင်မှု</th><th class="r">ကားခ (1Qty)</th><th class="r">ကားခ စုစုပေါင်း</th><th></th></tr></thead><tbody>
         ${L.map(({l,i,left})=>{const s1=sh[p.id]?.[i]||0,q=Number(par.q[p.id]?.[i])||0;
-          return`<tr title="${q>0?`1${l.unit?" "+esc(l.unit):""} = ${esc(fmt(Math.round(Number(l.price||0)+s1/q)))} (ကားခ ပါ)`:""}"><td data-t="${esc(l.name||"")}"></td><td class="r">${esc(poNum(l.qty))}${l.unit?` <small>${esc(l.unit)}</small>`:""}${purGotQ(p,i)?`<br><small>ရောက်ပြီး ${esc(poNum(purGotQ(p,i)))}</small>`:""}</td>
+          return`<tr title="${q>0?`1${l.unit?" "+esc(l.unit):""} = ${esc(fmt(Math.round(Number(l.price||0)*purRate(l)+s1/q)))} (ကားခ ပါ)`:""}"><td data-t="${esc(l.name||"")}"></td><td class="r">${esc(poNum(l.qty))}${l.unit?` <small>${esc(l.unit)}</small>`:""}${purGotQ(p,i)?`<br><small>ရောက်ပြီး ${esc(poNum(purGotQ(p,i)))}</small>`:""}</td>
             <td class="r"><input type="number" inputmode="decimal" min="0" max="${left}" step="any" data-par-q="${esc(p.id)}|${i}" value="${esc(String(par.q[p.id]?.[i]??left))}" aria-label="ရောက်တဲ့ အရေအတွက်"></td>
             <td class="r">${esc(purPer(l))}</td>
             <td class="r">${par.mode==="item"?`<input type="number" inputmode="numeric" min="0" step="1" data-par-ifr="${esc(p.id)}|${i}" value="${esc(String(par.item[p.id]?.[i]??""))}" placeholder="0" aria-label="ကားခ (1Qty)">`:`<span data-par-r1="${esc(p.id)}|${i}">${q>0&&s1?esc(fmt(Math.round(s1/q))):"–"}</span>`}</td>
