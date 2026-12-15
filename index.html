@@ -2318,7 +2318,7 @@ span.star-ic{cursor:default}
     <label class="prf js-pay-filter"><span>Customer</span><select id="jsPayCustomer"><option value="">All customers</option></select></label>
     <div class="js-payment-report">
       <section class="ex-card"><h2>Vouchers</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Voucher</th><th>Date</th><th class="r">Amount</th><th class="r">Balance / Status</th></tr></thead><tbody id="jsPayVouchers"></tbody></table></div></section>
-      <section class="ex-card"><h2>Payments received</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Date</th><th>Voucher</th><th>Method</th><th class="r">Amount</th></tr></thead><tbody id="jsPayPayments"></tbody><tfoot><tr><th colspan="3">Total received</th><td class="r" id="jsPayReceivedTotal"></td></tr></tfoot></table></div></section>
+      <section class="ex-card"><h2>Payments received</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Date</th><th>Voucher</th><th>Method</th><th class="r">Amount</th><th class="r">Combined payment</th></tr></thead><tbody id="jsPayPayments"></tbody><tfoot><tr><th colspan="3">Total received</th><td class="r" id="jsPayReceivedTotal"></td><td></td></tr></tfoot></table></div></section>
     </div>
   </section>
   <section id="viewSale" hidden>
@@ -15683,7 +15683,7 @@ function jsVoucherPayments(v){
 }
 function jsPaymentReportRows(vouchers){
   return vouchers.flatMap(v=>jsVoucherPayments(v).filter(p=>!p.credit&&!p.refund&&Number(p.amt)>0).map(p=>({
-    voucher:v,date:p.date||localDay(p.at)||v.date||"",method:p.method||"",amount:Number(p.amt)
+    voucher:v,date:p.date||localDay(p.at)||v.date||"",method:p.method||"",amount:Number(p.amt),group:p.grp||""
   }))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.voucher.no||"").localeCompare(String(a.voucher.no||"")));
 }
 function renderJsPaymentsReport(){
@@ -15694,10 +15694,21 @@ function renderJsPaymentsReport(){
   for(const v of vouchers)customers.set(jsPayCustomerKey(v),v.customer||"Walk-in");
   select.replaceChildren(new Option("All customers",""),...[...customers].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>new Option(name,id)));
   select.value=customers.has(selected)?selected:"";
-  const shown=vouchers.filter(v=>!select.value||jsPayCustomerKey(v)===select.value),payments=jsPaymentReportRows(shown);
+  const shown=vouchers.filter(v=>!select.value||jsPayCustomerKey(v)===select.value);
+  const allPayments=jsPaymentReportRows(vouchers),shownIds=new Set(shown.map(v=>v.id));
+  const payments=allPayments.filter(row=>shownIds.has(row.voucher.id));
+  const combinedTotals=new Map();
+  for(const row of allPayments){
+    if(row.group)combinedTotals.set(row.group,(combinedTotals.get(row.group)||0)+row.amount);
+  }
+  const displayedGroups=new Set();
   const empty=soLoaded?"No matching records.":"Loading…";
   $("jsPayVouchers").innerHTML=shown.map(v=>`<tr><td>${esc(soLbl(v))}<small>${esc(v.customer||"Walk-in")}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
-  $("jsPayPayments").innerHTML=payments.map(row=>`<tr><td>${esc(row.date?soDate(row.date):"—")}</td><td>${esc(soLbl(row.voucher))}<small>${esc(row.voucher.customer||"Walk-in")}</small></td><td>${esc(row.method?pmLabel(row.method):"—")}${pmList().some(m=>m.name===row.method)?"":'<small>Unlinked method</small>'}</td><td class="r">${fmt(row.amount)}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
+  $("jsPayPayments").innerHTML=payments.map(row=>{
+    const combined=row.group&&!displayedGroups.has(row.group)?fmt(combinedTotals.get(row.group)):"";
+    if(row.group)displayedGroups.add(row.group);
+    return `<tr><td>${esc(row.date?soDate(row.date):"—")}</td><td>${esc(soLbl(row.voucher))}<small>${esc(row.voucher.customer||"Walk-in")}</small></td><td>${esc(row.method?pmLabel(row.method):"—")}${pmList().some(m=>m.name===row.method)?"":'<small>Unlinked method</small>'}</td><td class="r">${fmt(row.amount)}</td><td class="r">${combined}</td></tr>`;
+  }).join("")||`<tr><td colspan="5">${empty}</td></tr>`;
   $("jsPayReceivedTotal").textContent=fmt(payments.reduce((sum,row)=>sum+row.amount,0));
 }
 $("goJsPayments").addEventListener("click",()=>go("jsPayments"));
