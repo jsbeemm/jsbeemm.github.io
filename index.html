@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797306204048"><style>#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797306866220"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2087,14 +2087,13 @@ span.star-ic{cursor:default}
         </fieldset>
         <fieldset id="bouquetSet" hidden>
           <legend>Bouquet</legend>
-          <div class="row">
+          <div class="bouquet-fields">
             <label class="f"><span>Flower type *</span><select id="bouquetFlower"><option value="">— Choose flower type —</option><option>Rose</option><option>Mixed flowers</option><option>Other</option></select></label>
             <label class="f"><span>Flower count *</span><input id="bouquetCount" type="number" min="1" step="1" inputmode="numeric"></label>
-          </div>
-          <div class="row">
             <label class="f"><span>Paper color *</span><input id="bouquetColor" type="text"></label>
             <label class="f"><span>Bouquet price (Ks) *</span><input id="bouquetPrice" type="number" min="0" step="1" inputmode="numeric"></label>
           </div>
+          <div id="bouquetPhotoSlot"></div>
         </fieldset>
         <fieldset id="typeSet">
           <legend>ကိတ်အမျိုးအစား</legend>
@@ -2176,10 +2175,12 @@ span.star-ic{cursor:default}
             <label class="f"><span>Male / Female</span><select id="fDsnSex"><option value="">ရွေးပါ</option><option value="male">Male</option><option value="female">Female</option></select></label>
             <label class="f"><span>အသက် (ခန့်မှန်း)</span><select id="fDsnAge"><option value="">ရွေးပါ</option><option>1–5</option><option>6–12</option><option>13–19</option><option>20s</option><option>30s</option><option>40s</option><option>50s</option><option>60+</option></select></label></div>
           <label class="f" style="margin-top:12px"><span>ကိတ် Design မှတ်ချက်</span><textarea id="fDesignNote" rows="2" placeholder="ဥပမာ – ခရင်မ်အရောင်၊ အလှဆင်ပုံ၊ ဓာတ်မတည့်မှု…"></textarea></label>
-          <div class="f" style="display:grid;gap:6px;font-size:13px;color:var(--muted);margin-top:12px">
-            <span>ဒီဇိုင်း ဓာတ်ပုံ <small>(ပုံကိုနှိပ်ပြီး ပြင်နိုင်သည်)</small></span>
-            <div class="photos" id="photoList"></div>
-            <p class="photo-note" id="photoNote" hidden></p>
+          <div id="cakePhotoSlot">
+            <div class="f" id="orderPhotoField" style="display:grid;gap:6px;font-size:13px;color:var(--muted);margin-top:12px">
+              <span><span id="orderPhotoLabel">ဒီဇိုင်း ဓာတ်ပုံ</span> <small>(ပုံကိုနှိပ်ပြီး ပြင်နိုင်သည်)</small></span>
+              <div class="photos" id="photoList"></div>
+              <p class="photo-note" id="photoNote" hidden></p>
+            </div>
           </div>
           <label class="f" style="margin-top:12px"><span>ကိတ်ပေါ်ရေးမည့်စာ <b id="msgReq">*</b></span><textarea id="fMsg" rows="2" placeholder="Happy Birthday ...&#10;(စာကြောင်း များများ ရေးနိုင်သည်)"></textarea></label>
         </fieldset>
@@ -3907,7 +3908,10 @@ function renderBak(){if(!$("bakSet")||$("bakSet").hidden)return;bakFillCust();
   $("bakSet").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 /* cake parts hide for a bakery products order, the products part shows */
 function syncKind(){const kind=kindVal(),b=kind==="bakery";
-  $("bouquetSet").hidden=kind!=="bouquet";
+  const bouquet=kind==="bouquet",photoField=$("orderPhotoField"),photoSlot=$(bouquet?"bouquetPhotoSlot":"cakePhotoSlot");
+  $("bouquetSet").hidden=!bouquet;
+  if(photoField.parentElement!==photoSlot)photoSlot.append(photoField);
+  $("orderPhotoLabel").textContent=bouquet?"Reference photo":"ဒီဇိုင်း ဓာတ်ပုံ";
   $("bakSet").hidden=$("bakPickBtn").hidden=!b;   /* Additional charges (qty × price) are for bakery products orders too */if(!b){$("bakPop").hidden=true;$("bakChip").hidden=true}else bakFillCust();["typeSet","cakeSet","designSet"].forEach(id=>$(id).hidden=kind!=="cake");
   if(b){if(typeof initItems==="function")initItems();renderBak()}}
 function setKind(k,items,custId,bouquet){
@@ -3963,7 +3967,7 @@ function bouquetForm(r){
 }
 function nonCakeForm(r,kind,items,details){
   const o={...r,kind,items,...details,charges:r.charges||[],flavor:"",flavorName:orderTypeLabel({kind}),size:"",sizeName:"",cakeCode:"",decoType:"cream",
-    shape:"",shapeCustom:"",cakeType:"std",custom:"",msg:"",design:"",photos:[],designNote:"",basePrice:items.reduce((a,l)=>a+l.price*l.qty,0)};
+    shape:"",shapeCustom:"",cakeType:"std",custom:"",msg:"",design:"",photos:kind==="bouquet"?r.photos:[],designNote:"",basePrice:items.reduce((a,l)=>a+l.price*l.qty,0)};
   ["tiers","tierN","qty","count"].forEach(k=>delete o[k]);return o}
 const bakCard=o=>`<p class="o-cake"><b class="o-flv">${isBouquet(o)?"💐 Bouquet":"🥐 Bakery products"}</b></p><div class="o-notes o-bak">${bakItemsOf(o).map(l=>`<span><b>${l.set?"📦 ":""}${esc(l.name)}</b> × ${l.qty} <small>${fmt(l.price*l.qty)}</small>${l.set?`<small class="bak-setin">${bakSetAll(l).map(p=>`${esc(p.name)} ×${p.qty}`).join("၊ ")}</small>`:""}</span>`).join("")}</div>`;
 const bakSlip=o=>`${bakItemsOf(o).map(l=>`<div class="pr-row pr-item"><span>${esc(l.name)} <small>${l.qty} × ${Number(l.price||0).toLocaleString("en-US")}</small></span><span>${Number(l.price*l.qty||0).toLocaleString("en-US")}</span></div>${l.set?`<div class="pr-setin">${bakSetAll(l).map(p=>`<div>${esc(p.name)} × ${p.qty}</div>`).join("")}</div>`:""}`).join("")}`;
