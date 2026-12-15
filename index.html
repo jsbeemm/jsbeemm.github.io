@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797297413623"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797300333092"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -517,7 +517,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .tier-dim input{width:100%;min-width:0;height:40px;padding:5px 8px;font-size:12.5px;box-sizing:border-box}
 .tier-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding-right:38px}.tier-opts select,.tier-opts input{width:100%;min-width:0;height:40px;padding:5px 8px;font-size:12.5px}
 .tier-kind{display:flex;gap:4px}.tier-kind .opt > span{padding:3px 10px;font-size:12.5px}
-.tier-layer{display:grid;grid-template-columns:62px minmax(0,1fr) 66px 32px;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.tier-layer.tier-mini-portion{grid-template-columns:62px 66px}.tier-layer{display:grid;grid-template-columns:62px minmax(0,1fr) 66px 32px;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
 .tier-layer select{padding:5px 8px}
 .tier-box .rm{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:16px;cursor:pointer;padding:0}
 .tier-box .rm:disabled{opacity:.35;cursor:not-allowed}
@@ -4043,14 +4043,16 @@ function tierCszOf(t){const k=tierSk(t),n=v=>Number(v)>0?`${+v}"`:"";
   if(k==="rect"&&(t.cl||t.cw))return n(t.cl)&&n(t.cw)?`${n(t.cl)}×${n(t.cw)}`:"";
   if((k==="circle"||k==="square")&&t.cd)return n(t.cd);
   return String(t.csz||"").trim()}
-const TIER_SMALL={cupcake:{name:"Cupcake",inch:2.5},m4:{name:'4"',inch:4},m5:{name:'5"',inch:5}};
+const TIER_SMALL={cupcake:{name:"Cupcake",inch:2.5,height:1.5},m4:{name:'4"',inch:4,height:2.3},m5:{name:'5"',inch:5,height:2.3}};
 const isSmallTier=t=>Object.hasOwn(TIER_SMALL,t.size);
+const isMiniTier=t=>t.size==="m4"||t.size==="m5";
+const miniTierPortion=t=>isMiniTier(t)&&lpOf(t,0)===.5?.5:1;
 function resolveTierFlavors(tiers){
   return tiers.map(t=>{
     if(t.dummy||!isSmallTier(t))return t;
     const larger=tiers.filter(candidate=>!candidate.dummy&&!isSmallTier(candidate)&&tierInch(candidate)>tierInch(t))
       .sort((a,b)=>tierInch(a)-tierInch(b))[0];
-    return {...t,layers:[larger?.layers?.[0]||""],lp:[]};
+    return {...t,layers:[larger?.layers?.[0]||""],lp:[miniTierPortion(t)]};
   });
 }
 function readTiers(){if(!hasTiers(tierKind()))return{};return{tiers:resolveTierFlavors(tierDraft).map(t=>({dummy:!!t.dummy,size:t.size,layers:t.dummy?[]:t.layers.slice(),...(t.dummy?{dh:dumH(t)}:{}),...tierXtra(t)}))}}
@@ -4067,7 +4069,7 @@ const szShort=k=>(SIZES.find(s=>s.k===k)?.n||"").replace(/\s*\(.*\)/,"");   /* '
    (e.g. two 6" layers); tiers of different sizes (6" on 8") and Cream design cakes are at the full cake price */
 const tierStacked=t=>!!t&&!t.dummy&&fondantOn()&&(t.layers||[]).length>1;
 const layerPrice=(k,s,stacked=false)=>{const tp=stacked&&k?tierProd(k,s):null;return tp?Number(tp.retail):priceAt(FLAVORS.find(x=>x.k===k),sizeIdx(s))};
-const tierPrice=(t,m=1)=>t.dummy?0:isSmallTier(t)?miniPrice(t.size):t.layers.reduce((a,k,j)=>a+Math.round(layerPrice(k,t.size,tierStacked(t))*m*lpOf(t,j)),0);
+const tierPrice=(t,m=1)=>t.dummy?0:isSmallTier(t)?Math.round(miniPrice(t.size)*miniTierPortion(t)):t.layers.reduce((a,k,j)=>a+Math.round(layerPrice(k,t.size,tierStacked(t))*m*lpOf(t,j)),0);
 /* orders from before the tier builder kept tierN / tierSame / tierFlavors */
 function tiersOf(o){if(o.tiers)return o.tiers;if(!o.tierN)return[];
   const fl=[o.flavor,...(o.tierSame===false?(o.tierFlavors||[]):Array(o.tierN-1).fill(o.flavor))];
@@ -4107,7 +4109,7 @@ function renderTierList(){
     ${t.size==="custom"?tierDims(t,i,en):""}
     ${t.dummy?`<p class="tier-dnote">${en?"Dummy cake (display dummy) – no flavor":"Dummy cake (ပြသရန် အတု) – ကိတ်သား မလို"}</p>
       <div class="tier-layer tier-dl"><span>${en?"Height":"အမြင့်"}</span><span class="cnt"><button type="button" class="cnt-b" data-dh="-0.5" aria-label="${en?"Lower by ½ inch":"½ လက်မ နိမ့်ရန်"}" ${dumH(t)<=1?"disabled":""}>−</button><b>${dumH(t)}"</b><button type="button" class="cnt-b" data-dh="0.5" aria-label="${en?"Higher by ½ inch":"½ လက်မ မြင့်ရန်"}" ${dumH(t)>=12?"disabled":""}>+</button></span></div>`
-      :isSmallTier(t)?"":t.layers.map((k,j)=>`<div class="tier-layer" data-li="${j}"><span>${en?"Layer":"အလွှာ"} ${j+1}</span><select class="tier-flv" aria-label="Tier ${i+1} layer ${j+1} flavor">${flvOpts(k,t.size,tierStacked(t))}</select><select class="tier-lp" aria-label="Tier ${i+1} layer ${j+1} portion" title="${en?"Whole cake, or part of one":"တစ်လုံးလုံး (သို့) တစ်စိတ်"}">${[[1,"1"],[0.5,"1/2"],[1/3,"1/3"]].map(([v,n])=>`<option value="${v}" ${Math.abs(lpOf(t,j)-v)<.01?"selected":""}>${n}</option>`).join("")}</select><button type="button" class="rm" data-lrm aria-label="Remove layer" ${t.layers.length<2?"disabled":""}>×</button></div>`).join("")
+      :isMiniTier(t)?`<div class="tier-layer tier-mini-portion" data-li="0"><label for="tierMiniPortion${i}">${en?"Portion":"အပိုင်း"}</label><select id="tierMiniPortion${i}" class="tier-lp" aria-label="Tier ${i+1} portion"><option value="1">1</option><option value="0.5" ${miniTierPortion(t)===.5?"selected":""}>1/2</option></select></div>`:isSmallTier(t)?"":t.layers.map((k,j)=>`<div class="tier-layer" data-li="${j}"><span>${en?"Layer":"အလွှာ"} ${j+1}</span><select class="tier-flv" aria-label="Tier ${i+1} layer ${j+1} flavor">${flvOpts(k,t.size,tierStacked(t))}</select><select class="tier-lp" aria-label="Tier ${i+1} layer ${j+1} portion" title="${en?"Whole cake, or part of one":"တစ်လုံးလုံး (သို့) တစ်စိတ်"}">${[[1,"1"],[0.5,"1/2"],[1/3,"1/3"]].map(([v,n])=>`<option value="${v}" ${Math.abs(lpOf(t,j)-v)<.01?"selected":""}>${n}</option>`).join("")}</select><button type="button" class="rm" data-lrm aria-label="Remove layer" ${t.layers.length<2?"disabled":""}>×</button></div>`).join("")
        +`<button type="button" class="link tier-addl" data-ladd>+ ${en?"Add layer":"အလွှာ ထပ်ထည့်ရန်"}</button>`}
   </div>`).join("");
   drawTiers()}
@@ -4127,13 +4129,13 @@ function tiersSvg(tiers,shape,pick,ink){const ts=resolveTierFlavors(tiers||[]).m
   const INK=ink||"#2B1B23",MUT=ink||"#7A6570",ACC=ink||"#C8285F",BODY="#FFFFFF",SIDE=ink?"#FFFFFF":"#EEE7EA",DUM=ink?"#FFFFFF":"#EEE7EA";
   const PX=20,parts=[];let y0=0,minY=0,maxX=0,botExt=0,totIn=0,topY=0;const dims=[];   /* 20 px per inch, across and up */
   /* label sizes grow with the cake: a tall cake is scaled down a lot on the slip, so its text starts bigger */
-  const tierH=t=>{const inch=tierInch(t),base=t.size!=="custom"&&SIZES.find(s=>!s.half&&szInch(s.k)===inch),hm=base&&szLbOf(t.size)?szLbOf(t.size)/(szLb(base)||1):1;return t.dummy?dumH(t)*PX:tierHt(t)?tierHt(t)*PX:Math.max(1,lpSum(t))*mouldH(inch,skOf(t))*PX*hm};
+  const tierH=t=>{const inch=tierInch(t),base=t.size!=="custom"&&SIZES.find(s=>!s.half&&szInch(s.k)===inch),hm=base&&szLbOf(t.size)?szLbOf(t.size)/(szLb(base)||1):1;return t.dummy?dumH(t)*PX:tierHt(t)?tierHt(t)*PX:(TIER_SMALL[t.size]?lpSum(t):Math.max(1,lpSum(t)))*(TIER_SMALL[t.size]?.height||mouldH(inch,skOf(t)))*PX*hm};
   const FS=Math.max(15,Math.round(ts.reduce((s,t)=>s+tierH(t),0)*.055)),FT=Math.round(FS*1.6),FN=Math.round(FS*1.4);   /* numbers (sizes, heights) bigger than the flavor names */
   ts.forEach((t,i)=>{/* width follows the diameter (6", 8" …); a half size like 1 1/2 lb is as wide as 6" but taller — 1.5 × the height of 1 lb */
     const sk=skOf(t),kind=kindOf(sk);
     const inch=tierInch(t),base=t.size!=="custom"&&SIZES.find(s=>!s.half&&szInch(s.k)===inch),hm=base&&szLbOf(t.size)?szLbOf(t.size)/(szLb(base)||1):1;
     const W=(sk==="rect"?150:120)+(inch-6)*20,L=t.dummy?1:Math.max(1,(t.layers||[]).length),ord=Array.from({length:L},(_,k)=>L-1-k),fs=t.dummy?[1]:ord.map(j=>lpOf(t,j)),fsum=fs.reduce((a,v)=>a+v,0),
-      h=t.dummy?dumH(t)*PX:tierHt(t)?tierHt(t)*PX:fsum*mouldH(inch,sk)*PX*hm;   /* each layer is one mould high (a 1/2 or 1/3 layer that part of it), drawn to scale with the width; a Dump cake is as high as set */
+      h=t.dummy?dumH(t)*PX:tierHt(t)?tierHt(t)*PX:fsum*(TIER_SMALL[t.size]?.height||mouldH(inch,sk))*PX*hm;   /* each layer is one mould high (a 1/2 or 1/3 layer that part of it), drawn to scale with the width; a Dump cake is as high as set */
     const hs=fs.map(v=>h*v/fsum),cum=hs.reduce((a,v)=>(a.push(a[a.length-1]+v),a),[0]);   /* each layer's height, and where each one starts from the bottom */
     /* a heart is drawn like the round cake: a heart-shaped top seen from the front, its point towards us */
     const ry=kind==="cyl"?W*.075:kind==="heart"?14.5*W/32*.28:0,dx=kind==="box"?W*.16:0,dy=kind==="box"?W*.09:0,x=-W/2-dx/2,top=y0-h;
@@ -4165,14 +4167,15 @@ function tiersSvg(tiers,shape,pick,ink){const ts=resolveTierFlavors(tiers||[]).m
     minY=Math.min(minY,top-ry-dy);maxX=Math.max(maxX,W/2+dx/2);totIn+=h/PX;topY=top;dims.push([y0,top,h/PX]);
     y0=kind==="box"?top-dy*.45:top});
   /* the whole cake's height: a double arrow on the right, from the bottom to the top of the top tier, with the inches */
-  const ax=maxX+16,tot=Math.round(totIn*10)/10,ah=`fill="none" stroke="${ACC}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
+  const heightPrecision=ts.some(t=>!t.dummy&&miniTierPortion(t)===.5)?100:10;
+  const ax=maxX+16,tot=Math.round(totIn*heightPrecision)/heightPrecision,ah=`fill="none" stroke="${ACC}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`;
   /* only a cake of 2 or more tiers shows the whole height; one tier already has its own height on the left */
   const many=ts.length>1;
   if(many)parts.push(`<g><path ${ah} d="M${ax},${topY+1} V${-1} M${ax-5},${topY+8} L${ax},${topY+1} L${ax+5},${topY+8} M${ax-5},${-8} L${ax},${-1} L${ax+5},${-8}"/>`
     +`<path fill="none" stroke="${ACC}" stroke-width="1" stroke-dasharray="3 3" d="M${ax-9},${topY} H${ax+9} M${ax-9},0 H${ax+9}"/>`
     +`<text x="${ax+8}" y="${topY/2+FT*.35}" font-size="${FT}" font-weight="700" font-family="Arial, sans-serif" fill="${ACC}">${tot}"</text></g>`);
   /* each tier's own height on the left: a small bracket from its bottom to its top, with the inches */
-  const lx=-maxX-12,fmtIn=v=>`${Math.round(v*10)/10}"`;let lw=0;
+  const lx=-maxX-12,fmtIn=v=>`${Math.round(v*heightPrecision)/heightPrecision}"`;let lw=0;
   dims.forEach(([b,t,inch])=>{const s=fmtIn(inch);lw=Math.max(lw,s.length*FN*.63);
     parts.push(`<g><path fill="none" stroke="${MUT}" stroke-width="1.4" stroke-linecap="round" d="M${lx+4},${b-1} H${lx} V${t+1} H${lx+4}"/>`
       +`<text x="${lx-5}" y="${(b+t)/2+FN*.35}" text-anchor="end" font-size="${FN}" font-weight="700" font-family="Arial, sans-serif" fill="${MUT}">${s}</text></g>`)});
