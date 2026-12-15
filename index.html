@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797300924154"><style>#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797306204048"><style>#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2047,7 +2047,7 @@ span.star-ic{cursor:default}
   <!-- FORM -->
   <section id="viewNew" hidden>
     <!-- what is being ordered: a cake, or bakery products (then products take the place of the cake and its design) -->
-    <div class="opts kind-bar" id="optKind" role="radiogroup" aria-label="Order type"><label class="opt"><input type="radio" name="fKind" value="cake" checked><span>🎂 Cake order</span></label><label class="opt"><input type="radio" name="fKind" value="bakery"><span>🥐 Bakery products</span></label></div>
+    <div class="opts kind-bar" id="optKind" role="radiogroup" aria-label="Order type"><label class="opt"><input type="radio" name="fKind" value="cake" checked><span>🎂 Cake order</span></label><label class="opt"><input type="radio" name="fKind" value="bakery"><span>🥐 Bakery products</span></label><label class="opt"><input type="radio" name="fKind" value="bouquet"><span>💐 Bouquet</span></label></div>
     <form id="form" class="form-grid" novalidate>
       <div>
         <fieldset>
@@ -2084,6 +2084,17 @@ span.star-ic{cursor:default}
           <input class="search" id="bakQ" type="search" placeholder="Product ရှာရန် – အမည်၊ Code၊ Barcode" autocomplete="off">
           <div class="bak-res" id="bakRes"></div>
           <div class="bak-lines" id="bakLines"></div>
+        </fieldset>
+        <fieldset id="bouquetSet" hidden>
+          <legend>Bouquet</legend>
+          <div class="row">
+            <label class="f"><span>Flower type *</span><select id="bouquetFlower"><option value="">— Choose flower type —</option><option>Rose</option><option>Mixed flowers</option><option>Other</option></select></label>
+            <label class="f"><span>Flower count *</span><input id="bouquetCount" type="number" min="1" step="1" inputmode="numeric"></label>
+          </div>
+          <div class="row">
+            <label class="f"><span>Paper color *</span><input id="bouquetColor" type="text"></label>
+            <label class="f"><span>Bouquet price (Ks) *</span><input id="bouquetPrice" type="number" min="0" step="1" inputmode="numeric"></label>
+          </div>
         </fieldset>
         <fieldset id="typeSet">
           <legend>ကိတ်အမျိုးအစား</legend>
@@ -3838,8 +3849,10 @@ async function removeOrder(id,why){
 /* ---------- Bakery products order: the same order form, with bakery products (from Bakery Products) in place of the cake.
    The customer is one of the Mr.Bee Customers (their price, as in POS: Distribution, or Food Panda) or anyone else (Retail). ---------- */
 var bakItems=[],bakCustId="";
-const kindVal=()=>document.querySelector('input[name="fKind"]:checked')?.value==="bakery"?"bakery":"cake";
-const isBak=o=>o?.kind==="bakery";
+const kindVal=()=>document.querySelector('input[name="fKind"]:checked')?.value||"cake";
+const isBouquet=o=>o?.kind==="bouquet";
+const isNonCake=o=>o?.kind==="bakery"||isBouquet(o);
+const orderTypeLabel=o=>isBouquet(o)?"Bouquet":isNonCake(o)?"Bakery products":"Cake";
 const bakItemsOf=o=>o?.items||[];
 const bakCust=()=>bakCustId&&typeof pts!=="undefined"?pts.find(p=>p.id===bakCustId)||null:null;
 const bakTier=()=>{const c=bakCust();return!c?"retail":isPanda(c)?"panda":"dist"};
@@ -3893,10 +3906,17 @@ function renderBak(){if(!$("bakSet")||$("bakSet").hidden)return;bakFillCust();
     <b class="bak-amt">${fmt(l.price*l.qty)}</b><button type="button" class="o-ic danger" data-brm aria-label="Remove" title="Remove">${TRASH_IC}</button></div>`).join(""):`<p class="bak-empty">Product ရှာပြီး ထည့်ပါ</p>`;
   $("bakSet").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 /* cake parts hide for a bakery products order, the products part shows */
-function syncKind(){const b=kindVal()==="bakery";
-  $("bakSet").hidden=$("bakPickBtn").hidden=!b;   /* Additional charges (qty × price) are for bakery products orders too */if(!b){$("bakPop").hidden=true;$("bakChip").hidden=true}else bakFillCust();["typeSet","cakeSet","designSet"].forEach(id=>$(id).hidden=b);
+function syncKind(){const kind=kindVal(),b=kind==="bakery";
+  $("bouquetSet").hidden=kind!=="bouquet";
+  $("bakSet").hidden=$("bakPickBtn").hidden=!b;   /* Additional charges (qty × price) are for bakery products orders too */if(!b){$("bakPop").hidden=true;$("bakChip").hidden=true}else bakFillCust();["typeSet","cakeSet","designSet"].forEach(id=>$(id).hidden=kind!=="cake");
   if(b){if(typeof initItems==="function")initItems();renderBak()}}
-function setKind(k,items,custId){document.querySelectorAll('input[name="fKind"]').forEach(i=>i.checked=i.value===(k==="bakery"?"bakery":"cake"));
+function setKind(k,items,custId,bouquet){
+  const kind=isNonCake({kind:k})?k:"cake";
+  document.querySelectorAll('input[name="fKind"]').forEach(i=>i.checked=i.value===kind);
+  $("bouquetFlower").value=bouquet?.flower||"";
+  $("bouquetCount").value=bouquet?.count||"";
+  $("bouquetColor").value=bouquet?.color||"";
+  $("bouquetPrice").value=bouquet?.price??"";
   bakItems=(items||[]).map(l=>({...l,...(l.set?{parts:(l.parts||[]).map(p=>({...p})),extra:(l.extra||[]).map(x=>({...x}))}:{})}));{const si=bakItems.findIndex(l=>l.set);bakTgt=si>=0?si:null}   /* a draft / order with a Set box opens on it */bakCustId=custId||"";$("bakQ").value="";syncKind()}
 document.querySelectorAll('input[name="fKind"]').forEach(i=>i.addEventListener("change",()=>{syncKind();updateReceipt()}));
 $("bakQ").addEventListener("input",renderBak);
@@ -3933,10 +3953,19 @@ $("bakLines").addEventListener("change",e=>{const S=bakItems[Number(e.target.clo
   if(l)l.qty=Math.max(1,parseInt(inp.value)||1);renderBak();updateReceipt()});
 /* the form keeps its own fields; a bakery products order drops everything about a cake */
 function bakForm(r){const items=bakItems.filter(l=>l.qty>0&&(!l.set||(l.parts||[]).length)).map(l=>l.set?{set:true,name:l.name||"Set ဘူး",box:Number(l.box)||0,price:bakSetCalc(l),...(Number(l.fix)>0?{fix:Number(l.fix)}:{}),qty:l.qty,extra:(l.extra||[]).filter(x=>x.name||Number(x.price)>0).map(x=>({name:x.name||"",price:Number(x.price)||0,qty:Number(x.qty)||1})),parts:l.parts.map(p=>({...(p.iid?{iid:p.iid,unit:p.unit||""}:{pid:p.pid}),name:p.name,code:p.code||"",price:Number(p.price)||0,qty:p.qty,...(p.hide?{hide:true}:{})}))}:({...(l.iid?{iid:l.iid,unit:l.unit||""}:{pid:l.pid}),name:l.name,code:l.code||"",price:Number(l.price)||0,qty:l.qty}));
-  const o={...r,kind:"bakery",items,charges:r.charges||[],custId:bakCust()?bakCustId:"",tier:bakTier(),flavor:"",flavorName:"Bakery products",size:"",sizeName:"",cakeCode:"",decoType:"cream",
+  return nonCakeForm(r,"bakery",items,{custId:bakCust()?bakCustId:"",tier:bakTier()})}
+function bouquetForm(r){
+  const price=$("bouquetPrice"),count=$("bouquetCount");
+  const bouquet={flower:$("bouquetFlower").value,count:count.valueAsNumber>0&&count.validity.valid?count.valueAsNumber:0,
+    color:$("bouquetColor").value.trim(),price:price.value!==""&&price.validity.valid?price.valueAsNumber:null};
+  const name=["Bouquet",bouquet.flower,bouquet.count?bouquet.count+" flowers":"",bouquet.color?"Paper: "+bouquet.color:""].filter(Boolean).join(" · ");
+  return nonCakeForm(r,"bouquet",[{name,qty:1,price:bouquet.price??0}],{bouquet})
+}
+function nonCakeForm(r,kind,items,details){
+  const o={...r,kind,items,...details,charges:r.charges||[],flavor:"",flavorName:orderTypeLabel({kind}),size:"",sizeName:"",cakeCode:"",decoType:"cream",
     shape:"",shapeCustom:"",cakeType:"std",custom:"",msg:"",design:"",photos:[],designNote:"",basePrice:items.reduce((a,l)=>a+l.price*l.qty,0)};
   ["tiers","tierN","qty","count"].forEach(k=>delete o[k]);return o}
-const bakCard=o=>`<p class="o-cake"><b class="o-flv">🥐 Bakery products</b></p><div class="o-notes o-bak">${bakItemsOf(o).map(l=>`<span><b>${l.set?"📦 ":""}${esc(l.name)}</b> × ${l.qty} <small>${fmt(l.price*l.qty)}</small>${l.set?`<small class="bak-setin">${bakSetAll(l).map(p=>`${esc(p.name)} ×${p.qty}`).join("၊ ")}</small>`:""}</span>`).join("")}</div>`;
+const bakCard=o=>`<p class="o-cake"><b class="o-flv">${isBouquet(o)?"💐 Bouquet":"🥐 Bakery products"}</b></p><div class="o-notes o-bak">${bakItemsOf(o).map(l=>`<span><b>${l.set?"📦 ":""}${esc(l.name)}</b> × ${l.qty} <small>${fmt(l.price*l.qty)}</small>${l.set?`<small class="bak-setin">${bakSetAll(l).map(p=>`${esc(p.name)} ×${p.qty}`).join("၊ ")}</small>`:""}</span>`).join("")}</div>`;
 const bakSlip=o=>`${bakItemsOf(o).map(l=>`<div class="pr-row pr-item"><span>${esc(l.name)} <small>${l.qty} × ${Number(l.price||0).toLocaleString("en-US")}</small></span><span>${Number(l.price*l.qty||0).toLocaleString("en-US")}</span></div>${l.set?`<div class="pr-setin">${bakSetAll(l).map(p=>`<div>${esc(p.name)} × ${p.qty}</div>`).join("")}</div>`:""}`).join("")}`;
 const bakSetText=l=>bakSetAll(l).map(p=>`${p.name} × ${p.qty}`).join("၊ ");
 /* ---------- cupcakes: one row each — Cupcake · design (Cream / Fondant / Cream and fondant) · qty × price (typed, for one) ---------- */
@@ -4001,7 +4030,8 @@ function readForm(){
     /* deposit = everything paid so far; pay = the latest method (older views read these) */
     payments,deposit:payments.reduce((a,p)=>a+p.amt,0),pay:payments.length?payments[payments.length-1].method:""
   };
-  return kindVal()==="bakery"?bakForm(r):r;
+  const kind=kindVal();
+  return kind==="bakery"?bakForm(r):kind==="bouquet"?bouquetForm(r):r;
 }
 /* ---------- cake type: std (standard) · tier (tiered cake) · custom (any other customized cake) · wedding (wedding cake).
    A tiered or wedding cake is built tier by tier (bottom → top): each tier has a size and one or more layers, each layer
@@ -4011,7 +4041,7 @@ function readForm(){
 const weddingCode=()=>(typeof pds!=="undefined"&&pds.find(p=>/wedding\s*cake/i.test(p.name||""))?.code)||"";
 /* decorators see each cake by its decorating stage (colour + a small label) instead of the order status box */
 const decoView=()=>!!db&&myRole()==="decoration";
-const completedCakePhotoId=o=>!isBak(o)&&o.status!=="cancel"&&decoSt(o)==="done"?(o.deco?.photo||""):"";
+const completedCakePhotoId=o=>!isNonCake(o)&&o.status!=="cancel"&&decoSt(o)==="done"?(o.deco?.photo||""):"";
 const decoSt=o=>o.deco?.endAt||o.status==="ready"||o.status==="deli_req"||o.status==="done"?"done":(o.deco?.startAt||helpersOf(o).some(h=>!h.endAt))?"run":"pending";
 const ctOf=o=>o.cakeType==="wedding"?"wedding":o.cakeType==="tier"||o.cakeType==="custom"&&o.tierN?"tier":o.cakeType==="custom"?"custom":"std";
 const ctLbl=o=>({tier:"Tiered cake",custom:"Customized",wedding:"Wedding Cake"})[ctOf(o)]||"";
@@ -4251,7 +4281,7 @@ $("tierAdd").addEventListener("click",()=>{const top=tierDraft[tierDraft.length-
 function manualPrice(flavor,size){return flavor==="other"||size==="custom"||size==="cup"||decoVal()==="mixed"}
 function price(f){
   const L=[];
-  if(isBak(f))bakItemsOf(f).forEach(l=>L.push([`${l.name} × ${l.qty}`,l.price*l.qty]));else
+  if(isNonCake(f))bakItemsOf(f).forEach(l=>L.push([`${l.name} × ${l.qty}`,l.price*l.qty]));else
   L.push([`${f.flavorName||(f.flavor==="other"?"အခြားကိတ်သား":"—")} · ${f.sizeName||(f.size==="custom"?"Customized":"—")}${fondTag(f)}`,f.basePrice]);
   f.charges.forEach(c=>L.push([(c.note||"Additional charge")+(c.qty>1?` (${chQty(c)})`:""),c.amt]));
   if(f.delivery==="delivery")L.push(["Delivery charge",f.delivAmt]);
@@ -4928,7 +4958,7 @@ function fillForm(o){
   $("rTitle").textContent="အော်ဒါ ပြင်ဆင်ရန်";noTouched=false;$("fNo").value=o.no||"";$("noField").hidden=!o.no;$("saveBtn").textContent="ပြင်ဆင်ချက် သိမ်းမည်";
   $("draftBtn").hidden=true;   /* drafts are for new orders only */
   editSnap=null;
-  setKind(o.kind,o.items,o.custId);
+  setKind(o.kind,o.items,o.custId,o.bouquet);
   $("formErr").hidden=true;updateReceipt();checkNo();syncResetBtn();
   editSnap=formSig();syncSaveBtn();
 }
@@ -5089,7 +5119,13 @@ function formMissing(f){
   /* an extra charge with a description needs its price (0 when it is free) */
   {const r=[...document.querySelectorAll("#chargeList .charge")].find(r=>r.querySelector(".cn").value.trim()&&r.querySelector(".ca").value.trim()==="");if(r){miss.push("Charge ဈေးနှုန်း");at.push(r.querySelector(".ca"))}}
   /* a bakery products order needs at least one product (nothing about a cake) */
-  if(isBak(f)){need(!bakItemsOf(f).length,"Bakery products","bakSet");need(!!f.date&&f.date<minDate,"ယနေ့ သို့မဟုတ် နောက်ရက် နေ့စွဲ","fDatePick");return{miss,at}}
+  if(isNonCake(f)){
+    if(isBouquet(f)){
+      need(!f.bouquet.flower,"Flower type","bouquetFlower");
+      need(!f.bouquet.count,"Flower count","bouquetCount");
+      need(!f.bouquet.color,"Paper color","bouquetColor");
+      need(f.bouquet.price===null,"Bouquet price","bouquetPrice");
+    }else need(!bakItemsOf(f).length,"Bakery products","bakSet");need(!!f.date&&f.date<minDate,"ယနေ့ သို့မဟုတ် နောက်ရက် နေ့စွဲ","fDatePick");return{miss,at}}
   const sk=SMALL[f.decoType]?f.decoType:"";
   /* cupcakes: at least 6 pieces, more is fine */
   if(sk==="cupcake"&&cupOn()){const raw=readCups(true);need(f.qty<1,"Cupcake အရေအတွက်","qtyWrap");need(raw.some(l=>l.qty&&!l.typed),"Cupcake ဈေးနှုန်း","qtyWrap")}
@@ -5310,9 +5346,9 @@ async function buildPreviewCanvas(o){
     {const g=custGrp(o);if(g.length>1){y+=30;text(grpText(g),P+LW,y,22,{align:"right",weight:700})}}
 
     /* ── cake ── */
-    rule();if(isBak(o))y+=6;else label("Cake");   /* a bakery products order goes straight to its list */
+    rule();if(isNonCake(o))y+=6;else label("Cake");   /* a bakery products order goes straight to its list */
     /* each product: its name, the line amount on the right, and "price × qty" under the name (as on the slip) */
-    if(isBak(o)){bakItemsOf(o).forEach(l=>{const amt=Number(l.price||0)*Number(l.qty||0);
+    if(isNonCake(o)){bakItemsOf(o).forEach(l=>{const amt=Number(l.price||0)*Number(l.qty||0);
       if(l.set){y+=48;const nm=l.name||"Set ဘူး";text(nm,P,y,30,{weight:700});text(`${l.qty} × ${money(l.price)}`,P+width(nm,30,700)+14,y,22,{color:C.muted});text(money(amt),P+LW,y,30,{align:"right",weight:700});
         if(bakSetAll(l).length){y+=2;bakSetAll(l).forEach(p=>para(`${p.name} × ${p.qty}`,22,400,C.muted,1.5))}return}
       font(30,700);wrapLines(ctx,l.name||"",LW-width(money(amt),30,700)-24).forEach((w,i)=>{y+=i?40:48;text(w,P,y,30,{weight:700})});
@@ -5350,10 +5386,10 @@ async function buildPreviewCanvas(o){
       let yy=top+46;lines.forEach(l=>{yy+=30*1.55;text(l,P+28,yy,30,{weight:700})});
       y=top+boxH;
     }
-    if(!isBak(o))noteBox(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),o.msg);
+    if(!isNonCake(o))noteBox(tr("ကိတ်ပေါ်တွင်ရေးမည့်စာ"),o.msg);
 
     /* ── payment ── (a bakery order with nothing else goes straight to Total, whose own line follows the items) */
-    if(isBak(o)&&!orderCharges(o).length&&!deli&&!o.discount)y+=10;else rule();
+    if(isNonCake(o)&&!orderCharges(o).length&&!deli&&!o.discount)y+=10;else rule();
     const row=(l,amt,{bold=false,size=28,color=C.ink,info=""}={})=>{y+=size*1.75;
       text(l,P,y,size,{weight:bold?700:400,color});
       if(info){const x0=P+width(l,size,bold?700:400)+12,room=P+LW-width(money(amt),size,bold?700:400)-20-x0;
@@ -5361,8 +5397,8 @@ async function buildPreviewCanvas(o){
         if(width(info,fs)<=room)text(info,x0,y,fs,{color:C.muted});else{text(money(amt),P+LW,y,size,{align:"right",weight:bold?700:400,color});y+=30;text(info,P,y,20,{color:C.muted});return}}
       text(money(amt),P+LW,y,size,{align:"right",weight:bold?700:400,color})};
     /* cupcakes: one line each — price of one × how many */
-    if(!isBak(o)&&o.cupItems?.length)o.cupItems.forEach(l=>row(cupLbl(l),Math.round(Number(l.qty||0)*Number(l.price||0)),{color:C.muted,info:`${money(l.price)} × ${l.qty}`}));
-    else if(!isBak(o))row("Cake",o.basePrice,{color:C.muted,info:o.count>1?`${money(o.basePrice/o.count)} × ${o.count}`:""});
+    if(!isNonCake(o)&&o.cupItems?.length)o.cupItems.forEach(l=>row(cupLbl(l),Math.round(Number(l.qty||0)*Number(l.price||0)),{color:C.muted,info:`${money(l.price)} × ${l.qty}`}));
+    else if(!isNonCake(o))row("Cake",o.basePrice,{color:C.muted,info:o.count>1?`${money(o.basePrice/o.count)} × ${o.count}`:""});
     /* a charge written on several lines: the first line with the amount, the rest under it */
     orderCharges(o).forEach(ch=>{const [l1,...more]=String(ch.note||"Additional").split("\n");row(l1,ch.amt,{color:C.muted,info:chQty(ch)});
       more.forEach(l=>{if(!l.trim())return;font(24);wrapLines(ctx,l,LW).forEach(w=>{y+=36;text(w,P,y,24,{color:C.muted})})})});
@@ -5545,7 +5581,7 @@ $("pvDel").addEventListener("click",async()=>{const o=pvOrder&&orders.find(x=>x.
   try{await removeOrder(o.id,why);$("preview").hidden=true;toast("ဖျက်ပြီး")}catch(x){toast("ဖျက်မရပါ")}});
 $("pvHist").addEventListener("click",()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id);if(o)openHistory(o)});
 /* Start / Resume decorating / Redecorate, in the order preview of a cake that is not being decorated right now */
-function decoStartLabel(o){const d=o?.deco||{};if(!o||isBak(o)||!can("orders.decorate")||!isOpen(o))return"";
+function decoStartLabel(o){const d=o?.deco||{};if(!o||isNonCake(o)||!can("orders.decorate")||!isOpen(o))return"";
   /* nobody is decorating it (handed to a helper to finish): any decorator can take it back and carry on,
      except the helper it was handed to, who finishes it */
   if(d.startAt&&!d.endAt)return d.handedAt&&!(d.handedTo&&sameId(d.handedTo,me.id))?"Resume decorating":"";
@@ -5605,7 +5641,7 @@ async function helpStop(o,why){const h=myHelp(o);if(!h)return;
   catch(x){toast("သိမ်းမရပါ");return false}}
 function syncPvHelp(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   /* helping is open while the cake is being decorated by someone else, and also before anyone starts (e.g. making the topper first) */
-  const live=!!(o&&o.deco?.startAt&&!o.deco.endAt),before=!!(o&&!isBak(o)&&isOpen(o)&&!o.deco?.startAt&&!o.deco?.endAt&&o.status!=="ready");
+  const live=!!(o&&o.deco?.startAt&&!o.deco.endAt),before=!!(o&&!isNonCake(o)&&isOpen(o)&&!o.deco?.startAt&&!o.deco?.endAt&&o.status!=="ready");
   const run=!!((live||before)&&db&&can("orders.decorate")&&!(live&&decoIsMine(o)));
   $("pvHelp").hidden=!(run&&!myHelp(o));$("pvHelpDone").hidden=!(o&&myHelp(o));
   const open=live?helpersOf(o).filter(h=>!h.endAt):[];
@@ -5789,7 +5825,7 @@ async function finishPhotoCaptureTime(file){
 function cakeReportFinishedTime(o){
   return o.reportFinishedTime??(o.deco?.photoCapturedAt?.slice(11,16)||"");
 }
-const canAddFinishPhoto=o=>!!(o&&!isBak(o)&&o.status!=="cancel"&&decoSt(o)==="done"&&(!db||myAcct()));
+const canAddFinishPhoto=o=>!!(o&&!isNonCake(o)&&o.status!=="cancel"&&decoSt(o)==="done"&&(!db||myAcct()));
 const finishPhotoChanges=new Set();
 function syncPvAddPhoto(){
   const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
@@ -6089,8 +6125,8 @@ function slipHTML(o,live=false){
       ${(!deli&&o.callEarly)||o.sendPhoto||o.withVoucher||timeWord(o.time)||o.delivery==="later"?`<div class="pr-notes">${timeWord(o.time)?`<span class="pr-tbc">${fmtTimeShort(o.time)}</span>`:""}${[o.delivery==="later"?`<span class="pr-call">Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်</span>`:"",!deli&&o.callEarly?`<span class="pr-call">စောရလျှင် ဖုန်းဆက်ပေးရန်</span>`:"",o.sendPhoto?`<span class="pr-call">ဓာတ်ပုံပို့ပေးရန်</span>`:"",o.withVoucher?`<span class="pr-call">ဘောက်ချာထည့်ရန်</span>`:""].filter(Boolean).join(" · ")}</div>`:""}</div>
     ${(()=>{const g=custGrp(o);return g.length>1?`<div class="pr-grp">${esc(grpText(g).replace(/^📦\s*/,""))}</div>`:""})()}
     <hr class="pr-rule pr-rule-gap">
-    ${tierTop?picRow:""}<div class="pr-cakebox">${isBak(o)?bakSlip(o):tierTop?"":`<div class="pr-cake">${shp}${esc(((sfit?String(o.flavorName||"").trim():`${o.sizeName||""} ${o.flavorName||""}`.trim())+fondTag(o)))}</div>`}
-    ${!isBak(o)&&o.productionNote?`<div class="pr-production-note"><strong>Production Note</strong> · ${esc(o.productionNote)}</div>`:""}
+    ${tierTop?picRow:""}<div class="pr-cakebox">${isNonCake(o)?bakSlip(o):tierTop?"":`<div class="pr-cake">${shp}${esc(((sfit?String(o.flavorName||"").trim():`${o.sizeName||""} ${o.flavorName||""}`.trim())+fondTag(o)))}</div>`}
+    ${!isNonCake(o)&&o.productionNote?`<div class="pr-production-note"><strong>Production Note</strong> · ${esc(o.productionNote)}</div>`:""}
     ${dcLabel(o)||sub?`<div>${dcLabel(o)?`<span class="pr-dc">${esc(dcLabel(o))}</span>${sub?" · ":""}`:""}${esc(sub)}</div>`:""}
     ${(o.cupItems||[]).map(l=>`<div class="pl">${esc(cupLbl(l))} × ${l.qty}</div>`).join("")}
     ${o.custom?`<div class="pl">${esc(o.custom)}</div>`:""}
@@ -6098,9 +6134,9 @@ function slipHTML(o,live=false){
     ${o.msg?`<div class="pr-msg">${esc(o.msg)}</div>`:""}</div>
     ${tierTop?"":picRow}
     ${/* a bakery order has no Cake row, so Total's own top line follows the items; a second rule would double it */
-      isBak(o)&&!orderCharges(o).length&&!deli&&!o.discount?"":`<hr class="pr-rule">`}
+      isNonCake(o)&&!orderCharges(o).length&&!deli&&!o.discount?"":`<hr class="pr-rule">`}
     ${/* cupcakes: one line each with its price (price of one × how many), instead of a single Cake line */
-      isBak(o)?"":o.cupItems?.length?o.cupItems.map(l=>row(cupLbl(l),Math.round(Number(l.qty||0)*Number(l.price||0)),"pr-item",`${money(l.price)} × ${l.qty}`)).join("")
+      isNonCake(o)?"":o.cupItems?.length?o.cupItems.map(l=>row(cupLbl(l),Math.round(Number(l.qty||0)*Number(l.price||0)),"pr-item",`${money(l.price)} × ${l.qty}`)).join("")
       :row("Cake",o.basePrice,"pr-item",o.count>1?`${money(o.basePrice/o.count)} × ${o.count}`:"")}${orderCharges(o).map(ch=>{const u=ch.photo&&photoUrl(ch.photo);return u?`<div class="pr-row pr-item"><span class="pr-chw"><img class="pr-chimg" src="${esc(u)}" alt="">${esc(ch.note||"Additional")}${ch.qty>1?` <small>${esc(chQty(ch))}</small>`:""}</span><span>${money(ch.amt)}</span></div>`:row(ch.note||"Additional",ch.amt,"pr-item",chQty(ch))}).join("")}${deli?row("Delivery",o.delivAmt,"pr-item"):""}${o.discount?row("Discount",-o.discount,"pr-item"):""}
     ${row("Total",o.total,"pr-tot")}${o.noCollect?`<div class="pr-fnote">ငွေကောက်ရန်မလို</div>`:""}${orderNotes(o).map(t=>`<div class="pr-fnote">${esc(t)}</div>`).join("")}
     ${pays.map((p,i)=>row(i?"Paid":"Deposit",p.amt,"",[p.method,p.date?fmtDate(p.date):""].filter(Boolean).join(" · "))).join("")}
@@ -6374,7 +6410,7 @@ function render(){
   /* Confirm and print are separate stages for open orders. */
   const SF=[{k:"all",n:"All",f:()=>true},...STATUS.filter(s=>s.k!=="cancel").flatMap(s=>[
     /* "Pending to deliver": delivery orders not yet Done whose cake is decorated (Bakery Products have nothing to decorate), listed just above Requested delivery */
-    ...(s.k==="deli_req"?[{k:"todeliver",n:"Pending to deliver",f:o=>o.delivery==="delivery"&&o.status!=="done"&&o.status!=="cancel"&&(isBak(o)||decoSt(o)==="done")}]:[]),
+    ...(s.k==="deli_req"?[{k:"todeliver",n:"Pending to deliver",f:o=>o.delivery==="delivery"&&o.status!=="done"&&o.status!=="cancel"&&(isNonCake(o)||decoSt(o)==="done")}]:[]),
     {k:s.k,n:s.n,f:o=>o.status===s.k}]),{k:"confirm",n:"Need to confirm",f:needConfirm},{k:"print",n:"Need to print",f:needPrint}];
   const inDates=orders.filter(DF.find(x=>x.k===dateF).f);
   /* each row starts with a small label so the two rows (dates / status) read apart */
@@ -6413,7 +6449,7 @@ function render(){
     const ex=(o.extras||[]).map(k=>EXTRAS.find(e=>e.k===k)?.n).filter(Boolean);
     const when=dd===0?"ဒီနေ့":dd===1?"မနက်ဖြန်":dd>1?`နောက် ${dd} ရက်`:`${-dd} ရက် ကျော်လွန်`;
     /* decorators and Admins see each cake coloured by its decorating stage; only decorators lose the status box */
-    const ds=(decoView()||(!!db&&can("admin")))&&!isBak(o)&&o.status!=="cancel"?decoSt(o):"";
+    const ds=(decoView()||(!!db&&can("admin")))&&!isNonCake(o)&&o.status!=="cancel"?decoSt(o):"";
     return `<article class="order ${isOpen(o)?"":"done"}${ds?" ds-"+ds:""}${ds&&decoView()?" ds-nost":""}" data-oid="${o.id}">
       <div class="o-main">
         <!-- no per-card warning: the bar at the top already lists orders needing attention -->
@@ -6425,7 +6461,7 @@ function render(){
         <div class="o-when"><div class="cal ${dd===0&&isOpen(o)?"today":""} ${dd<0&&isOpen(o)?"late":""}"><span class="dm">${String(d.getDate()).padStart(2,"0")} <small>${MONTHS[d.getMonth()]}</small></span><span class="t">${fmtTime(o.time)}</span></div></div></div>
         <!-- Delivery / call if early / send a photo: one line each, as wide as their words, on the right under the number and date -->
         ${o.delivery==="delivery"||o.delivery==="later"||o.callEarly||o.sendPhoto||o.withVoucher||o.noCollect||grp.length>1||o.noPending?`<div class="o-modes">${o.noPending?`<span class="mode call" title="Offline ဖြစ်နေတုန်း သိမ်းထားလို့ Internet ပြန်ရမှ အတည်ပြုပါမယ်">📴 No. အတည်မပြုရသေး</span>`:""}${o.delivery==="delivery"?`<span class="mode deli">🚚 Delivery</span>`:o.delivery==="later"?`<span class="mode call" title="Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်">🕓 Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်</span>`:o.callEarly?`<span class="mode call" title="စောရလျှင် ဖုန်းဆက်ပေးပါ">📞 စောရလျှင် ဖုန်းဆက်</span>`:""}${o.withVoucher?`<span class="mode call" title="ဘောက်ချာထည့်ရန်">🧾 ဘောက်ချာထည့်ရန်</span>`:""}${o.sendPhoto?`<span class="mode call" title="ဓာတ်ပုံပို့ပေးရန်">📷 ဓာတ်ပုံပို့ရန်</span>`:""}${o.noCollect?`<span class="mode call" title="ဝယ်သူဆီက ငွေကောက်ရန်မလို">💸 ငွေကောက်ရန်မလို</span>`:""}${grp.length>1?`<span class="mode grp" title="Same customer, same day, time and place">${esc(grpText(grp))}</span>`:""}</div>`:""}
-        ${isBak(o)?bakCard(o):""}<p class="o-cake"${isBak(o)?" hidden":""}><b class="o-flv">${(()=>{const sk=shapeKey(o.shape),show=o.shape||o.decoType!=="cupcake",inside=show?shapeSizeIcon(sk,sz):"";
+        ${isNonCake(o)?bakCard(o):""}<p class="o-cake"${isNonCake(o)?" hidden":""}><b class="o-flv">${(()=>{const sk=shapeKey(o.shape),show=o.shape||o.decoType!=="cupcake",inside=show?shapeSizeIcon(sk,sz):"";
           return`<span class="o-shape" title="${esc(shapeName(o))}">${show?(inside||shapeIcon(sk,"shp-ic"))+(sk==="custom"?esc(shapeName(o)):""):""}</span>${inside?"":` <span class="nw">${sz}</span>`}`})()} ${esc(fl)}</b>${[dcLabel(o)?`<span class="dc">${esc(dcLabel(o))}</span>`:"",ctOf(o)!=="std"?`<b>${ctLbl(o)}</b>`:o.tiers>1?`${o.tiers} ထပ်`:""].filter(Boolean).join(" · ")}</p>
         ${(()=>{/* everything about the cake's design sits right under the design code */
           const dn=o.designNote??[o.color?"ခရင်မ် – "+o.color:"",o.note||""].filter(Boolean).join("၊ ");
@@ -6665,7 +6701,7 @@ const fmtDur=m=>m<60?`${m} min`:`${Math.floor(m/60)}h ${String(m%60).padStart(2,
 const BRUSH=`<svg class="bi-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8 8.2 13z"/><path d="M8 13.5c-2.2 0-4 1.8-4 4 0 1.6-1 2.5-2 3 1 .5 2.5 1 4 1a4 4 0 0 0 4-4z"/></svg>`;
 /* started again from Ready (older records: the last decorating entry in the history says so) */
 const isRedo=o=>o.deco?.redo??((o.history||[]).filter(h=>h.act==="deco").slice(-1)[0]?.changes?.[0]==="Redecorating");
-function decoBlock(o){if(isBak(o))return"";   /* bakery products are not decorated */
+function decoBlock(o){if(isNonCake(o))return"";   /* bakery products are not decorated */
   const d=o.deco||{},me2=can("orders.decorate");
   if(d.endAt)return`<div class="deco done">${BRUSH}<div class="deco-txt"><span><b>Decorated</b> by <span data-uid="${esc(d.by||"")}"></span></span><small>${decoView()?`Finished ${fmtStamp(d.endAt)}`:`${fmtStamp(d.startAt)} → ${fmtStamp(d.endAt)}`}${seeDecoTime()?` · <b>${fmtDur(decoMins(d))}</b>`:""}</small>${helpLine(o)}${priorLine(o)}${d.photo?"":`<span class="deco-nophoto">📷 Finish photo not added yet</span>`}${o.status==="ready"?`<span class="deco-ready">✓ Order is ${readyName(o).toLowerCase()}</span>`:""}</div>
     <!-- the finished-cake photo sits under the status on the right of the card -->
@@ -7346,15 +7382,15 @@ $("bkExport").addEventListener("click",()=>{$("settingsPanel").hidden=true;expor
 /* ---------- Excel: the orders the list shows now, one row each, money as numbers so Excel can add them up ---------- */
 const XL_COLS=[["Order no",o=>o.no,8],["Pickup date",o=>o.date?fmtDate(o.date):"",12],["Time",o=>o.time?fmtTime(o.time):"",9],
   ["Customer",o=>o.name,16],["Phone",o=>o.phone,13],["Channel",o=>chLabel(o),12],["Pickup / Delivery",o=>o.delivery==="delivery"?"Delivery":o.delivery==="later"?"Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်":"Pickup",10],["Call if early",o=>o.delivery!=="delivery"&&o.callEarly?"Yes":"",9],["Send photo",o=>o.sendPhoto?"Yes":"",9],["Voucher with cake",o=>o.withVoucher?"Yes":"",9],
-  ["Type",o=>isBak(o)?"Bakery products":"Cake",10],["Items",o=>isBak(o)?bakItemsOf(o).map(l=>l.name||"").join("\n"):"",26],   /* names only; quantities and prices are in their own columns */
+  ["Type",orderTypeLabel,10],["Items",o=>isNonCake(o)?bakItemsOf(o).map(l=>l.name||"").join("\n"):"",26],   /* names only; quantities and prices are in their own columns */
   /* cake-only details stay blank on a Bakery products order */
-  ["Size",o=>isBak(o)?"":o.sizeName,12],["Flavor",o=>isBak(o)?"":o.flavorName,16],["Design type",o=>isBak(o)?"":(DECO_N[o.decoType]||"Cream design").replace(" design","")+(o.decoType==="mini"&&o.miniDeco==="fondant"?" · Fondant":o.decoType==="mini"&&o.miniDeco==="mixed"?" · Cream and fondant mixed":""),10],["Product code",o=>isBak(o)?bakItemsOf(o).map(l=>l.code||(typeof pds!=="undefined"?pds.find(p=>p.id===l.pid)?.code:"")||"").join("\n"):o.cakeCode||(ctOf(o)==="wedding"?weddingCode():""),10],["Product name",o=>isBak(o)?bakItemsOf(o).map(l=>(typeof pds!=="undefined"?pds.find(p=>p.id===l.pid)?.name:"")||l.name||"").join("\n"):((typeof pds!=="undefined"&&o.cakeCode?pds.find(p=>p.code===o.cakeCode)?.name:"")||[o.flavorName,o.sizeName].filter(Boolean).join(" ")),22],   /* next to Product code, one name per code */   /* bakery: one code per item, in the Items order; older wedding orders get the Wedding Cake code */["Shape",o=>isBak(o)?"":shapeName(o),10],["Cake type",o=>isBak(o)?"":ctLbl(o)||"Standard",11],
+  ["Size",o=>isNonCake(o)?"":o.sizeName,12],["Flavor",o=>isNonCake(o)?"":o.flavorName,16],["Design type",o=>isNonCake(o)?"":(DECO_N[o.decoType]||"Cream design").replace(" design","")+(o.decoType==="mini"&&o.miniDeco==="fondant"?" · Fondant":o.decoType==="mini"&&o.miniDeco==="mixed"?" · Cream and fondant mixed":""),10],["Product code",o=>isNonCake(o)?bakItemsOf(o).map(l=>l.code||(typeof pds!=="undefined"?pds.find(p=>p.id===l.pid)?.code:"")||"").join("\n"):o.cakeCode||(ctOf(o)==="wedding"?weddingCode():""),10],["Product name",o=>isNonCake(o)?bakItemsOf(o).map(l=>(typeof pds!=="undefined"?pds.find(p=>p.id===l.pid)?.name:"")||l.name||"").join("\n"):((typeof pds!=="undefined"&&o.cakeCode?pds.find(p=>p.code===o.cakeCode)?.name:"")||[o.flavorName,o.sizeName].filter(Boolean).join(" ")),22],   /* next to Product code, one name per code */   /* bakery: one code per item, in the Items order; older wedding orders get the Wedding Cake code */["Shape",o=>isNonCake(o)?"":shapeName(o),10],["Cake type",o=>isNonCake(o)?"":ctLbl(o)||"Standard",11],
   ["Design code",o=>o.design,10],["New design",o=>o.designNew?"Yes":"",8],["New design for",o=>dsnWho(o),14],["Design given",o=>o.designGiven?"Yes":"",8],["Message on cake",o=>o.msg,22],["Design note",o=>o.designNote,24],["Customized",o=>o.custom,20],["Tiers",o=>tierText(o),26],["Cupcakes",o=>cupText(o),26],
   ["Additional",o=>orderCharges(o).map(c=>`${c.note||"Additional"} ${Number(c.amt||0).toLocaleString("en-US")}`).join("\n"),28],
   /* Quantity × Price = Amount (e.g. Tiramisu 10 × 5,000 = 50,000); a bakery order of several different items has no single price, so its
    Price stays blank (the Items column lists each one) and Quantity is the number of pieces */
-["Quantity",o=>{if(!isBak(o))return Number(o.count)||1;const it=bakItemsOf(o);return it.reduce((s,l)=>s+(Number(l.qty)||0),0)},9],
-["Price",o=>{if(!isBak(o))return Math.round((Number(o.basePrice)||0)/(Number(o.count)||1));const it=bakItemsOf(o);return it.length===1?Number(it[0].price)||0:""},11],
+["Quantity",o=>{if(!isNonCake(o))return Number(o.count)||1;const it=bakItemsOf(o);return it.reduce((s,l)=>s+(Number(l.qty)||0),0)},9],
+["Price",o=>{if(!isNonCake(o))return Math.round((Number(o.basePrice)||0)/(Number(o.count)||1));const it=bakItemsOf(o);return it.length===1?Number(it[0].price)||0:""},11],
 ["Amount",o=>Number(o.basePrice)||0,11],["Additional total",o=>orderCharges(o).reduce((s,c)=>s+(Number(c.amt)||0),0),11],
   ["Delivery charge",o=>o.delivery==="delivery"?Number(o.delivAmt)||0:0,11],["Total",o=>Number(o.total)||0,11],
   ["Paid",o=>Number(o.deposit)||0,11],["Balance",o=>Math.max(0,(o.total||0)-(o.deposit||0)),11],
@@ -7794,7 +7830,7 @@ function renderHome(){
   ["goSale","goSaleJs","goSaleRep"].forEach(id=>{const t=$(id);t.classList.remove("glow");t.querySelector(".ht-badge")?.remove()});
   $("goSaleJs").hidden=false;
   /* decorators: the Sale tile shows only today's order count (no money), and lights up while today's cakes are not all finished */
-  if(db&&myRole()==="decoration"){const t=todayISO(),gs=$("goSale"),td=orders.filter(o=>o.date===t&&isOpen(o)),left=td.filter(o=>!isBak(o)&&!o.deco?.endAt&&o.status==="new").length;
+  if(db&&myRole()==="decoration"){const t=todayISO(),gs=$("goSale"),td=orders.filter(o=>o.date===t&&isOpen(o)),left=td.filter(o=>!isNonCake(o)&&!o.deco?.endAt&&o.status==="new").length;
     $("homeSaleN").textContent=`Today ${td.length} order${td.length===1?"":"s"}`;
     gs.classList.toggle("glow",left>0);gs.querySelector(".ht-badge")?.remove();
     if(left)gs.insertAdjacentHTML("beforeend",`<span class="ht-badge">${left} not finished</span>`)}
@@ -10162,7 +10198,7 @@ function trnLeave(oid,out){const off=out?{by:me.id||null,at:new Date().toISOStri
 /* the ones already left out in someone's training stay out of a new one */
 function trnOuts(items){const r={};for(const t of trns){const ok=trnOks(t);for(const x of items)if(ok[x.oid]?.off)r[x.oid]={by:null,at:null,off:ok[x.oid].off}}return r}
 /* the month's messages: cake orders by the day they were accepted, not cancelled, with something to write */
-const trnItems=m=>orders.filter(o=>!isBak(o)&&o.status!=="cancel"&&String(o.msg||"").trim()&&localDay(o.createdAt).slice(0,7)===m)
+const trnItems=m=>orders.filter(o=>!isNonCake(o)&&o.status!=="cancel"&&String(o.msg||"").trim()&&localDay(o.createdAt).slice(0,7)===m)
   .sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""))).map(o=>({oid:o.id,no:o.no||"",msg:String(o.msg).trim()}));
 const trnMore=t=>{const has=new Set((t.items||[]).map(x=>x.oid));return trnItems(t.month).filter(x=>!has.has(x.oid))};
 /* the daily goal: 10 messages approved a day, over all of the person's trainings together (an approval counts on the day it is
@@ -13268,7 +13304,7 @@ function recordedPaymentMode(p){
 function cakePaymentMode(order,p){
   if(!p)return "";
   const paymentDay=p.date||(p.at?localDay(p.at):"");
-  if(!isBak(order)&&paymentDay<CAKE_PAYMENT_CONFIRM_START)return "";
+  if(!isNonCake(order)&&paymentDay<CAKE_PAYMENT_CONFIRM_START)return "";
   return recordedPaymentMode(p);
 }
 function voucherPaymentMode(p){return p&&confMode(p.method,p.at)?recordedPaymentMode(p):""}
@@ -13386,7 +13422,7 @@ function offsetOrderDate(date,days){
   return `${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`;
 }
 function cakeReportOrders(list,from,to){
-  return list.filter(o=>!isBak(o)&&o.status!=="cancel"&&o.date&&o.date>=from&&o.date<=to)
+  return list.filter(o=>!isNonCake(o)&&o.status!=="cancel"&&o.date&&o.date>=from&&o.date<=to)
     .sort((a,b)=>[a.date,timeWord(a.time)||!a.time?"24:00":a.time,a.no||"",a.id].join("|")
       .localeCompare([b.date,timeWord(b.time)||!b.time?"24:00":b.time,b.no||"",b.id].join("|")));
 }
@@ -13662,7 +13698,7 @@ function syncCakeReportUserFilter(){
       if(a?.name&&!a.deleted&&a.status!=="disabled")users.set("acct:"+id,a.name);
     }
     for(const o of orders){
-      if(isBak(o)||o.status==="cancel")continue;
+      if(isNonCake(o)||o.status==="cancel")continue;
       const id=canonId(cakeScoreOwner(o));
       if(id&&!users.has(id))users.set(id,nameOf(id));
     }
@@ -13678,7 +13714,7 @@ const cakeScoreMatches=(status,filter)=>filter==="all"||status===filter;
 function syncCakeReportScores(freshOrder){
   showCakeLeaveControl();
   const box=$("cakeScoreBars");if(!box||!canViewCakeReport())return;
-  const today=todayISO(),all=orders.filter(o=>!isBak(o)&&o.status!=="cancel"&&o.date&&o.date<=today);
+  const today=todayISO(),all=orders.filter(o=>!isNonCake(o)&&o.status!=="cancel"&&o.date&&o.date<=today);
   const user=selectedCakeReportUser();
   const mine=all.filter(o=>cakeReportMatchesUser(o,user));
   const month=o=>o.date.slice(0,7);
@@ -13970,7 +14006,7 @@ function renderBrandSalesReport(brand){
   }
   if(brand==="mb")for(const order of orders.filter(row=>row.status!=="cancel"&&!row.deleted&&!row.deletedAt&&inRange(row.date)).map(syncedOrderCustomer)){
     if(byCustomer)add(order.custId,order.name||"Walk-in","",1,order.total);
-    else if(isBak(order))products(bakItemsOf(order));
+    else if(isNonCake(order))products(bakItemsOf(order));
     else{
       const name=[order.flavorName||"Cake",order.sizeName].filter(Boolean).join(" · ");
       add(null,name,"",order.count||1,order.basePrice);
@@ -14245,7 +14281,7 @@ function askDelReason(o){return new Promise(res=>{const d=document.createElement
   })})}
 const delLocal=()=>{try{return JSON.parse(localStorage.getItem("cakeDelLog")||"[]")}catch(e){return[]}};
 async function logDeleted(o,why){if(!o)return;
-  const e={id:o.id,no:o.no||"",name:o.name||"",phone:o.phone||"",date:o.date||"",time:o.time||"",total:o.total||0,cake:isBak(o)?"Bakery products":`${o.sizeName||""} ${o.flavorName||""}`.trim(),
+  const e={id:o.id,no:o.no||"",name:o.name||"",phone:o.phone||"",date:o.date||"",time:o.time||"",total:o.total||0,cake:isNonCake(o)?orderTypeLabel(o):`${o.sizeName||""} ${o.flavorName||""}`.trim(),
     reason:why,at:new Date().toISOString(),by:me.id||null};
   if(db){try{await db.collection("delLog").doc(o.id).set(e)}catch(x){}}else{const l=delLocal();l.push(e);try{localStorage.setItem("cakeDelLog",JSON.stringify(l))}catch(x){}}}
 async function openDelLog(){let list=[];
@@ -14342,7 +14378,7 @@ async function saveCakeReportField(input){
   if(extra&&extra!=="reportDecorationQuality"&&extra!=="reportKpiExcluded"&&extra!=="reportFullTimeScore"&&extra!=="reportLateReason"&&extra!=="reportLateNote"&&!cakeReportChecks.some(([field])=>field===extra))return;
   const isCheck=input.type==="checkbox",quality=extra==="reportDecorationQuality";
   const o=orders.find(order=>order.id===(extra||review?input.dataset.cakeReportId:complaint?input.dataset.cakeComplaint:input.dataset.cakeFinish));
-  if(!o||o.status==="cancel"||isBak(o)||input.validity.badInput)return;
+  if(!o||o.status==="cancel"||isNonCake(o)||input.validity.badInput)return;
   const designReview=cakeReportChecks.some(([field])=>field===extra);
   if(designReview&&(!cakeReportCheckEligible(o,extra)||!cakeReportReviewOptions.some(([option])=>option===input.value)))return;
   if(review&&!cakeReportCanReview(o))return;
@@ -16814,7 +16850,7 @@ function soMakeImage(v,type="image/jpeg",paperAs=""){const job=soImgBusy.then(as
 function orderVoucher(list){const many=list.length>1,lines=[],photos=[];
   const ln=(o,name,qty,price,extra={})=>lines.push({name:(many?o.no+" · ":"")+name,qty,price,...extra});
   for(const o of list){
-    if(isBak(o))bakItemsOf(o).forEach(l=>ln(o,l.name,l.qty,l.price,l.pid?{pid:l.pid}:{}));
+    if(isNonCake(o))bakItemsOf(o).forEach(l=>ln(o,l.name,l.qty,l.price,l.pid?{pid:l.pid}:{}));
     else if(o.cupItems?.length)o.cupItems.forEach(l=>ln(o,cupLbl(l),l.qty,l.price));
     else{const n=o.count>1?o.count:1;ln(o,`${o.sizeName||""} ${o.flavorName||""}`.trim()+fondTag(o),n,(o.basePrice||0)/n,dcLabel(o)?{note:dcLabel(o)}:{})}
     orderCharges(o).forEach(c=>ln(o,c.note||"Additional",c.qty>1?c.qty:1,c.qty>1?c.unit:c.amt));
@@ -16839,7 +16875,7 @@ function pickVoucherOrders(o){const ph=custPh(o.phone),nm=nmKey(o.name);
   if(same.length<2)return Promise.resolve([o]);
   return new Promise(res=>{const d=document.createElement("div");d.className="editor";d.style.zIndex="50";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
     d.innerHTML=`<div class="cfm-box ov-box"><h3>Voucher ထုတ်မည့် Order များ</h3><p>${esc(o.name||"")} ရဲ့ Order ${same.length} ခု ရှိပါတယ်။ Voucher တစ်စောင်ထဲ ထည့်မယ့် Order တွေကို ရွေးပါ။ ယူမယ့်ရက်နဲ့ အချိန်တူတာတွေကို ရွေးပြီးသား ထားပါတယ်။ ငွေမရှင်းရသေးတဲ့ Order တွေကိုလည်း ထည့်ပေါင်းလို့ ရပါတယ်။</p>
-      <div class="ov-list">${same.map(x=>`<label class="ov-row"><input type="checkbox" value="${esc(x.id)}" ${x.id===o.id||at(x)?"checked":""}><span><b>${esc(x.no||"—")}</b> · ${esc(fmtDate(x.date))}${x.time&&x.time!=="tbc"?" · "+esc(fmtTime(x.time)):""} · <span class="ov-amt">${esc(fmt(x.total||0))}</span>${balOf(x)>0?` · <span class="ov-owe">ကျန် ${esc(fmt(balOf(x)))}</span>`:""}<small>${esc(isBak(x)?"Bakery products":`${x.sizeName||""} ${x.flavorName||""}`.trim())}</small></span></label>`).join("")}</div>
+      <div class="ov-list">${same.map(x=>`<label class="ov-row"><input type="checkbox" value="${esc(x.id)}" ${x.id===o.id||at(x)?"checked":""}><span><b>${esc(x.no||"—")}</b> · ${esc(fmtDate(x.date))}${x.time&&x.time!=="tbc"?" · "+esc(fmtTime(x.time)):""} · <span class="ov-amt">${esc(fmt(x.total||0))}</span>${balOf(x)>0?` · <span class="ov-owe">ကျန် ${esc(fmt(balOf(x)))}</span>`:""}<small>${esc(isNonCake(x)?"Bakery products":`${x.sizeName||""} ${x.flavorName||""}`.trim())}</small></span></label>`).join("")}</div>
       <div class="cfm-btns"><button type="button" class="btn ghost" data-ov="no">Cancel</button><button type="button" class="btn" data-ov="yes">Voucher ထုတ်မည်</button></div></div>`;
     document.body.append(d);
     const done=v=>{d.remove();res(v)};
