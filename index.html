@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797307447518"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797307728871"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -4900,7 +4900,9 @@ $("edSave").addEventListener("click",()=>{
 });
 function discardFreshPhotos(){formPhotos.forEach(p=>{if(p.fresh&&p.id)deletePhoto(p.id)});formPhotos=[]}
 
+let repeatSourceId=null;
 function resetForm(keepFresh){
+  repeatSourceId=null;
   if(!keepFresh)discardFreshPhotos();formPhotos=[];renderPhotos();
   editingId=null;draftId=null;editWasPrinted=false;$("draftBtn").hidden=false;$("form").reset();buildOpts();setCharges([]);setPayments([]);syncRecv();
   minDate=todayISO();
@@ -4977,8 +4979,29 @@ function fillForm(o){
   editSnap=formSig();syncSaveBtn();
 }
 /* the same customer orders again: a new order with only the customer, channel and delivery details copied (the cake is picked fresh) */
+async function offerRepeatAddressUpdate(o){
+  const sourceId=repeatSourceId,addr=String(o.addr||"").trim();
+  const getSource=()=>orders.find(order=>order.id===sourceId);
+  const canChange=order=>order&&order.status!=="cancel"&&order.delivery==="delivery"&&canEditOrder(order)&&
+    (!needsDecoOk(order)||editOkForMe(order,true));
+  const source=getSource();
+  if(!source||!canChange(source)||o.delivery!=="delivery"||!addr||addr===String(source.addr||"").trim())return;
+  const oldAddress=source.addr;
+  const yes=await askConfirm("မူလ Order လိပ်စာ ပြောင်းမလား?",
+    (source.no||source.name||"Order")+"\n"+(oldAddress||"—")+" → "+addr,"လိပ်စာ ပြောင်းမည်",true);
+  if(!yes)return;
+  const current=getSource();
+  if(!canChange(current)||current.addr!==oldAddress)return "မူလ Order ပြောင်းလဲနေသဖြင့် လိပ်စာ မပြင်နိုင်ပါ။";
+  const history=addHist(current,"edit",diffOrder(current,{...current,addr}));
+  try{
+    await patchOrder(sourceId,{addr,history,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
+      ...(current.printed?{printed:null,confirmed:null}:{})});
+    return "မူလ Order လိပ်စာပါ ပြောင်းပြီးပါပြီ။";
+  }catch(e){return "Order အသစ် သိမ်းပြီးပါပြီ။ မူလ Order လိပ်စာ ပြောင်းမရပါ။"}
+}
 function orderAgain(o){
   if(editingId||draftId)resetForm();else if(!formEmpty(readForm())){toast("ရေးလက်စ Order ကို အရင် သိမ်း (သို့) Draft လုပ်ပါ");showTab("new");return}else resetForm();
+  repeatSourceId=o.id;
   $("fName").value=o.name||"";$("fPhone").value=o.phone||"";
   {const cs=$("fChannel");if(o.channel&&![...cs.options].some(x=>x.value===o.channel))cs.add(new Option(o.channel,o.channel));cs.value=o.channel||""}$("fChOther").value=o.chOther||"";
   document.querySelectorAll('input[name="fDeliv"]').forEach(i=>i.checked=i.value===(o.delivery||"pickup"));$("fAddr").value=o.addr||"";
@@ -5009,7 +5032,7 @@ function renderDrafts(){
 function fillDraft(d){
   resetForm();const o={...(d.form||{})};
   fillForm({...o,id:null});
-  editingId=null;draftId=d.id;$("draftBtn").hidden=false;syncResetBtn();draftSnap=null;setTimeout(()=>{if(draftId===d.id)draftSnap=formSig()},60);
+  editingId=null;draftId=d.id;repeatSourceId=d.repeatSourceId||null;$("draftBtn").hidden=false;syncResetBtn();draftSnap=null;setTimeout(()=>{if(draftId===d.id)draftSnap=formSig()},60);
   /* fields left empty in the draft stay empty (the order form would otherwise pick defaults) */
   if(!o.shape)document.querySelectorAll('input[name="fShape"]').forEach(i=>i.checked=false);
   if(!o.flavor){document.querySelectorAll('input[name="fFlavor"]').forEach(i=>i.checked=false);$("fOtherName").value=""}
@@ -5029,7 +5052,7 @@ function autoDraft(){
   /* without a name or phone it is not kept as a draft: the choices made so far are cleared, so the next New order starts fresh */
   const f=readForm();if(formEmpty(f)){resetForm();return}
   const now=new Date().toISOString(),old=drafts.find(x=>x.id===draftId);
-  const d={id:draftId||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),form:f,no:noTouched?$("fNo").value.trim().toUpperCase():"",
+  const d={id:draftId||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),form:f,repeatSourceId,no:noTouched?$("fNo").value.trim().toUpperCase():"",
     createdAt:old?.createdAt||now,createdBy:old?(old.createdBy??null):me.id||null,updatedAt:now,updatedBy:me.id||null};
   formPhotos.forEach(p=>p.fresh=false);resetForm(true);
   return putDraft(d).then(()=>toast("📝 Draft အဖြစ် အလိုအလျောက် သိမ်းထားပါတယ်",3000)).catch(()=>toast("Draft သိမ်းမရပါ"));
@@ -5038,7 +5061,7 @@ $("draftBtn").addEventListener("click",async()=>{
   const f=readForm();
   if(formEmpty(f)){toast("ဝယ်သူ အမည် (သို့) ဖုန်း ထည့်ပြီးမှ Draft သိမ်းလို့ရပါတယ်",3500);goToField([$("fName")]);return}
   const now=new Date().toISOString(),old=drafts.find(x=>x.id===draftId);
-  const d={id:draftId||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),form:f,no:noTouched?$("fNo").value.trim().toUpperCase():"",
+  const d={id:draftId||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),form:f,repeatSourceId,no:noTouched?$("fNo").value.trim().toUpperCase():"",
     createdAt:old?.createdAt||now,createdBy:old?(old.createdBy??null):me.id||null,updatedAt:now,updatedBy:me.id||null};
   $("draftBtn").disabled=true;
   try{await putDraft(d);formPhotos.forEach(p=>p.fresh=false);   /* the draft now owns its photos */
@@ -5221,6 +5244,7 @@ $("form").addEventListener("submit",async e=>{
       else{err.textContent=c==="busy"?`${no} ကို အခြားတစ်ယောက် ယခု သိမ်းနေပါသည်။ ခဏနေ ပြန်နှိပ်ပါ (သို့) နံပါတ်အသစ် ရေးပါ။`:noUsedMsg(no,id);
         err.hidden=false;if(c==="taken"&&!noTouched){$("fNo").value=nextNo();checkNo()}goToField([$("fNo")]);return}}
     const prevNo=prev?.no;await saveOrder(o,prev,resetPrint);
+    const repeatAddressResult=await offerRepeatAddressUpdate(o);
     /* the customer's name or phone changed: offer to change the other orders with the same old name and phone too */
     if(prev&&(prev.name!==o.name||prev.phone!==o.phone))await renameSameCust(prev,o);
     /* the old number is free again once an order moves to a new one */
@@ -5231,6 +5255,7 @@ $("form").addEventListener("submit",async e=>{
     lastSavedId=id;lastSavedOrder=o;
     if(draftId)dropDraft(draftId).catch(()=>{});   /* a finished draft becomes the order */
     toast(o.noPending?`📴 ${o.no} သိမ်းပြီး — Offline ဖြစ်နေလို့ Order နံပါတ်ကို Internet ပြန်ရမှ အတည်ပြုပါမယ်`:prev?"ပြင်ဆင်ချက် သိမ်းပြီး":`${o.no||o.name||"Order"} သိမ်းပြီး`,o.noPending?6000:undefined);resetForm(true);showTab("list");
+    if(repeatAddressResult)toast(repeatAddressResult,4500);
     if(afterSave&&Date.now()-afterSave.at<60000){const c=afterSave.cont;afterSave=null;c()}afterSave=null}
   catch(x){if(claimed)releaseNo(no,id);err.textContent=x?.code==="quota_exceeded"?"သိမ်းဆည်းနေရာ ပြည့်နေပါသည်။ ပြီးဆုံးသော အော်ဒါအဟောင်းများကို ဖျက်ပါ။":"သိမ်းမရပါ။ ပြန်ကြိုးစားကြည့်ပါ။";err.hidden=false}
   finally{setFormSaving(false)}
