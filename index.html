@@ -112,7 +112,7 @@ body:not(.off-home) .top{margin-bottom:12px}
   #purDetailPane #purView .side-panel{border-radius:0;border:0;border-left:1px solid var(--line)}
   body:has(#purDetailPane #purView:not([hidden])) #purNewBtn{right:calc(66.667vw + 16px)}
 }
-.js-pay-group{background:var(--sunk)}.js-pay-group td{vertical-align:top}.js-pay-group td:first-child{border-radius:8px 0 0 8px}.js-pay-group td:last-child{border-radius:0 8px 8px 0}.js-pay-allocations{list-style:none;padding:0;margin:6px 0 0}.js-pay-allocations li{display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between}.js-pay-group-total{font-weight:700;white-space:nowrap}.js-pay-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:14px}.js-pay-filters .js-pay-filter{flex:0 1 165px;min-width:0;margin:0}.js-pay-filters .js-pay-filter:first-child{flex-basis:350px}.js-pay-filters :is(input,select){width:100%;min-width:0}#jsPayDateError{color:var(--accent)}.js-payment-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.js-payment-report h2{font-size:17px;margin:0 0 10px}.js-pay-table{overflow:auto}.js-pay-table table{width:100%;min-width:340px}.js-pay-table small{display:block;color:var(--muted)}.js-pay-table .r{white-space:nowrap}.js-pay-settled{color:#1a7058;font-weight:700}.js-pay-pending{color:var(--muted)}@media(max-width:760px){.js-payment-report{grid-template-columns:minmax(0,1fr)}}
+.js-voucher-date summary{cursor:pointer;white-space:nowrap}.js-voucher-date select{display:block;width:100%;min-width:90px;margin:4px 0 0;padding:4px 6px;font-size:12px}.js-voucher-date select[hidden]{display:none}#jsVoucherDateActive{display:block;color:var(--accent);font-size:11px}#jsVoucherDateActive[hidden]{display:none}.js-pay-group{background:var(--sunk)}.js-pay-group td{vertical-align:top}.js-pay-group td:first-child{border-radius:8px 0 0 8px}.js-pay-group td:last-child{border-radius:0 8px 8px 0}.js-pay-allocations{list-style:none;padding:0;margin:6px 0 0}.js-pay-allocations li{display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between}.js-pay-group-total{font-weight:700;white-space:nowrap}.js-pay-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:14px}.js-pay-filters .js-pay-filter{flex:0 1 165px;min-width:0;margin:0}.js-pay-filters .js-pay-filter:first-child{flex-basis:350px}.js-pay-filters :is(input,select){width:100%;min-width:0}#jsPayDateError{color:var(--accent)}.js-payment-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.js-payment-report h2{font-size:17px;margin:0 0 10px}.js-pay-table{overflow:auto}.js-pay-table table{width:100%;min-width:340px}.js-pay-table small{display:block;color:var(--muted)}.js-pay-table .r{white-space:nowrap}.js-pay-settled{color:#1a7058;font-weight:700}.js-pay-pending{color:var(--muted)}@media(max-width:760px){.js-payment-report{grid-template-columns:minmax(0,1fr)}}
 </style>
 <title>Golden Bee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2317,7 +2317,7 @@ span.star-ic{cursor:default}
   <section id="viewJsPayments" hidden>
     <div class="js-pay-filters"><label class="prf js-pay-filter"><span>Customer</span><select id="jsPayCustomer"><option value="">All customers</option></select></label><label class="prf js-pay-filter"><span>Date</span><select id="jsPayDateMode"><option value="all">All</option><option value="today">Today</option><option value="single">Selected date</option><option value="range">From–to</option></select></label><label class="prf js-pay-filter" id="jsPayDateFromLabel" hidden><span id="jsPayDateFromText">From</span><input type="date" id="jsPayDateFrom"></label><label class="prf js-pay-filter" id="jsPayDateToLabel" hidden><span>To</span><input type="date" id="jsPayDateTo"></label></div><p id="jsPayDateError" role="status" hidden>From date must be on or before To date.</p>
     <div class="js-payment-report">
-      <section class="ex-card"><h2>Vouchers</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Voucher</th><th>Date</th><th class="r">Amount</th><th class="r">Balance / Status</th></tr></thead><tbody id="jsPayVouchers"></tbody></table></div></section>
+      <section class="ex-card"><h2>Vouchers</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Voucher</th><th><details class="js-voucher-date"><summary>Date <span id="jsVoucherDateActive" hidden></span></summary><select id="jsVoucherYear" aria-label="Voucher year"></select><select id="jsVoucherMonth" aria-label="Voucher month" hidden></select><select id="jsVoucherDay" aria-label="Voucher day" hidden></select></details></th><th class="r">Amount</th><th class="r">Balance / Status</th></tr></thead><tbody id="jsPayVouchers"></tbody></table></div></section>
       <section class="ex-card"><h2>Payments received</h2><div class="js-pay-table"><table class="ex-tbl"><thead><tr><th>Date</th><th>Voucher</th><th>Method</th><th class="r">Amount</th></tr></thead><tbody id="jsPayPayments"></tbody><tfoot><tr><th colspan="3">Total received</th><td class="r" id="jsPayReceivedTotal"></td></tr></tfoot></table></div></section>
     </div>
   </section>
@@ -15723,6 +15723,27 @@ function jsPayDateMatches(date,mode,from,to,today){
   if(mode==="single")return !from||date===from;
   return (!from&&!to)||Boolean(date&&(!from||date>=from)&&(!to||date<=to));
 }
+function filterJsVoucherDates(vouchers){
+  const year=$("jsVoucherYear"),month=$("jsVoucherMonth"),day=$("jsVoucherDay");
+  const dates=vouchers.map(v=>v.date).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date||""));
+  const fill=(select,all,values,label)=>{
+    const selected=select.value,options=[...new Set(values)].sort().reverse();
+    select.replaceChildren(new Option(all,""),...options.map(value=>new Option(label(value),value)));
+    select.value=options.includes(selected)?selected:"";
+  };
+  fill(year,"All years",dates.map(date=>date.slice(0,4)),String);
+  const inYear=year.value?dates.filter(date=>date.startsWith(year.value+"-")):[];
+  fill(month,"All months",inYear.map(date=>date.slice(0,7)),value=>
+    new Date(Number(value.slice(0,4)),Number(value.slice(5))-1,1).toLocaleString("en",{month:"short"}));
+  const inMonth=month.value?inYear.filter(date=>date.startsWith(month.value+"-")):[];
+  fill(day,"All days",inMonth,date=>date.slice(8));
+  month.hidden=!year.value;
+  day.hidden=!month.value;
+  const prefix=day.value||month.value||year.value,active=$("jsVoucherDateActive");
+  active.textContent=prefix;
+  active.hidden=!prefix;
+  return prefix?vouchers.filter(v=>v.date?.startsWith(prefix)):vouchers;
+}
 function renderJsPaymentsReport(){
   if($("viewJsPayments").hidden||!canJsPaymentsReport())return;
   const vouchers=vos.filter(v=>vBrand(v)==="js"&&soStage(v)!=="pre").map(syncedVoucherCustomer)
@@ -15749,7 +15770,7 @@ function renderJsPaymentsReport(){
   }
   const displayedGroups=new Set();
   const empty=soLoaded?"No matching records.":"Loading…";
-  $("jsPayVouchers").innerHTML=shown.filter(v=>matchesDate(v.date)).map(v=>`<tr><td>${esc(soLbl(v))}<small>${esc(v.customer||"Walk-in")}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
+  $("jsPayVouchers").innerHTML=filterJsVoucherDates(shown.filter(v=>matchesDate(v.date))).map(v=>`<tr><td>${esc(soLbl(v))}<small>${esc(v.customer||"Walk-in")}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
   const methodLabel=method=>esc(method?pmLabel(method):"—")+(pmList().some(m=>m.name===method)?"":'<small>Unlinked method</small>');
   $("jsPayPayments").innerHTML=payments.map(row=>{
     const date=esc(row.date?soDate(row.date):"—"),customer=esc(row.voucher.customer||"Walk-in");
@@ -15765,7 +15786,7 @@ function renderJsPaymentsReport(){
   $("jsPayReceivedTotal").textContent=fmt(payments.reduce((sum,row)=>sum+row.amount,0));
 }
 $("goJsPayments").addEventListener("click",()=>go("jsPayments"));
-for(const id of ["jsPayCustomer","jsPayDateMode","jsPayDateFrom","jsPayDateTo"])$(id).addEventListener("change",renderJsPaymentsReport);
+for(const id of ["jsPayCustomer","jsPayDateMode","jsPayDateFrom","jsPayDateTo","jsVoucherYear","jsVoucherMonth","jsVoucherDay"])$(id).addEventListener("change",renderJsPaymentsReport);
 function soPaid(v){return(v.payments||[]).reduce((s,p)=>s+Number(p.amt||0),0)}
 const soRetAmt=v=>(v.returns||[]).reduce((s,r)=>s+Number(r.amt||0),0);
 const soDue=v=>Number(v.net||0)-soRetAmt(v);
