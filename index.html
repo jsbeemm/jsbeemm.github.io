@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797326811042"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797327216591"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11985,15 +11985,10 @@ function rcvCheckUnits(r,c){
   const item=line&&items.find(i=>i.id===line.iid),unit=c.unit||line?.unit||"";
   const result=[{unit,factor:1}];
   if(!item||!unit)return result;
-  const units=item.units||[],ordered=units[line.u],source=ordered?.n||unit;
-  const base=itBaseOf(source,units,item.unit);
-  const names=new Set([ordered?.of,item.unit,...units.flatMap(u=>[u.n||u.u,u.of])].filter(Boolean));
-  for(const name of names){
-    if(uSame(name,unit)||uSame(name,source))continue;
-    const relative=itBaseOf(name,units,source),factor=base>0?(itBaseOf(name,units,item.unit)||0)/base:0;
-    const toOrdered=ordered&&uSame(name,ordered.of)&&ordered.c>0?1/Number(ordered.c):factor||relative;
-    if(Number.isFinite(toOrdered)&&toOrdered>0)result.push({unit:name,factor:toOrdered});
-  }
+  const units=item.units||[];
+  const ordered=units[line.u]||units.find(row=>uSame(row.n||row.u,unit));
+  const subunit=ordered?.of,count=Number(ordered?.c);
+  if(subunit&&!uSame(subunit,unit)&&Number.isFinite(count)&&count>1)result.push({unit:subunit,factor:1/count});
   return result;
 }
 function rcvCheckDraft(r,k){
