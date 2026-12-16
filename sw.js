@@ -6,9 +6,9 @@
    - libraries, fonts, pictures: the saved copy first, else the internet
    - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v158";
+const CACHE = "golden-bee-v159";
 const CORE = [
-  "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
+  "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js",
@@ -19,11 +19,38 @@ const STATIC_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-
 const appPage = () => new URL("index.html", self.registration.scope).href;
+const isAppCache = key => /^golden-bee-v\d+$/.test(key);
+const priorAppCaches = async () => (await caches.keys()).filter(key => key !== CACHE && isAppCache(key)).reverse();
+
+async function savedPage(cache) {
+  const root = self.registration.scope;
+  const current = await cache.match(appPage()) || await cache.match(root);
+  if (current) return current;
+  for (const key of await priorAppCaches()) {
+    const older = await caches.open(key);
+    const page = await older.match(appPage()) || await older.match(root);
+    if (page) return page;
+  }
+  return undefined;
+}
+
+self.addEventListener("activate", e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Retain the last usable offline copy if this installation loses the connection.
+    if (await cache.match(appPage())) {
+      const old = await priorAppCaches();
+      let keep;
+      for (const key of old) {
+        const prior = await caches.open(key);
+        if (await prior.match(appPage()) || await prior.match(self.registration.scope)) { keep=key;break }
+      }
+      await Promise.all(old.filter(key => key !== keep).map(key => caches.delete(key)));
+    }
+    await self.clients.claim();
+  })());
+});
 
 /* fetch the newest published page (skipping the browser's own cache) and keep it for the next opening */
 async function refreshPage(signal) {
@@ -38,7 +65,7 @@ async function appFirst(req) {
   // only the app page itself is kept as the offline copy (other pages, e.g. keytest.html, are just loaded)
   const appUrls = [self.registration.scope, appPage()];
   if (!appUrls.includes(req.url.split("?")[0].split("#")[0])) return fetch(req).catch(() => c.match(req).then(r => r || Response.error()));
-  const saved = (await c.match(appPage())) || (await c.match(self.registration.scope));
+  const saved = await savedPage(c);
   const controller = new AbortController();
   const timeout = saved ? setTimeout(() => controller.abort(), 4000) : null;
   try {
@@ -54,9 +81,17 @@ async function cacheFirst(req) {
   const c = await caches.open(CACHE);
   const hit = await c.match(req);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.ok || res.type === "opaque") c.put(req, res.clone());
-  return res;
+  try {
+    const res = await fetch(req);
+    if (res.ok || res.type === "opaque") c.put(req, res.clone()).catch(() => {});
+    return res;
+  } catch (error) {
+    for (const key of await priorAppCaches()) {
+      const prior = await (await caches.open(key)).match(req);
+      if (prior) return prior;
+    }
+    throw error;
+  }
 }
 
 self.addEventListener("fetch", e => {
