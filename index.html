@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797446868982"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797447018938"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15285,7 +15285,7 @@ function renderBakeryStock(){
   $("bakStockEntriesEmpty").hidden=!!entries.length;
   $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId})=>{
     const name={opening:"Opening stock",production:String(item.id).startsWith("raw:")?"Add stock":"Daily production",used:"Used / taken out",damage:"Damage",closing:"Closing count"}[kind]||kind;
-    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${qty} ${esc(unit||"")}</td><td>${isToday&&can("admin")&&!saleId?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
+    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${qty} ${esc(unit||"")}</td><td>${can("admin")&&(saleId?kind==="production":isToday)?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
   }).join("");
   $("bakStockAddProduction").hidden=!can("admin");
   $("bakStockSave").disabled=!canSaveBakeryStockEntry(date)||!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
@@ -15398,7 +15398,10 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
   const countId=kind==="closing"?crypto.randomUUID():"";
   const entry={kind,qty,at:new Date().toISOString(),...(unit?{unit}:{}),...(productionDate?{productionDate}:{})};
   const update=original=>{
-    if(change)return reviseBakeryEntry(original,date,qty,change,productionDate);
+    if(change){
+      const row=bakeryStockAt(original,date),revised=reviseBakeryEntry(row,date,qty,change,productionDate);
+      return original.date>date?mergeBackdatedStock({[id]:original},{[id]:row},{[id]:revised},{[id]:true},date)[id]:revised;
+    }
     const row=bakeryStockAt(original,date);
     const rawItem=id.startsWith("raw:")?items.find(item=>"raw:"+item.id===id):null;
     const preferred=rawItem?.stockUnit||rawItem?.unit||rawItem?.uom||"pcs";
@@ -15423,14 +15426,18 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
     }
     return result;
   };
+  const adjustSaleProduction=sale=>(sale.bakeryAutoProduction||[]).flatMap(line=>String(line.pid)!==id?[line]:change.remove?[]:[{...line,qty}]);
   if(bakeryStockRef){
     const next=await db.runTransaction(async tx=>{
       const snap=await tx.get(bakeryStockRef),products=snap.data()?.products||{};
+      const saleRef=change?.saleId?db.collection("sales").doc(change.saleId):null;
+      const linkedSale=saleRef?await tx.get(saleRef):null;
       const row=update(products[id]);
+      if(linkedSale?.exists)tx.update(saleRef,{bakeryAutoProduction:adjustSaleProduction(linkedSale.data())});
       const next={...products,[id]:row};
       if(!row)delete next[id];
       tx.set(bakeryStockRef,{products:next});
-      if(change&&!row?.closingAuditOnly){
+      if(change&&!change.saleId&&!row?.closingAuditOnly){
         const closingDoc=db.doc("meta/bakeryClosing_"+date+"_"+encodeURIComponent(id));
         if(row?.closing!=null)tx.set(closingDoc,{...row,productId:id,by:me.id});
         else if(kind==="closing")tx.delete(closingDoc);
@@ -15441,7 +15448,8 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
   }else{
     const next={...bakeryStock,[id]:update(bakeryStock[id])};
     if(!next[id])delete next[id];
-    saveLocalSalesAndStock(sales,next);bakeryStock=next;
+    const nextSales=change?.saleId?sales.map(sale=>sale.id===change.saleId?{...sale,bakeryAutoProduction:adjustSaleProduction(sale)}:sale):sales;
+    saveLocalSalesAndStock(nextSales,next);bakeryStock=next;sales=nextSales;
   }
 }
 function bakerySummaryDragTarget(event){
@@ -15493,9 +15501,9 @@ $("bakStockRows").addEventListener("keydown",event=>{
   const cells=[...$("bakStockRows").querySelectorAll("[data-bak-closing]")];
   (cells[cells.indexOf(cell)+1]||$("bakStockSearch")).focus();
 });
-function reviseBakeryEntry(row,date,qty,{index,at,remove},productionDate){
+function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},productionDate){
   const entry=row?.entries?.[index];
-  if(row?.date!==date||entry?.at!==at)throw Error("stale");
+  if(row?.date!==date||entry?.at!==at||entry.saleId!==saleId||entry.qty!==oldQty)throw Error("stale");
   const next={...row,entries:row.entries.slice()};
   if(!remove&&entry.kind==="opening"){
     const opening={...entry,qty};
@@ -15522,7 +15530,7 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove},productionDate){
     if(!row.closingAuditOnly&&(later.some(e=>e.kind==="closing")||(row.closing!=null&&!row.entries.some(e=>e.kind==="closing"))))throw Error("closing");
     next.available+=movement;
   }
-  if(next.available < Math.min(0,row.available)-1e-9)throw Error("stock");
+  if(!(saleId&&entry.kind==="production")&&next.available < Math.min(0,row.available)-1e-9)throw Error("stock");
   if(Math.abs(next.available)<1e-9)next.available=0;
   if(next.closingAuditOnly){next.expected=next.available;next.variance=next.closing-next.expected;}
   if(remove&&entry.kind==="opening")return null;
@@ -15533,14 +15541,14 @@ let bakeryClosingQueue=Promise.resolve();
 $("bakStockEntriesRows").addEventListener("click",async event=>{
   const button=event.target.closest("[data-bak-entry]");
   const date=$("bakStockDate").value;
-  if(!button||date!==todayISO()||!can("admin")||!bakeryStockReady)return;
+  if(!button||!date||!can("admin")||!bakeryStockReady)return;
   const id=button.dataset.bakEntry,index=Number(button.dataset.index),at=button.dataset.at;
-  const entry=bakeryStock[id]?.entries?.[index];
-  if(entry?.at!==at||entry.saleId)return;
+  const entry=bakeryStockAt(bakeryStock[id],date)?.entries?.[index];
+  if(entry?.at!==at||(entry.saleId?entry.kind!=="production":date!==todayISO()))return;
   const remove=button.hasAttribute("data-delete-entry");
   let qty=entry.qty,productionDate=entry.productionDate||"";
   if(remove){
-    if(!await askConfirm("Delete stock entry?","The item balance will be recalculated.","Delete"))return;
+    if(!await askConfirm("Delete stock entry?",entry.saleId?"This removes the production quantity. The POS sale stays recorded.":"The item balance will be recalculated.","Delete"))return;
   }else{
     const row=button.closest("tr");
     let input=row.querySelector("[data-bak-entry-qty]");
@@ -15576,10 +15584,10 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
     }
     if(qty===entry.qty&&productionDate===(entry.productionDate||"")){renderBakeryStock();return}
   }
-  const status=$("bakStockStatus");
+  const status=$("bakStockEntryStatus");
   bakeryClosingQueue=bakeryClosingQueue.then(async()=>{
     try{
-      await saveBakeryStockEntry(id,date,entry.kind,qty,"",{index,at,remove},"",remove?"":productionDate);
+      await saveBakeryStockEntry(id,date,entry.kind,qty,"",{index,at,remove,saleId:entry.saleId,oldQty:entry.qty},"",remove?"":productionDate);
       status.textContent=remove?"Entry deleted.":"Entry updated.";
     }catch(error){
       status.textContent=error.message==="closing"||error.message==="linked"?"This entry has a linked stock count or movement.":"Could not update the entry. Check the quantity and try again.";
