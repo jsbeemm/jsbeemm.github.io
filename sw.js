@@ -1,13 +1,12 @@
 /* Keeps a copy of the app on the phone, so it opens straight away — with no internet, a slow one,
    or when the site's address is blocked (the data itself comes from Firestore's copy on the phone).
-   - the app page: the saved copy opens at once (like Facebook); the newest version is fetched in the background
-     and saved for next time. The open app finds it by itself and shows a dot on its 🔔 (Refresh is tapped there),
-     so nothing reloads while someone is working.
+   - opening or refreshing the app checks for the latest page, with a cached fallback.
+     An already open page still offers updates through the notification bell.
    - the very first visit (nothing saved yet): the internet
    - libraries, fonts, pictures: the saved copy first, else the internet
    - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v95";
+const CACHE = "golden-bee-v96";
 const CORE = [
   "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
@@ -27,24 +26,29 @@ self.addEventListener("activate", e => {
 const appPage = () => new URL("index.html", self.registration.scope).href;
 
 /* fetch the newest published page (skipping the browser's own cache) and keep it for the next opening */
-async function refreshPage() {
+async function refreshPage(signal) {
   const c = await caches.open(CACHE);
-  const res = await fetch(appPage(), { cache: "no-store", credentials: "same-origin" });
-  if (res.ok) await c.put(appPage(), res.clone());
+  const res = await fetch(appPage(), { cache: "no-store", credentials: "same-origin", signal });
+  if (res.ok) await c.put(appPage(), res.clone()).catch(() => {});
   return res;
 }
 
-async function appFirst(e) {
-  const req = e.request, c = await caches.open(CACHE);
+async function appFirst(req) {
+  const c = await caches.open(CACHE);
   // only the app page itself is kept as the offline copy (other pages, e.g. keytest.html, are just loaded)
   const appUrls = [self.registration.scope, appPage()];
   if (!appUrls.includes(req.url.split("?")[0].split("#")[0])) return fetch(req).catch(() => c.match(req).then(r => r || Response.error()));
   const saved = (await c.match(appPage())) || (await c.match(self.registration.scope));
-  if (saved) {
-    e.waitUntil(refreshPage().catch(() => {}));   // in the background; the open app notices the new version itself
-    return saved;
+  const controller = new AbortController();
+  const timeout = saved ? setTimeout(() => controller.abort(), 4000) : null;
+  try {
+    const response = await refreshPage(controller.signal);
+    return response.ok ? response : saved || response;
+  } catch {
+    return saved || Response.error();
+  } finally {
+    clearTimeout(timeout);
   }
-  try { return await refreshPage() } catch (x) { return Response.error() }
 }
 async function cacheFirst(req) {
   const c = await caches.open(CACHE);
@@ -59,7 +63,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (req.mode === "navigate" && url.origin === location.origin) { e.respondWith(appFirst(e)); return; }
+  if (req.mode === "navigate" && url.origin === location.origin) { e.respondWith(appFirst(req)); return; }
   // the version check reads the live page: straight to the internet, and the answer also refreshes the saved copy
   if (url.origin === location.origin && url.pathname.endsWith("/index.html") && url.search) {
     e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(appPage(), copy))) } return res }));
