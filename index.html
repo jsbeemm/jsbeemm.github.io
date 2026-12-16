@@ -13088,24 +13088,41 @@ function setSaleBrand(b){if(b===saleBrand)return;saleBrand=b==="js"?"js":"mb";tr
 function bakeryReportTable(title,headers,rows){
   return `<section class="ex-card"><h3>${esc(title)}</h3><div class="mb-report-table"><table class="ex-tbl"><thead><tr>${headers.map(label=>`<th>${esc(label)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(value=>`<td>${esc(String(value??""))}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${headers.length}">No records</td></tr>`}</tbody></table></div></section>`;
 }
-function bakeryReportData(date,status=""){
+function bakeryReportData(date,status="",end=date){
   const active=orders.filter(order=>order.status!=="cancel"&&!order.deleted&&!order.deletedAt);
   const handed=order=>localDay(order.pickedUpAt)||(order.status==="done"?order.date:"");
   const pickups=active.filter(order=>handed(order)===date);
   const receipts=active.flatMap(order=>(order.payments||[]).filter(payment=>!payment.credit&&!payment.refund&&Number(payment.amt)>0&&(payment.date||localDay(payment.at))===date).map(payment=>({order,payment})));
   const posSales=sales.filter(sale=>brandOf(sale)==="mb"&&sale.date===date).sort((a,b)=>Number(b.total)-Number(a.total));
-  const production=active.filter(order=>!isBouquet(order)&&order.date===date&&(!status||order.status===status));
+  const production=active.filter(order=>!isBouquet(order)&&order.date>=date&&order.date<=end&&(!status||order.status===status));
   return {pickups,receipts,posSales,production,handed};
 }
 function openBakeryDailyReport(production){
   if(saleBrand!=="mb"||(production?!(can("orders.report")||can("orders.decorate")):!can("sales.report")))return;
   const dialog=document.createElement("dialog"),title=production?"Production report":"Sale report";
   dialog.className=production?"cfm-box mb-report mb-production-report":"cfm-box mb-report";dialog.setAttribute("aria-label",title);
-  dialog.innerHTML=`<header><h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button></header><div class="mb-report-filters"><label>Date <input type="date" value="${todayISO()}"></label>${production?`<label>Order status <select><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
+  dialog.innerHTML=`<header><h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button></header><div class="mb-report-filters">${production?`<label>Date <select data-report-mode><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="selected">Selected date</option><option value="range">From–to</option></select></label>`:""}<label data-report-from ${production?"hidden":""}><span>Date</span> <input type="date" value="${todayISO()}"></label>${production?`<label data-report-to hidden>To <input type="date" value="${todayISO()}"></label>`:""}${production?`<label>Order status <select data-report-status><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
   const render=()=>{
-    const date=dialog.querySelector("input").value,status=dialog.querySelector("select")?.value||"";
-    const {pickups,receipts,posSales,production:planned,handed}=bakeryReportData(date,status);
-    const body=dialog.querySelector(".mb-report-body");
+    const body=dialog.querySelector(".mb-report-body"),mode=dialog.querySelector("[data-report-mode]")?.value;
+    const from=dialog.querySelector("[data-report-from]"),to=dialog.querySelector("[data-report-to]");
+    const status=dialog.querySelector("[data-report-status]")?.value||"";
+    let date=from.querySelector("input").value,end=date;
+    if(production){
+      const range=mode==="range";
+      from.hidden=mode!=="selected"&&!range;to.hidden=!range;
+      from.querySelector("span").textContent=range?"From":"Selected date";
+      if(mode==="today")date=end=todayISO();
+      if(mode==="tomorrow"){
+        const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+        date=end=localDay(tomorrow);
+      }
+      if(range)end=to.querySelector("input").value;
+      if(!date||!end||date>end){
+        body.textContent=date&&end?"From date must be on or before To date.":"Select the report date.";
+        return;
+      }
+    }
+    const {pickups,receipts,posSales,production:planned,handed}=bakeryReportData(date,status,end);
     if(production){
       const totals=new Map(),add=(kind,name,unit,qty)=>{const key=JSON.stringify([kind,name,unit]);totals.set(key,(totals.get(key)||0)+qty)};
       for(const order of planned){
