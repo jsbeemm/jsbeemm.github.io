@@ -6,7 +6,7 @@
    - libraries, fonts, pictures: the saved copy first, else the internet
    - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v107";
+const CACHE = "golden-bee-v108";
 const CORE = [
   "./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
@@ -66,7 +66,7 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate" && url.origin === location.origin) { e.respondWith(appFirst(req)); return; }
   // the version check reads the live page: straight to the internet, and the answer also refreshes the saved copy
   if (url.origin === location.origin && url.pathname.endsWith("/index.html") && url.search) {
-    e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(appPage(), copy))) } return res }));
+    e.respondWith(fetch(req, {cache:"no-store"}).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(appPage(), copy))) } return res }));
     return;
   }
   if (url.origin === location.origin || STATIC_HOSTS.includes(url.hostname)) { e.respondWith(cacheFirst(req)); return; }
