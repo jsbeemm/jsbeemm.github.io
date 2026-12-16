@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797413743011"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797413881631"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -13383,6 +13383,11 @@ function distributionVisits(plan,start,end){
   }
   return [...seen].sort();
 }
+function distributionChosenQty(customer,date,key,qty){
+  if(!qty.includes("/"))return "";
+  const saved=customer.distribution?.qtyChoices?.[date]?.find(entry=>entry.key===key)?.value;
+  return qty.split("/").map(value=>value.trim()).includes(saved)?saved:"";
+}
 function openBakeryDistribution(quantity,first,last){
   const dialog=document.createElement("dialog"),title=quantity?"Distribution Qty":"Distribution schedule",admin=can("admin");
   const customers=()=>pts.filter(p=>p.type==="customer").sort((a,b)=>a.name.localeCompare(b.name));
@@ -13413,16 +13418,54 @@ function openBakeryDistribution(quantity,first,last){
       const due=visits.filter(visit=>visit.date===date).map(visit=>visit.customer),menu=new Map();
       for(const customer of due)for(const line of customer.distribution?.menu||[]){
         const key=pdNorm(line.name);
-        if(!menu.has(key))menu.set(key,{name:line.name,qty:new Map()});
+        if(!menu.has(key))menu.set(key,{name:line.name,qty:new Map(),key});
         menu.get(key).qty.set(customer.id,line.qty);
       }
-      const rows=[...menu.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(({name,qty})=>{
-        const values=due.map(customer=>qty.get(customer.id)||"");
+      const rows=[...menu.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(({name,qty,key})=>{
+        const values=due.map(customer=>{const base=qty.get(customer.id)||"";return distributionChosenQty(customer,date,key,base)||base});
         const total=values.reduce((sum,value)=>sum+(Number(value)||0),0);
         return [name,...values.map(value=>value?value+" pcs":""),[total?total+" pcs":"",...values.filter(value=>value.includes("/")).map(value=>value+" pcs")].filter(Boolean).join(" + ")||"0 pcs"];
       });
       return bakeryReportTable(fmtDate(shift(date,-1))+" bake · "+fmtDate(date)+" delivery",["Menu",...due.map(customer=>customer.name),"Total Qty"],rows);
     }).join("")||bakeryReportTable("Distribution Qty",["Menu","Total Qty"],[]);
+      const activeCustomers=dates.map(date=>visits.filter(visit=>visit.date===date).map(visit=>visit.customer));
+      body.querySelectorAll("table").forEach((table,dateIndex)=>{
+        const date=dates[dateIndex],due=activeCustomers[dateIndex];
+        if(!due||!admin)return;
+        for(const row of table.tBodies[0].rows){
+          const key=pdNorm(row.cells[0].textContent);
+          due.forEach((customer,i)=>{
+            const line=customer.distribution?.menu?.find(line=>pdNorm(line.name)===key);
+            if(!line?.qty.includes("/"))return;
+            const choices=line.qty.split("/").map(value=>value.trim());
+            const select=document.createElement("select");
+            select.setAttribute("aria-label",line.name+" · "+customer.name+" · "+date);
+            select.replaceChildren(new Option(line.qty+" pcs (choose)",""),...[...new Set(choices)].map(value=>new Option(value+" pcs",value)));
+            select.value=distributionChosenQty(customer,date,key,line.qty);
+            const cell=row.cells[i+1];
+            cell.replaceChildren(select);
+            select.onchange=async()=>{
+              const value=select.value;
+              const current=customers().find(p=>p.id===customer.id);
+              if(!current)return;
+              const plan=current.distribution,choices=plan.qtyChoices||{},day=choices[date]||[];
+              const next=day.filter(entry=>entry.key!==key);
+              if(value)next.push({key,value});
+              const controls=[...body.querySelectorAll("select")];
+              controls.forEach(control=>control.disabled=true);
+              try{
+                if(db)await db.collection("parties").doc(customer.id).update({["distribution.qtyChoices."+date]:next});
+                const nextPlan={...plan,qtyChoices:{...choices,[date]:next}};
+                if(db)current.distribution=nextPlan;else await savePt({...current,distribution:nextPlan});
+                render();
+              }catch(error){
+                select.value=distributionChosenQty(current,date,key,line.qty);
+                toast("Could not save distribution quantity.");
+              }finally{controls.forEach(control=>control.disabled=false)}
+            };
+          });
+        }
+      });
   };
   from.onchange=to.onchange=render;
   const form=dialog.querySelector("[data-dist-form]");
@@ -13478,7 +13521,7 @@ function openBakeryDailyReport(production){
   if(saleBrand!=="mb"||(production?!(can("orders.report")||can("orders.decorate")):!can("sales.report")))return;
   const dialog=document.createElement("dialog"),title=production?"မုန့်ဖုတ်ရန်စာရင်း":"Sale report";
   dialog.className=production?"cfm-box mb-report mb-production-report":"cfm-box mb-report";dialog.setAttribute("aria-label",title);
-  dialog.innerHTML=`<header>${production?`<button type="button" class="back-btn" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${title}</h2><div class="chips" style="margin-inline-start:auto"><button type="button" class="chip" data-dist-open="qty">Distribution Qty</button><button type="button" class="chip" data-dist-open="schedule">Distribution schedule</button></div>`:`<h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button>`}</header><div class="mb-report-filters">${production?`<label>Date <select data-report-mode><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="selected">Selected date</option><option value="range">From–to</option></select></label>`:""}<label data-report-from ${production?"hidden":""}><span>Date</span> <input type="date" value="${todayISO()}"></label>${production?`<label data-report-to hidden>To <input type="date" value="${todayISO()}"></label>`:""}${production?`<label>Order status <select data-report-status><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
+  dialog.innerHTML=`<header>${production?`<button type="button" class="back-btn" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${title}</h2><div class="chips" style="margin-inline-start:auto"><button type="button" class="chip" data-dist-open="qty">Distribution Qty</button><button type="button" class="chip" data-dist-open="schedule">Distribution schedule</button></div>`:`<h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button>`}</header><div class="mb-report-filters">${production?`<label>Date <select data-report-mode><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="today-tomorrow">Today and Tomorrow</option><option value="selected">Selected date</option><option value="range">From–to</option></select></label>`:""}<label data-report-from ${production?"hidden":""}><span>Date</span> <input type="date" value="${todayISO()}"></label>${production?`<label data-report-to hidden>To <input type="date" value="${todayISO()}"></label>`:""}${production?`<label>Order status <select data-report-status><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
   const render=()=>{
     const body=dialog.querySelector(".mb-report-body"),mode=dialog.querySelector("[data-report-mode]")?.value;
     const from=dialog.querySelector("[data-report-from]"),to=dialog.querySelector("[data-report-to]");
@@ -13489,9 +13532,10 @@ function openBakeryDailyReport(production){
       from.hidden=mode!=="selected"&&!range;to.hidden=!range;
       from.querySelector("span").textContent=range?"From":"Selected date";
       if(mode==="today")date=end=todayISO();
-      if(mode==="tomorrow"){
-        const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
-        date=end=localDay(tomorrow);
+      if(mode==="tomorrow"||mode==="today-tomorrow"){
+        date=todayISO();
+        end=distributionISO(distributionDay(date)+1);
+        if(mode==="tomorrow")date=end;
       }
       if(range)end=to.querySelector("input").value;
       if(!date||!end||date>end){
@@ -13551,7 +13595,7 @@ function openBakeryDailyReport(production){
         row.onclick=()=>{
           for(const item of productRows){const selected=item===row;item.dataset.selected=String(selected);item.querySelector("button").setAttribute("aria-pressed",String(selected));}
           const orders=[...product.orders.values()].sort((a,b)=>String(a.order.date).localeCompare(String(b.order.date))||String(a.order.time||"").localeCompare(String(b.order.time||"")));
-          detail.innerHTML=bakeryReportTable([product.product,product.shape].filter(Boolean).join(" · "),["Order","Scheduled date","Status","Qty"],orders.map(({order,qty})=>[order.no,fmtDate(order.date),statusName(order.status),quantity(qty,product.unit)]));
+          detail.innerHTML=bakeryReportTable([product.product,product.shape].filter(Boolean).join(" · "),["Order","Status","Qty"],orders.map(({order,qty})=>[order.no,statusName(order.status),quantity(qty,product.unit)]));
           detail.querySelectorAll("tbody tr").forEach((row,i)=>makeOrderButton(row.cells[0],orders[i].order));
         };
       });
