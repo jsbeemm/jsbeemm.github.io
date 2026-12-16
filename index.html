@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449858772"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797450125439"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15172,6 +15172,15 @@ function bakeryClosingUnits(item,stockUnit){
   const ratio=factors[0].factor/factors[1].factor;
   return factors.every(x=>x.factor>0)&&Math.abs(ratio-Math.round(ratio))<1e-9&&ratio>1?factors:null;
 }
+function bakeryPieceDisplayUnit(item,date,stockUnit){
+  if(!String(item.id).startsWith("raw:"))return null;
+  const latest=bakeryStock[item.id];
+  const days=[latest,...Object.values(latest?.history||{})].filter(day=>day?.date<=date).sort((a,b)=>b.date.localeCompare(a.date));
+  const unit=days.map(day=>day.entries?.findLast(entry=>entry.unit&&entry.kind!=="closing")?.unit).find(Boolean)||stockUnit;
+  if(!/^(pc|pcs|piece|pieces)$/i.test(unit||""))return null;
+  const factor=bakeryUnitFactor(item,stockUnit,unit);
+  return factor>0?{unit,factor}:null;
+}
 function bakeryStockParts(qty,units){
   const smallUnits=Math.round(qty/units[1].factor*1e9)/1e9;
   const ratio=Math.round(units[0].factor/units[1].factor);
@@ -15483,18 +15492,19 @@ function renderBakeryStock(){
     const available=stockAvailableAfterReservation(stock,orderTotals,!String(p.id).startsWith("raw:"));
     const dailyProductionDate=stock.entries?.find(entry=>entry.kind==="production"&&entry.productionDate)?.productionDate;
     const madeOn=stock.productionDate||stock.entries?.find(entry=>entry.kind==="opening")?.productionDate||bakeryStock[p.id]?.productionDate;
-    const units=bakeryClosingUnits(p,stockUnit);
-    const slices=!units&&sliceCounts.get(String(p.id));
+    const pieces=bakeryPieceDisplayUnit(p,date,stockUnit);
+    const units=pieces?null:bakeryClosingUnits(p,stockUnit);
+    const slices=!units&&!pieces&&sliceCounts.get(String(p.id));
     const inSlices=value=>bakeryQtyLabel(value*slices);
-    const split=(value,index)=>units?bakeryStockParts(value||0,units)[index]:bakeryQtyLabel(value);
-    const rows=(units||[{unit:stockUnit}]).map(({unit},index)=>({unit,index})).filter(({index})=>
+    const split=(value,index)=>units?bakeryStockParts(value||0,units)[index]:bakeryQtyLabel((value||0)*(pieces?.factor||1));
+    const rows=(units||[{unit:pieces?.unit||stockUnit}]).map(({unit},index)=>({unit,index})).filter(({index})=>
       index===0&&madeOn||[stock.opening,stock.production,soldOrUsed,reserved,stock.damage,stock.foc,available,stock.closing,stock.variance].some(value=>split(value,index)));
     const grouped=rows.length>1;
     return rows.map(({unit,index},rowIndex)=>{
       const closing=stock.closing==null?null:slices?inSlices(stock.closing):split(stock.closing,index);
       const diff=stock.variance==null?null:slices?inSlices(stock.variance):split(stock.variance,index);
       const name=rowIndex?"":`<div class="bak-stock-product-cell"><button type="button" class="o-ic bak-stock-grip" data-stock-grip="${esc(p.id)}" ${sortByCategory?"hidden":""} aria-label="Move ${esc(p.name)}" title="Drag or use Up and Down arrows">☰</button><button type="button" class="bak-stock-thumb" data-stock-thumb="${esc(p.id)}" aria-label="Enlarge photo of ${esc(p.name)}" disabled></button><button type="button" class="link" data-bak-detail="${esc(p.id)}" aria-haspopup="dialog">${esc(p.name)}${sortByCategory?`<small class="bak-stock-product-category">${esc(p.cat||"Uncategorized")}</small>`:""}</button></div>`;
-      return `<tr data-stock-product="${esc(p.id)}" ${grouped&&!rowIndex?'class="bak-unit-first"':""} ${String(p.id)===id?"data-selected":""}>${rowIndex?"":`<th scope="${grouped?"rowgroup":"row"}" rowspan="${rows.length}">${name}</th>`}<td>${slices?inSlices(stock.opening):split(stock.opening,index)}${rowIndex===0&&madeOn?`<br><small title="Production date">${esc(fmtDate(madeOn))}</small>`:""}</td><td>${slices?inSlices(stock.production):split(stock.production,index)}${rowIndex===0&&dailyProductionDate?`<br><small title="Production date">${esc(fmtDate(dailyProductionDate))}</small>`:""}</td><td>${slices?inSlices(soldOrUsed):split(soldOrUsed,index)}</td><td>${slices?inSlices(reserved):split(reserved,index)}</td><td>${slices?inSlices(stock.damage||0):split(stock.damage,index)}</td><td>${slices?inSlices(stock.foc||0):split(stock.foc,index)}</td><td><b>${slices?inSlices(available):split(available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" ${slices?`data-closing-slices="${slices}"`:""} data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(slices?"slices":unit)}">`:closing??"—"}</td><td>${esc(slices?"slices":unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
+      return `<tr data-stock-product="${esc(p.id)}" ${grouped&&!rowIndex?'class="bak-unit-first"':""} ${String(p.id)===id?"data-selected":""}>${rowIndex?"":`<th scope="${grouped?"rowgroup":"row"}" rowspan="${rows.length}">${name}</th>`}<td>${slices?inSlices(stock.opening):split(stock.opening,index)}${rowIndex===0&&madeOn?`<br><small title="Production date">${esc(fmtDate(madeOn))}</small>`:""}</td><td>${slices?inSlices(stock.production):split(stock.production,index)}${rowIndex===0&&dailyProductionDate?`<br><small title="Production date">${esc(fmtDate(dailyProductionDate))}</small>`:""}</td><td>${slices?inSlices(soldOrUsed):split(soldOrUsed,index)}</td><td>${slices?inSlices(reserved):split(reserved,index)}</td><td>${slices?inSlices(stock.damage||0):split(stock.damage,index)}</td><td>${slices?inSlices(stock.foc||0):split(stock.foc,index)}</td><td><b>${slices?inSlices(available):split(available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" ${slices||pieces?`data-closing-factor="${slices||pieces.factor}"`:""} data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(slices?"slices":unit)}">`:closing??"—"}</td><td>${esc(slices?"slices":unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
     });
   }).join("");
   applyBakeryColumnFilters();
@@ -15920,7 +15930,7 @@ $("bakStockRows").addEventListener("change",event=>{
   status.textContent="Stock သိမ်းနေပါတယ်…";
   bakeryClosingQueue=bakeryClosingQueue.then(async()=>{
     try{
-      await saveBakeryStockEntry(id,date,"closing",qty/(Number(cell.dataset.closingSlices)||1),"",null,closingUnit);
+      await saveBakeryStockEntry(id,date,"closing",qty/(Number(cell.dataset.closingFactor)||1),"",null,closingUnit);
       status.textContent="Closing stock သိမ်းပြီးပါပြီ။";
     }catch(error){
       status.textContent="Closing stock သိမ်းမရပါ။ ပြန်စမ်းပါ။";
