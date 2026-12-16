@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797411277475"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797412659693"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2931,7 +2931,7 @@ span.star-ic{cursor:default}
         <div class="pd-usage-pick"><input id="pdUsageSearch" type="search" placeholder="Search raw material or short code" aria-label="Search raw material or short code" aria-controls="pdUsageResults" autocomplete="off"><div id="pdUsageResults" class="pd-usage-results" aria-label="Matching raw materials" hidden></div></div>
         <div id="pdUsageRows"></div>
       </section></div>
-      <div class="prq-actions"><button type="button" class="btn ghost danger-t" id="pdDel" hidden>Delete</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
+      <label class="prf" id="pdRawLinkField" hidden>Link to Raw Material<select id="pdRawLink"></select></label><div class="prq-actions"><button type="button" class="btn ghost danger-t" id="pdDel" hidden>Delete</button><button type="button" class="btn ghost" data-close-dlg>Cancel</button><button type="submit" class="btn">Save</button></div>
     </form>
   </div>
       </div>
@@ -10994,7 +10994,7 @@ function renderPd(){
   if(!$("viewProd")||$("viewProd").hidden)return;
   const admin=can("admin");$("pdNewBtn").hidden=!admin;$("pdCatBtn").hidden=!admin;$("pdSizeBtn").hidden=!admin;/* the one-off Retail-from-Excel, Panda/Wholesale and Barcode tidy buttons are retired (kept hidden) */$("pdTierLink").hidden=!admin||!tierLinkPlan().length;$("pdXlOut").hidden=!admin;
   const cats=pdCats(),q=pdNorm(pdQ);
-  const inQ0=pds.filter(p=>!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q));
+  const inQ0=pds.filter(p=>!p.linkedRawId&&(!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q)));
   /* prices checked or still to check (admins only, who check them) */
   const nOk=inQ0.filter(p=>p.priceOk).length;$("pdOkTodo").hidden=$("pdOkDone").hidden=!admin;if(!admin)pdOk="";
   $("pdOkTodo").innerHTML=`⏳ စစ်ရန်ကျန် <small>${inQ0.length-nOk}</small>`;$("pdOkDone").innerHTML=`✓ စစ်ပြီး <small>${nOk}</small>`;
@@ -11209,12 +11209,22 @@ $("pdUsageRows").addEventListener("click",e=>{
   const button=e.target.closest("[data-pd-usage-remove]");if(!button)return;
   pdUsageDraft.splice(Number(button.closest("[data-pd-usage-row]").dataset.pdUsageRow),1);renderPdUsage();
 });
+const pdCanLinkRaw=category=>["other","raw"].includes(pdNorm(category));
+function renderPdRawLink(selected=$("pdRawLink").value){
+  const field=$("pdRawLinkField"),select=$("pdRawLink");
+  field.hidden=!pdEditing||!pdCanLinkRaw($("pdCatSel").value);
+  const options=items.filter(item=>item.id).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  select.replaceChildren(new Option("Choose Raw Material",""),...options.map(item=>new Option([item.name,item.code].filter(Boolean).join(" / "),item.id)));
+  if(selected&&!options.some(item=>String(item.id)===selected))select.add(new Option("Previously selected Raw Material",selected));
+  select.value=selected;
+}
 function openPdForm(p){
   if(!can("admin"))return;pdEditing=p||null;
   pdUsageDraft=(p?.rawUsage||[]).map(row=>({...row}));$("pdUsageSearch").value="";initItems();renderPdUsage();
   $("pdFormTitle").textContent=p?"Edit product":"Add product";
   $("pdCode").value=p?.code||"";$("pdName").value=p?.name||"";
   $("pdCatSel").innerHTML=`<option value="">— ရွေးပါ —</option>`+pdCats().map(c=>`<option value="${esc(c.name)}" ${c.name===(p?.cat||pdCat)?"selected":""}>${esc(c.name)} (${c.code})</option>`).join("");
+  renderPdRawLink(String(p?.linkedRawId||""));
   $("pdRetail").value=p?.retail??"";$("pdDist").value=p?.dist??"";$("pdPromo").value=p?.promo??"";$("pdShelf").value=p?.shelf||"";
   /* "Auto" shows ticked when the product says so, or when its saved Food Panda price is exactly Retail + 30% (rounded up to 500);
      a hand-set price that differs stays unticked, so saving never replaces it */
@@ -11229,7 +11239,7 @@ function openPdForm(p){
   $("pdDlg").hidden=false;(p?$("pdName"):$("pdCatSel")).focus();
 }
 $("pdFlvEdit").innerHTML=PENCIL;$("pdFlvDel").innerHTML=TRASH_IC;
-$("pdCatSel").addEventListener("change",()=>{pdSyncBarcode();if(!isBC())pdFlv="";pdSyncMode()});
+$("pdCatSel").addEventListener("change",()=>{renderPdRawLink();pdSyncBarcode();if(!isBC())pdFlv="";pdSyncMode()});
 $("pdFlvSel").addEventListener("change",e=>pdLoadFlavor(e.target.value));
 $("pdRowAdd").addEventListener("click",()=>pdAddRow(null));
 /* Barcode tidy-up: barcodes printed on labels are the ones of products with a Distribution price, so those stay exactly as
@@ -11413,6 +11423,9 @@ $("pdForm").addEventListener("submit",async e=>{
     &&!await askConfirm(`Category ပြောင်းရင် Barcode ပြောင်းပါမယ်`,`ဒီ product မှာ Distribution price ရှိပါတယ်။ Barcode ${pdEditing.barcode||"—"} → ${barcode} ပြောင်းမှာ သေချာလား?`,"Change"))return;
   const now=new Date().toISOString(),p={...(pdEditing||{}),id:pdEditing?.id||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),code,name,cat,barcode,retail,pandaAuto,distAuto,
     ...(pdEditing?{updatedAt:now,updatedBy:me.id||null}:{at:now,by:me.id||null})};
+  const rawId=pdEditing&&pdCanLinkRaw(cat)?$("pdRawLink").value:"";
+  if(rawId&&rawId!==pdEditing.linkedRawId&&!items.some(item=>String(item.id)===rawId)){toast("Choose an existing Raw Material.");return}
+  if(rawId)p.linkedRawId=rawId;else delete p.linkedRawId;
   if(usage.length)p.rawUsage=usage;else delete p.rawUsage;
   delete p.cakeFlavor;delete p.cakeSize;   /* a single item is not part of a cake flavor */
   for(const [k,v] of [["dist",dist],["panda",panda],["promo",promo],["shelf",$("pdShelf").value.trim()||null]])if(v==null)delete p[k];else p[k]=v;
@@ -15414,7 +15427,7 @@ function initItems(){
   if(itCol)return;itCol=db.collection("items");
   db.doc("meta/itemCats").onSnapshot(s=>{itCatsDoc=s.exists?s.data().list||null:null;if(!$("itCatDlg").hidden)renderItCats()},()=>{});
   itCol.onSnapshot(s=>{items=s.docs.map(d=>({...d.data(),id:d.id}));itLoaded=true;
-    if(!$("pdDlg").hidden)renderPdUsage();
+    if(!$("pdDlg").hidden){renderPdUsage();renderPdRawLink()}
     if($("invStockLookup").open)renderInvStockLookup();
     if(view==="rcv"&&!rcvTyping())renderRcv();
     if($("homePriceDialog").open)renderHomePrices();
