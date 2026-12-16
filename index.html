@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797446681357"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797446868982"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -14938,8 +14938,9 @@ function mergeBackdatedStock(stock,datedStock,changed,marks,date){
       if(!delta)return row;
       const opening=(Number(row.opening)||0)+delta,available=(Number(row.available)||0)+delta;
       const physicalClose=row.closing!=null&&!row.closingAuditOnly;
-      if(opening < -1e-9||(!physicalClose&&available < -1e-9))throw Error("backdated-stock");
-      const result={...row,opening:Math.max(0,opening),available:physicalClose?row.available:Math.max(0,available)};
+      const allowsShortage=isBakeryPosProduct(id);
+      if(!allowsShortage&&(opening < -1e-9||(!physicalClose&&available < -1e-9)))throw Error("backdated-stock");
+      const result={...row,opening:allowsShortage?opening:Math.max(0,opening),available:physicalClose?row.available:allowsShortage?available:Math.max(0,available)};
       if(row.closingAuditOnly){result.expected=result.available;result.variance=row.closing-result.expected}
       else if(physicalClose){if(row.expected!=null){result.expected=row.expected+delta;result.variance=row.closing-result.expected}delta=0}
       return result;
@@ -14953,8 +14954,9 @@ function stockForBackdatedSale(stock,date){
   return Object.fromEntries(Object.entries(stock).map(([id,row])=>[id,bakeryStockAt(row,date)]).filter(([,row])=>row));
 }
 let posShowAvailable=true;
+const isBakeryPosProduct=id=>pds.some(product=>String(product.id)===String(id));
 const posCanMake=id=>pds.some(product=>String(product.id)===String(id)&&product.autoProduction===true);
-const posCanAddQty=(id,qty)=>posCanMake(id)||qty<=bakeryQty(id);
+const posCanAddQty=(id,qty)=>isBakeryPosProduct(id)||qty<=bakeryQty(id);
 let posReturnAvailable=false;
 const posStockFilter=()=>saleBrand==="mb";
 const posAvailableEnabled=()=>posMode==="return"?posReturnAvailable:posShowAvailable;
@@ -14962,7 +14964,7 @@ const posProductVisible=p=>!posStockFilter()||!posAvailableEnabled()||bakeryQty(
 function bakeryStockDay(row,date){
   return row?.date===date?{...row}:{date,opening:row?.available||0,production:0,sold:0,available:row?.available||0,countId:row?.countId||"",...(row?.productionDate?{productionDate:row.productionDate}:{})};
 }
-function bakeryStockChange(row,date,kind,qty,countId,entry){
+function bakeryStockChange(row,date,kind,qty,countId,entry,allowShortage=false){
   if(!Number.isFinite(qty)||qty>Number.MAX_SAFE_INTEGER||qty<0)throw Error("quantity");
   const next=bakeryStockDay(row,date);
   const {history,...previous}=row||{};
@@ -14986,8 +14988,8 @@ function bakeryStockChange(row,date,kind,qty,countId,entry){
     next[kind]=(next[kind]||0)+qty;
     next.available=Math.max(0,next.available-qty);
   }else if(kind==="sale"||kind==="foc"){
-    if(!row||qty-next.available>1e-9)throw Error("stock");
-    next.available=Math.max(0,next.available-qty);
+    if(!allowShortage&&(!row||qty-next.available>1e-9))throw Error("stock");
+    next.available=allowShortage?next.available-qty:Math.max(0,next.available-qty);
     const field=kind==="foc"?"foc":"sold";
     next[field]=(next[field]||0)+qty;
   }else if(kind==="void"){
@@ -15016,14 +15018,14 @@ function applyBakerySale(stock,s,voiding=false,date=s.date){
     if(voiding&&(!Object.hasOwn(s.bakeryStock||{},id)||!row||s.bakeryStock[id]!==row.countId))continue;
     const field=line.usage?"bakeryUsed":s.pay==="FOC"?"foc":"sold";
     const kind=line.usage?"bakeryUsed":field==="sold"?"sale":field;
-    next[id]=bakeryStockChange(row,date,voiding?"void":kind,line.qty);
+    next[id]=bakeryStockChange(row,date,voiding?"void":kind,line.qty,undefined,undefined,!line.usage&&isBakeryPosProduct(id));
     if(voiding&&s.date===date)next[id][field]=Math.max(0,(next[id][field]||0)-line.qty);
     marks[id]=next[id].countId;
   }
   if(voiding)for(const {pid,qty} of autoProduction){
     if(!Object.hasOwn(marks,pid))continue;
     const row=next[pid];
-    row.available=Math.max(0,row.available-qty);
+    row.available-=qty;
     const produced=s.date===date?row:row.history?.[s.date];
     if(produced){
       const revised={...produced,production:Math.max(0,produced.production-qty),
@@ -15171,8 +15173,9 @@ function bakeryOrderStock(date,products,stockById,orderRows){
   }
   return totals;
 }
-function stockAvailableAfterReservation(stock,{reserved=0,orderSoldToDate=0}={}){
-  return Math.max(0,(Number(stock?.available)||0)-reserved-orderSoldToDate);
+function stockAvailableAfterReservation(stock,{reserved=0,orderSoldToDate=0}={},showShortage=false){
+  const available=(Number(stock?.available)||0)-reserved-orderSoldToDate;
+  return showShortage?available:Math.max(0,available);
 }
 function bakeryStockSellingPrices(product,raw){
   if(raw)return bakRawOpts(product).map(({unit,price})=>"Mr.Bee "+fmt(price)+(unit?" / "+unit:""));
@@ -15247,7 +15250,7 @@ function renderBakeryStock(){
     const orderTotals=orderStock.get(String(p.id));
     const {sold:orderSold=0,used=0,reserved=0}=orderTotals||{};
     const soldOrUsed=(Number(stock.sold)||0)+(Number(stock.bakeryUsed)||0)+orderSold+used;
-    const available=stockAvailableAfterReservation(stock,orderTotals);
+    const available=stockAvailableAfterReservation(stock,orderTotals,!String(p.id).startsWith("raw:"));
     const dailyProductionDate=stock.entries?.find(entry=>entry.kind==="production"&&entry.productionDate)?.productionDate;
     const madeOn=stock.productionDate||stock.entries?.find(entry=>entry.kind==="opening")?.productionDate||bakeryStock[p.id]?.productionDate;
     const units=bakeryClosingUnits(p,stockUnit);
@@ -15519,8 +15522,8 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove},productionDate){
     if(!row.closingAuditOnly&&(later.some(e=>e.kind==="closing")||(row.closing!=null&&!row.entries.some(e=>e.kind==="closing"))))throw Error("closing");
     next.available+=movement;
   }
-  if(next.available < -1e-9)throw Error("stock");
-  next.available=Math.max(0,next.available);
+  if(next.available < Math.min(0,row.available)-1e-9)throw Error("stock");
+  if(Math.abs(next.available)<1e-9)next.available=0;
   if(next.closingAuditOnly){next.expected=next.available;next.variance=next.closing-next.expected;}
   if(remove&&entry.kind==="opening")return null;
   if(remove)next.entries.splice(index,1);else if(entry.kind!=="opening")next.entries[index]={...entry,qty};
@@ -15686,8 +15689,8 @@ function applyAvailableBakerySale(stock,s){
   for(const line of s.bakeryUsageMoves||[])deduct(line,false);
   const production=new Map();
   for(const line of s.items){
-    const shortage=deduct(line,posCanMake(line.pid));
-    if(shortage)production.set(line.pid,(production.get(line.pid)||0)+shortage);
+    const shortage=deduct(line,isBakeryPosProduct(line.pid));
+    if(shortage&&posCanMake(line.pid))production.set(line.pid,(production.get(line.pid)||0)+shortage);
   }
   const bakeryAutoProduction=[...production].map(([pid,qty])=>({pid,qty}));
   const sale=bakeryAutoProduction.length?{...s,bakeryAutoProduction}:s;
@@ -15955,7 +15958,7 @@ function renderPos(){
   const anyRet=posRet.length>0;
   $("posGrid").innerHTML=list.length?posItems(list).map(p=>{if(p.__grp)return posGroupTile(p.__grp,anyRet);const ret=posMode==="return",pr=ret?retPrice(p).price:posPrice(p),inCart=posCart.find(l=>l.pid===p.id),inRet=posRet.find(l=>l.pid===p.id);
     const editable=canEditFromBakeryPos(),lowStock=!ret&&saleBrand==="mb"&&bakeryQty(p.id)<1;
-    return`${editable?'<div class="pos-tile-shell">':""}<button type="button" class="pos-tile${lowStock?" pos-make-to-order":""}" data-posp="${esc(p.id)}" ${pr==null||(lowStock&&!inCart&&!posCanMake(p.id))?"disabled":""}>
+    return`${editable?'<div class="pos-tile-shell">':""}<button type="button" class="pos-tile${lowStock?" pos-make-to-order":""}" data-posp="${esc(p.id)}" ${pr==null||(lowStock&&!inCart&&!isBakeryPosProduct(p.id))?"disabled":""}>
       <!-- counts sit under the price in the same way on every tile: "🛒 Sell n" and / or "↩ Return n" -->
       <span class="pos-ph">${pdImg(p)?`<img src="${esc(pdImg(p))}" alt="" loading="lazy">`:PD_IC[p.cat]||"🏷️"}</span>
       <span class="pos-nm" data-t="${esc(p.name)}"></span><b class="pos-pr">${pr==null?"—":fmt(pr)}</b>
