@@ -15981,6 +15981,13 @@ const SO_MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV",
 const canJsPaymentsReport=()=>can("admin")||can("js.sale")||canSeeMasterData();
 const ownJsRecordsOnly=()=>!can("admin");
 const enteredByMe=record=>sameId(record.by,me.id);
+function soAcceptedBy(v,source){
+  if(v.acceptedBy)return v.acceptedBy;
+  if(v.poId)return (source||pos.find(order=>order.id===v.poId))?.by||null;
+  return v.xl?null:v.by||null;
+}
+const soAcceptedByMe=v=>sameId(soAcceptedBy(v),me.id);
+const soIsAcceptedList=()=>saleBrand==="js"&&ownJsRecordsOnly()&&["all","fin","finv"].includes(soTab);
 const jsPayCustomerKey=v=>v.custId?"id:"+v.custId:"name:"+pdNorm(v.customer||"Walk-in");
 function jsPaymentMethod(value){
   const original=String(value??"").trim(),methods=pmList();
@@ -16661,8 +16668,11 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   /* Unfinished = Goods payable + Receivable; a Quotation is apart, above it */
   const uf=v=>gp(v)||owes(v),ufP=p=>poStage(p)==="unf";
   const n={pre:0,unf:0,fin:0};vs.forEach(v=>{const st=soStage(v);if(st!=="unf"||gp(v))n[st]++});ps.forEach(p=>n[poStage(p)]++);
-  const ownVouchers=ownOnly?vs.filter(enteredByMe):vs,finished=ownVouchers.filter(v=>soStage(v)==="fin").length;
-  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length],["walkin","　　🧾 Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",finished+listedWalkIns.length],["finv","　　📄 Vouchers",finished],["walkin","　　🧾 Walk-in",listedWalkIns.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",ownVouchers.length+listedWalkIns.length]]
+  const ownVouchers=ownOnly?vs.filter(soAcceptedByMe):vs;
+  const finished=ownVouchers.filter(v=>soStage(v)==="fin").length;
+  const finishedOrders=ps.filter(p=>poStage(p)==="fin"&&(!ownOnly||soAcceptedByMe(p)));
+  if(soIsAcceptedList()&&soOpen&&!ownVouchers.some(v=>v.id===soOpen)){$("soView").hidden=true;soOpen=null}
+  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length],["walkin","　　🧾 Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",finished+finishedOrders.length+listedWalkIns.length],["finv","　　📄 Vouchers",finished],["walkin","　　🧾 Walk-in",listedWalkIns.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",ownVouchers.length+listedWalkIns.length]]
       :[["owe","💵 ငွေရရန်ကျန်",vs.filter(v=>soBal(v)>0).length],["all","📄 All",vs.length]])
     .map(([k,t,c])=>`<option value="${k}"${soTab===k?" selected":""}>${t} (${c})</option>`).join("");
   const quotation=js&&soTab==="pre";
@@ -16681,7 +16691,7 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
       T.innerHTML=`<span><small>Net · ${fv.length+walkRows.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
     const list=[...fv.map(v=>({d:v.date,no:soNoTx(v),at:v.at,h:soRow(v)})),
       ...walkRows.map(s=>({d:s.date,no:s.no,at:s.at,h:`<button type="button" class="ex-item so-r" data-so-walkin="${esc(s.id)}" style="width:100%;text-align:left"><span class="so-r1">${esc(soDate(s.date))} · <b>Walk-in</b></span><span class="so-r2"><span class="so-rno">${esc(s.no)}</span><b>${fmt(s.total)}</b></span></button>`})),
-      ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&(!ownOnly||soTab!=="fin"||enteredByMe(p))&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
+      ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&(!ownOnly||soTab!=="fin"||soAcceptedByMe(p))&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
       .sort((a,b)=>(b.d||"").localeCompare(a.d||"")||String(b.no).localeCompare(String(a.no))||String(b.at||"").localeCompare(String(a.at||"")));
     $("soList").innerHTML=!soLoaded?`<div class="prq-empty">Loading…</div>`:list.length?list.map(x=>x.h).join("")
       :`<div class="prq-empty">${q?"No vouchers match the search.":dF?"ဒီရက်အတွင်း Voucher မရှိပါ။":soTab==="pre"?"Quotation မရှိပါ။ “+ New voucher” နှိပ်ပြီး ထည့်ပါ။":soTab==="owe"?"ငွေရရန်ကျန်တဲ့ Voucher မရှိပါ။":"မရှိပါ"}</div>`;
@@ -17032,6 +17042,7 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();if($("soSave"
     deliv:(soDlOn()?$("soDeliv").value.trim():"")||null,note:$("soNote").value.trim()||null,lines,net,...(v0?{updatedAt:now,updatedBy:me.id||null}:{}),...(dMove?{deliveries:dMove}:{}),...(rMove?{returns:rMove}:{})};
   delete v.dName;delete v.dPhone;delete v.dAddr;
   if(!v0&&soFromPo){v.poId=soFromPo.id;v.poNo=pos.find(x=>x.id===soFromPo.id)?.no||""}
+  if(!v0&&vBrand(v)==="js"){const accepted=soAcceptedBy(v);if(accepted)v.acceptedBy=accepted}
   if(!v0&&!soFromPo&&vBrand(v)!=="mb"){v.pre=true;if(!quo)v.prep={at:now,by:me.id||null,byName:me.name||""}}
   if(paid)v.payments=[{amt:paid,method:$("soPay").value||"Cash",date,at:now,by:me.id||null}];
   Object.keys(v).forEach(k=>{if(v[k]==null)delete v[k]});
@@ -17245,7 +17256,7 @@ $("poGiveBtn").addEventListener("click",async()=>{const p=pos.find(x=>x.id===poO
   const date=todayISO(),now=new Date().toISOString();
   const v={id:"so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:soNo(date),at:now,by:me.id||null,byName:me.name||"",payments:[],
     date,custId:p.custId||null,customer:p.customer||"",phone:p.phone||null,channel:p.channel||null,deliv:soDelivOf(p)||null,note:p.note||null,
-    lines,net:soNetOf(lines),poId:p.id,poNo:p.no};
+    lines,net:soNetOf(lines),poId:p.id,poNo:p.no,...(p.by?{acceptedBy:p.by}:{})};
   Object.keys(v).forEach(k=>{if(v[k]==null)delete v[k]});
   try{await saveSo(v);await poSync(null,v);$("poView").hidden=true;toast(`✓ ${v.no} — Delivered`);openSoView(v)}catch(x){toast("သိမ်းမရပါ")}});
 /* only part is given now: a voucher with everything left, to lower to what is given */
@@ -17319,7 +17330,7 @@ async function soHtml(v,sign,showAcceptedBy=false){v=syncedVoucherCustomer(v);co
       <tr><td colspan="3"><b>${E.tot<0?"ပိုငွေ ကျန်":"စုစုပေါင်း ပေးရန်"} (ယခုဘောက်ချာ အပါအဝင်)</b></td><td class="r"><b>${m(Math.abs(E.tot))}</b></td></tr></tbody></table></div>`:""}
     ${v.note?`<div class="vo-note">Note: ${esc(v.note)}</div>`:""}
     ${opics.filter(g=>g.urls.length).map(g=>`<div class="vo-opics">${g.no?`<b class="vo-opno">${esc(g.no)}</b>`:""}${g.urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`).join("")}
-    ${soHoldHtml(v)}${showAcceptedBy&&vBrand(v)==="js"?`<div style="margin-top:12px;text-align:left;font-size:.85em">Order accepted by ${esc(v.byName|| (v.by?nameOf(v.by):"—"))}</div>`:""}${sign?SO_SIGN:""}</div>`}
+    ${soHoldHtml(v)}${showAcceptedBy&&vBrand(v)==="js"?`<div style="margin-top:12px;text-align:left;font-size:.85em">Order accepted by ${esc(soAcceptedBy(v)?(sameId(soAcceptedBy(v),v.by)&&v.byName?v.byName:nameOf(soAcceptedBy(v))):"—")}</div>`:""}${sign?SO_SIGN:""}</div>`}
 /* at the foot of a JS voucher with no money in and nothing given yet (a Quotation, or an invoice just created): how long its
    prices hold. It goes as soon as a payment or a delivery is recorded. "Show price note" turns it off for that voucher, kept on it
    (noHold), so it is left out wherever the voucher is printed or shared from. */
@@ -17354,6 +17365,7 @@ const soOweCount=v=>v.custId?vos.filter(x=>x.custId===v.custId&&x.id!==v.id&&soB
 function soHeadSync(v){const quo=soStage(v)==="pre";$("soView").classList.toggle("so-quo",quo);soInvSync(v);$("soPrepBtn").hidden=!quo||!soPrepOk(v)||!!soInv;
   if(quo&&$("soPaper").value!=="A5"){$("soPaper").value="A5";soSyncOrient()}}
 function openSoView(v){
+  if(soIsAcceptedList()&&!soAcceptedByMe(v))return;
   closeWalkInDetail();
   if(!$("soProductPanel").hidden){$("soQuotationLayout").value="voucher";renderSo()}
 if(soOpen!==v.id||$("soView").hidden){const p=$("soPrev");p.innerHTML=`<p class="so-ld">⏳ ${esc(soLbl(v))} ဖွင့်နေပါတယ်…</p>`;p.style.transform="";p.style.marginLeft="";p.style.width="";p.style.padding="";if(p.parentElement)p.parentElement.style.height=""}
