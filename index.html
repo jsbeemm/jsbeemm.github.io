@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797444852181"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797445385204"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2337,7 +2337,7 @@ span.star-ic{cursor:default}
 <p id="homeCashOutError" role="status" hidden></p>
 <div style="display:flex;justify-content:flex-end;gap:8px"><button id="homeCashOutCancel" type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div>
 </form></dialog>
-<form id="openingCashForm" hidden><label>Cash in (Ks) <input id="openingCashAmount" type="number" min="0" step="1" required style="width:100%"></label>
+<form id="openingCashForm" hidden><label><span id="openingCashLabel">Cash in (Ks)</span> <input id="openingCashAmount" type="number" min="0" step="1" required style="width:100%"></label>
 <div class="home-cash-actions"><button type="submit" class="btn sm">Save</button><button type="button" class="btn sm ghost" id="openingCashCancel">Cancel</button></div></form>
 <small id="openingCashError" role="status"></small><p id="openingCashBalance" hidden></p><div id="homeSaleCashRows"></div><section id="homeSaleCashSummary"></section></aside>
 
@@ -8518,7 +8518,9 @@ $("homePaymentsDay").addEventListener("change",()=>{
   renderHomeSaleCash();
 });
 $("openingCashEdit").onclick=()=>{
-  if(!openingCash?.ready)return;
+  if(!openingCash?.ready||!canSeeHomeSaleCash())return;
+  $("openingCashForm").dataset.date=openingCash.date;
+  $("openingCashLabel").textContent="Cash in (Ks) · "+fmtDate(openingCash.date);
   $("openingCashError").textContent="";
   $("openingCashAmount").value=openingCash.amount??"";
   $("openingCashForm").hidden=false;
@@ -8535,7 +8537,7 @@ $("openingCashForm").onsubmit=async event=>{
   const value=input.value.trim(),amount=Number(value);
   const save=form.querySelector("[type=submit]");
   if(save.disabled)return;
-  if(!entry?.ready||entry.date!==todayISO()||!canSeeHomeSaleCash()){
+  if(!entry?.ready||entry.date!==form.dataset.date||entry.date!==homePanelDate($("homePaymentsDay").value)||!canSeeHomeSaleCash()){
     error.textContent="Opening cash is unavailable. Reopen it and try again.";
     return;
   }
@@ -8550,16 +8552,17 @@ $("openingCashForm").onsubmit=async event=>{
     if(entry.ref)await entry.ref.set({date:entry.date,amount,updatedBy:me.id||null},{merge:true});
     else localStorage.setItem(entry.key,String(amount));
     entry.amount=amount;
-    form.hidden=true;
-    $("openingCashError").textContent="";
+    if(openingCash===entry){form.hidden=true;error.textContent=""}
     renderHomeSaleCash();
   }catch{
-    $("openingCashError").textContent="Could not save opening cash. Try again.";
+    if(openingCash===entry)error.textContent="Could not save opening cash. Try again.";
   }finally{save.disabled=false}
 };
 $("homeCashOutOpen").onclick=()=>{
-  if(!openingCash?.ready)return;
-  $("homeCashOutForm").reset();
+  if(!openingCash?.ready||!canSeeHomeSaleCash())return;
+  const form=$("homeCashOutForm");
+  form.reset();form.dataset.date=openingCash.date;
+  $("homeCashOutTitle").textContent="Cash out · "+fmtDate(openingCash.date);
   syncCashOutAmount();
   $("homeCashOutError").hidden=true;
   $("homeCashOutStaff").innerHTML=deliStaffOptions("");
@@ -8569,8 +8572,8 @@ $("homeCashOutCancel").onclick=()=>$("homeCashOutDialog").close();
 function syncCashOutAmount(){
   const qty=$("homeCashOutQty"),price=$("homeCashOutPrice"),amount=$("homeCashOutAmount");
   const auto=qty.value!==""||price.value!==""||qty.validity.badInput||price.validity.badInput;
-  const total=Math.round(qty.valueAsNumber*price.valueAsNumber);
-  if(auto||amount.readOnly)amount.value=auto&&qty.valueAsNumber>0&&price.valueAsNumber>0&&Number.isSafeInteger(total)?total:"";
+  const quantity=Number(qty.value),unitPrice=Number(price.value),total=Math.round(quantity*unitPrice);
+  if(auto||amount.readOnly)amount.value=auto&&quantity>0&&unitPrice>0&&Number.isSafeInteger(total)?total:"";
   amount.readOnly=auto;
 }
 $("homeCashOutQty").addEventListener("input",syncCashOutAmount);
@@ -8579,10 +8582,14 @@ $("homeCashOutForm").onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget,entry=openingCash,error=$("homeCashOutError");
   syncCashOutAmount();
-  const staff=$("homeCashOutStaff").value,amount=$("homeCashOutAmount").valueAsNumber;
-  const qty=$("homeCashOutQty").valueAsNumber,price=$("homeCashOutPrice").valueAsNumber;
+  const staff=$("homeCashOutStaff").value,amount=Number($("homeCashOutAmount").value);
+  const qty=Number($("homeCashOutQty").value),price=Number($("homeCashOutPrice").value);
   const reason=$("homeCashOutReason").value.trim();
-  if(!entry?.ready||entry.date!==todayISO()||!canSeeHomeSaleCash())return;
+  if(!entry?.ready||entry.date!==form.dataset.date||entry.date!==homePanelDate($("homePaymentsDay").value)||!canSeeHomeSaleCash()){
+    error.textContent="Cash out is unavailable. Reopen it and try again.";
+    error.hidden=false;
+    return;
+  }
   if(!staff||!Number.isSafeInteger(amount)||amount<1||!reason){
     error.textContent="Choose staff and enter an amount and reason.";
     error.hidden=false;
@@ -8593,20 +8600,19 @@ $("homeCashOutForm").onsubmit=async event=>{
   save.disabled=cancel.disabled=true;
   error.hidden=true;
   const id=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
-  const record={staff,amount,reason,at:new Date().toISOString(),by:me.id||null};
+  const record={staff,amount,reason,date:entry.date,at:new Date().toISOString(),by:me.id||null};
   if(qty>0&&price>0)Object.assign(record,{qty,price});
   try{
-    if(entry.ref)await entry.ref.set({cashOut:{[id]:record}},{merge:true});
+    if(entry.ref)await entry.ref.set({date:entry.date,cashOut:{[id]:record}},{merge:true});
     else{
       const stored=JSON.parse(localStorage.getItem(entry.key+":cashOut")||"{}");
       localStorage.setItem(entry.key+":cashOut",JSON.stringify({...stored,[id]:record}));
     }
     entry.cashOut={...entry.cashOut,[id]:record};
-    $("homeCashOutDialog").close();
+    if(openingCash===entry)$("homeCashOutDialog").close();
     renderHomeSaleCash();
   }catch{
-    error.textContent="Could not save cash out. Try again.";
-    error.hidden=false;
+    if(openingCash===entry){error.textContent="Could not save cash out. Try again.";error.hidden=false;}
   }finally{save.disabled=cancel.disabled=false}
 };
 let homeActivitiesAdmin=null;
@@ -8639,7 +8645,7 @@ function renderHomeSaleCash(){
   const combined=new Map([...(feed?.legacy||[]),...(feed?.indexed||[]),...(feed?.pickups||[]),...orders].map(order=>[order.id,order]));
   const rows=homeSaleCashRows(date,[...combined.values()],sales,vos,me.id,admin);
   const opening=watchOpeningCash(date);
-  $("homeCashOutOpen").disabled=!seller||yesterday||!opening.ready;
+  $("homeCashOutOpen").disabled=!seller||!opening.ready;
   for(const record of Object.values(opening.cashOut)){
     if(!Number.isSafeInteger(record?.amount)||record.amount<1)continue;
     rows.push({no:"Cash out",name:record.staff,type:record.qty>0&&record.price>0?record.reason+" · "+record.qty+" × "+fmt(record.price):record.reason,method:"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
@@ -8657,7 +8663,7 @@ function renderHomeSaleCash(){
   };
   const summary=homeSaleCashSummary(rows);
   const edit=$("openingCashEdit"), balance=$("openingCashBalance");
-  edit.disabled=!seller||yesterday||!opening.ready;
+  edit.disabled=!seller||!opening.ready;
   edit.textContent="Cash in";
   if(opening.amount===null)edit.removeAttribute("title");else edit.title="Cash in: "+fmt(opening.amount);
   const cash=summary.find(row=>isCashM(row.method)&&row.currency==="MMK");
@@ -16024,7 +16030,6 @@ $("posDone").addEventListener("click",async()=>{
   const{sub,disc,ret,total}=posSums(),paid=!credit&&total>0?Number($("posPaid").value)||0:0;
   if(paid&&paid<total){toast("ပေးငွေ မလောက်ပါ");$("posPaid").focus();return}
   const cp=jsWalkInOnly()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=posSaleDate(),backdated=d!==todayISO();
-  if(backdated&&posRet.length){toast("Choose Today to record returns.");return}
   const s={id:"sl"+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),no:nextSaleNo(d),...(saleBrand==="js"?{brand:"js"}:{}),date:d,at:now.toISOString(),...(backdated?{backdated:true}:{}),by:me.id||null,byName:me.name||"",
     tier:posTier,items:posCart.map(l=>({...l})),sub,discount:disc,...(disc&&pay!=="FOC"&&$("posDiscUnit").value==="%"?{discPct:Number($("posDisc").value)}:{}),total,pay,...(notes?{notes}:{}),
     ...(posRet.length?{returns:posRet.map(l=>({...l,reason:l.reason||"Expired"})),retTotal:ret}:{}),
