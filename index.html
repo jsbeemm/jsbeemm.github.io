@@ -13130,7 +13130,10 @@ function openBakeryDailyReport(production){
         else add("Cake",[order.flavorName||"Cake",order.sizeName,order.shapeName].filter(Boolean).join(" · "),"",Number(order.count)||1);
       }
       const productRows=[...totals].map(([key,qty])=>[...JSON.parse(key),poNum(qty)]).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));
-      body.innerHTML=bakeryReportTable("Required products",["Type","Product","Unit","Qty"],productRows)+bakeryReportTable("Production notes",["Order","Customer","Production note"],planned.filter(o=>o.productionNote).map(o=>[o.no,o.name,o.productionNote]));
+      const notes=planned.filter(order=>String(order.productionNote||"").trim()).map(order=>[order.no,order.name,order.productionNote]);
+      const quantities=productRows.map(([type,product,unit,qty])=>[type,product,unit?qty+" "+unit:qty]);
+      body.innerHTML=bakeryReportTable("Required products",["Type","Product","Qty"],quantities)
+        +(notes.length?bakeryReportTable("Production notes",["Order","Customer","Production note"],notes):"");
       return;
     }
     const total=(rows,amount)=>fmt(rows.reduce((sum,row)=>sum+(Number(amount(row))||0),0));
