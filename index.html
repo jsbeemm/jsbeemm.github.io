@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797424596475"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797424663190"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5716,29 +5716,39 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
 function renderLedgerPaymentEditor(panel,order,selected){
   const {index,payment}=selected;
   const methods=[...new Set([payment.method,...pmFor("sale")].filter(Boolean))];
+  const originalDate=payment.date||payDay(payment)||todayISO();
   const editable=can("orders.pay")&&!isDecorator()&&!payLocked(payment)&&order.status!=="cancel";
   const form=document.createElement("form");
   form.className="pv-home-order-status";
   form.style.display="grid";
-  form.innerHTML=`<b>Recorded payment · ${esc(fmt(Number(payment.amt)))}</b><label>Payment method <select name="method" ${editable?"":"disabled"}>${methods.map(method=>`<option value="${esc(method)}" ${method===payment.method?"selected":""}>${esc(pmLabel(method))}</option>`).join("")}</select></label>${editable?'<button class="btn" type="submit" disabled>Save method</button>':""}<small role="status"></small>`;
+  form.innerHTML=`<b>Recorded payment</b><label>Payment date <input type="date" name="date" value="${esc(originalDate)}" max="${todayISO()}" required ${editable?"":"disabled"}></label><label>Payment method <select name="method" ${editable?"":"disabled"}>${methods.map(method=>`<option value="${esc(method)}" ${method===payment.method?"selected":""}>${esc(pmLabel(method))}</option>`).join("")}</select></label><label>Amount (Ks) <input type="number" name="amount" min="1" step="any" value="${Number(payment.amt)}" required ${editable?"":"disabled"}></label>${editable?'<button class="btn" type="submit" disabled>Save changes</button>':""}<small role="status"></small>`;
   panel.querySelector("[data-pv-payment-title]").before(form);
   if(!editable)return;
-  const select=form.elements.method,save=form.querySelector("button"),status=form.querySelector("small");
-  select.onchange=()=>{save.disabled=select.value===payment.method;status.textContent=""};
+  const {method:select,date:dateInput,amount:amountInput}=form.elements;
+  const save=form.querySelector("button"),status=form.querySelector("small");
+  form.oninput=()=>{
+    save.disabled=!form.checkValidity()||(select.value===payment.method&&dateInput.value===originalDate&&amountInput.valueAsNumber===Number(payment.amt));
+    status.textContent="";
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
-    const method=select.value;
-    if(save.disabled||!pmFor("sale").includes(method)||!can("orders.pay"))return;
-    save.disabled=select.disabled=true;
+    const method=select.value,date=dateInput.value,amt=amountInput.valueAsNumber;
+    if(form.inert||save.disabled||!form.checkValidity()||!Number.isFinite(amt)||amt<=0||
+      (method!==payment.method&&!pmFor("sale").includes(method))||!can("orders.pay"))return;
+    form.inert=true;
     function change(current){
       const payments=[...orderPayments(current)],old=payments[index];
       if(!old||current.status==="cancel"||current.deleted||current.deletedAt||payLocked(old)||
         ["at","date","method","amt","by"].some(key=>old[key]!==payment[key]))throw Error("Payment changed. Reopen the order and try again.");
-      const updated={...old,method};
-      delete updated.conf;delete updated.sconf;
+      const updated={...old,date,method,amt};
+      if(method!==old.method||amt!==Number(old.amt)){delete updated.conf;delete updated.sconf}
       payments[index]=updated;
-      return {payments,pay:payments.at(-1).method,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
+      const deposit=payments.reduce((total,line)=>total+(Number(line.amt)||0),0);
+      const patch={payments,deposit,pay:payments.at(-1).method,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
         history:addHist(current,"pay",[`Payment changed: ${payDesc(old)} → ${payDesc(updated)}`])};
+      const order={...current,...patch};
+      if(orderWasPickedUp(order))patch.status=pickupPaymentStatus(order);
+      return patch;
     }
     try{
       let updated;
@@ -5748,7 +5758,8 @@ function renderLedgerPaymentEditor(panel,order,selected){
           const snapshot=await transaction.get(ref);
           if(!snapshot.exists)throw Error("Order is no longer available.");
           const current={...snapshot.data(),id:order.id},patch=change(current);
-          transaction.update(ref,patch);
+          const dates=reportOrderPaymentDates({...current,...patch});
+          transaction.update(ref,dates.length?{...patch,reportPaymentDates:firebase.firestore.FieldValue.arrayUnion(...dates)}:patch);
           return {...current,...patch};
         });
         const legacy=homeSaleOrderFeed?.legacy.find(item=>item.id===order.id);
@@ -5761,14 +5772,13 @@ function renderLedgerPaymentEditor(panel,order,selected){
         updated={...current,...patch};
       }
       renderHomeSaleCash();
-      toast("Payment method updated");
+      toast("Payment updated");
       if(!$("preview").hidden&&pvOrder?.id===order.id&&panel.contains(form)){
         openPreview(updated,false,false,true,{index,payment:orderPayments(updated)[index]});
       }
     }catch(error){
-      status.textContent=error.code?"Could not save payment method. Try again.":error.message;
-      select.disabled=save.disabled=false;
-    }
+      status.textContent=error.code?"Could not save payment. Try again.":error.message;
+    }finally{form.inert=false}
   };
 }
 async function appendOrderPayment(order,payment){
