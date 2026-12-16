@@ -6,7 +6,7 @@
    - libraries, fonts, pictures: the saved copy first, else the internet
    - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v159";
+const CACHE = "golden-bee-v160";
 const CORE = [
   "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
@@ -56,7 +56,16 @@ self.addEventListener("activate", e => {
 async function refreshPage(signal) {
   const c = await caches.open(CACHE);
   const res = await fetch(appPage(), { cache: "no-store", credentials: "same-origin", signal });
-  if (res.ok) await c.put(appPage(), res.clone()).catch(() => {});
+  if (res.ok) {
+    try {
+      await c.put(appPage(), res.clone());
+    } catch (error) {
+      if (signal.aborted) throw error;
+      // A quota error can leave the response usable. A broken transfer cannot.
+      await res.clone().arrayBuffer();
+    }
+  }
+  if (signal.aborted) throw signal.reason;
   return res;
 }
 
