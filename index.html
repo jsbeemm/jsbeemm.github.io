@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797423925522"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797424135454"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2315,8 +2315,12 @@ span.star-ic{cursor:default}
 <form id="homeCashOutForm">
 <h2 id="homeCashOutTitle">Cash out</h2>
 <label class="prf">Staff<select id="homeCashOutStaff" required></select></label>
-<label class="prf">Amount (Ks)<input id="homeCashOutAmount" type="number" min="1" step="1" required></label>
 <label class="prf">Reason to cash out<textarea id="homeCashOutReason" rows="2" required maxlength="300"></textarea></label>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label class="prf">Qty / weight<input id="homeCashOutQty" type="number" min="0" step="any"></label>
+<label class="prf">Price per unit (Ks)<input id="homeCashOutPrice" type="number" min="0" step="any"></label>
+</div>
+<label class="prf">Amount (Ks)<input id="homeCashOutAmount" type="number" min="1" step="1" required></label>
 <p id="homeCashOutError" role="status" hidden></p>
 <div style="display:flex;justify-content:flex-end;gap:8px"><button id="homeCashOutCancel" type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div>
 </form></dialog>
@@ -8199,15 +8203,27 @@ $("openingCashForm").onsubmit=async event=>{
 $("homeCashOutOpen").onclick=()=>{
   if(!openingCash?.ready)return;
   $("homeCashOutForm").reset();
+  syncCashOutAmount();
   $("homeCashOutError").hidden=true;
   $("homeCashOutStaff").innerHTML=deliStaffOptions("");
   $("homeCashOutDialog").showModal();
 };
 $("homeCashOutCancel").onclick=()=>$("homeCashOutDialog").close();
+function syncCashOutAmount(){
+  const qty=$("homeCashOutQty"),price=$("homeCashOutPrice"),amount=$("homeCashOutAmount");
+  const auto=qty.value!==""||price.value!==""||qty.validity.badInput||price.validity.badInput;
+  const total=Math.round(qty.valueAsNumber*price.valueAsNumber);
+  if(auto||amount.readOnly)amount.value=auto&&qty.valueAsNumber>0&&price.valueAsNumber>0&&Number.isSafeInteger(total)?total:"";
+  amount.readOnly=auto;
+}
+$("homeCashOutQty").addEventListener("input",syncCashOutAmount);
+$("homeCashOutPrice").addEventListener("input",syncCashOutAmount);
 $("homeCashOutForm").onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget,entry=openingCash,error=$("homeCashOutError");
+  syncCashOutAmount();
   const staff=$("homeCashOutStaff").value,amount=$("homeCashOutAmount").valueAsNumber;
+  const qty=$("homeCashOutQty").valueAsNumber,price=$("homeCashOutPrice").valueAsNumber;
   const reason=$("homeCashOutReason").value.trim();
   if(!entry?.ready||entry.date!==todayISO()||!canSeeHomeSaleCash())return;
   if(!staff||!Number.isSafeInteger(amount)||amount<1||!reason){
@@ -8221,6 +8237,7 @@ $("homeCashOutForm").onsubmit=async event=>{
   error.hidden=true;
   const id=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
   const record={staff,amount,reason,at:new Date().toISOString(),by:me.id||null};
+  if(qty>0&&price>0)Object.assign(record,{qty,price});
   try{
     if(entry.ref)await entry.ref.set({cashOut:{[id]:record}},{merge:true});
     else{
@@ -8251,7 +8268,7 @@ function renderHomeSaleCash(){
   $("homeCashOutOpen").disabled=!opening.ready;
   for(const record of Object.values(opening.cashOut)){
     if(!Number.isSafeInteger(record?.amount)||record.amount<1)continue;
-    rows.push({no:"Cash out",name:record.staff,type:record.reason,method:"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
+    rows.push({no:"Cash out",name:record.staff,type:record.qty>0&&record.price>0?record.reason+" · "+record.qty+" × "+fmt(record.price):record.reason,method:"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
   }
   rows.sort((a,b)=>b.at.localeCompare(a.at));
   const amount=(value,currency)=>(currency==="MMK"?fmt(value):Number(value).toLocaleString("en-US")+" "+currency);
