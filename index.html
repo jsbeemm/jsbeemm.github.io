@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797426873381"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797427055140"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -16842,9 +16842,8 @@ function renderItStockPanel(item){
     return [name,qty];
   }));
   $("itNoLinkedStock").hidden=!!linked.length;
-  const code=pdNorm(item.code);
-  const refUsers=code?items.filter(other=>other.id!==item.id&&pdNorm(other.ref)===code)
-    .sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),undefined,{numeric:true})||String(a.name||"").localeCompare(String(b.name||""))):[];
+  const refUsers=rawItemsReferencing(item)
+    .sort((a,b)=>String(a.code||"").localeCompare(String(b.code||""),undefined,{numeric:true})||String(a.name||"").localeCompare(String(b.name||"")));
   $("itRefUsers").replaceChildren(...refUsers.map(other=>{
     const row=document.createElement("li");
     row.textContent=[other.name,other.code].filter(Boolean).join(" · ")||other.id;
@@ -17181,7 +17180,106 @@ $("itRef").addEventListener("keydown",e=>{if(e.key==="Escape"){$("itRefHits").hi
 $("itRefHits").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-ref]");if(!b)return;e.preventDefault();
   $("itRef").value=b.dataset.ref;$("itRefHits").hidden=true;itRefName()});
 $("itList").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
-$("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEditing;if(!can("items.edit"))return;
+const rawItemsReferencing=item=>{
+  const code=pdNorm(item?.code);
+  return code?items.filter(other=>other.id!==item.id&&pdNorm(other.ref)===code):[];
+};
+const rawUnitPriceFields=["p","w","m"],rawPriceFields=["price","whPrice","mbPrice"];
+const rawPriceUnitKey=row=>JSON.stringify([pdNorm(row.u),pdNorm(row.n||row.u),Number(row.c)>1?Number(row.c):1,Number(row.c)>1?pdNorm(row.of):""]);
+function rawPriceRows(item){
+  const legacy=prMovePlan(item);
+  return legacy&&!prMoveHold(item,legacy)?legacy:(item.units||[]);
+}
+function rawRefPriceChanges(before,after){
+  const from=new Map(rawPriceRows(before).map(row=>[rawPriceUnitKey(row),row]));
+  const to=new Map(rawPriceRows(after).map(row=>[rawPriceUnitKey(row),row]));
+  const units=[...new Set([...from.keys(),...to.keys()])].flatMap(key=>{
+    const old=from.get(key),row=to.get(key),fields=rawUnitPriceFields.filter(field=>(Number(old?.[field])||0)!==(Number(row?.[field])||0));
+    return fields.length?[{key,row:row||old,values:row||{},fields}]:[];
+  });
+  const legacy=!units.length?rawPriceFields.filter(field=>(Number(before[field])||0)!==(Number(after[field])||0)):[];
+  return {units,legacy,source:after};
+}
+function copyRawRefPrices(item,changes,now){
+  const next={...item,updatedAt:now,updatedBy:me.id||null};
+  if(changes.units.length){
+    const rows=rawPriceRows(item).map(row=>({...row}));
+    const legacy=prMovePlan(item);
+    if(legacy&&prMoveHold(item,legacy))return null;
+    for(const {key,row,values,fields} of changes.units){
+      const matches=rows.filter(unit=>rawPriceUnitKey(unit)===key);
+      let target=matches[0];
+      if(matches.length>1)return null;
+      if(!target){
+        if(!uSame(row.u,item.unit)||row.n&&!uSame(row.n,item.unit)||Number(row.c)>1)return null;
+        target={u:item.unit,n:item.unit};rows.push(target);
+      }
+      for(const field of fields){
+        if(values[field]>0)target[field]=values[field];
+        else delete target[field];
+      }
+      if(target.auto)delete target.auto;
+    }
+    next.units=rows;
+    setRawUnitPriceTotals(next,rows,true);
+  }else{
+    if(rawPriceRows(item).some(row=>rawUnitPriceFields.some(field=>row[field]>0))||
+      !uSame(invUnitOf(item),invUnitOf(changes.source)))return null;
+    for(const field of changes.legacy){
+      if(changes.source[field]>0)next[field]=changes.source[field];
+      else delete next[field];
+    }
+    next.sale=next.price>0;
+  }
+  if(!can("items.check")){
+    delete next.unitOk;
+    next.unitChgBy=me.name||"";
+    next.unitChgAt=now;
+  }
+  return next;
+}
+function setRawUnitPriceTotals(item,rows,clear=false){
+  if(!clear&&!rows.some(row=>rawUnitPriceFields.some(field=>row[field]>0)))return;
+  const base=rows.find(row=>(row.p>0||row.m>0)&&[row.u,row.n].some(unit=>uSame(unit,item.stockUnit)))||
+    rows.find(row=>row.p>0)||rows.find(row=>row.m>0)||{};
+  const mb=base.m>0?base.m:rows.find(row=>row.m>0)?.m;
+  for(const [field,value] of [["price",base.p],["whPrice",base.w],["mbPrice",mb]]){
+    if(value>0)item[field]=value;
+    else delete item[field];
+  }
+  item.sale=item.price>0;
+}
+function chooseRawRefPrices(candidates){
+  const dialog=document.createElement("dialog");
+  dialog.className="cfm-box wide";
+  dialog.style.width="min(540px,calc(100% - 32px))";
+  dialog.style.maxHeight="calc(100dvh - 32px)";
+  dialog.setAttribute("aria-label","Update referenced prices");
+  dialog.innerHTML=`<h3>Update referenced prices?</h3><p>Choose the items that should receive the price changes.</p>
+    <label><input type="checkbox" data-all> Select all eligible items</label>
+    <div style="max-height:40dvh;overflow:auto;margin-block:8px">${candidates.map(({item,eligible})=>`<label style="display:block;padding:6px 0"><input type="checkbox" value="${esc(item.id)}" data-item ${eligible?"":"disabled"}> ${esc([item.name,item.code].filter(Boolean).join(" · "))}${eligible?"":" · Different units"}</label>`).join("")}</div>
+    <div class="cfm-btns" style="flex-wrap:wrap"><button type="button" class="btn ghost" data-cancel>Cancel</button><button type="button" class="btn ghost" data-only>Save this item only</button><button type="button" class="btn" data-save disabled>Save selected</button></div>`;
+  const boxes=[...dialog.querySelectorAll("[data-item]:not(:disabled)")],all=dialog.querySelector("[data-all]"),save=dialog.querySelector("[data-save]");
+  all.disabled=!boxes.length;
+  const sync=()=>{
+    const count=boxes.filter(box=>box.checked).length;
+    all.checked=!!count&&count===boxes.length;
+    all.indeterminate=count>0&&count<boxes.length;
+    save.disabled=!count;
+  };
+  all.onchange=()=>{boxes.forEach(box=>{box.checked=all.checked});sync()};
+  boxes.forEach(box=>{box.onchange=sync});
+  return new Promise(resolve=>{
+    let selected=null;
+    dialog.querySelector("[data-cancel]").onclick=()=>dialog.close();
+    dialog.querySelector("[data-only]").onclick=()=>{selected=[];dialog.close()};
+    save.onclick=()=>{selected=boxes.filter(box=>box.checked).map(box=>box.value);dialog.close()};
+    dialog.addEventListener("close",()=>{dialog.remove();resolve(selected)},{once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+$("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEditing,form=e.currentTarget;if(form.inert||!can("items.edit"))return;
   const num=id=>{const v=String($(id).value).trim();return v===""?null:Math.max(0,Math.round(Number(v)))};
   if(itPhoto?.busy){toast("ပုံတင်နေဆဲပါ");return}
   const v={};for(const[id,k,t]of IT_F){const el=$(id);
@@ -17211,18 +17309,51 @@ $("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEdi
   const us=itUnitsRead();if(us.length){d.units=us;d.purUnit=us[0].u;if(us[0].c!=null)d.purConv=us[0].c;else delete d.purConv}else{delete d.units;delete d.purUnit;delete d.purConv}
   /* prices on the unit rows: the item's own JS / Wholesale / Mr.Bee prices (used by POS, reports, Excel) come from the row of its
      Stock Count Unit, else the first priced row */
-  if(us.some(r=>r.p>0||r.w>0||r.m>0)){const st=String(d.stockUnit||"").toLowerCase(),is=r=>[r.u,r.n].some(x=>String(x||"").toLowerCase()===st);
-    const r0=us.find(r=>(r.p>0||r.m>0)&&is(r))||us.find(r=>r.p>0)||us.find(r=>r.m>0)||{},mb=r0.m>0?r0.m:(us.find(r=>r.m>0)||{}).m;
-    for(const[k,v]of[["price",r0.p],["whPrice",r0.w],["mbPrice",mb]]){if(v>0)d[k]=v;else delete d[k]}d.sale=d.price>0}
+  setRawUnitPriceTotals(d,us);
   /* someone without the check permission: changing the units or prices (or a new raw material) waits for an Admin's check again */
   {const UK=["unit","units","purUnit","purConv","price","whPrice","mbPrice","stockUnit","stockUnits","uom"],sig=o=>JSON.stringify(UK.map(k=>o?.[k]??null));
     if(can("items.check")){if(d.unitOk){delete d.unitChgBy;delete d.unitChgAt}}
     else if(!i||sig(i)!==sig(d)){delete d.unitOk;d.unitChgBy=me.name||"";d.unitChgAt=now}
     else if(i.unitOk)d.unitOk=true;else delete d.unitOk}
-  try{if(db)await db.collection("items").doc(id).set(d);
-    else{const k=items.findIndex(x=>x.id===id);if(k>=0)items[k]={...d,id};else items.push({...d,id});items=items.slice();try{localStorage.setItem("cakeItems",JSON.stringify(items))}catch(x){}renderItems()}
-    $("itDlg").hidden=true;itEditing=null;toast("သိမ်းပြီး");if(typeof itAfterSave==="function"){const f=itAfterSave;itAfterSave=null;f({...d,id})}}
-  catch(x){toast("သိမ်းမရပါ — Admin (Editor) သာ ပြင်နိုင်သည်")}});
+  form.inert=true;
+  let selected=[];
+  try{
+    const changes=i?rawRefPriceChanges(i,d):null;
+    if(changes&&(changes.units.length||changes.legacy.length)){
+      const candidates=rawItemsReferencing(i).map(item=>({item,eligible:!!copyRawRefPrices(item,changes,now)}));
+      if(candidates.length){
+        selected=await chooseRawRefPrices(candidates);
+        if(selected===null||itEditing!==i||!can("items.edit"))return;
+      }
+    }
+    function relatedData(item){
+      if(!item||pdNorm(item.ref)!==pdNorm(i.code))throw Error("A selected item’s Ref changed. Review the list and try again.");
+      const next=copyRawRefPrices(item,changes,now);
+      if(!next)throw Error("A selected item’s units changed. Review the list and try again.");
+      delete next.id;
+      return next;
+    }
+    if(db){
+      const collection=db.collection("items"),ref=collection.doc(id);
+      if(selected.length)await db.runTransaction(async tx=>{
+        const [source,...targets]=await Promise.all([id,...selected].map(key=>tx.get(collection.doc(key))));
+        if(!source.exists||source.data().updatedAt!==i.updatedAt)throw Error("This item changed. Reopen it and try again.");
+        const updates=targets.map((target,index)=>relatedData(target.exists?{...target.data(),id:selected[index]}:null));
+        tx.set(ref,d);
+        updates.forEach((next,index)=>tx.set(collection.doc(selected[index]),next));
+      });
+      else await ref.set(d);
+    }else{
+      const updates=new Map([[id,d],...selected.map(key=>[key,relatedData(items.find(item=>item.id===key))])]);
+      const next=items.map(item=>updates.has(item.id)?{...updates.get(item.id),id:item.id}:item);
+      if(!items.some(item=>item.id===id))next.push({...d,id});
+      localStorage.setItem("cakeItems",JSON.stringify(next));items=next;renderItems();
+    }
+    $("itDlg").hidden=true;itEditing=null;toast(selected.length?"Saved · "+selected.length+" referenced items updated":"သိမ်းပြီး");
+    if(typeof itAfterSave==="function"){const f=itAfterSave;itAfterSave=null;f({...d,id})}
+  }catch(error){toast(error.code?"သိမ်းမရပါ — Admin (Editor) သာ ပြင်နိုင်သည်":error.message)}
+  finally{form.inert=false}
+});
 /* many photos at once: each file's name (without .jpg) is matched to an item's Short Code first, then to its Name.
    Characters a file name cannot hold (/ \ : * ? " < > |), spaces, "_" "-" "." and capitals are ignored, so "d0011_1.jpg" finds d0011/1. */
 const phKey=s=>pdNorm(s).replace(/[\\/:*?"<>|_\-.]/g,"");
