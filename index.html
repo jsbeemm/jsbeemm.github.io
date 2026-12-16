@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797447168092"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797447296382"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2553,7 +2553,7 @@ span.star-ic{cursor:default}
         <div class="bak-stock-actions"><button class="btn" id="bakStockSave" type="submit">Save</button></div>
           </form>
           <p class="side-help" id="bakStockEntryStatus" role="status"></p>
-          <section class="bak-stock-entry-list" aria-label="Saved stock entries"><div class="bak-entries-head" hidden><button type="button" class="chip" id="bakStockAllEntries" hidden>All items</button></div><p id="bakStockEntryItem" hidden></p><p id="bakStockEntriesEmpty">No individual entries saved for this date.</p><table class="bak-stock-table" id="bakStockEntriesTable" hidden><thead><tr><th>Item</th><th>Entry</th><th>Quantity</th><th>Actions</th></tr></thead><tbody id="bakStockEntriesRows"></tbody></table></section>
+          <section class="bak-stock-entry-list" aria-label="Saved stock entries"><div class="bak-entries-head" hidden><button type="button" class="chip" id="bakStockAllEntries" hidden>All items</button></div><p id="bakStockEntryItem" hidden></p><p id="bakStockEntriesEmpty">No stock movements for this date.</p><table class="bak-stock-table" id="bakStockEntriesTable" hidden><thead><tr><th scope="col">Item</th><th scope="col">Entry</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Actions</th></tr></thead><tbody id="bakStockEntriesRows"></tbody></table></section>
         </div>
       </div>
       <p class="side-help" id="bakStockStatus" role="status"></p>
@@ -15300,6 +15300,27 @@ bakeryFilterMenu.addEventListener("toggle",event=>{
   $("bakStockTable").querySelectorAll("[data-stock-filter]").forEach(button=>button.setAttribute("aria-expanded",
     String(event.newState==="open"&&button.dataset.stockFilter===bakeryFilterMenu.dataset.column)));
 });
+
+function bakeryMovementRows(item,stock,orderTotals){
+  const entries=(stock.entries||[]).flatMap((entry,index)=>entry.kind==="closing"?[]:[{...entry,item,index}])
+    .sort((a,b)=>Number(b.kind==="opening")-Number(a.kind==="opening")||(a.at||"").localeCompare(b.at||""));
+  const raw=String(item.id).startsWith("raw:");
+  const unit=stock.unit||bakeryStock[item.id]?.unit||(raw?item.stockUnit||item.unit||item.uom||"pcs":"");
+  const recorded=kind=>entries.filter(entry=>entry.index!=null&&entry.kind===kind).reduce((sum,entry)=>sum+entry.qty*(entry.factor||1),0);
+  const add=(kind,label,qty)=>{if(Math.abs(qty)>1e-9)entries.push({item,kind,label,qty,unit})};
+  if(!entries.some(entry=>entry.kind==="opening")&&stock.opening){
+    entries.unshift({item,kind:stock.opening<0?"used":"opening",label:stock.opening<0?"Carried stock shortage":"Opening balance carried forward",qty:Math.abs(stock.opening),unit});
+  }
+  add("production",raw?"Add stock":"Daily production",(stock.production||0)-recorded("production"));
+  add("used","Used / taken out",(stock.used||0)-recorded("used"));
+  add("damage","Damage",(stock.damage||0)-recorded("damage"));
+  add("used","POS sales",stock.sold||0);
+  add("used","POS FOC",stock.foc||0);
+  add("used","Production usage · POS",stock.bakeryUsed||0);
+  add("used","Orders picked up",orderTotals?.sold||0);
+  add("used","Order usage",orderTotals?.used||0);
+  return entries;
+}
 function renderBakeryStock(){
   const select=$("bakStockProduct"),action=$("bakStockAction");
   const raw=bakeryStockSource==="raw",catalog=raw?bakeryRawItems():pds;
@@ -15403,13 +15424,14 @@ function renderBakeryStock(){
   const itemLabel=$("bakStockEntryItem");
   itemLabel.hidden=!bakeryEntryItem;
   itemLabel.textContent=bakeryEntryItem?(selectedItem?.name||"Selected item")+" · "+fmtDate(date):"";
-  const entries=tracked.filter(item=>!bakeryEntryItem||String(item.id)===bakeryEntryItem).flatMap(item=>(dayFor(bakeryStock[item.id]).entries||[]).map((entry,index)=>({...entry,item,index})).filter(entry=>entry.kind!=="closing"))
-    .sort((a,b)=>b.at.localeCompare(a.at));
+  const entries=tracked.filter(item=>!bakeryEntryItem||String(item.id)===bakeryEntryItem).flatMap(item=>bakeryMovementRows(item,dayFor(bakeryStock[item.id]),orderStock.get(String(item.id))));
   $("bakStockEntriesTable").hidden=!entries.length;
   $("bakStockEntriesEmpty").hidden=!!entries.length;
-  $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId})=>{
-    const name={opening:"Opening stock",production:String(item.id).startsWith("raw:")?"Add stock":"Daily production",used:"Used / taken out",damage:"Damage",closing:"Closing count"}[kind]||kind;
-    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${qty} ${esc(unit||"")}</td><td>${can("admin")&&(saleId?kind==="production":isToday)?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
+  $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,label,qty,unit,index,at,productionDate,saleId})=>{
+    const incoming=(kind==="opening"||kind==="production")===(qty>=0);
+    const amount=esc(bakeryQtyLabel(Math.abs(qty)))+(unit?" "+esc(unit):"");
+    const name=label||{opening:"Opening stock",production:String(item.id).startsWith("raw:")?"Add stock":"Daily production",used:"Used / taken out",damage:"Damage",closing:"Closing count"}[kind]||kind;
+    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${incoming?amount:"—"}</td><td>${incoming?"—":amount}</td><td>${index!=null&&can("admin")&&(saleId?kind==="production":isToday)?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
   }).join("");
   $("bakStockAddProduction").hidden=!can("admin");
   $("bakStockSave").disabled=!canSaveBakeryStockEntry(date)||!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
@@ -15692,7 +15714,7 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
         row.cells[1].replaceChildren("Opening stock",document.createElement("br"),label);
         fields.push(dateInput);
       }
-      row.cells[2].replaceChildren(input);
+      row.cells[entry.kind==="opening"||entry.kind==="production"?2:3].replaceChildren(input);
       button.textContent="Save";input.focus();input.setSelectionRange(input.value.length,input.value.length);
       fields.forEach(field=>field.addEventListener("keydown",event=>{
         if(event.key==="Enter"){event.preventDefault();button.click()}
