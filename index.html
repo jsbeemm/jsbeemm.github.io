@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797422969768"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797423819297"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2310,7 +2310,16 @@ span.star-ic{cursor:default}
     </div>
   </section>
 
-  <aside id="homeSaleCash" hidden aria-label="Today’s payments"><h2>Today’s payments</h2><button type="button" class="btn sm ghost" id="openingCashEdit">+ Opening cash</button>
+  <aside id="homeSaleCash" hidden aria-label="Today’s payments"><h2>Today’s payments</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px"><button type="button" class="btn sm ghost" id="openingCashEdit">+ Opening cash</button><button type="button" class="btn sm ghost" id="homeCashOutOpen">Cash out</button></div>
+<dialog id="homeCashOutDialog" class="cfm-box" aria-labelledby="homeCashOutTitle" style="width:min(420px,calc(100% - 32px))">
+<form id="homeCashOutForm">
+<h2 id="homeCashOutTitle">Cash out</h2>
+<label class="prf">Staff<select id="homeCashOutStaff" required></select></label>
+<label class="prf">Amount (Ks)<input id="homeCashOutAmount" type="number" min="1" step="1" required></label>
+<label class="prf">Reason to cash out<textarea id="homeCashOutReason" rows="2" required maxlength="300"></textarea></label>
+<p id="homeCashOutError" role="status" hidden></p>
+<div style="display:flex;justify-content:flex-end;gap:8px"><button id="homeCashOutCancel" type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div>
+</form></dialog>
 <form id="openingCashForm" hidden><label>Opening cash (Ks) <input id="openingCashAmount" type="number" min="0" step="1" required style="width:100%"></label>
 <button type="submit" class="btn sm">Save</button> <button type="button" class="btn sm ghost" id="openingCashCancel">Cancel</button></form>
 <small id="openingCashError" role="status"></small><p id="openingCashBalance" hidden></p><div id="homeSaleCashRows"></div><section id="homeSaleCashSummary"></section></aside>
@@ -8137,12 +8146,13 @@ function watchOpeningCash(date){
   if(openingCash?.date===date&&openingCash?.db===db)return openingCash;
   openingCash?.stop?.();
   const key="openingCash-"+date;
-  const entry={date,db,key,ref:db?.doc("meta/"+key),amount:null,ready:!db};
+  const entry={date,db,key,ref:db?.doc("meta/"+key),amount:null,cashOut:{},ready:!db};
   openingCash=entry;
   if(entry.ref){
     entry.stop=entry.ref.onSnapshot(snapshot=>{
       if(openingCash!==entry)return;
       entry.amount=snapshot.data()?.amount??null;
+      entry.cashOut=snapshot.data()?.cashOut||{};
       entry.ready=true;
       renderHomeSaleCash();
     },()=>{
@@ -8152,6 +8162,7 @@ function watchOpeningCash(date){
     try{
       const saved=localStorage.getItem(key);
       if(saved!==null)entry.amount=Number(saved);
+      entry.cashOut=JSON.parse(localStorage.getItem(key+":cashOut")||"{}")||{};
     }catch{}
   }
   return entry;
@@ -8175,7 +8186,7 @@ $("openingCashForm").onsubmit=async event=>{
   const save=form.querySelector("[type=submit]");
   save.disabled=true;
   try{
-    if(entry.ref)await entry.ref.set({date:entry.date,amount,updatedBy:me.id||null});
+    if(entry.ref)await entry.ref.set({date:entry.date,amount,updatedBy:me.id||null},{merge:true});
     else localStorage.setItem(entry.key,String(amount));
     entry.amount=amount;
     form.hidden=true;
@@ -8184,6 +8195,45 @@ $("openingCashForm").onsubmit=async event=>{
   }catch{
     $("openingCashError").textContent="Could not save opening cash. Try again.";
   }finally{save.disabled=false}
+};
+$("homeCashOutOpen").onclick=()=>{
+  if(!openingCash?.ready)return;
+  $("homeCashOutForm").reset();
+  $("homeCashOutError").hidden=true;
+  $("homeCashOutStaff").innerHTML=deliStaffOptions("");
+  $("homeCashOutDialog").showModal();
+};
+$("homeCashOutCancel").onclick=()=>$("homeCashOutDialog").close();
+$("homeCashOutForm").onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,entry=openingCash,error=$("homeCashOutError");
+  const staff=$("homeCashOutStaff").value,amount=$("homeCashOutAmount").valueAsNumber;
+  const reason=$("homeCashOutReason").value.trim();
+  if(!entry?.ready||entry.date!==todayISO()||!canSeeHomeSaleCash())return;
+  if(!staff||!Number.isSafeInteger(amount)||amount<1||!reason){
+    error.textContent="Choose staff and enter an amount and reason.";
+    error.hidden=false;
+    return;
+  }
+  const save=form.querySelector("[type=submit]"),cancel=$("homeCashOutCancel");
+  if(save.disabled)return;
+  save.disabled=cancel.disabled=true;
+  error.hidden=true;
+  const id=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+  const record={staff,amount,reason,at:new Date().toISOString(),by:me.id||null};
+  try{
+    if(entry.ref)await entry.ref.set({cashOut:{[id]:record}},{merge:true});
+    else{
+      const stored=JSON.parse(localStorage.getItem(entry.key+":cashOut")||"{}");
+      localStorage.setItem(entry.key+":cashOut",JSON.stringify({...stored,[id]:record}));
+    }
+    entry.cashOut={...entry.cashOut,[id]:record};
+    $("homeCashOutDialog").close();
+    renderHomeSaleCash();
+  }catch{
+    error.textContent="Could not save cash out. Try again.";
+    error.hidden=false;
+  }finally{save.disabled=cancel.disabled=false}
 };
 function renderHomeSaleCash(){
   const panel=$("homeSaleCash"),show=view==="home"&&!document.body.classList.contains("locked")&&canSeeHomeSaleCash();
@@ -8197,11 +8247,18 @@ function renderHomeSaleCash(){
   const date=todayISO(),feed=watchHomeSalePayments(date);
   const combined=new Map([...(feed?.legacy||[]),...(feed?.indexed||[]),...orders].map(order=>[order.id,order]));
   const rows=homeSaleCashRows(date,[...combined.values()],sales,vos,me.id);
+  const opening=watchOpeningCash(date);
+  $("homeCashOutOpen").disabled=!opening.ready;
+  for(const record of Object.values(opening.cashOut)){
+    if(!Number.isSafeInteger(record?.amount)||record.amount<1)continue;
+    rows.push({no:"Cash out",name:record.staff,type:record.reason,method:"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
+  }
+  rows.sort((a,b)=>b.at.localeCompare(a.at));
   const amount=(value,currency)=>(currency==="MMK"?fmt(value):Number(value).toLocaleString("en-US")+" "+currency);
   $("homeSaleCashRows").innerHTML=rows.length?`<ul>${rows.map(row=>`<li><div><b>${esc(row.no||"—")}</b>${row.name?` <span>${esc(row.name)}</span>`:""}<small>${esc(row.type)} · ${esc(pmLabel(row.method))}</small></div><strong class="${row.amount<0?"cash-out":"cash-in"}">${row.amount<0?"−":"+"}${esc(amount(Math.abs(row.amount),row.currency))}</strong></li>`).join("")}</ul>`:
     `<p>${feed?.loading?"Loading payments…":feed?.error?"Could not load all order payments.":"No payments today."}</p>`;
   const summary=homeSaleCashSummary(rows);
-  const opening=watchOpeningCash(date), edit=$("openingCashEdit"), balance=$("openingCashBalance");
+  const edit=$("openingCashEdit"), balance=$("openingCashBalance");
   edit.disabled=!opening.ready;
   edit.textContent=opening.amount===null?"+ Opening cash":"Opening cash: "+fmt(opening.amount);
   const cash=summary.find(row=>isCashM(row.method)&&row.currency==="MMK");
