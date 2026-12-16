@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797427942419"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797428257782"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15073,7 +15073,20 @@ async function savePosSale(s){
     bakeryStock=next;sales=newSales;
   }
 }
-const posP=()=>saleBrand==="js"?jsPds():pds;
+function bakeryRawPosProducts(){
+  return bakeryRawItems().filter(item=>Object.hasOwn(bakeryStock,item.id)).map(item=>{
+    const unit=bakeryStock[item.id].unit||invUnitOf(item)||"pcs",key=rawPriceUnit(unit);
+    const rows=item.units||[], named=rows.filter(row=>row.n&&rawPriceUnit(row.n)===key);
+    const matches=named.length?named:rows.filter(row=>rawPriceUnit(row.u)===key);
+    const row=matches.length===1?matches[0]:null;
+    const legacy=!matches.length&&rawPriceUnit(invUnitOf(item))===key&&!rows.some(row=>row.m>0||row.w>0);
+    return {...item,cat:"Raw",rawCategory:item.cat||"Other",stockUnit:unit,
+      retail:Number(row?.m||(legacy?item.mbPrice:0))||null,dist:Number(row?.w||(legacy?item.whPrice:0))||null};
+  });
+}
+const posP=()=>saleBrand==="js"?jsPds():[...pds,...bakeryRawPosProducts()];
+const posMatchesCategory=(product,category)=>!category||product.cat===category||
+  (!!product.rawCategory&&category==="raw:"+product.rawCategory);
 const posCatList=()=>saleBrand==="js"?[...new Set(jsPds().map(p=>p.cat))].sort().map(name=>({name})):pdCats();
 /* ---------- POS: sell Bakery Products over the counter. Everyone signed in can sell; only Admins delete a sale.
    Each sale is a doc in the shared "sales" collection; the price list (Retail / Distribution / Food Panda) comes from Bakery Products. ---------- */
@@ -15150,7 +15163,7 @@ const RET_WHY=["Expired","Damaged","Other"];
 /* a tapped product goes into the sold list, or into the returned list while "↩ Return" is on */
 function posAdd(p){
   if(!p)return;
-  if(posMode!=="return"&&saleBrand==="mb"&&(posCart.find(l=>l.pid===p.id)?.qty||0)>=bakeryQty(p.id)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return false}
+  if(posMode!=="return"&&saleBrand==="mb"&&(posCart.find(l=>l.pid===p.id)?.qty||0)+1>bakeryQty(p.id)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return false}
   if(posMode==="return"){const r=retPrice(p);if(r.price==null){toast(`${tierName(posTier)} ဈေး မရှိပါ`);return}
     const l=posRet.find(x=>x.pid===p.id);if(l)l.qty++;else posRet.push({pid:p.id,code:p.code||"",name:p.name,price:r.price,qty:1,reason:"Expired",...(r.last?{last:true}:{})})}
   else{const price=posPrice(p);if(price==null){toast(`${tierName(posTier)} ဈေး မရှိပါ`);return}
@@ -15204,7 +15217,7 @@ function renderPos(){
   $("pageSub").textContent=BRAND_N[saleBrand];$("pageSub").hidden=hub||report;
   if(hub)return;
   if(posTab==="report"){renderPosRep();return}
-  if(saleBrand==="mb")initBakeryStock();
+  if(saleBrand==="mb"){initBakeryStock();initItems()}
   posFillCust();
   /* walk-in returns are made from the invoice in Sales report, so "↩ Return" is offered only with a customer chosen */
   if(!posCustId&&posMode==="return")posMode="sell";
@@ -15213,19 +15226,24 @@ function renderPos(){
   $("posSell").classList.toggle("ret-mode",posMode==="return");
   $("posModeHint").textContent=posMode==="return"?"Tap the products that came back — valued at this customer's last price":"";
   const q=pdNorm(posQ),inQ=posP().filter(p=>posProductVisible(p)&&(!q||pdNorm(p.name).includes(q)||pdNorm(p.code).includes(q)||String(p.barcode||"").includes(q)));
-  if(posCat&&!inQ.some(p=>p.cat===posCat)&&!q)posCat="";
+  if(posCat&&!inQ.some(p=>posMatchesCategory(p,posCat))&&!q)posCat="";
+  const rawCategories=[...new Set(inQ.map(p=>p.rawCategory).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const rawSelected=posCat==="Raw"||posCat.startsWith("raw:");
   $("posCats").innerHTML=(posStockFilter()?`<button type="button" class="chip" data-pos-available aria-pressed="${posShowAvailable}">Show available</button>`:"")
     +`<button type="button" class="chip" data-poscat="" aria-pressed="${!posCat}">All</button>`
     +posCatList().filter(c=>inQ.some(p=>p.cat===c.name)).map(c=>`<button type="button" class="chip" data-poscat="${esc(c.name)}" aria-pressed="${posCat===c.name}">${PD_IC[c.name]||"🏷️"} ${esc(c.name)}</button>`).join("");
-  const list=inQ.filter(p=>!posCat||p.cat===posCat).sort((a,b)=>(posPrice(a)==null)-(posPrice(b)==null)||String(a.barcode).localeCompare(String(b.barcode)));
+  if(rawCategories.length){
+    $("posCats").insertAdjacentHTML("beforeend",`<button type="button" class="chip" data-poscat="Raw" aria-pressed="${rawSelected}">Raw</button>${rawSelected?rawCategories.map(category=>`<button type="button" class="chip" data-poscat="raw:${esc(category)}" aria-pressed="${posCat==="raw:"+category}">${esc(category)}</button>`).join(""):""}`);
+  }
+  const list=inQ.filter(p=>posMatchesCategory(p,posCat)).sort((a,b)=>(posPrice(a)==null)-(posPrice(b)==null)||String(a.barcode).localeCompare(String(b.barcode)));
   /* when anything is being returned, every tile in the cart keeps a Return row (empty if not returned) so Sell and Return line up across a row */
   const anyRet=posRet.length>0;
   $("posGrid").innerHTML=list.length?posItems(list).map(p=>{if(p.__grp)return posGroupTile(p.__grp,anyRet);const ret=posMode==="return",pr=ret?retPrice(p).price:posPrice(p),inCart=posCart.find(l=>l.pid===p.id),inRet=posRet.find(l=>l.pid===p.id);
-    return`<button type="button" class="pos-tile" data-posp="${esc(p.id)}" ${pr==null||(!ret&&saleBrand==="mb"&&!inCart&&bakeryQty(p.id)===0)?"disabled":""}>
+    return`<button type="button" class="pos-tile" data-posp="${esc(p.id)}" ${pr==null||(!ret&&saleBrand==="mb"&&!inCart&&bakeryQty(p.id)<1)?"disabled":""}>
       <!-- counts sit under the price in the same way on every tile: "🛒 Sell n" and / or "↩ Return n" -->
       <span class="pos-ph">${pdImg(p)?`<img src="${esc(pdImg(p))}" alt="" loading="lazy">`:PD_IC[p.cat]||"🏷️"}</span>
       <span class="pos-nm" data-t="${esc(p.name)}"></span><b class="pos-pr">${pr==null?"—":fmt(pr)}</b>
-      ${!ret&&saleBrand==="mb"?`<small>Available ${bakeryQty(p.id)}</small>`:""}
+      ${!ret&&saleBrand==="mb"?`<small>Available ${bakeryQtyLabel(bakeryQty(p.id))}${p.rawCategory?" "+esc(p.stockUnit):""}</small>`:""}
       ${inCart||inRet?`<span class="pos-counts">${inCart||inRet?(inCart?`<span class="pc-sell"><span class="pc-adj" data-adj="sell" data-d="-1" role="button" aria-label="One less sold">−</span>🛒 Sell <b>${inCart.qty}</b><span class="pc-adj" data-adj="sell" data-d="1" role="button" aria-label="One more sold">+</span></span>`:`<span class="pc-ph" aria-hidden="true"></span>`):""}${inRet?`<span class="pc-ret"><span class="pc-adj" data-adj="ret" data-d="-1" role="button" aria-label="One less returned">−</span>↩ Return <b>${inRet.qty}</b><span class="pc-adj" data-adj="ret" data-d="1" role="button" aria-label="One more returned">+</span></span>`:anyRet?`<span class="pc-ph" aria-hidden="true"></span>`:""}</span>`:""}</button>`}).join("")
     :`<div class="prq-empty">No products${q?" match the search":""}.</div>`;
   $("posGrid").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
@@ -15241,7 +15259,7 @@ $("posCustSel").addEventListener("change",e=>{posCustId=e.target.value;const c=p
 $("posCats").addEventListener("click",e=>{
   if(e.target.closest("[data-pos-available]")){
     posShowAvailable=!posShowAvailable;
-    if(posShowAvailable&&!posP().some(p=>p.cat===posCat&&bakeryQty(p.id)>0))posCat="";
+    if(posShowAvailable&&!posP().some(p=>posMatchesCategory(p,posCat)&&bakeryQty(p.id)>0))posCat="";
     renderPos();$("posCats").querySelector("[data-pos-available]")?.focus();return;
   }
   const b=e.target.closest("[data-poscat]");if(!b)return;posCat=b.dataset.poscat;renderPos();
@@ -15255,7 +15273,7 @@ $("posQ").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefa
 $("posGrid").addEventListener("click",e=>{
   /* − / + beside a count change that count only (whatever mode is on); at 0 the line goes */
   const a=e.target.closest("[data-adj]");if(a){const pid=a.closest("[data-posp]").dataset.posp,list=a.dataset.adj==="ret"?posRet:posCart,i=list.findIndex(l=>l.pid===pid);
-    if(i>=0){if(list===posCart&&saleBrand==="mb"&&Number(a.dataset.d)>0&&list[i].qty>=bakeryQty(pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}list[i].qty+=Number(a.dataset.d);if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn();renderPos();return}
+    if(i>=0){if(list===posCart&&saleBrand==="mb"&&Number(a.dataset.d)>0&&list[i].qty+1>bakeryQty(pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}list[i].qty+=Number(a.dataset.d);if(list[i].qty<=0)list.splice(i,1)}renderPosCartBtn();renderPos();return}
   const g=e.target.closest("[data-posfl]");if(g){posSzFl=g.dataset.posfl;renderPosSz();$("posSzDlg").hidden=false;return}
   const t=e.target.closest("[data-posp]");if(!t)return;posAdd(posP().find(p=>p.id===t.dataset.posp));
   t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit");renderPos()});
@@ -15345,7 +15363,7 @@ $("posCartBtn").addEventListener("click",openPosCart);
   const list=lst(),rm=e.target.closest("[data-rm]");if(rm){list.splice(Number(rm.closest("[data-i]").dataset.i),1);renderPosCart();renderPos();return}
   const tg=e.target.closest("[data-qtog]");if(tg){const l=list[Number(tg.closest("[data-i]").dataset.i)];if(l){const k=(id==="posRetLines"?"r:":"s:")+l.pid;if(posQtyOpen.has(k))posQtyOpen.delete(k);else posQtyOpen.add(k)}renderPosCart();return}
   const b=e.target.closest("[data-dq]");if(!b)return;const i=Number(b.closest("[data-i]").dataset.i);
-  if(list===posCart&&saleBrand==="mb"&&Number(b.dataset.dq)>0&&list[i].qty>=bakeryQty(list[i].pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}
+  if(list===posCart&&saleBrand==="mb"&&Number(b.dataset.dq)>0&&list[i].qty+1>bakeryQty(list[i].pid)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return}
   list[i].qty+=Number(b.dataset.dq);if(list[i].qty<=0)list.splice(i,1);renderPosCart();renderPos()}));
 $("posRetLines").addEventListener("change",e=>{const s=e.target.closest("[data-why]");if(!s)return;const l=posRet[Number(s.closest("[data-i]").dataset.i)];if(l)l.reason=s.value});
 ["posDisc","posDiscUnit","posPaid"].forEach(id=>$(id).addEventListener("input",renderPosCart));
@@ -16654,7 +16672,7 @@ function initItems(){
     if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(item=>item.id===itEditing.id)||itEditing);
     if(!$("bakStockDlg").hidden)renderBakeryStock();
     if(view==="pos"&&posTab==="report"&&(posReportModule==="mb"||posReportModule==="js"))renderPosRep();
-    if(view==="items"||!$("purPickDlg").hidden||!$("soPickDlg").hidden)renderItems();if(view==="inv")renderInv();if(!$("unitDlg").hidden)renderUnits();if(view==="pos"&&saleBrand==="js")renderPos();if(view==="sale"||view==="home"||view==="md")syncSaleBrand();if(typeof soOpen!=="undefined"&&soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}},()=>{itCol=null});
+    if(view==="items"||!$("purPickDlg").hidden||!$("soPickDlg").hidden)renderItems();if(view==="inv")renderInv();if(!$("unitDlg").hidden)renderUnits();if(view==="pos"&&posTab==="sell")renderPos();if(view==="sale"||view==="home"||view==="md")syncSaleBrand();if(typeof soOpen!=="undefined"&&soOpen&&!$("soView").hidden){const v=vos.find(x=>x.id===soOpen);if(v)renderSoView(v)}},()=>{itCol=null});
 }
 /* ---- Raw Material categories: each with its sub categories. The shop's list is kept in meta/itemCats; until it is first
    changed, this starting list is used. Categories or sub categories that items use but the list lacks still show. ---- */
