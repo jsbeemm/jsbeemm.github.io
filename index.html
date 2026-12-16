@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797411078889"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797411277475"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -9857,7 +9857,7 @@ function manualCountNet(rows){
 }
 function renderManualCounting(){
   const rows=manualCountingRows();
-  $("invList").innerHTML=`<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th><th>Qty</th><th>Sub qty</th><th>Total qty</th><th>Unit</th></tr></thead><tbody>${rows.map(row=>`<tr data-manual-count="${esc(row.id)}"><td>${row.photo?`<img src="${esc(row.photo)}" alt="">`:"—"}</td><td><input data-count-field="name" aria-label="Item name" required value="${esc(row.name)}"></td>${["qty","sub"].map((field,i)=>`<td><input data-count-field="${field}" aria-label="${i?"Sub qty":"Qty"}" type="number" min="0" step="any" required value="${row[field]}"></td>`).join("")}<td data-count-total>${manualCountTotal(row)}</td><td><select data-count-field="unit" aria-label="Unit">${manualCountUnits(row.unit)}</select></td></tr>`).join("")||'<tr><td colspan="6">No counted items yet.</td></tr>'}</tbody></table></div></section><button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`;
+  $("invList").innerHTML=`<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th><th>Qty</th><th>Sub qty</th><th>Total qty</th><th>Unit</th><th>User</th></tr></thead><tbody>${rows.map(row=>`<tr data-manual-count="${esc(row.id)}"><td>${row.photo?`<img src="${esc(row.photo)}" alt="">`:"—"}</td><td><input data-count-field="name" aria-label="Item name" required value="${esc(row.name)}"></td>${["qty","sub"].map((field,i)=>`<td><input data-count-field="${field}" aria-label="${i?"Sub qty":"Qty"}" type="number" min="0" step="any" required value="${row[field]}"></td>`).join("")}<td data-count-total>${manualCountTotal(row)}</td><td><select data-count-field="unit" aria-label="Unit">${manualCountUnits(row.unit)}</select></td><td>${esc(row.user||"&#8212;")}</td></tr>`).join("")||'<tr><td colspan="7">No counted items yet.</td></tr>'}</tbody></table></div></section><button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`;
 }
 $("invList").addEventListener("change",e=>{
   const field=e.target.dataset.countField,tr=e.target.closest("[data-manual-count]");if(!field||!tr)return;
@@ -9873,7 +9873,8 @@ $("invList").addEventListener("click",e=>{
   if(!e.target.closest("#invManualAdd")||!(can("admin")||can("inv.count")))return;
   const dialog=document.createElement("dialog");dialog.className="cfm-box wide manual-count-dialog";dialog.setAttribute("aria-label","Add counted item");
   const entries=[1,2,3].map(i=>`<tr data-count-entry><th scope="row"><span data-count-plus hidden>+ </span>#${i}</th><td><input type="number" name="qty" min="0" step="any" aria-label="Qty #${i}"></td><td><span class="manual-count-pair"><span data-count-times hidden>×</span><input type="number" name="sub" min="0" step="any" placeholder="1" aria-label="Sub qty #${i}"></span></td><td><span data-count-equals hidden>= </span><output>—</output></td><td><select name="unit" aria-label="Unit #${i}">${manualCountUnits("pc")}</select></td></tr>`).join("");
-  dialog.innerHTML=`<form><h3>Add counted item</h3><div class="form-photos count-photos"><label class="add-ph"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="photo"><span><b>+</b><span data-count-photo-caption>Add photo</span></span></label><div class="count-photo-preview" hidden><img alt="Counted item photo"><button type="button" class="o-ic" data-count-photo-remove aria-label="Remove photo">✕</button></div></div><label class="prf">Item name (Staff' usage)<input name="itemName" required maxlength="200" autofocus></label><table class="ex-tbl manual-count-entry"><thead><tr><th scope="col">#</th><th scope="col">Qty</th><th scope="col">Sub qty</th><th scope="col">Total qty</th><th scope="col">Unit</th></tr></thead><tbody>${entries}</tbody><tfoot><tr><th colspan="3" scope="row">Net qty</th><td colspan="2"><output data-count-net>0</output></td></tr></tfoot></table><p role="alert"></p><div class="cfm-btns"><button type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div></form>`;
+  const users=[...new Set([me.name,...Object.values(accounts||{}).filter(a=>a?.status==="approved").map(a=>a.name)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  dialog.innerHTML=`<form><h3>Add counted item</h3><div class="form-photos count-photos"><label class="add-ph"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="photo"><span><b>+</b><span data-count-photo-caption>Add photo</span></span></label><div class="count-photo-preview" hidden><img alt="Counted item photo"><button type="button" class="o-ic" data-count-photo-remove aria-label="Remove photo">✕</button></div></div><label class="prf">Item name (Staff' usage)<input name="itemName" required maxlength="200" autofocus></label><table class="ex-tbl manual-count-entry"><thead><tr><th scope="col">#</th><th scope="col">Qty</th><th scope="col">Sub qty</th><th scope="col">Total qty</th><th scope="col">Unit</th></tr></thead><tbody>${entries}</tbody><tfoot><tr><th colspan="3" scope="row">Net qty</th><td colspan="2"><output data-count-net>0</output></td></tr></tfoot></table><p role="alert"></p><div class="cfm-btns" style="flex-wrap:wrap"><label style="margin-inline-end:auto">User <select name="countUser" style="width:auto;margin:0"><option value="">— User —</option>${users.map(user=>`<option ${user===me.name?"selected":""}>${esc(user)}</option>`).join("")}</select></label><button type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div></form>`;
   const form=dialog.querySelector("form"),fields=form.elements;
   form.querySelector(".cfm-btns [type=button]").onclick=()=>dialog.close();
   const preview=form.querySelector(".count-photo-preview"),photoInput=fields.photo;
@@ -9890,11 +9891,11 @@ $("invList").addEventListener("click",e=>{
   const entryRows=[...form.querySelectorAll("[data-count-entry]")];
   const read=()=>{let previous=false;return entryRows.map(row=>{
     const qty=row.querySelector("[name=qty]"),sub=row.querySelector("[name=sub]");
-    const batch=qty.value===""?null:{qty:manualCountNumber(qty),sub:sub.value===""?1:manualCountNumber(sub),unit:row.querySelector("select").value};
+    const batch=qty.value===""&&sub.value===""?null:{qty:qty.value===""?1:manualCountNumber(qty),sub:sub.value===""?1:manualCountNumber(sub),unit:row.querySelector("select").value};
     const valid=batch&&batch.qty>=0&&batch.sub>=0&&Number.isFinite(manualCountValue(batch));
     row.querySelector("[data-count-plus]").hidden=!valid||!previous;
     if(valid)previous=true;
-    row.querySelector("[data-count-times]").hidden=!valid||sub.value==="";
+    row.querySelector("[data-count-times]").hidden=!valid||qty.value===""||sub.value==="";
     row.querySelector("[data-count-equals]").hidden=!valid;
     row.querySelector("output").value=valid?manualCountTotal(batch):"—";
     return batch;
@@ -9912,7 +9913,6 @@ $("invList").addEventListener("click",e=>{
     event.preventDefault();if(form.inert)return;
     const name=fields.itemName.value.trim(),batches=read(),error=form.querySelector("[role=alert]");
     if(!name||!batches.length||batches.some(batch=>(batch.qty<0||batch.sub<0||!Number.isFinite(manualCountValue(batch))))){error.textContent="Enter the item name and at least one valid quantity.";return}
-    if(entryRows.some(row=>row.querySelector("[name=qty]").value===""&&row.querySelector("[name=sub]").value!=="")){error.textContent="Enter Qty for each row with a Sub qty.";return}
     form.inert=true;
     try{
       const file=fields.photo.files[0],image=file?await shrinkImage(file,480):null;
@@ -9920,7 +9920,7 @@ $("invList").addEventListener("click",e=>{
         const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(image);
       }):"";
       const rows=manualCountingRows(),id="cnt"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-      rows.push(...batches.map((batch,i)=>({id:id+"-"+i,name,...batch,photo:i===0?photo:"",countGroup:id})));
+      rows.push(...batches.map((batch,i)=>({id:id+"-"+i,name,...batch,user:fields.countUser.value,photo:i===0?photo:"",countGroup:id})));
       localStorage.setItem(manualCountKey(),JSON.stringify(rows));dialog.close();renderManualCounting();
     }catch(error){form.querySelector("[role=alert]").textContent="Could not save counted item. Check the photo and available device storage."}
     finally{form.inert=false}
