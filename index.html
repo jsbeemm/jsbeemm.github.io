@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797414374266"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797414617532"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -13390,6 +13390,14 @@ function distributionChosenQty(customer,date,key,qty){
   const saved=customer.distribution?.qtyChoices?.[date]?.find(entry=>entry.key===key)?.value;
   return qty.split("/").map(value=>value.trim()).includes(saved)?saved:"";
 }
+function parseDistributionMenu(text){
+  const lines=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const menu=lines.map(line=>line.split("|").map(value=>value.trim())).filter(([,qty])=>qty!=="-");
+  if(menu.some(parts=>parts.length!==2||!parts[0]||!/^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*$/.test(parts[1]))||new Set(menu.map(([name])=>pdNorm(name))).size!==menu.length){
+    return null;
+  }
+  return menu.map(([name,qty])=>({name,qty}));
+}
 function openBakeryDistribution(quantity,first,last){
   const dialog=document.createElement("dialog"),title=quantity?"Distribution Qty":"Distribution schedule",admin=can("admin");
   const customers=()=>pts.filter(p=>p.type==="customer").sort((a,b)=>a.name.localeCompare(b.name));
@@ -13403,6 +13411,7 @@ function openBakeryDistribution(quantity,first,last){
       ${quantity?`<label class="prf">Menu and Qty per visit<textarea name="menu" rows="5" placeholder="Menu | Qty"></textarea></label><small>Enter one menu item per line, using Menu | Qty. For example, Milk Bun | 8.</small>`:
       `<fieldset><legend>Skip weekdays</legend><div class="mb-report-filters">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day,i)=>`<label><input type="checkbox" name="skipWeekday" value="${i}"> ${day}</label>`).join("")}</div></fieldset><div class="mb-report-filters"><label><input type="checkbox" name="skipFullMoon"> Skip Full Moon Day</label><label><input type="checkbox" name="skipNewMoon"> Skip New Moon Day</label></div><label class="prf">Skip dates<textarea name="skipDates" rows="2" placeholder="YYYY-MM-DD"></textarea></label><small>Enter one date per line. A skipped visit moves to the next available day. Moon dates come from the imported schedule.</small>`}
       <div class="cfm-btns"><button type="submit" class="btn">Save</button></div><p role="status"></p></form>`:""}
+    ${quantity&&admin?`<form class="ex-card" data-dist-extra style="margin-top:12px"><details><summary>Add shop for one day</summary><div class="mb-report-filters"><label>Bake date <input name="bake" type="date" required></label><label>Mr.Bee customer <select name="customer" required></select></label></div><label class="prf">Menu | Qty<textarea name="extraMenu" rows="3" required></textarea></label><button type="submit" class="btn">Save shop for this day</button></details></form>`:""}
     <div class="mb-report-body"></div>`;
   const from=dialog.querySelector("[data-dist-from]"),to=dialog.querySelector("[data-dist-to]"),body=dialog.querySelector(".mb-report-body");
   const today=todayISO();
@@ -13412,6 +13421,43 @@ function openBakeryDistribution(quantity,first,last){
     last=last>first?last:distributionISO(distributionDay(first)+13);
   }
   from.value=first;to.value=last;
+  async function saveQtyDay(customer,field,date,value){
+    if(!can("admin"))return false;
+    const plan=customer.distribution||{};
+    const next={...plan,[field]:{...plan[field],[date]:value}};
+    try{
+      if(db){
+        await db.collection("parties").doc(customer.id).update({["distribution."+field+"."+date]:value});
+        customer.distribution=next;
+      }else await savePt({...customer,distribution:next});
+      return true;
+    }catch(error){toast("Could not save distribution plan.");return false}
+  }
+  const extraForm=dialog.querySelector("[data-dist-extra]");
+  if(extraForm){
+    const fields=extraForm.elements;
+    const sync=()=>{
+      fields.bake.min=from.value;fields.bake.max=to.value;
+      if(!fields.bake.value||fields.bake.value<from.value||fields.bake.value>to.value)fields.bake.value=from.value;
+      const date=distributionISO(distributionDay(fields.bake.value)+1),previous=fields.customer.value;
+      fields.customer.replaceChildren(new Option("Choose shop",""),...customers().filter(customer=>!distributionVisits(customer.distribution,date,date).length).map(customer=>new Option(customer.name,customer.id)));
+      if([...fields.customer.options].some(option=>option.value===previous))fields.customer.value=previous;
+      const customer=customers().find(p=>p.id===fields.customer.value);
+      const menu=customer?.distribution?.extraMenu?.[date]||customer?.distribution?.menu||[];
+      fields.extraMenu.value=menu.map(line=>line.name+" | "+line.qty).join("\n");
+    };
+    extraForm.sync=sync;
+    fields.bake.onchange=fields.customer.onchange=sync;
+    extraForm.onsubmit=async event=>{
+      event.preventDefault();if(extraForm.inert)return;
+      const customer=customers().find(p=>p.id===fields.customer.value),menu=parseDistributionMenu(fields.extraMenu.value);
+      if(!customer||!menu?.length){toast("Choose a shop and enter at least one Menu | Qty.");return}
+      const date=distributionISO(distributionDay(fields.bake.value)+1);
+      extraForm.inert=true;
+      try{if(await saveQtyDay(customer,"extraMenu",date,menu))render()}
+      finally{extraForm.inert=false}
+    };
+  }
   const render=()=>{
     if(!from.value||!to.value||from.value>to.value){body.textContent="Choose a valid date range.";return}
     const shift=(date,days)=>distributionISO(distributionDay(date)+days);
@@ -13421,35 +13467,52 @@ function openBakeryDistribution(quantity,first,last){
       body.innerHTML=bakeryReportTable("Upcoming visits",["Visit date","Customer","Bake date"],visits.map(({date,customer})=>[fmtDate(date),customer.name,fmtDate(shift(date,-1))]));
       return;
     }
-    const dates=[...new Set(visits.map(visit=>visit.date))];
+    extraForm?.sync();
+    const plans=customers();
+    const dates=[...new Set([...visits.map(visit=>visit.date),...plans.flatMap(customer=>Object.keys(customer.distribution?.extraMenu||{}).filter(date=>date>=start&&date<=end))])].sort();
+    const dueOn=date=>plans.filter(customer=>customer.distribution?.extraMenu?.[date]||visits.some(visit=>visit.date===date&&visit.customer.id===customer.id));
+    const menuFor=(customer,date)=>customer.distribution?.extraMenu?.[date]||customer.distribution?.menu||[];
     body.innerHTML=dates.map(date=>{
-      const due=visits.filter(visit=>visit.date===date).map(visit=>visit.customer),menu=new Map();
-      for(const customer of due)for(const line of customer.distribution?.menu||[]){
+      const due=dueOn(date),menu=new Map();
+      for(const customer of due)for(const line of menuFor(customer,date)){
         const key=pdNorm(line.name);
         if(!menu.has(key))menu.set(key,{name:line.name,qty:new Map(),key});
         menu.get(key).qty.set(customer.id,line.qty);
       }
       const rows=[...menu.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(({name,qty,key})=>{
         const values=due.map(customer=>{const base=qty.get(customer.id)||"";return distributionChosenQty(customer,date,key,base)||base});
-        const total=values.reduce((sum,value)=>sum+(Number(value)||0),0);
-        return [name,...values.map(value=>value?value+" pcs":""),[total?total+" pcs":"",...values.filter(value=>value.includes("/")).map(value=>value+" pcs")].filter(Boolean).join(" + ")||"0 pcs"];
+        const included=values.filter((value,i)=>!due[i].distribution?.qtyExcluded?.[date]);
+        const total=included.reduce((sum,value)=>sum+(Number(value)||0),0);
+        return [name,...values,[total?poNum(total):"",...included.filter(value=>value.includes("/"))].filter(Boolean).join(" + ")||"0"];
       });
       return bakeryReportTable(fmtDate(shift(date,-1))+" bake · "+fmtDate(date)+" delivery",["Menu",...due.map(customer=>customer.name),"Total Qty"],rows);
     }).join("")||bakeryReportTable("Distribution Qty",["Menu","Total Qty"],[]);
-      const activeCustomers=dates.map(date=>visits.filter(visit=>visit.date===date).map(visit=>visit.customer));
+      const activeCustomers=dates.map(dueOn);
       body.querySelectorAll("table").forEach((table,dateIndex)=>{
         const date=dates[dateIndex],due=activeCustomers[dateIndex];
-        if(!due||!admin)return;
+        if(!due)return;
+        due.forEach((customer,i)=>{
+          const label=document.createElement("label"),check=document.createElement("input");
+          check.type="checkbox";check.checked=!customer.distribution?.qtyExcluded?.[date];check.disabled=!admin;
+          label.append(check," "+customer.name);table.tHead.rows[0].cells[i+1].replaceChildren(label);
+          check.onchange=async()=>{
+            check.disabled=true;
+            if(await saveQtyDay(customer,"qtyExcluded",date,!check.checked))render();
+            else{check.checked=!check.checked;check.disabled=false}
+          };
+        });
+        if(!admin)return;
         for(const row of table.tBodies[0].rows){
           const key=pdNorm(row.cells[0].textContent);
           due.forEach((customer,i)=>{
-            const line=customer.distribution?.menu?.find(line=>pdNorm(line.name)===key);
+            const line=menuFor(customer,date).find(line=>pdNorm(line.name)===key);
             if(!line?.qty.includes("/"))return;
             const choices=line.qty.split("/").map(value=>value.trim());
             const select=document.createElement("select");
             select.setAttribute("aria-label",line.name+" · "+customer.name+" · "+date);
-            select.replaceChildren(new Option(line.qty+" pcs (choose)",""),...[...new Set(choices)].map(value=>new Option(value+" pcs",value)));
+            select.replaceChildren(new Option(line.qty+" (choose)",""),...[...new Set(choices)].map(value=>new Option(value,value)));
             select.value=distributionChosenQty(customer,date,key,line.qty);
+            select.disabled=!!customer.distribution?.qtyExcluded?.[date];
             const cell=row.cells[i+1];
             cell.replaceChildren(select);
             select.onchange=async()=>{
@@ -13459,7 +13522,7 @@ function openBakeryDistribution(quantity,first,last){
               const plan=current.distribution,choices=plan.qtyChoices||{},day=choices[date]||[];
               const next=day.filter(entry=>entry.key!==key);
               if(value)next.push({key,value});
-              const controls=[...body.querySelectorAll("select")];
+              const controls=[...body.querySelectorAll("select:not(:disabled)")];
               controls.forEach(control=>control.disabled=true);
               try{
                 if(db)await db.collection("parties").doc(customer.id).update({["distribution.qtyChoices."+date]:next});
@@ -13497,12 +13560,9 @@ function openBakeryDistribution(quantity,first,last){
       const customer=customers().find(p=>p.id===fields.customer.value);if(!customer)return;
       const plan={...customer.distribution};
       if(quantity){
-        const lines=fields.menu.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-        const menu=lines.map(line=>line.split("|").map(value=>value.trim())).filter(([,qty])=>qty!=="-");
-        if(menu.some(parts=>parts.length!==2||!parts[0]||!/^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*$/.test(parts[1]))||new Set(menu.map(([name])=>pdNorm(name))).size!==menu.length){
-          feedback.textContent="Use one unique Menu | Qty entry per line.";return;
-        }
-        plan.menu=menu.map(([name,qty])=>({name,qty}));
+        const menu=parseDistributionMenu(fields.menu.value);
+        if(!menu){feedback.textContent="Use one unique Menu | Qty entry per line.";return}
+        plan.menu=menu;
       }else{
         const weekdays=[...fields.skipWeekday].filter(box=>box.checked).map(box=>Number(box.value));
         const skipDates=[...new Set(fields.skipDates.value.trim().split(/\s+/).filter(Boolean))];
