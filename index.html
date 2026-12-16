@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797410639157"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797410967584"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -13485,7 +13485,6 @@ function renderBakeryStock(){
     `Opening ${bakeryQtyLabel(today.opening)} · Production ${bakeryQtyLabel(today.production)} · Sold ${bakeryQtyLabel(today.sold)} · Available ${bakeryQtyLabel(today.available)}${raw?" · Used "+(today.used||0):""}`:
     id?"Opening stock ထည့်ပါ။":"";
   const tracked=[...pds,...bakeryRawItems()].filter(p=>dayFor(bakeryStock[p.id]));
-  $("bakStockTable").hidden=!bakeryStockReady||!tracked.length;
   const focused=document.activeElement;
   const editId=focused?.dataset.bakClosing;
   const draft=editId&&focused.value!==focused.defaultValue?focused.value:null;
@@ -13494,13 +13493,17 @@ function renderBakeryStock(){
     const stockUnit=stock.unit||bakeryStock[p.id]?.unit||(String(p.id).startsWith("raw:")?p.stockUnit||p.unit||p.uom||"pcs":"");
     const units=bakeryClosingUnits(p,stockUnit);
     const split=(value,index)=>units?bakeryStockParts(value||0,units)[index]:bakeryQtyLabel(value);
-    return (units||[{unit:stockUnit}]).map(({unit},index)=>{
+    const rows=(units||[{unit:stockUnit}]).map(({unit},index)=>({unit,index})).filter(({index})=>
+      [stock.opening,stock.production,stock.sold,stock.used,stock.damage,stock.available,stock.closing,stock.variance].some(value=>split(value,index)));
+    const grouped=rows.length>1;
+    return rows.map(({unit,index},rowIndex)=>{
       const closing=stock.closing==null?null:split(stock.closing,index);
       const diff=stock.variance==null?null:split(stock.variance,index);
-      const name=index?"":`<button type="button" class="link" data-bak-detail="${esc(p.id)}" aria-pressed="${String(p.id)===bakeryEntryItem}">${esc(p.name)}</button>`;
-      return `<tr ${units&&!index?'class="bak-unit-first"':""} ${String(p.id)===id||String(p.id)===bakeryEntryItem?"data-selected":""}>${index?"":`<th scope="${units?"rowgroup":"row"}" rowspan="${units?2:1}">${name}</th>`}<td>${split(stock.opening,index)}</td><td>${split(stock.production,index)}</td><td>${split(stock.sold,index)}</td><td>${split(stock.used,index)}</td><td>${split(stock.damage,index)}</td><td><b>${split(stock.available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(unit)}">`:closing??"—"}</td><td>${esc(unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
+      const name=rowIndex?"":`<button type="button" class="link" data-bak-detail="${esc(p.id)}" aria-pressed="${String(p.id)===bakeryEntryItem}">${esc(p.name)}</button>`;
+      return `<tr ${grouped&&!rowIndex?'class="bak-unit-first"':""} ${String(p.id)===id||String(p.id)===bakeryEntryItem?"data-selected":""}>${rowIndex?"":`<th scope="${grouped?"rowgroup":"row"}" rowspan="${rows.length}">${name}</th>`}<td>${split(stock.opening,index)}</td><td>${split(stock.production,index)}</td><td>${split(stock.sold,index)}</td><td>${split(stock.used,index)}</td><td>${split(stock.damage,index)}</td><td><b>${split(stock.available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(unit)}">`:closing??"—"}</td><td>${esc(unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
     });
   }).join("");
+  $("bakStockTable").hidden=!bakeryStockReady||!$("bakStockRows").childElementCount;
   if(editId){
     const input=[...$("bakStockRows").querySelectorAll("[data-bak-closing]")].find(cell=>cell.dataset.bakClosing===editId&&cell.dataset.closingUnit===focused.dataset.closingUnit);
     if(input){if(draft!==null)input.value=draft;input.focus({preventScroll:true})}
