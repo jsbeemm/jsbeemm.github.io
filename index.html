@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449644767"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449858772"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -8612,7 +8612,11 @@ function homeSaleCashRows(date,orderRows,posRows,vouchers,user,seeAll=false){
       });
     }
   }
-  return rows.sort((a,b)=>b.at.localeCompare(a.at)||String(a.no||"").localeCompare(String(b.no||"")));
+  return rows;
+}
+function homeActivityTime(at,date){
+  const timestamp=typeof at==="string"?Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(at)?at+"T00:00:00":at):NaN;
+  return Number.isFinite(timestamp)?timestamp:Date.parse(date+"T00:00:00");
 }
 function homeSaleCashSummary(rows){
   const methods=new Map();
@@ -8630,13 +8634,15 @@ function watchOpeningCash(date){
   if(openingCash?.date===date&&openingCash?.db===db)return openingCash;
   openingCash?.stop?.();
   const key="openingCash-"+date;
-  const entry={date,db,key,ref:db?.doc("meta/"+key),amount:null,cashOut:{},ready:!db};
+  const entry={date,db,key,ref:db?.doc("meta/"+key),amount:null,recordedAt:"",cashOut:{},ready:!db};
   openingCash=entry;
   if(entry.ref){
     entry.stop=entry.ref.onSnapshot(snapshot=>{
       if(openingCash!==entry)return;
-      entry.amount=snapshot.data()?.amount??null;
-      entry.cashOut=snapshot.data()?.cashOut||{};
+      const data=snapshot.data();
+      entry.amount=data?.amount??null;
+      entry.recordedAt=data?.recordedAt||"";
+      entry.cashOut=data?.cashOut||{};
       entry.ready=true;
       renderHomeSaleCash();
     },()=>{
@@ -8646,6 +8652,7 @@ function watchOpeningCash(date){
     try{
       const saved=localStorage.getItem(key);
       if(saved!==null)entry.amount=Number(saved);
+      entry.recordedAt=localStorage.getItem(key+":at")||"";
       entry.cashOut=JSON.parse(localStorage.getItem(key+":cashOut")||"{}")||{};
     }catch{}
   }
@@ -8689,9 +8696,13 @@ $("openingCashForm").onsubmit=async event=>{
   save.disabled=true;
   error.textContent="Saving opening cash…";
   try{
-    if(entry.ref)await entry.ref.set({date:entry.date,amount,updatedBy:me.id||null},{merge:true});
-    else localStorage.setItem(entry.key,String(amount));
-    entry.amount=amount;
+    const recordedAt=entry.recordedAt||(entry.amount===null?new Date().toISOString():"");
+    if(entry.ref)await entry.ref.set({date:entry.date,amount,updatedBy:me.id||null,...(recordedAt?{recordedAt}:{})},{merge:true});
+    else{
+      if(recordedAt)localStorage.setItem(entry.key+":at",recordedAt);
+      localStorage.setItem(entry.key,String(amount));
+    }
+    entry.amount=amount;entry.recordedAt=recordedAt;
     if(openingCash===entry){form.hidden=true;error.textContent=""}
     renderHomeSaleCash();
   }catch{
@@ -8790,13 +8801,13 @@ function renderHomeSaleCash(){
   const opening=watchOpeningCash(date);
   $("homeCashOutOpen").disabled=!seller||!opening.ready;
   if(Number.isSafeInteger(opening.amount)&&opening.amount>=0){
-    rows.push({no:"Cash in",type:"Opening cash",method:"Cash",currency:"MMK",amount:opening.amount,at:date+"T00:00:00"});
+    rows.push({no:"Cash in",type:"Opening cash",method:"Cash",currency:"MMK",amount:opening.amount,at:opening.recordedAt});
   }
   for(const record of Object.values(opening.cashOut)){
     if(!Number.isSafeInteger(record?.amount)||record.amount<1)continue;
     rows.push({no:"Cash out",name:record.staff,type:record.qty>0&&record.price>0?record.reason+" · "+record.qty+" × "+fmt(record.price):record.reason,method:record.method||"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
   }
-  rows.sort((a,b)=>b.at.localeCompare(a.at));
+  rows.sort((a,b)=>homeActivityTime(b.at,date)-homeActivityTime(a.at,date)||String(a.no||"").localeCompare(String(b.no||"")));
   const amount=(value,currency)=>(currency==="MMK"?fmt(value):Number(value).toLocaleString("en-US")+" "+currency);
   $("homeSaleCashRows").innerHTML=rows.length?`<ul>${rows.map((row,index)=>`<li>${row.order||row.saleId?`<button type="button" class="cash-order-link" data-ledger-payment="${index}">`:""}<div><b>${esc(row.no||"—")}</b>${row.name?` <span>${esc(row.name)}</span>`:""}<small>${esc(row.type)}${row.method?" · "+esc(pmLabel(row.method)):""}</small></div><strong class="${row.activity?"cash-activity":row.amount<0?"cash-out":"cash-in"}">${row.activity?(row.amount?esc(amount(row.amount,row.currency)):""):((row.amount<0?"−":"+")+esc(amount(Math.abs(row.amount),row.currency)))}</strong>${row.order||row.saleId?"</button>":""}</li>`).join("")}</ul>`:
     `<p>${feed?.loading?"Loading payments…":feed?.error?"Could not load all order payments.":yesterday?"No activities yesterday.":"No activities today."}</p>`;
