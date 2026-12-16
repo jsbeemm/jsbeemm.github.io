@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797448102042"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797448287543"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2549,7 +2549,7 @@ span.star-ic{cursor:default}
           <input type="hidden" id="bakStockProduct"><input id="bakStockSearch" type="search" autocomplete="off" placeholder="Item name or short code" aria-label="Item name or short code" aria-controls="bakStockMatches">
           <div id="bakStockMatches" role="group" aria-label="Matching items" hidden></div>
         </div>
-        <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production">Daily production</option><option value="used" hidden>Used / taken out</option><option value="damage">Damage</option></select></label>
+        <label class="prf">Stock entry<select id="bakStockAction"><option value="opening">Opening stock</option><option value="production" selected>Daily production</option><option value="used" hidden>Used / taken out</option><option value="damage">Damage</option><option value="foc">FOC</option></select></label>
         <label class="prf" id="bakStockProductionDateField">Production date<input id="bakStockProductionDate" type="date"></label>
         <label class="prf">Quantity<input id="bakStockQty" type="number" min="0" step="1" required></label><label class="prf" id="bakStockUnitField" hidden>Unit<select id="bakStockUnit"></select></label>
         <div class="bak-stock-actions"><button class="btn" id="bakStockSave" type="submit">Save</button></div>
@@ -15350,14 +15350,14 @@ function bakeryMovementRows(item,stock,orderTotals){
   add("used","Used / taken out",(stock.used||0)-recorded("used"));
   add("damage","Damage",(stock.damage||0)-recorded("damage"));
   add("used","POS sales",stock.sold||0);
-  add("used","POS FOC",stock.foc||0);
+  add("used","POS FOC",(stock.foc||0)-recorded("foc"));
   add("used","Production usage · POS",stock.bakeryUsed||0);
   add("used","Orders picked up",orderTotals?.sold||0);
   add("used","Order usage",orderTotals?.used||0);
   return entries;
 }
 
-const bakeryMovementName=(item,kind)=>({opening:"Opening stock",production:String(item.id).startsWith("raw:")?"Add stock":"Daily production",used:"Used / taken out",damage:"Damage"})[kind]||kind;
+const bakeryMovementName=(item,kind)=>({opening:"Opening stock",production:String(item.id).startsWith("raw:")?"Add stock":"Daily production",used:"Used / taken out",damage:"Damage",foc:"FOC"})[kind]||kind;
 function renderBakeryStockLedger(item,stock,orderTotals,date){
   $("bakStockLedgerTitle").textContent=item?.name||"Stock movements";
   $("bakStockLedgerDate").dateTime=date;
@@ -15409,10 +15409,13 @@ function renderBakeryStock(){
   action.options[2].hidden=!raw;
   action.options[2].disabled=!raw||!row;
   action.options[3].disabled=!row;
+  const canRecordFoc=!id||!!bakeryStockAt(row,date);
+  action.querySelector('[value="foc"]').disabled=!canRecordFoc;
+  if(action.value==="foc"&&!canRecordFoc)action.value="production";
   if(!raw&&action.value==="used")action.value="production";
   action.options[1].disabled=false;
   if(row&&action.value==="opening")action.value="production";
-  if(!row&&action.value!=="production")action.value="opening";
+  if(id&&!row&&!["opening","production"].includes(action.value))action.value="production";
   const productionDate=$("bakStockProductionDate");
   $("bakStockProductionDateField").hidden=action.value!=="opening";
   productionDate.disabled=action.value!=="opening";
@@ -15475,7 +15478,7 @@ function renderBakeryStock(){
   $("bakStockEntriesEmpty").hidden=!!entries.length;
   $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId})=>{
     const name=bakeryMovementName(item,kind);
-    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${can("admin")&&(saleId?kind==="production":isToday)?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
+    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${can("admin")&&(saleId?kind==="production":isToday||kind==="foc"&&canSaveBakeryStockEntry(date))?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
   }).join("");
   $("bakStockAddProduction").hidden=!can("admin");
   $("bakStockSave").disabled=!canSaveBakeryStockEntry(date)||!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
@@ -15483,7 +15486,7 @@ function renderBakeryStock(){
 $("bakStockBtn").addEventListener("click",()=>{
   if(!can("admin"))return;
   bakeryStockSource="products";$("bakStockProduct").value="";$("bakStockSearch").value="";$("bakStockQty").value="";
-  $("bakStockDate").value=todayISO();$("bakStockAction").value="opening";$("bakStockProductionDate").value="";initBakeryStock();initItems();$("bakStockStatus").textContent="";$("bakStockEntryDlg").hidden=true;$("bakStockDlg").hidden=false;showScreenHome($("bakStockDlg"));renderBakeryStock();
+  $("bakStockDate").value=todayISO();$("bakStockAction").value="production";$("bakStockProductionDate").value="";initBakeryStock();initItems();$("bakStockStatus").textContent="";$("bakStockEntryDlg").hidden=true;$("bakStockDlg").hidden=false;showScreenHome($("bakStockDlg"));renderBakeryStock();
 });
 function closeBakeryStockEntry(){
   $("bakStockEntryDlg").hidden=true;
@@ -15491,6 +15494,7 @@ function closeBakeryStockEntry(){
 }
 function openBakeryStockEntry(){
   if(!can("admin"))return;
+  $("bakStockAction").value="production";
   $("bakStockEntryStatus").textContent="";
   const dialog=$("bakStockEntryDlg");
   dialog.hidden=false;
@@ -15558,8 +15562,8 @@ $("bakStockForm").addEventListener("submit",async event=>{
   if(form.dataset.busy==="true"||!canSaveBakeryStockEntry(date))return;
   if(!can("admin")){status.textContent="Admin အကောင့်နဲ့ Login ဝင်ပါ။";return}
   if(!bakeryStockReady||!(bakeryStockSource==="raw"?bakeryRawItems():pds).some(p=>String(p.id)===id)){status.textContent="Stock ဖတ်မရသေးပါ။ ပြန်ဖွင့်ပြီး စမ်းပါ။";return}
-  if(!quantity.value.trim()||!Number.isSafeInteger(qty)||qty<0||(["production","damage"].includes(kind)&&!qty)){
-    status.textContent=["production","damage"].includes(kind)?"ထုတ်လုပ်တဲ့ အရေအတွက်ကို ၁ နှင့်အထက် ထည့်ပါ။":"အရေအတွက်ကို ၀ နှင့်အထက် ကိန်းပြည့် ထည့်ပါ။";
+  if(!quantity.value.trim()||!Number.isSafeInteger(qty)||qty<0||(["production","damage","foc"].includes(kind)&&!qty)){
+    status.textContent=["production","damage","foc"].includes(kind)?"အရေအတွက်ကို ၁ နှင့်အထက် ထည့်ပါ။":"အရေအတွက်ကို ၀ နှင့်အထက် ကိန်းပြည့် ထည့်ပါ။";
     quantity.focus();return;
   }
   form.dataset.busy="true";status.textContent="Stock သိမ်းနေပါတယ်…";renderBakeryStock();
@@ -15717,8 +15721,8 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},producti
     }else{next.closing=qty;next.variance=qty-next.expected;}
   }else{
     const field=entry.kind==="opening"?"opening":entry.kind;
-    const delta=((remove?0:qty)-entry.qty)*(entry.factor||1), movement=field==="used"||field==="damage"?-delta:delta;
-    if(!(field==="opening"||field==="production"||field==="used"||field==="damage")||(remove&&field==="opening"&&(row.entries.length>1||row.production||row.sold||row.used||row.bakeryUsed||row.damage||row.closing!=null)))throw Error("linked");
+    const delta=((remove?0:qty)-entry.qty)*(entry.factor||1), movement=["used","damage","foc"].includes(field)?-delta:delta;
+    if(!["opening","production","used","damage","foc"].includes(field)||(remove&&field==="opening"&&(row.entries.length>1||row.production||row.sold||row.used||row.bakeryUsed||row.damage||row.foc||row.closing!=null)))throw Error("linked");
     next[field]+=delta;
     if(!row.closingAuditOnly&&(later.some(e=>e.kind==="closing")||(row.closing!=null&&!row.entries.some(e=>e.kind==="closing"))))throw Error("closing");
     next.available+=movement;
@@ -15737,7 +15741,7 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
   if(!button||!date||!can("admin")||!bakeryStockReady)return;
   const id=button.dataset.bakEntry,index=Number(button.dataset.index),at=button.dataset.at;
   const entry=bakeryStockAt(bakeryStock[id],date)?.entries?.[index];
-  if(entry?.at!==at||(entry.saleId?entry.kind!=="production":date!==todayISO()))return;
+  if(entry?.at!==at||(entry.saleId?entry.kind!=="production":date!==todayISO()&&!(entry.kind==="foc"&&canSaveBakeryStockEntry(date))))return;
   const remove=button.hasAttribute("data-delete-entry");
   let qty=entry.qty,productionDate=entry.productionDate||"";
   if(remove){
@@ -15769,7 +15773,7 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
       return;
     }
     qty=/^\d+$/.test(input.value.trim())?Number(input.value):NaN;
-    if(!(id.startsWith("raw:")&&entry.kind==="closing"?Number.isFinite(qty)&&qty<=Number.MAX_SAFE_INTEGER:Number.isSafeInteger(qty))||qty<0||(["production","damage"].includes(entry.kind)&&!qty)){toast("အရေအတွက်ကို ကိန်းပြည့်နဲ့ ထည့်ပါ။");input.focus();return}
+    if(!(id.startsWith("raw:")&&entry.kind==="closing"?Number.isFinite(qty)&&qty<=Number.MAX_SAFE_INTEGER:Number.isSafeInteger(qty))||qty<0||(["production","damage","foc"].includes(entry.kind)&&!qty)){toast("အရေအတွက်ကို ကိန်းပြည့်နဲ့ ထည့်ပါ။");input.focus();return}
     const dateInput=row.querySelector("[data-bak-entry-production-date]");
     if(dateInput){
       if(!dateInput.reportValidity())return;
