@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797424356145"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797424596475"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -636,7 +636,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 
 .bak-stock-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;gap:12px;padding:12px;overflow:auto}
 .bak-stock-layout .ex-card{margin:0;min-width:0}
-.bak-stock-summary h3{margin:0}.bak-stock-summary p{margin-block:8px 12px}
+.bak-stock-grip{touch-action:none;cursor:grab;margin-right:4px;vertical-align:middle}.bak-stock-grip:active{cursor:grabbing}#bakStockRows tr[data-drop-stock]{outline:2px solid var(--accent,#c8285f);outline-offset:-2px}.bak-stock-summary h3{margin:0}.bak-stock-summary p{margin-block:8px 12px}
 .bak-stock-table{width:100%;border-collapse:collapse;font-size:.85rem}
 .bak-stock-table th,.bak-stock-table td{padding:8px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .bak-stock-table th:first-child{text-align:left;overflow-wrap:anywhere}
@@ -14535,6 +14535,42 @@ let jsPdCache=null,jsPdFrom=null;
 function jsPds(){if(jsPdFrom===items)return jsPdCache;jsPdFrom=items;
   return jsPdCache=items.filter(i=>Number(i.price)>0).map(i=>({id:i.id,code:i.code||"",name:i.name,cat:i.cat||"Other",retail:Number(i.price),barcode:i.code||"",js:true,...(i.photo?{photo:i.photo}:{})}))}
 let bakeryStock={},bakeryStockReady=false,bakeryStockRef=null;
+let bakerySummaryOrder=[],bakerySummaryOrderRef=null,bakerySummaryDrag=null;
+const bakerySummaryKey="cakeBakerySummaryOrder";
+function bakeryFirstEntry(row){
+  const stamps=[row,...Object.values(row.history||{})].flatMap(day=>(day.entries||[]).map(entry=>entry.at).filter(Boolean));
+  return stamps.sort()[0]||[row.date,...Object.keys(row.history||{})].filter(Boolean).sort()[0]||"";
+}
+function bakerySummaryIds(preferred){
+  const defaults=Object.entries(bakeryStock).sort((a,b)=>bakeryFirstEntry(a[1]).localeCompare(bakeryFirstEntry(b[1]))).map(([id])=>id);
+  return [...new Set([...preferred,...defaults])];
+}
+function moveBakerySummaryItem(order,id,target,after){
+  const next=order.filter(item=>item!==id);
+  const index=next.indexOf(target);
+  if(index<0||id===target)return order;
+  next.splice(index+Number(after),0,id);
+  return next;
+}
+async function saveBakerySummaryMove(id,target,after){
+  const move=order=>moveBakerySummaryItem(bakerySummaryIds(order),id,target,after);
+  try{
+    if(bakerySummaryOrderRef){
+      bakerySummaryOrder=await db.runTransaction(async tx=>{
+        const snapshot=await tx.get(bakerySummaryOrderRef),next=move(snapshot.data()?.ids||[]);
+        tx.set(bakerySummaryOrderRef,{ids:next});
+        return next;
+      });
+    }else{
+      const next=move(JSON.parse(localStorage.getItem(bakerySummaryKey)||"[]"));
+      localStorage.setItem(bakerySummaryKey,JSON.stringify(next));
+      bakerySummaryOrder=next;
+    }
+    bakeryStockRefresh();
+    [...$("bakStockRows").querySelectorAll("[data-stock-grip]")].find(button=>button.dataset.stockGrip===id)?.focus({preventScroll:true});
+  }catch{toast("Could not save product order. Try again.")}
+}
+
 const bakeryQty=id=>bakeryStock[id]?.available||0;
 let posShowAvailable=true;
 const posStockFilter=()=>saleBrand==="mb"&&posMode==="sell";
@@ -14593,9 +14629,15 @@ function bakeryStockRefresh(){
   if(!$("bakStockDlg").hidden)renderBakeryStock();
 }
 function initBakeryStock(){
-  if(!db){if(!bakeryStockReady)loadLocalSalesAndStock();return}
+  if(!db){
+    if(!bakeryStockReady)loadLocalSalesAndStock();
+    try{bakerySummaryOrder=JSON.parse(localStorage.getItem(bakerySummaryKey)||"[]")}catch{}
+    return;
+  }
   if(bakeryStockRef)return;
   bakeryStockRef=db.doc("meta/bakeryStock");
+  bakerySummaryOrderRef=db.doc("meta/bakeryStockSummaryOrder");
+  bakerySummaryOrderRef.onSnapshot(snapshot=>{bakerySummaryOrder=snapshot.data()?.ids||[];bakeryStockRefresh()},()=>{});
   bakeryStockRef.onSnapshot(snapshot=>{bakeryStock=snapshot.data()?.products||{};bakeryStockReady=true;bakeryStockRefresh()},()=>{
     bakeryStockReady=false;bakeryStockRefresh();
   });
@@ -14696,7 +14738,8 @@ function renderBakeryStock(){
   $("bakStockSummary").textContent=id&&!isToday&&!dayFor(row)?"No entry for this product on the selected date.":!bakeryStockReady?"Stock ဖတ်နေပါတယ်…":row?
     `Opening ${bakeryQtyLabel(today.opening)} · Production ${bakeryQtyLabel(today.production)} · Sold ${bakeryQtyLabel(today.sold)} · Available ${bakeryQtyLabel(today.available)}${raw?" · Used "+(today.used||0):""}`:
     id?"Opening stock ထည့်ပါ။":"";
-  const tracked=[...pds,...bakeryRawItems()].filter(p=>dayFor(bakeryStock[p.id]));
+  const productsById=new Map([...pds,...bakeryRawItems()].map(p=>[String(p.id),p]));
+  const tracked=bakerySummaryIds(bakerySummaryOrder).map(id=>productsById.get(id)).filter(p=>p&&dayFor(bakeryStock[p.id]));
   const focused=document.activeElement;
   const editId=focused?.dataset.bakClosing;
   const draft=editId&&focused.value!==focused.defaultValue?focused.value:null;
@@ -14711,8 +14754,8 @@ function renderBakeryStock(){
     return rows.map(({unit,index},rowIndex)=>{
       const closing=stock.closing==null?null:split(stock.closing,index);
       const diff=stock.variance==null?null:split(stock.variance,index);
-      const name=rowIndex?"":`<button type="button" class="link" data-bak-detail="${esc(p.id)}" aria-pressed="${String(p.id)===bakeryEntryItem}">${esc(p.name)}</button>`;
-      return `<tr ${grouped&&!rowIndex?'class="bak-unit-first"':""} ${String(p.id)===id||String(p.id)===bakeryEntryItem?"data-selected":""}>${rowIndex?"":`<th scope="${grouped?"rowgroup":"row"}" rowspan="${rows.length}">${name}</th>`}<td>${split(stock.opening,index)}</td><td>${split(stock.production,index)}</td><td>${split(stock.sold,index)}</td><td>${split(stock.used,index)}</td><td>${split(stock.damage,index)}</td><td><b>${split(stock.available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(unit)}">`:closing??"—"}</td><td>${esc(unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
+      const name=rowIndex?"":`<button type="button" class="o-ic bak-stock-grip" data-stock-grip="${esc(p.id)}" aria-label="Move ${esc(p.name)}" title="Drag or use Up and Down arrows">☰</button><button type="button" class="link" data-bak-detail="${esc(p.id)}" aria-pressed="${String(p.id)===bakeryEntryItem}">${esc(p.name)}</button>`;
+      return `<tr data-stock-product="${esc(p.id)}" ${grouped&&!rowIndex?'class="bak-unit-first"':""} ${String(p.id)===id||String(p.id)===bakeryEntryItem?"data-selected":""}>${rowIndex?"":`<th scope="${grouped?"rowgroup":"row"}" rowspan="${rows.length}">${name}</th>`}<td>${split(stock.opening,index)}</td><td>${split(stock.production,index)}</td><td>${split(stock.sold,index)}</td><td>${split(stock.used,index)}</td><td>${split(stock.damage,index)}</td><td><b>${split(stock.available,index)}</b></td><td>${isToday&&bakeryStockReady&&can("admin")?`<input type="number" min="0" step="${String(p.id).startsWith("raw:")?"any":"1"}" data-bak-closing="${esc(p.id)}" data-closing-unit="${esc(units?unit:"")}" value="${closing??""}" placeholder="—" aria-label="Closing stock · ${esc(p.name)} ${esc(unit)}">`:closing??"—"}</td><td>${esc(unit||"—")}</td><td>${diff==null?"—":diff>0?"+"+diff:diff}</td></tr>`;
     });
   }).join("");
   $("bakStockTable").hidden=!bakeryStockReady||!$("bakStockRows").childElementCount;
@@ -14840,6 +14883,40 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
     saveLocalSalesAndStock(sales,next);bakeryStock=next;
   }
 }
+function bakerySummaryDragTarget(event){
+  const row=document.elementFromPoint(event.clientX,event.clientY)?.closest("#bakStockRows [data-stock-product]");
+  if(!row||row.dataset.stockProduct===bakerySummaryDrag?.id)return null;
+  const rect=row.getBoundingClientRect(),after=event.clientY>rect.top+rect.height/2;
+  return {row,after};
+}
+$("bakStockRows").addEventListener("pointerdown",event=>{
+  const grip=event.target.closest("[data-stock-grip]");
+  if(!grip||event.button!==0)return;
+  bakerySummaryDrag={id:grip.dataset.stockGrip,pointer:event.pointerId};
+  grip.setPointerCapture(event.pointerId);
+});
+$("bakStockRows").addEventListener("pointermove",event=>{
+  if(bakerySummaryDrag?.pointer!==event.pointerId)return;
+  const target=bakerySummaryDragTarget(event)?.row;
+  $("bakStockRows").querySelector("[data-drop-stock]")?.removeAttribute("data-drop-stock");
+  target?.setAttribute("data-drop-stock","");
+});
+for(const type of ["pointerup","pointercancel"])$("bakStockRows").addEventListener(type,event=>{
+  if(bakerySummaryDrag?.pointer!==event.pointerId)return;
+  const target=type==="pointerup"?bakerySummaryDragTarget(event):null;
+  const id=bakerySummaryDrag.id;
+  bakerySummaryDrag=null;
+  $("bakStockRows").querySelector("[data-drop-stock]")?.removeAttribute("data-drop-stock");
+  if(target)void saveBakerySummaryMove(id,target.row.dataset.stockProduct,target.after);
+});
+$("bakStockRows").addEventListener("keydown",event=>{
+  const grip=event.target.closest("[data-stock-grip]");
+  if(!grip||!["ArrowUp","ArrowDown"].includes(event.key))return;
+  event.preventDefault();
+  const ids=[...$("bakStockRows").querySelectorAll("[data-stock-grip]")].map(button=>button.dataset.stockGrip);
+  const id=grip.dataset.stockGrip,after=event.key==="ArrowDown",target=ids[ids.indexOf(id)+(after?1:-1)];
+  if(target)void saveBakerySummaryMove(id,target,after);
+});
 $("bakStockRows").addEventListener("click",event=>{
   const button=event.target.closest("[data-bak-detail]");
   if(!button)return;
