@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797420418914"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797420589100"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -7737,7 +7737,7 @@ function renderMe(){
   $("unitBtn").hidden=!can("admin");
   $("bkBox").hidden=!can("admin");
   $("xlExport").hidden=$("xlHint").hidden=$("xlTitle").hidden=true;   /* Excel is exported from Orders (the 📥 Excel button), not Settings */
-  $("ordDelBtn").hidden=!can("admin");$("ordRepBtn").hidden=!can("orders.report");$("ordXlBtn").hidden=!can("excel");$("ordShareBtn").hidden=false;   /* Share pictures: every role */   /* Production (Baking / Decoration) does not see the order report */
+  $("ordDelBtn").hidden=!can("admin");$("ordRepBtn").hidden=!canEditCakeReport();$("ordXlBtn").hidden=!can("excel");$("ordShareBtn").hidden=false;   /* Share pictures: every role */
   document.body.classList.toggle("no-print",!can("orders.print"));
   syncNewBtns();
   if(!canWriteOrders()&&!$("viewNew").hidden)showTab("list");
@@ -14819,6 +14819,7 @@ $("posSzRows").addEventListener("click",e=>{const b=e.target.closest("[data-szq]
 function renderPos(){
   if(!$("viewPos")||$("viewPos").hidden)return;
   document.querySelectorAll("[data-pos-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.posTab===posTab));
+  if(posTab==="report"&&posReportModule==="orders"&&!canViewCakeReport()){posTab="reports";$("posRepBody").replaceChildren()}
   const hub=posTab==="reports",report=posTab==="report",cakeReport=report&&saleBrand==="mb"&&posReportModule==="orders";
   document.body.classList.toggle("cake-report",hub||cakeReport);
   $("posSell").hidden=posTab!=="sell";
@@ -15206,8 +15207,8 @@ function cakeReportOrders(list,from,to){
     .sort((a,b)=>[a.date,timeWord(a.time)||!a.time?"24:00":a.time,a.no||"",a.id].join("|")
       .localeCompare([b.date,timeWord(b.time)||!b.time?"24:00":b.time,b.no||"",b.id].join("|")));
 }
-const canEditCakeReport=()=>["admin","staff"].includes(myRole());
-const canViewCakeReport=()=>canEditCakeReport()||myRole()==="decoration";
+const canEditCakeReport=()=>myRole()==="admin";
+const canViewCakeReport=()=>canEditCakeReport()||myRole()==="decoration"||isDecorator();
 function cakeReportReworks(o){
   const prefix="Redecorate reason: ",entries=[];
   let start="";
@@ -15466,10 +15467,10 @@ function cakeReportMatchesUser(o,user){
   return !user||sameId(cakeScoreOwner(o),user);
 }
 function selectedCakeReportUser(){
-  return myRole()==="decoration"?(me.id||"unavailable-user"):$("cakeReportUserSel").value;
+  return !canEditCakeReport()?(me.id||"unavailable-user"):$("cakeReportUserSel").value;
 }
 function syncCakeReportUserFilter(){
-  const select=$("cakeReportUserSel"),ownOnly=myRole()==="decoration";
+  const select=$("cakeReportUserSel"),ownOnly=!canEditCakeReport();
   const current=ownOnly?canonId(me.id):select.value;
   const users=new Map();
   if(ownOnly){if(current)users.set(current,nameOf(current))}
@@ -15603,7 +15604,8 @@ function openCakeReportReview(row,returnFocus=document.activeElement,step=0){
 function renderCakeReport(loaded=false){
   closeCakeReview?.();
   $("cakeReportTotal").textContent="";
-  if(canViewCakeReport())initCakeLeave();
+  if(!canViewCakeReport()){$("posRepBody").replaceChildren();return}
+  initCakeLeave();
   showCakeLeaveControl();
   if(col&&!loaded&&!allOrdersLoad){
     const from=posRepDate==="0000-01-01"?"":posRepDate.slice(0,7)+"-01";
@@ -16011,6 +16013,7 @@ function orRange(){const t=todayISO();
   if(orF.mode==="range"){let f=orF.from||t,to=orF.to||t;if(f>to)[f,to]=[to,f];return[f,to,f===to?fmtDate(f):`${fmtDate(f)} – ${fmtDate(to)}`]}
   return[t,t,"Today"]}
 function renderOrdRep(){
+  if(!canEditCakeReport()){$("ordRepDlg").hidden=true;$("ordRepBody").replaceChildren();return}
   document.querySelectorAll("[data-orf]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.orf===orF.mode));
   $("orFMonthW").hidden=orF.mode!=="month";$("orFRangeW").hidden=orF.mode!=="range";$("orFMonth").value=orF.month;
   if(orF.mode==="range"){$("orFFrom").innerHTML=dateSelect("",orF.from,"From");$("orFTo").innerHTML=dateSelect("",orF.to,"To")}
@@ -16074,7 +16077,7 @@ async function openDelLog(){let list=[];
     <div class="cfm-btns"><button type="button" class="btn ghost" data-dl="x">Close</button></div></div>`;
   document.body.append(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-dl]"))d.remove()})}
 $("ordDelBtn").addEventListener("click",()=>{if(can("admin"))openDelLog()});
-$("ordRepBtn").addEventListener("click",async()=>{try{await loadOrderHistory();renderOrdRep();$("ordRepDlg").hidden=false}catch(error){toast("Order report ဖတ်မရပါ။ ပြန်စမ်းပါ")}});
+$("ordRepBtn").addEventListener("click",async()=>{if(!canEditCakeReport())return;try{await loadOrderHistory();if(!canEditCakeReport())return;renderOrdRep();$("ordRepDlg").hidden=false}catch(error){toast("Order report ဖတ်မရပါ။ ပြန်စမ်းပါ")}});
 $("orFModes").addEventListener("click",e=>{const b=e.target.closest("[data-orf]");if(!b)return;orF.mode=b.dataset.orf;renderOrdRep()});
 $("orFMonth").addEventListener("change",e=>{orF.month=e.target.value||todayISO().slice(0,7);renderOrdRep()});
 $("orFFrom").addEventListener("change",()=>{orF.from=readDate($("orFFrom").querySelector(".dp"))||todayISO();renderOrdRep()});
