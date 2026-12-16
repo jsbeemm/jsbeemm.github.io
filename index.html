@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449040696"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449163152"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15997,10 +15997,11 @@ function reversePosBakeryStock(stock,s){
 }
 
 async function preparePosRecipeSale(s,stock){
-  const remaining=new Map(),coverage=new Map();
+  const remaining=new Map(),coverage=new Map(),advances=new Set();
   const items=s.items.map(line=>{
     const id=String(line.pid),available=remaining.get(id)??stockRecipeCoverage(bakeryStockAt(stock[id],s.date));
     const covered=Math.min(line.qty,available);
+    if(!posCanMake(id)&&line.qty>Math.max(0,bakeryStockAt(stock[id],s.date)?.available||0)&&pds.some(product=>String(product.id)===id&&product.rawUsage?.length))advances.add(id);
     remaining.set(id,available-covered);
     if(covered)coverage.set(id,(coverage.get(id)||0)+covered);
     return {...line,qty:line.qty-covered};
@@ -16008,7 +16009,8 @@ async function preparePosRecipeSale(s,stock){
   const rawStockMoves=await posRawMovesForSale({...s,items});
   const bakeryMoves=items.flatMap(line=>bakeryUsageMoves(pds.find(product=>String(product.id)===String(line.pid)),line.qty));
   return {...s,...(rawStockMoves.length?{rawStockMoves}:{}),...(bakeryMoves.length?{bakeryUsageMoves:bakeryMoves}:{}),
-    ...(coverage.size?{recipeCoverageMoves:[...coverage].map(([pid,qty])=>({pid,qty}))}:{})};
+    ...(coverage.size?{recipeCoverageMoves:[...coverage].map(([pid,qty])=>({pid,qty}))}:{}),
+    ...(advances.size?{recipeAdvanceProducts:[...advances]}:{})};
 }
 async function savePosSale(s,pickup=null){
   if(s.brand==="js"||!s.items.length)return saveSale(s);
@@ -16117,6 +16119,10 @@ function canManagePosSale(s){
 }
 const canEditPosSale=s=>canManagePosSale(s)&&!s.refOf&&!s.returns?.length&&brandOf(s)==="mb";
 function reverseExactSale(stock,s){
+  for(const pid of s.recipeAdvanceProducts||[]){
+    const row=stock[pid],days=row?[row,...Object.values(row.history||{})]:[];
+    if(days.some(day=>day.date>=s.date&&day.entries?.some(entry=>entry.kind==="production"&&entry.recipeUsage?.skipped>0&&entry.at>=s.at)))throw Error("recipe-linked");
+  }
   const datedStock=stockForBackdatedSale(stock,s.date);
   for(const [id,countId] of Object.entries(s.bakeryStock||{})){
     if(datedStock[id]?.date!==s.date||datedStock[id].countId!==countId)throw Error("sale-stock-changed");
@@ -17654,7 +17660,7 @@ $("posSaleEditForm").addEventListener("submit",async event=>{
     const sale=await changeExistingPosSale(form.dataset.id,{revision:form.dataset.revision,date:form.elements.date.value,pay:form.elements.method.value,notes:form.elements.notes.value.trim()});
     $("posSaleEditDialog").close();openSaleDet(sale);toast("Sale updated.");
   }catch(error){
-    $("posSaleEditStatus").textContent=["stock","backdated-stock","sale-stock-changed"].includes(error.message)?"Stock cannot be moved to that date. Check the stock balances first.":"Could not update this sale. Reopen it and try again.";
+    $("posSaleEditStatus").textContent=error.message==="recipe-linked"?"Adjust the linked Daily production before changing this sale.":["stock","backdated-stock","sale-stock-changed"].includes(error.message)?"Stock cannot be moved to that date. Check the stock balances first.":"Could not update this sale. Reopen it and try again.";
   }finally{delete form.dataset.busy;save.disabled=cancel.disabled=false;}
 });
 $("saleDetSave").addEventListener("click",()=>saveSaleImage(saleDet));
@@ -17691,7 +17697,7 @@ $("saleRetBox").addEventListener("submit",async e=>{e.preventDefault();const s=s
   try{await saveSale(r);$("saleRetBox").hidden=true;toast(`${r.no} — refund ${fmt(ret)} (from ${s.no})`,4000);openSaleDet(r)}catch(x){toast("သိမ်းမရပါ");$("saleRetGo").disabled=false}});
 $("saleDetDel").addEventListener("click",async()=>{const s=saleDet;if(!canManagePosSale(s))return;
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
-  try{await removeSale(s.id);closeWalkInDetail();$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+  try{await removeSale(s.id);closeWalkInDetail();$("saleDetDlg").hidden=true;toast("Deleted")}catch(x){toast(x.message==="recipe-linked"?"Adjust the linked Daily production before deleting this sale.":"ဖျက်မရပါ")}});
 $("posRepBody").addEventListener("change",event=>{
   const jsFilter=event.target.closest("[data-js-report-filter]");
   if(jsFilter){
@@ -17787,7 +17793,7 @@ $("posRepBody").addEventListener("click",async e=>{
   const row=e.target.closest("[data-sale]");if(row&&!e.target.closest("[data-sale-del]")){openSaleDet(sales.find(s=>s.id===row.dataset.sale));return}
   const d=e.target.closest("[data-sale-del]");if(!d)return;const s=sales.find(x=>x.id===d.dataset.saleDel);if(!canManagePosSale(s))return;
   if(!await askConfirm(`Delete sale ${s.no}?`,`${fmt(s.total)} · ${pmLabel(s.pay)}`))return;
-  try{await removeSale(s.id);toast("Deleted")}catch(x){toast("ဖျက်မရပါ")}});
+  try{await removeSale(s.id);toast("Deleted")}catch(x){toast(x.message==="recipe-linked"?"Adjust the linked Daily production before deleting this sale.":"ဖျက်မရပါ")}});
 $("goSale").addEventListener("click",()=>{setSaleBrand("mb");go("sale")});
 $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
 $("goPos").addEventListener("click",()=>{posTab="sell";posShowAvailable=true;posReturnAvailable=false;posCat="";$("posSaleDay").value="today";go("pos")});
