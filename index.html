@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797443209969"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797443633471"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -15864,7 +15864,20 @@ function renderPosCart(){
   $("posChangeRow").classList.toggle("short",!!paid&&paid<total);
   $("posDone").disabled=posSaving||(foc&&hasRet)||(credit&&!posCanChargeCredit())||!posCart.length&&!hasRet;$("posDone").textContent=credit?"Save as receivable":total<0?"Complete & refund":"Complete sale";renderPosCartBtn();
 }
-function fillPosPay(){const pm=pmFor("sale").filter(m=>m!=="FOC"&&m!==POS_RECEIVABLE);if(saleBrand==="mb"){pm.push("FOC");if(posCustObj()?.type==="customer")pm.push(POS_RECEIVABLE)}const cur=$("posPay").value;$("posPay").innerHTML=pm.map(m=>`<option value="${esc(m)}" ${m===cur?"selected":""}>${esc(pmLabel(m))}</option>`).join("")}
+function fillPosPay(){
+  const select=$("posPay"),current=select.value;
+  const methods=pmFor("sale").filter(method=>method!=="FOC"&&method!==POS_RECEIVABLE);
+  if(saleBrand==="mb")methods.push("FOC");
+  const options=methods.map(method=>new Option(pmLabel(method),method));
+  if(saleBrand==="mb"){
+    const registered=posCustObj()?.type==="customer";
+    const credit=new Option(registered?"Credit sale":"Credit sale (registered customer only)",POS_RECEIVABLE);
+    credit.disabled=!registered;
+    options.push(credit);
+  }
+  select.replaceChildren(...options);
+  if(options.some(option=>option.value===current&&!option.disabled))select.value=current;
+}
 function openPosCart(){fillPosPay();renderPosCart();$("posCartDlg").hidden=false}
 /* tablets and laptops: the receipt stays open on the right of POS Sell and updates as items are added (phones keep the 🛒 button) */
 const POS_WIDE=matchMedia("(min-width:900px)");
