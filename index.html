@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449163152"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449644767"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2333,6 +2333,7 @@ span.star-ic{cursor:default}
 <form id="homeCashOutForm">
 <h2 id="homeCashOutTitle">Cash out</h2>
 <label class="prf">Staff<select id="homeCashOutStaff" required></select></label>
+<label class="prf">Payment method<select id="homeCashOutMethod" required></select></label>
 <label class="prf">Reason to cash out<textarea id="homeCashOutReason" rows="2" required maxlength="300"></textarea></label>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
 <label class="prf">Qty / weight<input id="homeCashOutQty" type="number" min="0" step="any"></label>
@@ -8697,6 +8698,7 @@ $("openingCashForm").onsubmit=async event=>{
     if(openingCash===entry)error.textContent="Could not save opening cash. Try again.";
   }finally{save.disabled=false}
 };
+const homeCashOutMethods=()=>[...new Set(["Cash",...pmList().filter(method=>method.cur==="MMK"&&(method.sale||method.purchase||method.expense)).map(method=>method.name)])].filter(method=>method!=="FOC"&&method!==POS_RECEIVABLE);
 $("homeCashOutOpen").onclick=()=>{
   if(!openingCash?.ready||!canSeeHomeSaleCash())return;
   const form=$("homeCashOutForm");
@@ -8705,6 +8707,8 @@ $("homeCashOutOpen").onclick=()=>{
   syncCashOutAmount();
   $("homeCashOutError").hidden=true;
   $("homeCashOutStaff").innerHTML=deliStaffOptions("");
+  $("homeCashOutMethod").replaceChildren(...homeCashOutMethods().map(method=>new Option(pmLabel(method),method)));
+  $("homeCashOutMethod").value="Cash";
   $("homeCashOutDialog").showModal();
 };
 $("homeCashOutCancel").onclick=()=>$("homeCashOutDialog").close();
@@ -8721,7 +8725,7 @@ $("homeCashOutForm").onsubmit=async event=>{
   event.preventDefault();
   const form=event.currentTarget,entry=openingCash,error=$("homeCashOutError");
   syncCashOutAmount();
-  const staff=$("homeCashOutStaff").value,amount=Number($("homeCashOutAmount").value);
+  const staff=$("homeCashOutStaff").value,method=$("homeCashOutMethod").value,amount=Number($("homeCashOutAmount").value);
   const qty=Number($("homeCashOutQty").value),price=Number($("homeCashOutPrice").value);
   const reason=$("homeCashOutReason").value.trim();
   if(!entry?.ready||entry.date!==form.dataset.date||entry.date!==homePanelDate($("homePaymentsDay").value)||!canSeeHomeSaleCash()){
@@ -8729,8 +8733,8 @@ $("homeCashOutForm").onsubmit=async event=>{
     error.hidden=false;
     return;
   }
-  if(!staff||!Number.isSafeInteger(amount)||amount<1||!reason){
-    error.textContent="Choose staff and enter an amount and reason.";
+  if(!staff||!homeCashOutMethods().includes(method)||!Number.isSafeInteger(amount)||amount<1||!reason){
+    error.textContent="Choose staff and a payment method, then enter an amount and reason.";
     error.hidden=false;
     return;
   }
@@ -8739,7 +8743,7 @@ $("homeCashOutForm").onsubmit=async event=>{
   save.disabled=cancel.disabled=true;
   error.hidden=true;
   const id=crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
-  const record={staff,amount,reason,date:entry.date,at:new Date().toISOString(),by:me.id||null};
+  const record={staff,method,amount,reason,date:entry.date,at:new Date().toISOString(),by:me.id||null};
   if(qty>0&&price>0)Object.assign(record,{qty,price});
   try{
     if(entry.ref)await entry.ref.set({date:entry.date,cashOut:{[id]:record}},{merge:true});
@@ -8790,7 +8794,7 @@ function renderHomeSaleCash(){
   }
   for(const record of Object.values(opening.cashOut)){
     if(!Number.isSafeInteger(record?.amount)||record.amount<1)continue;
-    rows.push({no:"Cash out",name:record.staff,type:record.qty>0&&record.price>0?record.reason+" · "+record.qty+" × "+fmt(record.price):record.reason,method:"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
+    rows.push({no:"Cash out",name:record.staff,type:record.qty>0&&record.price>0?record.reason+" · "+record.qty+" × "+fmt(record.price):record.reason,method:record.method||"Cash",currency:"MMK",amount:-record.amount,at:record.at||""});
   }
   rows.sort((a,b)=>b.at.localeCompare(a.at));
   const amount=(value,currency)=>(currency==="MMK"?fmt(value):Number(value).toLocaleString("en-US")+" "+currency);
@@ -15427,13 +15431,13 @@ function renderBakeryStock(){
   action.options[2].hidden=!raw;
   action.options[2].disabled=!raw||!row;
   action.options[3].disabled=!row;
-  const canRecordFoc=!id||!!bakeryStockAt(row,date);
+  const canRecordFoc=!id||isBakeryPosProduct(id)||!!bakeryStockAt(row,date);
   action.querySelector('[value="foc"]').disabled=!canRecordFoc;
   if(action.value==="foc"&&!canRecordFoc)action.value="production";
   if(!raw&&action.value==="used")action.value="production";
   action.options[1].disabled=false;
   if(row&&action.value==="opening")action.value="production";
-  if(id&&!row&&!["opening","production"].includes(action.value))action.value="production";
+  if(id&&!row&&!["opening","production"].includes(action.value)&&!(action.value==="foc"&&canRecordFoc))action.value="production";
   const productionDate=$("bakStockProductionDate");
   $("bakStockProductionDateField").hidden=action.value!=="opening";
   productionDate.disabled=action.value!=="opening";
@@ -15494,9 +15498,9 @@ function renderBakeryStock(){
     .sort((a,b)=>(b.at||"").localeCompare(a.at||""));
   $("bakStockEntriesTable").hidden=!entries.length;
   $("bakStockEntriesEmpty").hidden=!!entries.length;
-  $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId})=>{
+  $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId,focProductionFor})=>{
     const name=bakeryMovementName(item,kind);
-    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${canEditBakeryStockEntry(date,{kind,saleId})?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
+    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":focProductionFor?" · FOC":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${canEditBakeryStockEntry(date,{kind,saleId,focProductionFor})?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
   }).join("");
   $("bakStockAddProduction").hidden=!can("admin");
   $("bakStockSave").disabled=!canSaveBakeryStockEntry(date)||!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
@@ -15573,7 +15577,7 @@ $("bakStockSearch").addEventListener("keydown",event=>{
 });
 $("bakStockAction").addEventListener("change",renderBakeryStock);
 const canSaveBakeryStockEntry=date=>date===todayISO()||date===homePanelDate("yesterday");
-const canEditBakeryStockEntry=(date,entry)=>can("admin")&&(entry.saleId?entry.kind==="production":canSaveBakeryStockEntry(date));
+const canEditBakeryStockEntry=(date,entry)=>can("admin")&&!entry.focProductionFor&&(entry.saleId?entry.kind==="production":canSaveBakeryStockEntry(date));
 $("bakStockForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget,status=$("bakStockEntryStatus"),id=$("bakStockProduct").value,kind=$("bakStockAction").value,date=$("bakStockDate").value||todayISO();
@@ -15619,14 +15623,14 @@ async function planStockEntryRecipe(id,date,kind,qty,entry,previous){
   const baseline=saved?.baseline??(kind==="production"?previous?.qty||0:0);
   const skipped=saved?.skipped??(kind==="production"&&!previous?Math.max(0,-(row?.available||0)):0);
   const extraFoc=previous?Math.max(0,qty-previous.qty):qty;
-  const covered=kind==="foc"?Math.min(qty,(saved?.covered||0)+(previous&&!saved?0:Math.min(extraFoc,stockRecipeCoverage(row)))):0;
+  const covered=kind==="foc"&&!entry.focPair?Math.min(qty,(saved?.covered||0)+(previous&&!saved?0:Math.min(extraFoc,stockRecipeCoverage(row)))):0;
   const units=Math.max(0,qty-baseline-skipped-covered);
   if(saved?.basis)return {...saved,covered,skipped,units,baseline};
   if(!units)return {units,covered,skipped,baseline,basis:0,raw:[],bakery:[]};
   const ref=crypto.randomUUID();
-  const raw=(await posRawMovesForSale({id:ref,no:"Stock entry",date,at:entry.at,by:me.id,items:[{pid:id,qty:units}]}))
-    .map(move=>({...move,kind:"stockEntryRaw",note:kind==="foc"?"FOC recipe usage":"Production recipe usage"}));
-  return {units,covered,skipped,baseline,basis:units,raw,bakery:bakeryUsageMoves(product,units)};
+  const moves=await resolveRecipeRawMoves({id:ref,no:"Stock entry",date,at:entry.at,by:me.id,items:[{pid:id,qty:units}]},bakeryStock);
+  const raw=moves.raw.map(move=>({...move,kind:"stockEntryRaw",note:kind==="foc"?"FOC recipe usage":"Production recipe usage"}));
+  return {units,covered,skipped,baseline,basis:units,raw,bakery:[...bakeryUsageMoves(product,units),...moves.bakery]};
 }
 function applyStockEntryRecipe(changed,id,date,kind,previous,entry){
   const before=previous?.recipeUsage,after=entry?.recipeUsage;
@@ -15662,6 +15666,7 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
   const countId=kind==="closing"?crypto.randomUUID():"";
   const entry={kind,qty,at:new Date().toISOString(),...(unit?{unit}:{}),...(productionDate?{productionDate}:{})};
   const startingDay=bakeryStockAt(bakeryStock[id],date),previous=change?startingDay?.entries?.[change.index]:null;
+  if(kind==="foc"&&isBakeryPosProduct(id)&&(!change||previous?.focPair))entry.focPair=previous?.focPair||crypto.randomUUID();
   const recipe=change?.saleId||change?.remove?null:await planStockEntryRecipe(id,date,kind,qty,entry,previous);
   if(recipe)entry.recipeUsage=recipe;
   const update=original=>{
@@ -15690,7 +15695,9 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
       closingTotal=parts.reduce((sum,value,index)=>sum+value*units[index].factor,0);
     }
     const before=Object.fromEntries(["available","closing","expected","variance","countId"].filter(key=>dayBefore[key]!=null).map(key=>[key,dayBefore[key]]));
-    const result=bakeryStockChange(row,date,kind,closingTotal??qty*factor,countId,{...entry,qty:closingTotal??qty,before,factor,...(unit||effectiveUnit?{unit:unit||effectiveUnit}:{})});
+    const availableRow=entry.focPair?bakeryStockChange(row,date,"production",qty,undefined,{kind:"production",qty,at:entry.at,focProductionFor:entry.focPair,
+      ...(pdNorm(pds.find(product=>String(product.id)===id)?.cat||"")==="cookie"?{productionDate:date}:{})}):row;
+    const result=bakeryStockChange(availableRow,date,kind,closingTotal??qty*factor,countId,{...entry,qty:closingTotal??qty,before,factor,...(unit||effectiveUnit?{unit:unit||effectiveUnit}:{})},!!entry.focPair);
     if(effectiveUnit)result.unit=effectiveUnit;
     if(original?.date>date){
       return mergeBackdatedStock({[id]:original},{[id]:row},{[id]:result},{[id]:true},date)[id];
@@ -15809,6 +15816,13 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},producti
     const delta=((remove?0:qty)-entry.qty)*(entry.factor||1), movement=["used","damage","foc"].includes(field)?-delta:delta;
     if(!["opening","production","used","damage","foc"].includes(field)||(remove&&field==="opening"&&(row.entries.length>1||row.production||row.sold||row.used||row.bakeryUsed||row.damage||row.foc||row.closing!=null)))throw Error("linked");
     next[field]+=delta;
+    if(entry.focPair){
+      const pairIndex=next.entries.findIndex(record=>record.focProductionFor===entry.focPair);
+      if(pairIndex<0)throw Error("linked");
+      next.production+=delta;
+      next.available+=delta;
+      next.entries[pairIndex]={...next.entries[pairIndex],qty};
+    }
     if(!row.closingAuditOnly&&(later.some(e=>e.kind==="closing")||(row.closing!=null&&!row.entries.some(e=>e.kind==="closing"))))throw Error("closing");
     next.available+=movement;
   }
@@ -15816,7 +15830,10 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},producti
   if(Math.abs(next.available)<1e-9)next.available=0;
   if(next.closingAuditOnly){next.expected=next.available;next.variance=next.closing-next.expected;}
   if(remove&&entry.kind==="opening")return null;
-  if(remove)next.entries.splice(index,1);else if(entry.kind!=="opening")next.entries[index]={...entry,qty};
+  if(remove){
+    next.entries.splice(index,1);
+    if(entry.focPair)next.entries=next.entries.filter(record=>record.focProductionFor!==entry.focPair);
+  }else if(entry.kind!=="opening")next.entries[index]={...entry,qty};
   return next;
 }
 let bakeryClosingQueue=Promise.resolve();
@@ -15933,14 +15950,22 @@ function posRawRequirements(s){
     lines:expand(row.iid,Number(row.qty)*Number(line.qty),row.unit,new Set())
   })));
 }
-function planPosRawMoves(s,requirements,records){
-  const grouped=new Map();
+function planPosRawMoves(s,requirements,records,stock){
+  const grouped=new Map(),bakery=[];
   for(const req of requirements){
     for(const line of req.lines){
       const eligible=records.filter(r=>r.iid===line.item.id&&(uSame(locTop(r.loc),PRODUCTION_LOC)));
       const candidateLocs=[...new Set(eligible.map(r=>r.loc))].sort((a,b)=>Number(!uSame(a,PRODUCTION_LOC))-Number(!uSame(b,PRODUCTION_LOC))||a.localeCompare(b));
       const record=candidateLocs.map(loc=>invRecFor(line.item,line.item.id,loc,line.part,line.unit,eligible)).find(Boolean);
-      if(!record)throw Error("Raw Usage: "+(line.item.name||req.name)+" · Production မှာ stock မှတ်တမ်း မရှိပါ");
+      if(!record){
+        const pid="raw:"+line.item.id,row=bakeryStockAt(stock[pid],s.date);
+        if(!row||line.part)throw Error("Raw Usage: "+(line.item.name||req.name)+" · Production Inventory / Stock summary မှာ stock မှတ်တမ်း မရှိပါ");
+        const unit=row.unit||stock[pid]?.unit||invUnitOf(line.item)||line.unit;
+        const factor=bakeryUnitFactor(line.item,line.unit,unit);
+        if(factor==null)throw Error("Raw Usage: "+line.item.name+" · Unit conversion မရှိပါ");
+        bakery.push({pid,qty:line.qty*factor});
+        continue;
+      }
       const loc=record.loc,unit=record.unit||invUnitOf(line.item);
       const qty=line.part?line.qty:invConv(line.item,line.qty,line.unit,unit);
       if(!(qty>0))throw Error("Raw Usage: "+line.item.name+" · Unit conversion မရှိပါ");
@@ -15952,18 +15977,19 @@ function planPosRawMoves(s,requirements,records){
       });
     }
   }
-  return [...grouped.values()].map(move=>{const qty=invR3(move.qty);if(qty<=0)throw Error("Raw Usage: "+move.name+" · Qty is below 0.001");return {...move,qty}});
+  const raw=[...grouped.values()].map(move=>{const qty=invR3(move.qty);if(qty<=0)throw Error("Raw Usage: "+move.name+" · Qty is below 0.001");return {...move,qty}});
+  return {raw,bakery};
 }
-async function posRawMovesForSale(s){
-  if(!s.items.some(line=>pds.find(product=>product.id===line.pid)?.rawUsage?.some(row=>!row.pid)))return [];
+async function resolveRecipeRawMoves(s,stock){
+  if(!s.items.some(line=>pds.find(product=>product.id===line.pid)?.rawUsage?.some(row=>!row.pid)))return {raw:[],bakery:[]};
   initItems();
   if(db&&!itLoaded)throw Error("Raw Usage: Raw materials loading. Try again.");
   const requirements=posRawRequirements(s);
-  if(!requirements.length)return [];
-  if(!db){initInv();return planPosRawMoves(s,requirements,invs)}
+  if(!requirements.length)return {raw:[],bakery:[]};
+  if(!db){initInv();return planPosRawMoves(s,requirements,invs,stock)}
   const ids=[...new Set(requirements.flatMap(req=>req.lines.map(line=>line.item.id)))];
   const snapshots=await Promise.all(ids.map(id=>db.collection("inventory").where("iid","==",id).get()));
-  return planPosRawMoves(s,requirements,snapshots.flatMap(snapshot=>snapshot.docs.map(doc=>({...doc.data(),id:doc.id}))));
+  return planPosRawMoves(s,requirements,snapshots.flatMap(snapshot=>snapshot.docs.map(doc=>({...doc.data(),id:doc.id}))),stock);
 }
 function applyAvailableBakerySale(stock,s){
   const orderStock=bakeryOrderStock(s.date,bakeryStockProductsById(),stock,orders);
@@ -16006,8 +16032,8 @@ async function preparePosRecipeSale(s,stock){
     if(covered)coverage.set(id,(coverage.get(id)||0)+covered);
     return {...line,qty:line.qty-covered};
   }).filter(line=>line.qty>1e-9);
-  const rawStockMoves=await posRawMovesForSale({...s,items});
-  const bakeryMoves=items.flatMap(line=>bakeryUsageMoves(pds.find(product=>String(product.id)===String(line.pid)),line.qty));
+  const {raw:rawStockMoves,bakery:rawBakeryMoves}=await resolveRecipeRawMoves({...s,items},stock);
+  const bakeryMoves=[...items.flatMap(line=>bakeryUsageMoves(pds.find(product=>String(product.id)===String(line.pid)),line.qty)),...rawBakeryMoves];
   return {...s,...(rawStockMoves.length?{rawStockMoves}:{}),...(bakeryMoves.length?{bakeryUsageMoves:bakeryMoves}:{}),
     ...(coverage.size?{recipeCoverageMoves:[...coverage].map(([pid,qty])=>({pid,qty}))}:{}),
     ...(advances.size?{recipeAdvanceProducts:[...advances]}:{})};
