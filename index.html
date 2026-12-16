@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797413881631"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797414374266"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -13351,7 +13351,9 @@ function wireDistributionImport(dialog,customers,render,from,to){
             await saveCustomerDistribution(customer,plan);saved++;
           }
           const shift=day=>distributionISO(distributionDay(day)-(dialog.querySelector("[data-dist-from]").dataset.distFrom==="bake"?1:0));
-          from.value=shift(workbook.first);to.value=shift(workbook.last);
+          const today=todayISO(),last=shift(workbook.last);
+          from.value=today;
+          to.value=last>=today?last:distributionISO(distributionDay(today)+13);
           status.textContent=saved+" customers imported. "+(workbook.records.length-selected.length)+" Excel rows skipped.";
           render();
         }catch(error){status.textContent="Saved "+saved+" customers before the import stopped. Retry to finish."}
@@ -13403,14 +13405,20 @@ function openBakeryDistribution(quantity,first,last){
       <div class="cfm-btns"><button type="submit" class="btn">Save</button></div><p role="status"></p></form>`:""}
     <div class="mb-report-body"></div>`;
   const from=dialog.querySelector("[data-dist-from]"),to=dialog.querySelector("[data-dist-to]"),body=dialog.querySelector(".mb-report-body");
+  const today=todayISO();
+  if(!quantity){
+    from.min=to.min=today;
+    first=first>=today?first:today;
+    last=last>first?last:distributionISO(distributionDay(first)+13);
+  }
   from.value=first;to.value=last;
   const render=()=>{
     if(!from.value||!to.value||from.value>to.value){body.textContent="Choose a valid date range.";return}
     const shift=(date,days)=>distributionISO(distributionDay(date)+days);
-    const start=quantity?shift(from.value,1):from.value,end=quantity?shift(to.value,1):to.value;
+    const start=quantity?shift(from.value,1):[todayISO(),from.value].sort().at(-1),end=quantity?shift(to.value,1):to.value;
     const visits=customers().flatMap(customer=>distributionVisits(customer.distribution,start,end).map(date=>({date,customer}))).sort((a,b)=>a.date.localeCompare(b.date));
     if(!quantity){
-      body.innerHTML=bakeryReportTable("Planned visits",["Visit date","Customer","Bake date"],visits.map(({date,customer})=>[fmtDate(date),customer.name,fmtDate(shift(date,-1))]));
+      body.innerHTML=bakeryReportTable("Upcoming visits",["Visit date","Customer","Bake date"],visits.map(({date,customer})=>[fmtDate(date),customer.name,fmtDate(shift(date,-1))]));
       return;
     }
     const dates=[...new Set(visits.map(visit=>visit.date))];
