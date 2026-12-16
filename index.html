@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797447784981"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797448023429"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -67,6 +67,7 @@
 #cnSug .it-lis small{display:block}
 #cnSug .it-lis > span:nth-child(2),.cn-stock-balance{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #soDlg .so-form-print-tools{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+#soVoucherTypes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-inline-start:auto}#soVoucherTypes .chip{white-space:nowrap}#soDlg .pv-head:has(#soVoucherTypes:not([hidden])) .so-form-print-tools{margin-inline-start:0}
 #soDlg #soFormPrint{flex:0 0 auto;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:transparent;border:0;box-shadow:none;color:var(--ink)}
 #soDlg #soFormPrint:hover{background:var(--sunk)}
 .cn-stock-balance{white-space:pre-line;text-align:right;font-variant-numeric:tabular-nums}
@@ -3318,7 +3319,7 @@ span.star-ic{cursor:default}
 <!-- JS voucher: new / edit -->
 <div class="editor" id="soDlg" hidden role="dialog" aria-modal="true" aria-label="Voucher">
   <div class="ed-panel side-panel so-panel">
-    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><div class="so-form-print-tools"><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>📄 <span id="soDlgT">New voucher</span></b><div class="chips so-kind" id="soKindW" role="group" aria-label="Invoice or Quotation" hidden><button type="button" class="chip" data-so-kind="inv"><span class="sk-ic" aria-hidden="true">🧾 </span>Invoice</button><button type="button" class="chip" data-so-kind="quo"><span class="sk-ic" aria-hidden="true">📋 </span>Quotation</button></div><div id="soVoucherTypes" role="group" aria-label="Voucher type" hidden><button type="button" class="chip" data-so-voucher-type="sale" aria-pressed="true">Sale voucher</button><button type="button" class="chip" data-so-voucher-type="distribution" aria-pressed="false">Distribution voucher</button></div><div class="so-form-print-tools"><button type="button" class="btn ghost pv-ic " id="soFormPrint"  aria-label="Print" title="Print"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></div><button type="button" class="x-close" data-close-dlg aria-label="ပိတ်ရန်">✕</button></div>
     <form id="soForm" class="side-body" novalidate>
       <!-- the form is laid out like the printed voucher -->
       <div class="vo vo-edit">
@@ -19576,7 +19577,7 @@ const soDlOn=()=>$("soIsDeliv").checked;
 function soDlSet(on){$("soIsDeliv").checked=on;$("soDlBox").classList.toggle("dl-off",!on);if(on)requestAnimationFrame(soGrow)}
 $("soIsDeliv").addEventListener("change",()=>{soDlSet(soDlOn());if(soDlOn()&&!$("soDeliv").value.trim()){const p=pts.find(x=>x.id===$("soCust").value);if(p)$("soDeliv").value=soDelivFor(p,ptDefOf(p))}if(soDlOn())$("soDeliv").focus()});
 /* the same form makes a preorder (mode "po"): no money on it */
-function openSoForm(v,mode="so"){if((mode==="so"&&jsWalkInOnly())||(v&&!soCanEdit(v)))return;v=syncedVoucherCustomer(v);soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
+function openSoForm(v,mode="so"){if((mode==="so"&&jsWalkInOnly())||(v&&!soCanEdit(v)))return;v=syncedVoucherCustomer(v);soB=v?vBrand(v):mode==="po"?"js":saleBrand;soMode=mode;soFromPo=null;soKind="inv";soVoucherType=voucherTypeOf(v);$("soDlg").classList.toggle("po",mode==="po");soEditing=v||null;
   $("soDlgT").textContent=v?`Edit ${mode==="po"?v.no:soLbl(v)}`:mode==="po"?"New order":"New voucher";const js=mode!=="po"&&soB==="js";$("soNoK").textContent=mode==="po"?"Order No#":js?"Invoice No":"SO No#";$("soNoTxt").textContent=v?(mode==="po"?v.no:soNoTx(v)):js?"":"(new)";
   $("soSoK").hidden=$("soSoTxt").hidden=!js||(!!v&&!v.so&&soStage(v)!=="pre");$("soSoTxt").textContent=v?v.so||"":"(new)";soFillCust(v?.custId||"");
   $("soCustQ").value=v?.customer||$("soCustQ").value;
@@ -19587,10 +19588,25 @@ function openSoForm(v,mode="so"){if((mode==="so"&&jsWalkInOnly())||(v&&!soCanEdi
   /* "Paid Amount" is entered on a new voucher; later money goes in as a payment on the voucher */
   $("soPaid").value="";$("soPay").innerHTML=pmFor("sale").map(m=>`<option value="${esc(m)}">${esc(pmLabel(m))}</option>`).join("");
   $("soPaidW").classList.toggle("ro",!!v);$("soPaid").hidden=$("soPay").hidden=!!v;
-  soKindSync();renderSoLines();$("soFormPrint").parentElement.hidden=soB==="js"&&soMode!=="po";$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
+  syncSoVoucherType();soKindSync();renderSoLines();$("soFormPrint").parentElement.hidden=soB==="js"&&soMode!=="po";$("soDlg").hidden=false;soGrow();$("soCustQ").focus();soDraftId=null;soSnap=soState();$("soSave").disabled=false;if(!history.state?.soDlg)history.pushState({soDlg:1},"")}
 /* a new JS voucher: an Invoice (picked at first; saved, it has its invoice number and is Unfinished) or a Quotation. A Quotation
    takes no money and none of the customer's credit, new or edited: either would make it an invoice. */
 var soKind="inv";
+let soVoucherType="sale";
+const voucherTypeOf=v=>v?.voucherType==="distribution"?"distribution":"sale";
+const soViewCustomerLabel=v=>[voucherTypeOf(v)==="distribution"?"Distribution voucher":"",v.customer].filter(Boolean).map(label=>"· "+label).join(" ");
+const soVoucherTypeOn=()=>soB==="mb"&&soMode==="so";
+function syncSoVoucherType(){
+  const tabs=$("soVoucherTypes");
+  tabs.hidden=!soVoucherTypeOn();
+  tabs.querySelectorAll("[data-so-voucher-type]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.soVoucherType===soVoucherType)));
+}
+$("soVoucherTypes").addEventListener("click",event=>{
+  const button=event.target.closest("[data-so-voucher-type]");
+  if(!button||!soVoucherTypeOn()||$("soForm").inert)return;
+  soVoucherType=button.dataset.soVoucherType;
+  syncSoVoucherType();
+});
 const soKindOn=()=>!soEditing&&soMode!=="po"&&soB==="js"&&!soFromPo;
 const soFormQuo=()=>soB==="js"&&soMode!=="po"&&(soEditing?soStage(soEditing)==="pre":soKindOn()&&soKind==="quo");
 function soKindSync(){const on=soKindOn();$("soKindW").hidden=!on;$("soDlg").classList.toggle("quo",on&&soKind==="quo");
@@ -19765,6 +19781,7 @@ $("soForm").addEventListener("submit",async e=>{e.preventDefault();if($("soSave"
   const v={...(v0||{id:"so"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...(soB==="mb"||soFromPo?{no:soNo(date,soB)}:{so:soSoNo(date)}),at:now,by:me.id||null,byName:me.name||"",payments:[],...(soB==="mb"?{brand:"mb"}:{})}),
     date,custId:$("soCust").value||null,customer:name,phone:$("soPhone").value.trim()||null,channel:$("soChannel").textContent.trim()||null,
     deliv:(soDlOn()?$("soDeliv").value.trim():"")||null,note:$("soNote").value.trim()||null,lines,net,...(v0?{updatedAt:now,updatedBy:me.id||null}:{}),...(dMove?{deliveries:dMove}:{}),...(rMove?{returns:rMove}:{})};
+  if(soVoucherTypeOn())v.voucherType=soVoucherType;
   delete v.dName;delete v.dPhone;delete v.dAddr;
   if(!v0&&soFromPo){v.poId=soFromPo.id;v.poNo=pos.find(x=>x.id===soFromPo.id)?.no||""}
   if(!v0&&vBrand(v)==="js"){const accepted=soAcceptedBy(v);if(accepted)v.acceptedBy=accepted}
@@ -19805,8 +19822,8 @@ function soEnableSaveAfterEdit(){
 $("soForm").addEventListener("input",soEnableSaveAfterEdit);
 $("soForm").addEventListener("change",soEnableSaveAfterEdit);
 $("soDlg").addEventListener("click",()=>queueMicrotask(soEnableSaveAfterEdit));
-function soState(){return JSON.stringify([$("soCust").value,$("soCustQ").value,$("soPhone").value,$("soChannel").textContent,soDlOn()?$("soDeliv").value:"",$("soNote").value,$("soPaid").value,readDate($("soDate").querySelector(".dp"))||"",soLines,soDraftId?soKind:""])}
-function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode==="po"?"po":"so");soFromPo=f.fromPo?{id:f.fromPo}:null;soKind=f.kind==="quo"?"quo":"inv";
+function soState(){return JSON.stringify([$("soCust").value,$("soCustQ").value,$("soPhone").value,$("soChannel").textContent,soDlOn()?$("soDeliv").value:"",$("soNote").value,$("soPaid").value,readDate($("soDate").querySelector(".dp"))||"",soLines,soDraftId?soKind:"",soVoucherTypeOn()?soVoucherType:""])}
+function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode==="po"?"po":"so");soFromPo=f.fromPo?{id:f.fromPo}:null;soKind=f.kind==="quo"?"quo":"inv";soVoucherType=voucherTypeOf(f);syncSoVoucherType();
   $("soCust").value=f.cust||"";$("soCustQ").value=f.customer||"";$("soPhone").value=f.phone||"";$("soChannel").textContent=f.channel||"";
   $("soDeliv").value=f.deliv||"";soDlSet(!!f.deliv);$("soNote").value=f.note||"";$("soPaid").value=f.paid||"";if(f.pay)$("soPay").value=f.pay;
   $("soDate").innerHTML=dateSelect("",f.date||todayISO(),"","",false,"");soLines=(f.lines||[]).map(l=>({...l}));
@@ -19814,7 +19831,7 @@ function openSoDraft(d){initItems();const f=d.form||{};openSoForm(null,f.mode===
   soDraftId=d.id;soSnap=soState()}
 async function soSaveDraft(){const now=new Date().toISOString(),old=soDrafts.find(x=>x.id===soDraftId);
   const form=JSON.parse(JSON.stringify({cust:$("soCust").value||"",customer:$("soCustQ").value.trim(),phone:$("soPhone").value.trim(),channel:$("soChannel").textContent||"",
-    deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),paid:$("soPaid").value||"",pay:$("soPay").value||"",date:readDate($("soDate").querySelector(".dp"))||todayISO(),lines:soLines,mode:soMode,fromPo:soFromPo?.id||"",brand:soB,...(soKindOn()?{kind:soKind}:{})}));
+    deliv:soDlOn()?$("soDeliv").value.trim():"",note:$("soNote").value.trim(),paid:$("soPaid").value||"",pay:$("soPay").value||"",date:readDate($("soDate").querySelector(".dp"))||todayISO(),lines:soLines,mode:soMode,fromPo:soFromPo?.id||"",brand:soB,...(soKindOn()?{kind:soKind}:{}),...(soVoucherTypeOn()?{voucherType:soVoucherType}:{})}));
   const d={...(old||{id:soDraftId||"sod"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:now}),form,updatedAt:now,by:me.id||null,byName:me.name||""};
   Object.keys(d).forEach(k=>{if(d[k]==null)delete d[k]});
   await putSoDraft(d)}
@@ -20095,10 +20112,10 @@ function openSoView(v){
   if(!$("soProductPanel").hidden){$("soQuotationLayout").value="voucher";renderSo()}
 if(soOpen!==v.id||$("soView").hidden){const p=$("soPrev");p.innerHTML=`<p class="so-ld">⏳ ${esc(soLbl(v))} ဖွင့်နေပါတယ်…</p>`;p.style.transform="";p.style.marginLeft="";p.style.width="";p.style.padding="";if(p.parentElement)p.parentElement.style.height=""}
   soOpen=v.id;soInv=null;setTimeout(soMarkCur);soVTab="vo";soDEdit=null;soDRet=false;soRetCr=null;soPayMulti=null;soShowOwe=false;$("soPaper").value="A5";try{$("soOrient").value=localStorage.getItem("cakeSoOrient")==="L"?"L":"P"}catch(e){}soSyncOrient();$("soPayForm").hidden=$("soDelForm").hidden=true;
-  $("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";soHeadSync(v);$("soView").hidden=false;soViewSeq++;
+  $("soViewT").textContent=soLbl(v);$("soViewC").textContent=soViewCustomerLabel(v);soHeadSync(v);$("soView").hidden=false;soViewSeq++;
   requestAnimationFrame(()=>setTimeout(()=>{if(soOpen===v.id&&!$("soView").hidden)renderSoView(vos.find(x=>x.id===v.id)||v)},0));
   if(vBrand(v)==="js"&&!v.so&&soStage(v)==="pre")soChange(v.id,c=>c).then(n=>{renderSo();if(soOpen===n.id&&!$("soView").hidden)renderSoView(n)}).catch(()=>{})}
-async function renderSoView(v){v=syncedVoucherCustomer(v);$("soViewT").textContent=soLbl(v);$("soViewC").textContent=v.customer?"· "+v.customer:"";$("soViewC").title=v.customer||"";soHeadSync(v);
+async function renderSoView(v){v=syncedVoucherCustomer(v);$("soViewT").textContent=soLbl(v);$("soViewC").textContent=soViewCustomerLabel(v);$("soViewC").title=v.customer||"";soHeadSync(v);
   $("soEditBtn").hidden=!soCanEdit(v);$("soDelBtn").hidden=!can("admin");$("soPayBtn").hidden=soBal(v)<=0||vBrand(v)!=="mb";   /* JS: payments are taken on the 💵 Payment tab */$("soDelivBtn").hidden=true;   /* deliveries are entered on the 🚚 Delivered tab now */
   const ps=jsVoucherPayments(v);
   $("soPayList").after($("soPayForm"));   /* take the form out before the list is drawn again */
