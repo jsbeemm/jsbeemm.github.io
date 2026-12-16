@@ -2286,7 +2286,6 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile ht-brand" id="goSale" aria-label="Mr.Bee Bakery"><img class="ht-logo" src="img/brand-mrbee.jpg" alt="Mr.Bee Bakery"><small id="homeSaleN"></small></button>
       <button type="button" class="home-tile ht-brand" id="goSaleJs" aria-label="JS Bakery Supply"><img class="ht-logo" src="img/brand-js.jpg" alt="JS Bakery Supply"><small id="homeSaleJsN"></small></button>
       <button type="button" class="home-tile" id="goTodo"><span class="ht-ic" aria-hidden="true">✅</span><b>To-do list</b><small id="homeTodoN"></small></button>
-      <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
       <button type="button" class="home-tile" id="goPur" hidden><span class="ht-ic" aria-hidden="true">🛒</span><b>Purchase &amp; Goods Received</b><small id="homePurN"></small></button>
       <button type="button" class="home-tile" id="goPE"><span class="ht-ic" aria-hidden="true">🧾</span><b>Expense</b><small id="homePEN"></small></button>
       <button type="button" class="home-tile" id="goInv" hidden><span class="ht-ic" aria-hidden="true">🗃️</span><b>Inventory</b><small id="homeInvN">Opening · Location</small></button>
@@ -2329,6 +2328,7 @@ span.star-ic{cursor:default}
     </div>
     <div class="home-grid">
       <button type="button" class="home-tile" id="goOrders"><span class="ht-ic" aria-hidden="true">🎂</span><b>Orders</b><small id="homeOrdersN"></small></button>
+      <button type="button" class="home-tile" id="bakStockBtn" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Production and Closing stock</b></button>
       <button type="button" class="home-tile" id="goPos"><span class="ht-ic" aria-hidden="true">🧾</span><b>POS</b><small id="homePosN"></small></button>
       <button type="button" class="home-tile" id="goSo" hidden><span class="ht-ic" aria-hidden="true">📄</span><b>Vouchers</b><small id="homeSoN"></small></button>
       <button type="button" class="home-tile" id="goJsPayments" hidden><span class="ht-ic" aria-hidden="true">💵</span><b>Payments report</b></button>
@@ -7886,7 +7886,7 @@ function go(v){
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
   if(v==="orders"){showTab("list");requestListOrderHistory()}else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
-  $("pageTitle").innerHTML=v==="so"?`${saleBrand==="js"?"JS":"Mr.Bee"} <span>Voucher</span>`:PAGES[v][0];$("pageSub").textContent=PAGES[v][1];$("pageSub").hidden=!PAGES[v][1];$("bakStockBtn").hidden=!can("admin");$("homeBtn").hidden=v==="home";if(v!=="so")$("soTot").hidden=true;$("notiHBtn").hidden=v!=="home";$("homePriceSearch").hidden=v!=="home";$("notiPop").hidden=true;$("backBtn").hidden=v==="home";
+  $("pageTitle").innerHTML=v==="so"?`${saleBrand==="js"?"JS":"Mr.Bee"} <span>Voucher</span>`:PAGES[v][0];$("pageSub").textContent=PAGES[v][1];$("pageSub").hidden=!PAGES[v][1];$("bakStockBtn").hidden=saleBrand!=="mb"||!can("admin");$("homeBtn").hidden=v==="home";if(v!=="so")$("soTot").hidden=true;$("notiHBtn").hidden=v!=="home";$("homePriceSearch").hidden=v!=="home";$("notiPop").hidden=true;$("backBtn").hidden=v==="home";
   document.body.classList.toggle("off-home",v!=="home");
   $("posMode").hidden=true;   /* POS shows its Sell / Return switch again when it draws */
   $("headRight").hidden=v!=="home";$("settingsPanel").hidden=true;   /* Settings and the shared-data status live on Home only */
@@ -11531,7 +11531,7 @@ const syncedVoucherCustomer=v=>v?syncedCustomer(v,vBrand(v)==="js"?"js":"custome
 function initPt(){
   if(!db){pts=ptLocalLoad();return}
   ptCol=db.collection("parties");
-  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));if(document.activeElement===$("purSup"))renderPurSupplierHits();renderPt();if(view==="orders")render();if(view==="so"){renderSo();const v=vos.find(x=>x.id===soOpen);if(v&&!$("soView").hidden)renderSoView(v)}if(view==="home"||view==="md")renderHome()},()=>{ptCol=null});
+  ptCol.onSnapshot(s=>{pts=s.docs.map(d=>({...d.data(),id:d.id}));if(document.activeElement===$("purSup"))renderPurSupplierHits();renderPt();if(view==="orders")render();if(view==="so"){renderSo();const v=vos.find(x=>x.id===soOpen);if(v&&!$("soView").hidden)renderSoView(v)}if(view==="pos")posFillCust();if(view==="jsPayments")renderJsPaymentsReport();if(view==="home"||view==="md")renderHome()},()=>{ptCol=null});
 }
 
 /* ---------- My to-do list: each signed-in person's own list (collection "todos", one doc per item, owner = their account).
@@ -13005,7 +13005,7 @@ function setSaleBrand(b){if(b===saleBrand)return;saleBrand=b==="js"?"js":"mb";tr
   /* a cart belongs to one shop */
   posCart=[];posRet=[];posCustId="";posTier="retail";posCat="";posQ="";posMode="sell";const q=$("posQ");if(q)q.value="";
   posRepPay=posRepProd=posRepRet=null;renderHome();syncNewBtns();if(saleBrand==="js")initItems()}
-function syncSaleBrand(){ $("bakStockBtn").hidden=!can("admin");document.querySelectorAll("#saleBrands [data-brand]").forEach(b=>b.setAttribute("aria-selected",b.dataset.brand===saleBrand));
+function syncSaleBrand(){ $("bakStockBtn").hidden=saleBrand!=="mb"||!can("admin");document.querySelectorAll("#saleBrands [data-brand]").forEach(b=>b.setAttribute("aria-selected",b.dataset.brand===saleBrand));
   /* the Sale page is titled with the shop it was opened for from Home */
   if(view==="sale")$("pageTitle").innerHTML=saleBrand==="js"?"JS <span>Bakery Supply</span>":"Mr.Bee <span>Bakery</span>";
   /* cake orders are Mr.Bee's only */
@@ -13557,7 +13557,7 @@ const posCustObj=()=>posCustId?pts.find(p=>p.id===posCustId)||null:null;
 function posFillCust(){const sel=$("posCustSel");if(!sel)return;
   /* each shop sells to its own customers: Mr.Bee customers at Mr.Bee, JS customers at JS (JS has one price for everyone) */
   const ct=saleBrand==="js"?"js":"customer";
-  sel.disabled=decoratorJsPos();
+  sel.disabled=jsWalkInOnly();
   if(sel.disabled){posCustId="";posTier="retail"}
   if(posCustObj()&&posCustObj().type!==ct){posCustId="";posTier="retail"}
   const cs=pts.filter(p=>p.type===ct).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
@@ -13825,7 +13825,7 @@ $("posDone").addEventListener("click",async()=>{
   if(!posCart.length&&!posRet.length)return;const pay=$("posPay").value;if(!pay){toast("Payment method ရွေးပါ");return}
   const{sub,disc,ret,total}=posSums(),paid=total>0?Number($("posPaid").value)||0:0;
   if(paid&&paid<total){toast("ပေးငွေ မလောက်ပါ");$("posPaid").focus();return}
-  const cp=decoratorJsPos()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=todayISO();
+  const cp=jsWalkInOnly()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=todayISO();
   const s={id:"sl"+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),no:nextSaleNo(d),...(saleBrand==="js"?{brand:"js"}:{}),date:d,at:now.toISOString(),by:me.id||null,byName:me.name||"",
     tier:posTier,items:posCart.map(l=>({...l})),sub,discount:disc,...(disc&&$("posDiscUnit").value==="%"?{discPct:Number($("posDisc").value)}:{}),total,pay,
     ...(posRet.length?{returns:posRet.map(l=>({...l,reason:l.reason||"Expired"})),retTotal:ret}:{}),
@@ -15813,6 +15813,8 @@ async function itExcelPhotos(ab,plan){
 var vos=[],soCol=null,soLoaded=false,soQ="",soTab="unf",soEditing=null,soLines=[],soOpen=null;
 const SO_MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 const canJsPaymentsReport=()=>can("admin")||can("js.sale")||canSeeMasterData();
+const ownJsRecordsOnly=()=>!can("admin");
+const enteredByMe=record=>sameId(record.by,me.id);
 const jsPayCustomerKey=v=>v.custId?"id:"+v.custId:"name:"+pdNorm(v.customer||"Walk-in");
 function jsPaymentMethod(value){
   const original=String(value??"").trim(),methods=pmList();
@@ -15827,7 +15829,7 @@ function jsVoucherPayments(v){
   return payments.map(p=>p.credit?p:{...p,method:jsPaymentMethod(p.method)});
 }
 function jsPaymentReportRows(vouchers){
-  return vouchers.flatMap(v=>jsVoucherPayments(v).filter(p=>!p.credit&&!p.refund&&Number(p.amt)>0).map(p=>({
+  return vouchers.flatMap(v=>jsVoucherPayments(v).filter(p=>!p.credit&&!p.refund&&Number(p.amt)>0&&(!ownJsRecordsOnly()||enteredByMe(p))).map(p=>({
     voucher:v,date:p.date||localDay(p.at)||v.date||"",method:p.method||"",amount:Number(p.amt),group:p.grp||""
   }))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.voucher.no||"").localeCompare(String(a.voucher.no||"")));
 }
@@ -15883,7 +15885,9 @@ function renderJsPaymentsReport(){
   const vouchers=vos.filter(v=>vBrand(v)==="js"&&soStage(v)!=="pre").map(syncedVoucherCustomer)
     .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.no||"").localeCompare(String(a.no||"")));
   const select=$("jsPayCustomer"),selected=select.value,customers=new Map();
-  for(const v of vouchers)customers.set(jsPayCustomerKey(v),v.customer||"Walk-in");
+  const voucherRows=ownJsRecordsOnly()?vouchers.filter(enteredByMe):vouchers;
+  const allPayments=jsPaymentReportRows(vouchers);
+  for(const v of [...voucherRows,...allPayments.map(row=>row.voucher)])customers.set(jsPayCustomerKey(v),v.customer||"Walk-in");
   select.replaceChildren(new Option("All customers",""),...[...customers].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>new Option(name,id)));
   select.value=customers.has(selected)?selected:"";
   const shown=vouchers.filter(v=>!select.value||jsPayCustomerKey(v)===select.value);
@@ -15894,7 +15898,7 @@ function renderJsPaymentsReport(){
   const invalidRange=mode==="range"&&from&&to&&from>to;
   $("jsPayDateError").hidden=!invalidRange;
   const matchesDate=date=>!invalidRange&&jsPayDateMatches(date,mode,from,to,today);
-  const allPayments=jsPaymentReportRows(vouchers),shownIds=new Set(shown.map(v=>v.id));
+  const shownIds=new Set(shown.map(v=>v.id));
   const payments=allPayments.filter(row=>shownIds.has(row.voucher.id)&&matchesDate(row.date));
   const combined=new Map();
   for(const row of allPayments){
@@ -15904,7 +15908,7 @@ function renderJsPaymentsReport(){
   }
   const displayedGroups=new Set();
   const empty=soLoaded?"No matching records.":"Loading…";
-  $("jsPayVouchers").innerHTML=filterJsVoucherDates(shown.filter(v=>matchesDate(v.date))).map(v=>`<tr><td><strong class="js-pay-customer">${esc(v.customer||"Walk-in")}</strong><small>${esc(soLbl(v))}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
+  $("jsPayVouchers").innerHTML=filterJsVoucherDates(shown.filter(v=>(!ownJsRecordsOnly()||enteredByMe(v))&&matchesDate(v.date))).map(v=>`<tr><td><strong class="js-pay-customer">${esc(v.customer||"Walk-in")}</strong><small>${esc(soLbl(v))}</small></td><td>${esc(v.date?soDate(v.date):"—")}</td><td class="r">${fmt(soDue(v))}</td><td class="r">${soBal(v)>0?fmt(soBal(v)):soConfPend(v)?'<span class="js-pay-pending">Pending confirmation</span>':'<span class="js-pay-settled">✓ Paid</span>'}</td></tr>`).join("")||`<tr><td colspan="4">${empty}</td></tr>`;
   const methodLabel=method=>esc(method?pmLabel(method):"—")+(pmList().some(m=>m.name===method)?"":'<small>Unlinked method</small>');
   $("jsPayPayments").innerHTML=payments.map(row=>{
     const date=esc(row.date?soDate(row.date):"—"),customer=esc(row.voucher.customer||"Walk-in");
@@ -16475,7 +16479,8 @@ function jsWalkInSales(){
 function renderSo(){if($("viewSo").hidden)return;soXlSync();
   const q=pdNorm(soQ),[dF,dT]=soDRange(),hit=x=>(!dF||((x.date||"")>=dF&&(x.date||"")<=dT))&&(!q||[x.no,x.so,x.customer,x.phone,soDelivOf(x)].some(s=>pdNorm(s).includes(q)));
   /* this shop's vouchers; the earlier Order screen and "to buy" are JS's only */
-  const js=saleBrand==="js",walkIn=js?jsWalkInSales():[],walkInOnly=jsWalkInOnly();
+  const js=saleBrand==="js",walkIn=js?jsWalkInSales():[],walkInOnly=jsWalkInOnly(),ownOnly=js&&ownJsRecordsOnly();
+  const listedWalkIns=ownOnly?walkIn.filter(enteredByMe):walkIn;
   $("soNewBtn").hidden=walkInOnly;
   const vs=walkInOnly?[]:vos.filter(soMine).map(syncedVoucherCustomer),ps=js&&!walkInOnly?pos.map(syncedVoucherCustomer):[];
   if(walkInOnly&&soTab!=="fin")soTab="walkin";
@@ -16488,7 +16493,8 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   /* Unfinished = Goods payable + Receivable; a Quotation is apart, above it */
   const uf=v=>gp(v)||owes(v),ufP=p=>poStage(p)==="unf";
   const n={pre:0,unf:0,fin:0};vs.forEach(v=>{const st=soStage(v);if(st!=="unf"||gp(v))n[st]++});ps.forEach(p=>n[poStage(p)]++);
-  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length],["walkin","　　🧾 Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",n.fin+walkIn.length],["finv","　　📄 Vouchers",n.fin],["walkin","　　🧾 Walk-in",walkIn.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",vs.length+walkIn.length]]
+  const ownVouchers=ownOnly?vs.filter(enteredByMe):vs,finished=ownVouchers.filter(v=>soStage(v)==="fin").length;
+  $("soTabs").innerHTML=(walkInOnly?[["fin","✓ Finished",walkIn.length],["walkin","　　🧾 Walk-in",walkIn.length]]:js?[["pre","📋 Quotation",n.pre],["unfin","⏳ Unfinished",vs.filter(uf).length+ps.filter(ufP).length],["unf","　　📦 Goods payable",n.unf],["owe","　　💵 Receivable",vs.filter(owes).length],["fin","✓ Finished",finished+listedWalkIns.length],["finv","　　📄 Vouchers",finished],["walkin","　　🧾 Walk-in",listedWalkIns.length],["buy","🛒 မှာရန်",poBuyRows().length],["all","📄 All",ownVouchers.length+listedWalkIns.length]]
       :[["owe","💵 ငွေရရန်ကျန်",vs.filter(v=>soBal(v)>0).length],["all","📄 All",vs.length]])
     .map(([k,t,c])=>`<option value="${k}"${soTab===k?" selected":""}>${t} (${c})</option>`).join("");
   const quotation=js&&soTab==="pre";
@@ -16499,15 +16505,15 @@ function renderSo(){if($("viewSo").hidden)return;soXlSync();
   if(productView)renderSoProducts(vs.filter(v=>soStage(v)==="pre"&&hit(v)));
   if(soTab==="buy"){$("soTot").hidden=true;renderBuyList(q)}
   else{const all=soTab==="all";
-    const fv=vs.filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===(soTab==="finv"?"fin":soTab)))&&hit(v));
-    const walkRows=soTab==="walkin"||soTab==="fin"||all?walkIn.filter(s=>hit({...s,customer:"Walk-in"})):[];
+    const fv=(all||soTab==="fin"||soTab==="finv"?ownVouchers:vs).filter(v=>(all||(soTab==="owe"?owes(v):soTab==="unf"?gp(v):soTab==="unfin"?uf(v):soStage(v)===(soTab==="finv"?"fin":soTab)))&&hit(v));
+    const walkRows=soTab==="walkin"||soTab==="fin"||all?listedWalkIns.filter(s=>hit({...s,customer:"Walk-in"})):[];
     /* Admins see the totals of what the list shows: Net amount and what is still to get */
     const T=$("soTot");T.hidden=!can("admin")||!soLoaded||!(fv.length+walkRows.length);
     if(!T.hidden){const net=fv.reduce((a,v)=>a+Number(v.net||0),0)+walkRows.reduce((a,s)=>a+Number(s.total||0),0),rc=fv.reduce((a,v)=>a+(soStage(v)==="pre"?0:Math.max(0,soBal(v))),0);
       T.innerHTML=`<span><small>Net · ${fv.length+walkRows.length}</small><b>${fmt(net)}</b></span><span><small>Receivable</small><b>${fmt(rc)}</b></span>`}
     const list=[...fv.map(v=>({d:v.date,no:soNoTx(v),at:v.at,h:soRow(v)})),
       ...walkRows.map(s=>({d:s.date,no:s.no,at:s.at,h:`<button type="button" class="ex-item so-r" data-so-walkin="${esc(s.id)}" style="width:100%;text-align:left"><span class="so-r1">${esc(soDate(s.date))} · <b>Walk-in</b></span><span class="so-r2"><span class="so-rno">${esc(s.no)}</span><b>${fmt(s.total)}</b></span></button>`})),
-      ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
+      ...(all?[]:ps.filter(p=>(soTab==="unfin"?ufP(p):poStage(p)===soTab)&&(!ownOnly||soTab!=="fin"||enteredByMe(p))&&hit(p)).map(p=>({d:p.date,no:p.no,h:poRow(p)})))]
       .sort((a,b)=>(b.d||"").localeCompare(a.d||"")||String(b.no).localeCompare(String(a.no))||String(b.at||"").localeCompare(String(a.at||"")));
     $("soList").innerHTML=!soLoaded?`<div class="prq-empty">Loading…</div>`:list.length?list.map(x=>x.h).join("")
       :`<div class="prq-empty">${q?"No vouchers match the search.":dF?"ဒီရက်အတွင်း Voucher မရှိပါ။":soTab==="pre"?"Quotation မရှိပါ။ “+ New voucher” နှိပ်ပြီး ထည့်ပါ။":soTab==="owe"?"ငွေရရန်ကျန်တဲ့ Voucher မရှိပါ။":"မရှိပါ"}</div>`;
