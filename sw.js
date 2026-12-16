@@ -1,14 +1,14 @@
 /* Keeps a copy of the app on the phone, so it opens straight away — with no internet, a slow one,
    or when the site's address is blocked (the data itself comes from Firestore's copy on the phone).
-   - opening or refreshing the app checks for the latest page, with a cached fallback.
+   - opening or refreshing a cached app checks version.json before downloading a new page.
      An already open page still offers updates through the notification bell.
    - the very first visit (nothing saved yet): the internet
    - libraries, fonts, pictures: the saved copy first, else the internet
-   - the app's own "is there a newer version?" check (index.html?b=…) always goes to the internet and is never saved
+   - version.json always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v160";
+const CACHE = "golden-bee-v161";
 const CORE = [
-  "index.html", "manifest.json", "icon-192.png", "icon-512.png",
+  "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js",
@@ -17,9 +17,23 @@ const CORE = [
 const STATIC_HOSTS = ["www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const warm = CORE.map(async url => {
+      const request = new URL(url, self.registration.scope).href;
+      for (const key of await priorAppCaches()) {
+        const response = await (await caches.open(key)).match(request);
+        if (response) { await cache.put(request, response); return; }
+      }
+      await cache.add(request);
+    });
+    if (!await savedPage(cache)) warm.push(cache.add(appPage()));
+    await Promise.allSettled(warm);
+    await self.skipWaiting();
+  })());
 });
 const appPage = () => new URL("index.html", self.registration.scope).href;
+const versionPage = () => new URL("version.json", self.registration.scope).href;
 const isAppCache = key => /^golden-bee-v\d+$/.test(key);
 const priorAppCaches = async () => (await caches.keys()).filter(key => key !== CACHE && isAppCache(key)).reverse();
 
@@ -53,9 +67,16 @@ self.addEventListener("activate", e => {
 });
 
 /* fetch the newest published page (skipping the browser's own cache) and keep it for the next opening */
-async function refreshPage(signal) {
+async function pageBuild(response) {
+  const html = await response.clone().text();
+  return Number(html.match(/name="app-build" content="(\d+)"/)?.[1]) || 0;
+}
+
+async function refreshPage(signal,build) {
   const c = await caches.open(CACHE);
-  const res = await fetch(appPage(), { cache: "no-store", credentials: "same-origin", signal });
+  const url = build ? appPage()+"?b="+build : appPage();
+  const res = await fetch(url, { cache: "no-store", credentials: "same-origin", signal });
+  if (res.ok && build && await pageBuild(res) !== build) throw Error("App version does not match version.json");
   if (res.ok) {
     try {
       await c.put(appPage(), res.clone());
@@ -78,7 +99,14 @@ async function appFirst(req) {
   const controller = new AbortController();
   const timeout = saved ? setTimeout(() => controller.abort(), 4000) : null;
   try {
-    const response = await refreshPage(controller.signal);
+    let build;
+    if (saved) {
+      const version = await fetch(versionPage(), {cache:"no-store",signal:controller.signal});
+      if (!version.ok) return saved;
+      build = (await version.json()).build;
+      if (!Number.isSafeInteger(build) || build <= await pageBuild(saved)) return saved;
+    }
+    const response = await refreshPage(controller.signal,build);
     return response.ok ? response : saved || response;
   } catch {
     return saved || Response.error();
@@ -108,9 +136,10 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (req.mode === "navigate" && url.origin === location.origin) { e.respondWith(appFirst(req)); return; }
-  // the version check reads the live page: straight to the internet, and the answer also refreshes the saved copy
-  if (url.origin === location.origin && url.pathname.endsWith("/index.html") && url.search) {
-    e.respondWith(fetch(req, {cache:"no-store"}).then(res => { if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(appPage(), copy))) } return res }));
+  // Older tabs may still poll the HTML until they reload into this release.
+  if (url.origin === location.origin && (url.pathname === new URL(versionPage()).pathname ||
+      (url.pathname === new URL(appPage()).pathname && url.searchParams.has("b")))) {
+    e.respondWith(fetch(req,{cache:"no-store"}));
     return;
   }
   if (url.origin === location.origin || STATIC_HOSTS.includes(url.hostname)) { e.respondWith(cacheFirst(req)); return; }
