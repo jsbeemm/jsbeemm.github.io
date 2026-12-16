@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797448287543"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797449040696"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -10641,7 +10641,7 @@ function invLocalLoad(){try{return JSON.parse(localStorage.getItem("cakeInv")||"
 function invLocalSave(){try{localStorage.setItem("cakeInv",JSON.stringify(invs))}catch(e){}}
 async function saveInv(r){if(invCol){await invCol.doc(r.id).set(r);return}const i=invs.findIndex(x=>x.id===r.id);if(i>=0)invs[i]=r;else invs.push(r);invLocalSave();invRefresh()}
 async function removeInv(id){if(invCol){await invCol.doc(id).delete();return}invs=invs.filter(x=>x.id!==id);invLocalSave();invRefresh()}
-function initInv(){initInvMoves();if(can("admin")||can("inv.count"))initInvCounts();if(!db){if(!invs.length)invs=invLocalLoad();return}if(invCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invCol=db.collection("inventory");
+function initInv(){initBakeryStock();initInvMoves();if(can("admin")||can("inv.count"))initInvCounts();if(!db){if(!invs.length)invs=invLocalLoad();return}if(invCol||!(can("admin")||can("inv.count")||invTasks.some(isMyInvTask)))return;invCol=db.collection("inventory");
   invCol.onSnapshot(s=>{invs=s.docs.map(d=>({...d.data(),id:d.id}));invRefresh()},()=>{invCol=null})}
 /* while a quantity is being typed the list is not redrawn (only the count line), so the box keeps its place */
 function invRefresh(){if($("invStockLookup").open)renderInvStockLookup();if(!$("itDlg").hidden&&itEditing)renderItStockPanel(items.find(x=>x.id===itEditing.id)||itEditing);if($("homePriceDialog").open&&["js","warehouse"].includes(homePriceBrand))renderHomePrices();if(view==="items"&&items.some(i=>(i.parts||[]).length))renderItems();if($("viewInv").hidden)return;if(invMode==="count"&&(invCntEd||legacyOpeningEdit))return;if(document.activeElement?.matches?.("#invList .inv-q"))invMetaSync();else renderInv()}
@@ -11454,7 +11454,7 @@ $("invList").addEventListener("change",e=>{if(invMode!=="count"||!invCntEd)retur
 const INV_MK={open:["📥","Opening","set","ရွေးထားတဲ့ ရက်မှာ ရှိတဲ့ လက်ကျန် (စဖွင့်စာရင်း)"],in:["➕","Stock IN","in","ကုန်ပစ္စည်းအဝင်"],out:["➖","Stock OUT","out","ကုန်ပစ္စည်းအထွက်"],xfer:["⇄","Stock Transfer","","ဂိုဒေါင်၊ ဆိုင်ခွဲနှင့် သိုလှောင်နေရာများအကြား ရွှေ့ပြောင်းခြင်း"],
   sret:["↩","Sales Return","in","ဖောက်သည်ထံမှ ပစ္စည်းပြန်လည်လက်ခံခြင်း"],pret:["↪","Purchase Return","out","Supplier ထံ ပစ္စည်းပြန်ပို့ခြင်း"],dmg:["✖","Damaged Stock","out","ပျက်စီးသွားသော ကုန်ပစ္စည်း"],
   adjp:["±","Adjustment +","in","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အပို)"],adjm:["±","Adjustment −","out","စာရင်းနှင့် မြေပြင်လက်ကျန် ကွာခြားမှုကို ညှိနှိုင်းခြင်း (အလျော့)"]};
-const invMvKindName=m=>m.kind==="posRaw"?"POS Raw Usage":m.xfer?"Stock Transfer":/^adj/.test(m.kind||"")?"Stock Adjustment":INV_MK[m.kind]?.[1]||(m.type==="in"?"Stock IN":"Stock OUT");
+const invMvKindName=m=>m.kind==="stockEntryRaw"?"Stock entry Raw Usage":m.kind==="posRaw"?"POS Raw Usage":m.xfer?"Stock Transfer":/^adj/.test(m.kind||"")?"Stock Adjustment":INV_MK[m.kind]?.[1]||(m.type==="in"?"Stock IN":"Stock OUT");
 /* the Opening a stock line starts from, when that is what it was last set by (not a count sheet) */
 const invOpenOf=r=>{if(r.auto||r.cnt)return null;const h=invHistOf(r),l=h[h.length-1]||{};return{date:invOpenDay(r),at:l.t||l.at||r.at||"",by:l.by||r.by,ref:l.ref||"",note:l.note||"",del:!h.some(x=>x.cnt)}};
 var invMvIid=null;
@@ -14971,16 +14971,27 @@ function bakeryStockAt(row,date){
   const previous=Object.keys(row.history||{}).filter(day=>day<date).sort().at(-1);
   return previous?row.history[previous]:null;
 }
-function mergeBackdatedStock(stock,datedStock,changed,marks,date){
+function mergeBackdatedStock(stock,datedStock,changed,marks,date,carryProductionDate){
   const next={...stock};
   for(const id of Object.keys(marks)){
     const original=stock[id],updated=changed[id];
     if(!original||original.date<=date){next[id]=updated;continue}
-    const {history:_,...datedEntry}=updated;
-    const history={...original.history,[date]:datedEntry};
-    let delta=updated.available-(datedStock[id]?.available||0);
+    const history={...original.history};
+    if(updated){const {history:_,...datedEntry}=updated;history[date]=datedEntry}
+    else delete history[date];
+    let delta=(updated?.available||0)-(datedStock[id]?.available||0),coverageDelta=(updated?.recipeCovered||0)-(datedStock[id]?.recipeCovered||0),madeOn=carryProductionDate;
     const carry=row=>{
-      if(row.entries?.some(entry=>entry.kind==="opening")){delta=0;return row}
+      if(row.entries?.some(entry=>entry.kind==="opening")){delta=0;coverageDelta=0;madeOn=undefined;return row}
+      if(madeOn!==undefined){
+        row={...row};
+        if(madeOn)row.productionDate=madeOn;
+        else delete row.productionDate;
+      }
+      if(coverageDelta){
+        const recipeCovered=(row.recipeCovered||0)+coverageDelta;
+        if(recipeCovered < -1e-9)throw Error("recipe-linked");
+        row={...row,recipeCovered:Math.max(0,recipeCovered)};
+      }
       if(!delta)return row;
       const opening=(Number(row.opening)||0)+delta,available=(Number(row.available)||0)+delta;
       const physicalClose=row.closing!=null&&!row.closingAuditOnly;
@@ -15008,7 +15019,7 @@ const posStockFilter=()=>saleBrand==="mb";
 const posAvailableEnabled=()=>posMode==="return"?posReturnAvailable:posShowAvailable;
 const posProductVisible=p=>!posStockFilter()||!posAvailableEnabled()||bakeryQty(p.id)>0;
 function bakeryStockDay(row,date){
-  return row?.date===date?{...row}:{date,opening:row?.available||0,production:0,sold:0,available:row?.available||0,countId:row?.countId||"",...(row?.productionDate?{productionDate:row.productionDate}:{})};
+  return row?.date===date?{...row}:{date,opening:row?.available||0,production:0,sold:0,available:row?.available||0,countId:row?.countId||"",...(row?.recipeCovered?{recipeCovered:row.recipeCovered}:{}),...(row?.productionDate?{productionDate:row.productionDate}:{})};
 }
 function bakeryStockChange(row,date,kind,qty,countId,entry,allowShortage=false){
   if(!Number.isFinite(qty)||qty>Number.MAX_SAFE_INTEGER||qty<0)throw Error("quantity");
@@ -15068,6 +15079,12 @@ function applyBakerySale(stock,s,voiding=false,date=s.date){
     if(voiding&&s.date===date)next[id][field]=Math.max(0,(next[id][field]||0)-line.qty);
     marks[id]=next[id].countId;
   }
+  for(const {pid,qty} of s.recipeCoverageMoves||[]){
+    if(voiding&&!Object.hasOwn(marks,pid))continue;
+    const row=next[pid],covered=(row?.recipeCovered||0)+(voiding?qty:-qty);
+    if(!row||covered < -1e-9)throw Error("recipe-linked");
+    row.recipeCovered=Math.max(0,covered);
+  }
   if(voiding)for(const {pid,qty} of autoProduction){
     if(!Object.hasOwn(marks,pid))continue;
     const row=next[pid];
@@ -15086,6 +15103,7 @@ function applyBakerySale(stock,s,voiding=false,date=s.date){
 function bakeryStockRefresh(){
   if(view==="pos"&&posTab==="sell"){renderPos();if(posCartShown())renderPosCart();if(!$("posSzDlg").hidden)renderPosSz()}
   if(!$("bakStockDlg").hidden)renderBakeryStock();
+  if(view==="inv"||view==="items"||$("invStockLookup").open)invRefresh();
 }
 function initBakeryStock(){
   if(!db){
@@ -15351,7 +15369,7 @@ function bakeryMovementRows(item,stock,orderTotals){
   add("damage","Damage",(stock.damage||0)-recorded("damage"));
   add("used","POS sales",stock.sold||0);
   add("used","POS FOC",(stock.foc||0)-recorded("foc"));
-  add("used","Production usage · POS",stock.bakeryUsed||0);
+  add("used","Recipe usage",stock.bakeryUsed||0);
   add("used","Orders picked up",orderTotals?.sold||0);
   add("used","Order usage",orderTotals?.used||0);
   return entries;
@@ -15478,7 +15496,7 @@ function renderBakeryStock(){
   $("bakStockEntriesEmpty").hidden=!!entries.length;
   $("bakStockEntriesRows").innerHTML=entries.map(({item,kind,qty,unit,index,at,productionDate,saleId})=>{
     const name=bakeryMovementName(item,kind);
-    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${can("admin")&&(saleId?kind==="production":isToday||kind==="foc"&&canSaveBakeryStockEntry(date))?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
+    return `<tr><th scope="row">${esc(item.name)}</th><td>${esc(name)}${saleId?" · POS":""}${productionDate?`<br><small title="Production date">${esc(fmtDate(productionDate))}</small>`:""}</td><td>${esc(bakeryQtyLabel(qty))} ${esc(unit||"")}</td><td>${canEditBakeryStockEntry(date,{kind,saleId})?`<button type="button" class="link" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}">Edit</button> <button type="button" class="link danger" data-bak-entry="${esc(item.id)}" data-index="${index}" data-at="${esc(at)}" data-delete-entry>Delete</button>`:""}</td></tr>`;
   }).join("");
   $("bakStockAddProduction").hidden=!can("admin");
   $("bakStockSave").disabled=!canSaveBakeryStockEntry(date)||!bakeryStockReady||!select.value||$("bakStockForm").dataset.busy==="true";
@@ -15555,6 +15573,7 @@ $("bakStockSearch").addEventListener("keydown",event=>{
 });
 $("bakStockAction").addEventListener("change",renderBakeryStock);
 const canSaveBakeryStockEntry=date=>date===todayISO()||date===homePanelDate("yesterday");
+const canEditBakeryStockEntry=(date,entry)=>can("admin")&&(entry.saleId?entry.kind==="production":canSaveBakeryStockEntry(date));
 $("bakStockForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget,status=$("bakStockEntryStatus"),id=$("bakStockProduct").value,kind=$("bakStockAction").value,date=$("bakStockDate").value||todayISO();
@@ -15577,21 +15596,82 @@ $("bakStockForm").addEventListener("submit",async event=>{
     $("bakStockSearch").focus({preventScroll:true});
   }catch(error){
     const code=error.code||"";
-    status.textContent=error.message==="backdated-stock"?"This entry would leave a later date short of stock.":error.message==="production-date"?"Choose a production date on or before the stock entry date.":error.message==="unit"?"ဒီ Unit အတွက် ပြောင်းတွက်မယ့် အချိုး မရှိပါ။":error.message==="stock"?"ရနိုင်တဲ့ stock မလောက်ပါ။":error.message==="opening"?"Opening stock ထည့်ပြီးသားပါ။":
+    status.textContent=error.message?.startsWith("Raw Usage:")?error.message:error.message==="recipe-linked"?"Recipe usage is linked to later stock movements.":error.message==="backdated-stock"?"This entry would leave a later date short of stock.":error.message==="production-date"?"Choose a production date on or before the stock entry date.":error.message==="unit"?"ဒီ Unit အတွက် ပြောင်းတွက်မယ့် အချိုး မရှိပါ။":error.message==="stock"?"ရနိုင်တဲ့ stock မလောက်ပါ။":error.message==="opening"?"Opening stock ထည့်ပြီးသားပါ။":
       code==="permission-denied"?"Firebase က Stock သိမ်းခွင့် မပေးပါ။":
       code==="resource-exhausted"?"Firebase သုံးစွဲမှု ကန့်သတ်ချက်ကြောင့် သိမ်းမရပါ။":
       code==="unavailable"||!navigator.onLine?"Internet ချိတ်ဆက်ပြီး ပြန်စမ်းပါ။":"Stock သိမ်းမရပါ။ ပြန်စမ်းပါ။";
   }
   finally{delete form.dataset.busy;bakeryStockRefresh()}
 });
+
+function stockEntryRecipeMoves(entry,source){
+  const recipe=entry?.recipeUsage;
+  if(!recipe?.units||!recipe.basis)return [];
+  return (recipe[source]||[]).map(move=>({...move,qty:source==="raw"?invR3(move.qty*recipe.units/recipe.basis):move.qty*recipe.units/recipe.basis})).filter(move=>move.qty>0);
+}
+const stockRecipeCoverage=row=>Math.max(0,Math.min(row?.recipeCovered||0,row?.available||0));
+async function planStockEntryRecipe(id,date,kind,qty,entry,previous){
+  const product=pds.find(product=>String(product.id)===id);
+  if(!product||!["production","foc"].includes(kind))return null;
+  const saved=previous?.recipeUsage;
+  if(!saved&&!product.rawUsage?.length)return null;
+  const row=bakeryStockAt(bakeryStock[id],date);
+  const baseline=saved?.baseline??(kind==="production"?previous?.qty||0:0);
+  const skipped=saved?.skipped??(kind==="production"&&!previous?Math.max(0,-(row?.available||0)):0);
+  const extraFoc=previous?Math.max(0,qty-previous.qty):qty;
+  const covered=kind==="foc"?Math.min(qty,(saved?.covered||0)+(previous&&!saved?0:Math.min(extraFoc,stockRecipeCoverage(row)))):0;
+  const units=Math.max(0,qty-baseline-skipped-covered);
+  if(saved?.basis)return {...saved,covered,skipped,units,baseline};
+  if(!units)return {units,covered,skipped,baseline,basis:0,raw:[],bakery:[]};
+  const ref=crypto.randomUUID();
+  const raw=(await posRawMovesForSale({id:ref,no:"Stock entry",date,at:entry.at,by:me.id,items:[{pid:id,qty:units}]}))
+    .map(move=>({...move,kind:"stockEntryRaw",note:kind==="foc"?"FOC recipe usage":"Production recipe usage"}));
+  return {units,covered,skipped,baseline,basis:units,raw,bakery:bakeryUsageMoves(product,units)};
+}
+function applyStockEntryRecipe(changed,id,date,kind,previous,entry){
+  const before=previous?.recipeUsage,after=entry?.recipeUsage;
+  if(!before&&!after)return changed;
+  const coverageDelta=kind==="production"?(after?.units||0)-(before?.units||0):(before?.covered||0)-(after?.covered||0);
+  const day=bakeryStockAt(changed[id],date);
+  const coverage=(day.recipeCovered||0)+coverageDelta;
+  if(coverage < -1e-9)throw Error("recipe-linked");
+  const updated={...day,recipeCovered:Math.max(0,coverage)};
+  if(changed[id].date>date)changed=mergeBackdatedStock(changed,{[id]:day},{[id]:updated},{[id]:true},date);
+  else changed[id]=updated;
+  const delta=new Map();
+  for(const [record,sign] of [[previous,-1],[entry,1]]){
+    for(const move of stockEntryRecipeMoves(record,"bakery"))delta.set(move.pid,(delta.get(move.pid)||0)+sign*move.qty);
+  }
+  for(const [pid,qty] of delta){
+    if(Math.abs(qty)<1e-9)continue;
+    if(pid===id)throw Error("Raw Usage: A product cannot use itself");
+    const current=bakeryStockAt(changed[pid],date);
+    if(!current||qty-current.available>1e-9){
+      const ingredient=pds.find(product=>String(product.id)===String(pid));
+      throw Error("Raw Usage: "+(ingredient?.name||pid)+" · ရနိုင်တဲ့ stock မလောက်ပါ");
+    }
+    const next=bakeryStockChange(current,date,qty>0?"bakeryUsed":"void",Math.abs(qty));
+    if(qty<0)next.bakeryUsed=Math.max(0,(next.bakeryUsed||0)+qty);
+    if(changed[pid].date>date)changed=mergeBackdatedStock(changed,{[pid]:current},{[pid]:next},{[pid]:true},date);
+    else changed[pid]=next;
+  }
+  return changed;
+}
 async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closingUnit="",productionDate=""){
   if(productionDate&&((kind!=="opening"&&!(kind==="production"&&productionDate===date))||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(productionDate)||productionDate>date))throw Error("production-date");
   const countId=kind==="closing"?crypto.randomUUID():"";
   const entry={kind,qty,at:new Date().toISOString(),...(unit?{unit}:{}),...(productionDate?{productionDate}:{})};
+  const startingDay=bakeryStockAt(bakeryStock[id],date),previous=change?startingDay?.entries?.[change.index]:null;
+  const recipe=change?.saleId||change?.remove?null:await planStockEntryRecipe(id,date,kind,qty,entry,previous);
+  if(recipe)entry.recipeUsage=recipe;
   const update=original=>{
     if(change){
-      const row=bakeryStockAt(original,date),revised=reviseBakeryEntry(row,date,qty,change,productionDate);
-      return original.date>date?mergeBackdatedStock({[id]:original},{[id]:row},{[id]:revised},{[id]:true},date)[id]:revised;
+      const row=bakeryStockAt(original,date);
+      if((row?.entries?.[change.index]?.recipeUsage!=null)!=(previous?.recipeUsage!=null))throw Error("stale");
+      const revised=reviseBakeryEntry(row,date,qty,change,productionDate,isBakeryPosProduct(id));
+      if(recipe&&revised)revised.entries[change.index]={...revised.entries[change.index],recipeUsage:recipe};
+      const madeOn=kind==="opening"?productionDate:undefined;
+      return original.date>date?mergeBackdatedStock({[id]:original},{[id]:row},{[id]:revised},{[id]:true},date,madeOn)[id]:revised;
     }
     const row=bakeryStockAt(original,date);
     const rawItem=id.startsWith("raw:")?items.find(item=>"raw:"+item.id===id):null;
@@ -15599,17 +15679,17 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
     const effectiveUnit=row?.unit||original?.unit||(rawItem?(row?preferred:rawItem.unit||preferred):unit);
     const factor=unit&&effectiveUnit?bakeryUnitFactor(rawItem,unit,effectiveUnit):1;
     if(factor==null)throw Error("unit");
-    const previous=bakeryStockDay(row,date);
+    const dayBefore=bakeryStockDay(row,date);
     const units=closingUnit&&rawItem?bakeryClosingUnits({...rawItem,id},effectiveUnit):null;
     let closingTotal;
     if(closingUnit){
       const component=units?.findIndex(part=>uSame(part.unit,closingUnit));
       if(!units||component<0)throw Error("unit");
-      const parts=bakeryStockParts(previous.closing||0,units);
+      const parts=bakeryStockParts(dayBefore.closing||0,units);
       parts[component]=qty;
       closingTotal=parts.reduce((sum,value,index)=>sum+value*units[index].factor,0);
     }
-    const before=Object.fromEntries(["available","closing","expected","variance","countId"].filter(key=>previous[key]!=null).map(key=>[key,previous[key]]));
+    const before=Object.fromEntries(["available","closing","expected","variance","countId"].filter(key=>dayBefore[key]!=null).map(key=>[key,dayBefore[key]]));
     const result=bakeryStockChange(row,date,kind,closingTotal??qty*factor,countId,{...entry,qty:closingTotal??qty,before,factor,...(unit||effectiveUnit?{unit:unit||effectiveUnit}:{})});
     if(effectiveUnit)result.unit=effectiveUnit;
     if(original?.date>date){
@@ -15617,28 +15697,33 @@ async function saveBakeryStockEntry(id,date,kind,qty,unit="",change=null,closing
     }
     return result;
   };
+  const updateStock=stock=>{
+    const before=bakeryStockAt(stock[id],date);
+    if((recipe||previous?.recipeUsage)&&((before?.available||0)!==(startingDay?.available||0)||(before?.recipeCovered||0)!==(startingDay?.recipeCovered||0)))throw Error("stale");
+    const next={...stock,[id]:update(stock[id])};
+    if(!next[id])delete next[id];
+    return applyStockEntryRecipe(next,id,date,kind,previous,change?.remove?null:entry);
+  };
   const adjustSaleProduction=sale=>(sale.bakeryAutoProduction||[]).flatMap(line=>String(line.pid)!==id?[line]:change.remove?[]:[{...line,qty}]);
   if(bakeryStockRef){
     const next=await db.runTransaction(async tx=>{
       const snap=await tx.get(bakeryStockRef),products=snap.data()?.products||{};
       const saleRef=change?.saleId?db.collection("sales").doc(change.saleId):null;
       const linkedSale=saleRef?await tx.get(saleRef):null;
-      const row=update(products[id]);
+      const next=updateStock(products),row=next[id];
       if(linkedSale?.exists)tx.update(saleRef,{bakeryAutoProduction:adjustSaleProduction(linkedSale.data())});
-      const next={...products,[id]:row};
-      if(!row)delete next[id];
       tx.set(bakeryStockRef,{products:next});
-      if(change&&!change.saleId&&!row?.closingAuditOnly){
+      const editedDay=change&&(row?.date===date?row:row?.history?.[date]);
+      if(change&&!change.saleId&&!editedDay?.closingAuditOnly){
         const closingDoc=db.doc("meta/bakeryClosing_"+date+"_"+encodeURIComponent(id));
-        if(row?.closing!=null)tx.set(closingDoc,{...row,productId:id,by:me.id});
+        if(editedDay?.closing!=null)tx.set(closingDoc,{...editedDay,productId:id,by:me.id});
         else if(kind==="closing")tx.delete(closingDoc);
       }
       return next;
     });
     bakeryStock=next;
   }else{
-    const next={...bakeryStock,[id]:update(bakeryStock[id])};
-    if(!next[id])delete next[id];
+    const next=updateStock(bakeryStock);
     const nextSales=change?.saleId?sales.map(sale=>sale.id===change.saleId?{...sale,bakeryAutoProduction:adjustSaleProduction(sale)}:sale):sales;
     saveLocalSalesAndStock(nextSales,next);bakeryStock=next;sales=nextSales;
   }
@@ -15698,7 +15783,7 @@ $("bakStockRows").addEventListener("keydown",event=>{
   const cells=[...$("bakStockRows").querySelectorAll("[data-bak-closing]")];
   (cells[cells.indexOf(cell)+1]||$("bakStockSearch")).focus();
 });
-function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},productionDate){
+function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},productionDate,allowBakeryShortage){
   const entry=row?.entries?.[index];
   if(row?.date!==date||entry?.at!==at||entry.saleId!==saleId||entry.qty!==oldQty)throw Error("stale");
   const next={...row,entries:row.entries.slice()};
@@ -15727,7 +15812,7 @@ function reviseBakeryEntry(row,date,qty,{index,at,remove,saleId,oldQty},producti
     if(!row.closingAuditOnly&&(later.some(e=>e.kind==="closing")||(row.closing!=null&&!row.entries.some(e=>e.kind==="closing"))))throw Error("closing");
     next.available+=movement;
   }
-  if(!(saleId&&entry.kind==="production")&&next.available < Math.min(0,row.available)-1e-9)throw Error("stock");
+  if(!((saleId||allowBakeryShortage)&&entry.kind==="production")&&next.available < Math.min(0,row.available)-1e-9)throw Error("stock");
   if(Math.abs(next.available)<1e-9)next.available=0;
   if(next.closingAuditOnly){next.expected=next.available;next.variance=next.closing-next.expected;}
   if(remove&&entry.kind==="opening")return null;
@@ -15741,7 +15826,7 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
   if(!button||!date||!can("admin")||!bakeryStockReady)return;
   const id=button.dataset.bakEntry,index=Number(button.dataset.index),at=button.dataset.at;
   const entry=bakeryStockAt(bakeryStock[id],date)?.entries?.[index];
-  if(entry?.at!==at||(entry.saleId?entry.kind!=="production":date!==todayISO()&&!(entry.kind==="foc"&&canSaveBakeryStockEntry(date))))return;
+  if(entry?.at!==at||!canEditBakeryStockEntry(date,entry))return;
   const remove=button.hasAttribute("data-delete-entry");
   let qty=entry.qty,productionDate=entry.productionDate||"";
   if(remove){
@@ -15779,7 +15864,8 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
       if(!dateInput.reportValidity())return;
       productionDate=dateInput.value;
     }
-    if(qty===entry.qty&&productionDate===(entry.productionDate||"")){renderBakeryStock();return}
+    const backfillFoc=entry.kind==="foc"&&!entry.recipeUsage&&pds.some(product=>String(product.id)===id&&product.rawUsage?.length);
+    if(qty===entry.qty&&productionDate===(entry.productionDate||"")&&!backfillFoc){renderBakeryStock();return}
   }
   const status=$("bakStockEntryStatus");
   bakeryClosingQueue=bakeryClosingQueue.then(async()=>{
@@ -15787,7 +15873,7 @@ $("bakStockEntriesRows").addEventListener("click",async event=>{
       await saveBakeryStockEntry(id,date,entry.kind,qty,"",{index,at,remove,saleId:entry.saleId,oldQty:entry.qty},"",remove?"":productionDate);
       status.textContent=remove?"Entry deleted.":"Entry updated.";
     }catch(error){
-      status.textContent=error.message==="closing"||error.message==="linked"?"This entry has a linked stock count or movement.":"Could not update the entry. Check the quantity and try again.";
+      status.textContent=error.message?.startsWith("Raw Usage:")?error.message:error.message==="recipe-linked"?"Recipe usage is linked to later stock movements.":error.message==="closing"||error.message==="linked"?"This entry has a linked stock count or movement.":"Could not update the entry. Check the quantity and try again.";
     }
     bakeryStockRefresh();
   });
@@ -15814,11 +15900,12 @@ $("bakStockRows").addEventListener("change",event=>{
     bakeryStockRefresh();
   });
 });
-let posRawSalesRef=null,posRawMoveIndex=new Map();
+let posRawSalesRef=null,posRawStockRef=null,posRawMoveIndex=new Map();
 function posRawMovesByItem(){
-  if(posRawSalesRef===sales)return posRawMoveIndex;
-  posRawSalesRef=sales;posRawMoveIndex=new Map();
-  for(const sale of sales)for(const move of sale.rawStockMoves||[]){
+  if(posRawSalesRef===sales&&posRawStockRef===bakeryStock)return posRawMoveIndex;
+  posRawSalesRef=sales;posRawStockRef=bakeryStock;posRawMoveIndex=new Map();
+  const entryMoves=Object.values(bakeryStock).flatMap(row=>[row,...Object.values(row.history||{})].flatMap(day=>(day.entries||[]).flatMap(entry=>stockEntryRecipeMoves(entry,"raw"))));
+  for(const move of [...sales.flatMap(sale=>sale.rawStockMoves||[]),...entryMoves]){
     if(!posRawMoveIndex.has(move.iid))posRawMoveIndex.set(move.iid,[]);
     posRawMoveIndex.get(move.iid).push(move);
   }
@@ -15908,12 +15995,24 @@ function reversePosBakeryStock(stock,s){
   const {next,marks}=applyBakerySale(datedStock,s,true,s.date);
   return mergeBackdatedStock(stock,datedStock,next,marks,s.date);
 }
+
+async function preparePosRecipeSale(s,stock){
+  const remaining=new Map(),coverage=new Map();
+  const items=s.items.map(line=>{
+    const id=String(line.pid),available=remaining.get(id)??stockRecipeCoverage(bakeryStockAt(stock[id],s.date));
+    const covered=Math.min(line.qty,available);
+    remaining.set(id,available-covered);
+    if(covered)coverage.set(id,(coverage.get(id)||0)+covered);
+    return {...line,qty:line.qty-covered};
+  }).filter(line=>line.qty>1e-9);
+  const rawStockMoves=await posRawMovesForSale({...s,items});
+  const bakeryMoves=items.flatMap(line=>bakeryUsageMoves(pds.find(product=>String(product.id)===String(line.pid)),line.qty));
+  return {...s,...(rawStockMoves.length?{rawStockMoves}:{}),...(bakeryMoves.length?{bakeryUsageMoves:bakeryMoves}:{}),
+    ...(coverage.size?{recipeCoverageMoves:[...coverage].map(([pid,qty])=>({pid,qty}))}:{})};
+}
 async function savePosSale(s,pickup=null){
   if(s.brand==="js"||!s.items.length)return saveSale(s);
   if(!bakeryStockReady)throw Error("stock");
-  const rawStockMoves=await posRawMovesForSale(s);
-  const bakeryMoves=s.items.flatMap(line=>bakeryUsageMoves(pds.find(product=>product.id===line.pid),line.qty));
-  const posted={...s,...(rawStockMoves.length?{rawStockMoves}:{}),...(bakeryMoves.length?{bakeryUsageMoves:bakeryMoves}:{})};
   if(db){
     if(!saleCol||!bakeryStockRef)throw Error("stock");
     const saleRef=saleCol.doc(s.id),orderRef=pickup&&col?.doc(pickup.id);
@@ -15925,6 +16024,7 @@ async function savePosSale(s,pickup=null){
       const order=orderSnap?normalizePickupPayment({...orderSnap.data(),id:pickup.id}):null;
       if(existing.exists)return {next:stock,order};
       const patch=order?pickupOrderPaymentPatch(order,pickup.payment,s):null;
+      const posted=await preparePosRecipeSale(s,stock);
       const {next,marks,sale}=applyAvailableBakerySale(stock,posted);
       tx.set(bakeryStockRef,{products:next});tx.set(saleRef,{...sale,bakeryStock:marks});
       if(orderRef)tx.update(orderRef,patch);
@@ -15937,8 +16037,10 @@ async function savePosSale(s,pickup=null){
     const order=pickup?orders.find(order=>order.id===pickup.id):null;
     if(pickup&&!order)throw Error("pickup-order");
     if(sales.some(sale=>sale.id===s.id))return order;
+    const stock=bakeryStock,posted=await preparePosRecipeSale(s,stock);
+    if(stock!==bakeryStock)throw Error("stock");
     const patch=order?pickupOrderPaymentPatch(order,pickup.payment,s):null;
-    const {next,marks,sale}=applyAvailableBakerySale(bakeryStock,posted);
+    const {next,marks,sale}=applyAvailableBakerySale(stock,posted);
     const newSales=[...sales,{...sale,bakeryStock:marks}];
     if(order){
       const previous=localStorage.getItem("cakeOrders");
