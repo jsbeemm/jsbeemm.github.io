@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797412659693"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797413344273"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -13238,11 +13238,115 @@ function bakeryReportData(date,status="",end=date){
   const production=active.filter(order=>!isBouquet(order)&&order.date>=date&&order.date<=end&&(!status||order.status===status));
   return {pickups,receipts,posSales,production,handed};
 }
+const distributionDay=day=>Math.round(Date.parse(day)/86400000);
+const distributionISO=day=>new Date(day*86400000).toISOString().slice(0,10);
+function distributionVisits(plan,start,end){
+  const first=distributionDay(plan?.start),from=distributionDay(start),to=distributionDay(end),interval=plan?.interval;
+  if(!Number.isFinite(first)||!Number.isFinite(from)||!Number.isFinite(to)||!Number.isInteger(interval)||interval<1)return [];
+  const weekdays=new Set(plan.weekdays||[]),skip=new Set((plan.skipDates||[]).map(distributionDay)),visits=[];
+  if(weekdays.size===7)return visits;
+  for(let day=first;day<=to;day+=interval){
+    while(day<=to&&(weekdays.has((day%7+11)%7)||skip.has(day)))day++;
+    if(day>=from&&day<=to)visits.push(distributionISO(day));
+  }
+  return visits;
+}
+function openBakeryDistribution(quantity,first,last){
+  const dialog=document.createElement("dialog"),title=quantity?"Distribution Qty":"Distribution schedule",admin=can("admin");
+  const customers=()=>pts.filter(p=>p.type==="customer").sort((a,b)=>a.name.localeCompare(b.name));
+  dialog.className="cfm-box mb-report mb-production-report";
+  dialog.setAttribute("aria-label",title);
+  dialog.innerHTML=`<header><button type="button" class="btn ghost" data-dist-back aria-label="Back">‹</button><h2>${title}</h2></header>
+    <div class="mb-report-filters"><label>${quantity?"Bake from":"Visit from"} <input type="date" data-dist-from></label><label>To <input type="date" data-dist-to></label></div>
+    ${admin?`<form class="ex-card" data-dist-form style="margin-top:12px"><div class="mb-report-filters">
+      <label>Mr.Bee customer <select name="customer" required></select></label>
+      ${quantity?'':`<label>First visit <input name="start" type="date" required></label><label>Every <input type="number" name="interval" min="1" max="366" required style="width:6rem"> days</label>`}</div>
+      ${quantity?`<label class="prf">Menu and Qty per visit<textarea name="menu" rows="5" placeholder="Menu | Qty"></textarea></label><small>Enter one menu item per line, using Menu | Qty. For example, Milk Bun | 8.</small>`:
+      `<fieldset><legend>Skip weekdays</legend><div class="mb-report-filters">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day,i)=>`<label><input type="checkbox" name="skipWeekday" value="${i}"> ${day}</label>`).join("")}</div></fieldset><label class="prf">Skip dates<textarea name="skipDates" rows="2" placeholder="YYYY-MM-DD"></textarea></label><small>Enter one date per line. A skipped visit moves to the next available day.</small>`}
+      <div class="cfm-btns"><button type="submit" class="btn">Save</button></div><p role="status"></p></form>`:""}
+    <div class="mb-report-body"></div>`;
+  const from=dialog.querySelector("[data-dist-from]"),to=dialog.querySelector("[data-dist-to]"),body=dialog.querySelector(".mb-report-body");
+  from.value=first;to.value=last;
+  const render=()=>{
+    if(!from.value||!to.value||from.value>to.value){body.textContent="Choose a valid date range.";return}
+    const shift=(date,days)=>distributionISO(distributionDay(date)+days);
+    const start=quantity?shift(from.value,1):from.value,end=quantity?shift(to.value,1):to.value;
+    const visits=customers().flatMap(customer=>distributionVisits(customer.distribution,start,end).map(date=>({date,customer}))).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!quantity){
+      body.innerHTML=bakeryReportTable("Planned visits",["Visit date","Customer","Bake date"],visits.map(({date,customer})=>[fmtDate(date),customer.name,fmtDate(shift(date,-1))]));
+      return;
+    }
+    const dates=[...new Set(visits.map(visit=>visit.date))];
+    body.innerHTML=dates.map(date=>{
+      const due=visits.filter(visit=>visit.date===date).map(visit=>visit.customer),menu=new Map();
+      for(const customer of due)for(const line of customer.distribution?.menu||[]){
+        const key=pdNorm(line.name);
+        if(!menu.has(key))menu.set(key,{name:line.name,qty:new Map()});
+        menu.get(key).qty.set(customer.id,line.qty);
+      }
+      const rows=[...menu.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(({name,qty})=>{
+        const values=due.map(customer=>qty.get(customer.id)||"");
+        const total=values.reduce((sum,value)=>sum+(Number(value)||0),0);
+        return [name,...values,total+(values.some(value=>value.includes("/"))?" + pending":"")];
+      });
+      return bakeryReportTable(fmtDate(shift(date,-1))+" bake · "+fmtDate(date)+" delivery",["Menu",...due.map(customer=>customer.name),"Total Qty"],rows);
+    }).join("")||bakeryReportTable("Distribution Qty",["Menu","Total Qty"],[]);
+  };
+  from.onchange=to.onchange=render;
+  const form=dialog.querySelector("[data-dist-form]");
+  if(form){
+    const fields=form.elements,feedback=form.querySelector("[role=status]");
+    fields.customer.replaceChildren(new Option("Choose customer",""),...customers().map(p=>new Option(p.name,p.id)));
+    fields.customer.onchange=()=>{
+      const plan=customers().find(p=>p.id===fields.customer.value)?.distribution;
+      feedback.textContent="";
+      if(quantity)fields.menu.value=(plan?.menu||[]).map(line=>line.name+" | "+line.qty).join("\n");
+      else{
+        fields.start.value=plan?.start||todayISO();fields.interval.value=plan?.interval||"";
+        for(const box of fields.skipWeekday)box.checked=(plan?.weekdays||[]).includes(Number(box.value));
+        fields.skipDates.value=(plan?.skipDates||[]).join("\n");
+      }
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();if(!can("admin")||form.inert)return;
+      const customer=customers().find(p=>p.id===fields.customer.value);if(!customer)return;
+      const plan={...customer.distribution};
+      if(quantity){
+        const lines=fields.menu.value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+        const menu=lines.map(line=>line.split("|").map(value=>value.trim())).filter(([,qty])=>qty!=="-");
+        if(menu.some(parts=>parts.length!==2||!parts[0]||!/^\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*$/.test(parts[1]))||new Set(menu.map(([name])=>pdNorm(name))).size!==menu.length){
+          feedback.textContent="Use one unique Menu | Qty entry per line.";return;
+        }
+        plan.menu=menu.map(([name,qty])=>({name,qty}));
+      }else{
+        const weekdays=[...fields.skipWeekday].filter(box=>box.checked).map(box=>Number(box.value));
+        const skipDates=[...new Set(fields.skipDates.value.trim().split(/\s+/).filter(Boolean))];
+        if(weekdays.length===7||skipDates.some(date=>!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(distributionDay(date))||distributionISO(distributionDay(date))!==date)){
+          feedback.textContent="Leave at least one weekday available and enter valid skip dates.";return;
+        }
+        Object.assign(plan,{start:fields.start.value,interval:fields.interval.valueAsNumber,weekdays,skipDates});
+      }
+      form.inert=true;
+      try{
+        if(db){
+          await db.collection("parties").doc(customer.id).set({distribution:plan},{merge:true});
+          const current=pts.find(p=>p.id===customer.id);if(current)current.distribution=plan;
+        }else await savePt({...customer,distribution:plan});
+        feedback.textContent="Saved";render();
+      }catch(error){feedback.textContent="Could not save distribution settings."}
+      finally{form.inert=false}
+    };
+  }
+  dialog.querySelector("[data-dist-back]").onclick=()=>{if(!form?.inert)dialog.close()};
+  dialog.addEventListener("cancel",event=>{if(form?.inert)event.preventDefault()});
+  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+  document.body.append(dialog);render();dialog.showModal();
+}
 function openBakeryDailyReport(production){
   if(saleBrand!=="mb"||(production?!(can("orders.report")||can("orders.decorate")):!can("sales.report")))return;
   const dialog=document.createElement("dialog"),title=production?"မုန့်ဖုတ်ရန်စာရင်း":"Sale report";
   dialog.className=production?"cfm-box mb-report mb-production-report":"cfm-box mb-report";dialog.setAttribute("aria-label",title);
-  dialog.innerHTML=`<header>${production?`<button type="button" class="back-btn" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${title}</h2>`:`<h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button>`}</header><div class="mb-report-filters">${production?`<label>Date <select data-report-mode><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="selected">Selected date</option><option value="range">From–to</option></select></label>`:""}<label data-report-from ${production?"hidden":""}><span>Date</span> <input type="date" value="${todayISO()}"></label>${production?`<label data-report-to hidden>To <input type="date" value="${todayISO()}"></label>`:""}${production?`<label>Order status <select data-report-status><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
+  dialog.innerHTML=`<header>${production?`<button type="button" class="back-btn" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${title}</h2><div class="chips" style="margin-inline-start:auto"><button type="button" class="chip" data-dist-open="qty">Distribution Qty</button><button type="button" class="chip" data-dist-open="schedule">Distribution schedule</button></div>`:`<h2>${title}</h2><button type="button" class="x-close" aria-label="Close">✕</button>`}</header><div class="mb-report-filters">${production?`<label>Date <select data-report-mode><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="selected">Selected date</option><option value="range">From–to</option></select></label>`:""}<label data-report-from ${production?"hidden":""}><span>Date</span> <input type="date" value="${todayISO()}"></label>${production?`<label data-report-to hidden>To <input type="date" value="${todayISO()}"></label>`:""}${production?`<label>Order status <select data-report-status><option value="">All statuses</option>${STATUS.filter(status=>status.k!=="cancel").map(status=>`<option value="${esc(status.k)}">${esc(status.n)}</option>`).join("")}</select></label>`:""}</div><div class="mb-report-body"></div>`;
   const render=()=>{
     const body=dialog.querySelector(".mb-report-body"),mode=dialog.querySelector("[data-report-mode]")?.value;
     const from=dialog.querySelector("[data-report-from]"),to=dialog.querySelector("[data-report-to]");
@@ -13263,6 +13367,9 @@ function openBakeryDailyReport(production){
         return;
       }
     }
+    if(production)dialog.querySelectorAll("[data-dist-open]").forEach(button=>{
+      button.onclick=()=>openBakeryDistribution(button.dataset.distOpen==="qty",date||todayISO(),end||date||todayISO());
+    });
     const {pickups,receipts,posSales,production:planned,handed}=bakeryReportData(date,status,end);
     if(production){
       const groups=new Map();
