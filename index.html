@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484971283"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797485661770"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2077,6 +2077,7 @@ span.star-ic{cursor:default}
       <!-- sort: by pickup date (soonest first) or by when the order was accepted -->
       <select id="sortSel" aria-label="Sort" style="width:auto"><option value="date">Sort: Pickup date</option><option value="acc-new">Sort: Accepted (newest)</option><option value="acc-old">Sort: Accepted (oldest)</option></select>
       <input class="search" id="q" type="search" placeholder="အမည်၊ ဖုန်း၊ အော်ဒါနံပါတ် ရှာရန်">
+      <button type="button" class="chip" id="ordBatchPrint" hidden>Print all</button>
       <button type="button" class="chip ord-rep-btn" id="ordRepBtn">📊 Report</button>
       <!-- Admin: orders that were deleted, with the reason given -->
       <button type="button" class="chip ord-rep-btn ord-ic" id="ordDelBtn" hidden aria-label="Deleted orders" title="Deleted orders"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/><path d="M10 11v6M14 11v6"/></svg></button>
@@ -6763,11 +6764,11 @@ function printKeepingView(target){
 }
 function printBlocksBack(){return printBackGuards>0||Date.now()<printBackUntil}
 let slipPrinting=false;
-async function runSlipPrint(){
-  if(!slipOrder||slipPrinting)return;
+async function runSlipPrint(batch=null){
+  if((batch?!batch.length:!slipOrder)||slipPrinting)return;
   slipPrinting=true;
-  const area=$("printArea"),button=$("slipPrint");
-  const roll=area.classList.contains("roll"),land=area.classList.contains("land");
+  const area=$("printArea"),button=$(batch?"ordBatchPrint":"slipPrint");
+  const roll=!batch&&area.classList.contains("roll"),land=!batch&&area.classList.contains("land");
   const frame=document.createElement("iframe");
   frame.style.cssText="position:fixed;left:-20000px;top:0;width:800px;height:1000px;border:0";
   frame.setAttribute("aria-hidden","true");
@@ -6781,18 +6782,34 @@ async function runSlipPrint(){
     frame.remove();
     slipPrinting=false;
     button.disabled=false;
-    if(!$("slipDlg").hidden)button.focus({preventScroll:true});
+    if(!button.hidden&&(batch||!$("slipDlg").hidden))button.focus({preventScroll:true});
   }
   try{
     document.body.append(frame);
     const doc=frame.contentDocument;
     target=frame.contentWindow;
-    doc.title=slipOrder.no||"Order";
+    doc.title=batch?"Order slips":slipOrder.no||"Order";
     doc.documentElement.lang=document.documentElement.lang;
     const base=doc.createElement("base");
     base.href=document.baseURI;
     doc.head.append(base);
-    for(const style of document.head.querySelectorAll("style,link[rel=stylesheet]"))doc.head.append(doc.importNode(style,true));
+    for(const style of document.head.querySelectorAll("style,link[rel=stylesheet]")){
+      const copy=doc.importNode(style,true);
+      if(batch&&copy.tagName==="STYLE")copy.textContent=copy.textContent.replaceAll("#printArea",".batch-order-slip");
+      doc.head.append(copy);
+    }
+    if(batch){
+      const style=doc.createElement("style");
+      style.textContent="@media print{body{max-height:none!important;overflow:visible!important}.batch-order-slip+.batch-order-slip{break-before:page;page-break-before:always}}";
+      doc.head.append(style);
+      await Promise.all(batch.map(order=>{
+        const slip=doc.createElement("div");
+        slip.className="batch-order-slip";
+        slip.style.display="flex";
+        doc.body.append(slip);
+        return layoutSlip(order,slip,{deliveryOnly:false,roll:false,land:false});
+      }));
+    }else{
     if(roll||land){
       const style=doc.createElement("style");
       style.textContent=roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}";
@@ -6802,18 +6819,23 @@ async function runSlipPrint(){
     copy.removeAttribute("aria-hidden");
     copy.style.display="flex";
     doc.body.append(copy);
+    }
     await Promise.race([
-      Promise.allSettled([doc.fonts?.ready,...Array.from(copy.querySelectorAll("img"),image=>image.decode())]),
+      Promise.allSettled([doc.fonts?.ready,...Array.from(doc.body.querySelectorAll("img"),image=>image.decode())]),
       new Promise(resolve=>setTimeout(resolve,2500))
     ]);
-    if($("slipDlg").hidden){finish();return}
+    if(!batch&&$("slipDlg").hidden){finish();return}
     target.addEventListener("afterprint",finish,{once:true});
     window.addEventListener("afterprint",finish,{once:true});
     timer=setTimeout(finish,60000);
     printKeepingView(target);
   }catch(error){finish();toast("Print မရပါ — Save image ကို သုံးနိုင်ပါတယ်")}
 }
-$("slipPrint").addEventListener("click",runSlipPrint);
+$("slipPrint").addEventListener("click",()=>runSlipPrint());
+$("ordBatchPrint").addEventListener("click",()=>{
+  if(!can("orders.print")||!(statusF==="print"||npF))return;
+  runSlipPrint(shownList.filter(canBatchPrintOrder));
+});
 /* the slip's content, shared by the print slip and the live summary beside the order form (live: full-colour photos,
    ink-coloured shape, no print-time footer) */
 document.addEventListener("error",event=>{
@@ -6827,7 +6849,7 @@ function slipChargePhoto(ch,src){
   if(!isRentalCharge(ch))return `<img class="pr-chimg" src="${esc(src)}" alt="">${name}${ch.qty>1?` <small>${esc(chQty(ch))}</small>`:""}`;
   return `<img class="pr-chimg pr-rental-img" src="${esc(src)}" alt="${name}"><span hidden>${name}</span>${ch.qty>1?` <small>× ${esc(ch.qty)}</small>`:""}`;
 }
-function slipHTML(o,live=false){
+function slipHTML(o,live=false,deliveryOnly=slipDeli,roll=slipRoll){
   o=syncedOrderCustomer(o);
   /* a Wedding Cake slip prints no tear-off delivery copy (the delivery info shows once) */
   const wedSlip=ctOf(o)==="wedding";
@@ -6846,7 +6868,7 @@ function slipHTML(o,live=false){
       ${/* the amount is left blank: the customer may still pay after the slip is printed, so it is written in by hand */
         bal?`<div class="pr-row pr-bal"><span>Collect</span><span class="pr-blank"></span></div>`:`<div class="pr-paid">✓ Paid in full</div>`}`;
   /* Print setup → Delivery: that copy alone (a Wedding Cake too) */
-  if(!live&&slipDeli&&showTo)return`<div class="pr-cut pr-solo">${toCopy()}</div>`;
+  if(!live&&deliveryOnly&&showTo)return`<div class="pr-cut pr-solo">${toCopy()}</div>`;
   const sk=shapeKey(o.shape),sub=[sk==="custom"?shapeName(o):"",hasTiers(ctOf(o))?"":ctLbl(o)].filter(Boolean).join(" · ");
   /* the shape outline, with the size written inside it when it fits (then the title is just the cake's name) */
   const sfit=o.shape?shapeSizeFit(sk,o.sizeName):null;
@@ -6885,7 +6907,7 @@ function slipHTML(o,live=false){
     ${pays.length?(bal?row("Balance",bal,"pr-bal"):`<div class="pr-bal pr-paid">✓ Paid in full</div>`):""}
     ${(()=>{
       const foot=`<span>${(by=>by?`Order accepted by ${esc(by)}`:"")(o.createdBy?nameOf(o.createdBy):(me.name||""))}</span><span>${fmtDate(todayISO()).slice(0,6)} ${fmtTimeShort(new Date().toTimeString().slice(0,5))}</span>`;
-      const ink=(slipDeli&&slipRoll?"#000":printColor(o.date));const rgb=/^#[0-9a-f]{6}$/i.test(ink)?ink.slice(1).match(/../g).map(x=>parseInt(x,16)):null;const bg=rgb&&Math.max(...rgb)-Math.min(...rgb)>8?"rgb("+rgb.map(x=>Math.round(100+(255-x)*.6)).join(",")+")":"#91e7a1";const instructions=slipInstructions(o);const note=instructions.length||o.orderNote?`<hr class="pr-rule"><div class="pr-order-note">${instructions.map(text=>`<div><mark style="--note-bg:${bg}">${esc(text)}</mark></div>`).join("")}${o.orderNote?`<strong>Order note</strong><div><mark style="--note-bg:${bg}">${esc(o.orderNote)}</mark></div>`:""}</div>`:"";
+      const ink=(deliveryOnly&&roll?"#000":printColor(o.date));const rgb=/^#[0-9a-f]{6}$/i.test(ink)?ink.slice(1).match(/../g).map(x=>parseInt(x,16)):null;const bg=rgb&&Math.max(...rgb)-Math.min(...rgb)>8?"rgb("+rgb.map(x=>Math.round(100+(255-x)*.6)).join(",")+")":"#91e7a1";const instructions=slipInstructions(o);const note=instructions.length||o.orderNote?`<hr class="pr-rule"><div class="pr-order-note">${instructions.map(text=>`<div><mark style="--note-bg:${bg}">${esc(text)}</mark></div>`).join("")}${o.orderNote?`<strong>Order note</strong><div><mark style="--note-bg:${bg}">${esc(o.orderNote)}</mark></div>`:""}</div>`:"";
       const to=`<div class="pr-lbl">Deliver to</div>
         ${rn||rp?`<div><b>${esc(rn)}</b>${phList(rp).length>1?"<br>":" "}${phHtml(rp)}</div>`:""}
         ${o.addr?`<div class="pl">${esc(o.addr)}</div>`:""}${o.delivNote?`<div class="pl">${esc(o.delivNote)}</div>`:""}`;
@@ -6895,15 +6917,14 @@ function slipHTML(o,live=false){
     ${!live&&showTo&&!wedSlip?`<div class="pr-cut"><div class="pr-cutline">✂</div>
       ${toCopy()}</div>`:""}`;
 }
-async function layoutSlip(o){
+async function layoutSlip(o,el=$("printArea"),{deliveryOnly=slipDeli,roll=slipRoll,land=slipLand}={}){
   await fbPrefetch(o);
-  const el=$("printArea");
   el.style.setProperty("--pc",printColor(o.date));
-  el.innerHTML=slipHTML(o);
+  el.innerHTML=slipHTML(o,false,deliveryOnly,roll);
   /* the delivery copy on the receipt roll: as wide as the roll, black (a thermal printer turns colours into dots), as long as it needs */
-  el.classList.toggle("roll",slipDeli&&slipRoll);el.classList.toggle("land",slipDeli&&slipLand);
+  el.classList.toggle("roll",deliveryOnly&&roll);el.classList.toggle("land",deliveryOnly&&land);
   await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
-  if(slipDeli&&slipRoll){el.style.setProperty("--pc","#000");el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.setProperty("--tz","1.25");return}const pics=el.querySelectorAll(".pr-pic");
+  if(deliveryOnly&&roll){el.style.setProperty("--pc","#000");el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.setProperty("--tz","1.25");return}const pics=el.querySelectorAll(".pr-pic");
   /* wait for photos; spare room at the bottom goes to bigger photos (3–4 photos move to a 2 × 2 grid),
      then the slip is shrunk if it is still taller than the printable area (3.5" × 5.6") */
   /* a little less than the 5.6" the paper has: printed text runs a touch taller than on screen, and a sliver over made a second, empty sheet */
@@ -7182,6 +7203,10 @@ function render(){
   if(srt==="acc-new"||srt==="acc-old"){list.sort((a,b)=>(a.createdAt||"").localeCompare(b.createdAt||""));if(srt==="acc-new")list.reverse()}
   else{list.sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));if(statusF==="done")list.reverse()}
   shownList=list;
+  const batchCount=(statusF==="print"||npF)&&can("orders.print")?list.filter(canBatchPrintOrder).length:0;
+  const batchPrint=$("ordBatchPrint");
+  batchPrint.hidden=!batchCount;
+  batchPrint.textContent="Print all ("+batchCount+")";
 
   if(!list.length){
     $("orders").innerHTML=`<div class="empty">${mode==="loading"?"ဒေတာ ဖတ်နေသည်…":orders.length?"ဤအမျိုးအစားတွင် အော်ဒါမရှိပါ။":"အော်ဒါ မရှိသေးပါ။ “+ အော်ဒါအသစ်” ကိုနှိပ်၍ စတင်ပါ။"}</div>`;return;
@@ -7310,6 +7335,7 @@ const dueNotified=new Set();
 const needsPrintAction=o=>!o.printed&&o.status!=="cancel"&&!orderWasPickedUp(o)&&(o.date||"")>=todayISO()&&printShown(o);
 const needConfirm=o=>needsPrintAction(o)&&!isCfm(o);
 const needPrint=o=>needsPrintAction(o)&&isCfm(o);
+const canBatchPrintOrder=o=>needPrint(o)&&!!o.no;
 /* "Print ပြီး / Print မထုတ်ရသေး": a decorator sees it only on the orders they took themselves */
 function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
 /* confirmed with the customer (ticked by hand); an order already printed counts as confirmed */
