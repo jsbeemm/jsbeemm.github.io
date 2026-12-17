@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797482444393"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797482987105"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -12176,21 +12176,21 @@ const pdShp=p=>p.cakeShape&&SHAPES.some(s=>s.k===p.cakeShape)?`<svg class="pd-sh
 const pdOkB=p=>p.priceOk?`<span class="it-okb" title="ဈေး စစ်ပြီး">✓</span>`:"";
 const shpOrd=p=>p.cakeShape?1+SHAPES.findIndex(s=>s.k===p.cakeShape):0;
 function renderPdBc(list,admin){const en=LANG==="en",linked=list.filter(p=>p.cakeFlavor&&p.cakeSize),other=list.filter(p=>!(p.cakeFlavor&&p.cakeSize));
-  const szName=k=>(SIZES.find(s=>s.k===k)||{}).n||k,flvOf=k=>FLAVORS.find(x=>x.k===k)||{n:k},click=p=>admin?` data-pd="${esc(p.id)}" role="button" tabindex="0"`:"";
+  const szName=k=>pdOrderSizeLabel(k)||k,sizeKey=p=>isPdCupcakeSize(p.cakeSize)?"cup":p.cakeSize,flvOf=k=>FLAVORS.find(x=>x.k===k)||{n:k},click=p=>admin?` data-pd="${esc(p.id)}" role="button" tabindex="0"`:"";
   const otherBox=other.length?`<div class="pd-fgrp pd-other"><b>${en?"Other (not linked to a Cake Orders flavor)":"အခြား (Cake Orders ကိတ်သားနဲ့ မချိတ်ရသေး)"} <small>${other.length}</small></b>
     <div class="pd-szs">${other.map(p=>`<span class="pd-szc"${click(p)}><span><span data-t="${esc(p.name)}"></span>${pdOkB(p)}</span><b>${fmt(p.retail)}</b></span>`).join("")}</div></div>`:"";
   if(pdBcMode==="flavor"){
     const ks=[...new Set(linked.map(p=>p.cakeFlavor))].sort((a,b)=>(flvOf(a).no||99)-(flvOf(b).no||99));
     $("pdList").innerHTML=(ks.map(k=>{const fl=flvOf(k),ps=linked.filter(p=>p.cakeFlavor===k).sort((a,b)=>szNum(a.cakeSize)-szNum(b.cakeSize)||shpOrd(a)-shpOrd(b));
       return`<div class="pd-fgrp"><b>${fl.no?fl.no+". ":""}${esc(fl.n)} <small>${ps.length} size${ps.length===1?"":"s"}</small></b>
-        <div class="pd-szs">${ps.map(p=>`<span class="pd-szc"${click(p)}><span>${esc(szName(p.cakeSize))}${pdShp(p)}${pdOkB(p)}</span><b>${fmt(p.retail)}</b></span>`).join("")}</div></div>`}).join("")+otherBox)
+        <div class="pd-szs">${ps.map(p=>`<span class="pd-szc"${click(p)}><span>${esc(isPdCupcakeSize(p.cakeSize)?"Cupcake · "+p.name:szName(p.cakeSize))}${pdShp(p)}${pdOkB(p)}</span><b>${fmt(p.retail)}</b></span>`).join("")}</div></div>`}).join("")+otherBox)
       ||`<div class="prq-empty">No products.</div>`}
-  else{const sizes=[...new Set(linked.map(p=>p.cakeSize))].sort((a,b)=>szNum(a)-szNum(b));
+  else{const sizes=[...new Set(linked.map(sizeKey))].sort((a,b)=>szNum(a)-szNum(b));
     if(!sizes.includes(pdBcSize))pdBcSize=sizes[0]||"";
-    $("pdBcSizes").innerHTML=sizes.map(k=>`<button type="button" class="chip" data-bcs="${esc(k)}" aria-pressed="${pdBcSize===k}">${esc(szName(k))} <small>${linked.filter(p=>p.cakeSize===k).length}</small></button>`).join("");
-    const ps=linked.filter(p=>p.cakeSize===pdBcSize).sort((a,b)=>(flvOf(a.cakeFlavor).no||99)-(flvOf(b.cakeFlavor).no||99));
+    $("pdBcSizes").innerHTML=sizes.map(k=>`<button type="button" class="chip" data-bcs="${esc(k)}" aria-pressed="${pdBcSize===k}">${esc(szName(k))} <small>${linked.filter(p=>sizeKey(p)===k).length}</small></button>`).join("");
+    const ps=linked.filter(p=>sizeKey(p)===pdBcSize).sort((a,b)=>(flvOf(a.cakeFlavor).no||99)-(flvOf(b.cakeFlavor).no||99));
     $("pdList").innerHTML=ps.length?`<div class="pd-fgrp"><b>${esc(szName(pdBcSize))} <small>${ps.length} ${en?"flavors":"မျိုး"}</small></b>
-      <div class="pd-srows">${ps.map(p=>{const fl=flvOf(p.cakeFlavor);return`<div class="pd-srow"${click(p)}><span>${fl.no?fl.no+". ":""}${esc(fl.n)}${pdShp(p)}${pdOkB(p)}</span><small>${esc(p.code||"")}</small><b>${fmt(p.retail)}</b></div>`}).join("")}</div></div>`+otherBox
+      <div class="pd-srows">${ps.map(p=>{const fl=flvOf(p.cakeFlavor);return`<div class="pd-srow"${click(p)}><span>${fl.no?fl.no+". ":""}${esc(isPdCupcakeSize(p.cakeSize)?p.name:fl.n)}${pdShp(p)}${pdOkB(p)}</span><small>${esc(p.code||"")}</small><b>${fmt(p.retail)}</b></div>`}).join("")}</div></div>`+otherBox
       :`<div class="prq-empty">No products${pdQ?" match the search":""}.</div>`}
   $("pdList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 $("pdBcView").addEventListener("click",e=>{const b=e.target.closest("[data-bcv]");if(!b)return;pdBcMode=b.dataset.bcv;renderPd()});
