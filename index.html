@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797496174953"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797496504607"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1939,6 +1939,8 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .pv-hd{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;min-width:0;margin:0}.pv-hd[hidden]{display:none}
 .pv-hdic{width:36px;padding:0}.pv-hdic .bi{width:18px;height:18px}.pv-hash{font-weight:700}.pv-sh{display:none}
 .pv-head.noed #pvEdit{display:none}
+#pvPickupOpen{flex:none;margin:0;white-space:nowrap}
+@media(max-width:640px){#preview .pv-head:has(#pvPickupOpen:not([hidden])){flex-wrap:wrap}#pvPickupOpen{order:1;margin-right:auto}}
 @media (max-width:600px){.pv-hd .pv-lbl{display:none}.pv-hd .pv-sh{display:inline}}.pv-head:has(.x-close.x-hid) .pv-noctl{margin-right:0}
 #pvNoBtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;margin:0}#pvNoBtn[hidden]{display:none}
 .pv-noctl .slip-no .btn{height:36px;padding-block:0;font-size:13px}.pv-noctl .slip-no input{height:36px;width:72px;font-size:16px}
@@ -2791,7 +2793,7 @@ span.star-ic{cursor:default}
   <div class="ed-panel pv-panel">
     <div class="ed-tools pv-head"><b>Order preview</b>
       <!-- change (or set) the order number; a small field opens in its place -->
-      <!-- Voucher and Edit sit in this row too (on a phone Voucher shows its icon only, and the number button reads "No.") -->
+      <button type="button" class="btn ghost pv-hd" id="pvPickupOpen" hidden>+ Add pickup items</button>
       <span class="pv-noctl">
         <button type="button" class="btn ghost pv-hd" id="pvHomePay" hidden>Payment</button><button type="button" class="btn ghost pv-hd pv-hdic" id="pvEdit" hidden aria-label="Edit order" title="Edit order"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14 6l3 3"/></svg></button>
         <button type="button" class="btn ghost pv-hd" id="pvNoBtn" hidden><span class="pv-hash" aria-hidden="true">#</span><span id="pvNoT" class="pv-lbl">Change order no.</span><span class="pv-sh">No.</span></button>
@@ -2828,7 +2830,7 @@ span.star-ic{cursor:default}
       <span id="pvHandOver" class="pv-ho" hidden></span>
       <!-- finish now, photo later; and adding that photo afterwards -->
       <button type="button" class="btn" id="pvFinishLater" hidden>✓ Finish decorating</button>
-      <button type="button" class="btn ghost" id="pvPickupOpen" hidden>+ Add pickup items</button><label class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span><input type="file" accept="image/*" id="pvAddPhotoIn" disabled></label>
+      <label class="btn" id="pvAddPhoto" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Add finish photo</span><input type="file" accept="image/*" id="pvAddPhotoIn" disabled></label>
       <button type="button" class="btn ghost" id="pvDeletePhoto" hidden>Delete finish photo</button>
     </div>
   </div>
@@ -5992,7 +5994,7 @@ function renderLedgerPaymentEditor(panel,order,selected){
   };
 }
 
-const canAddPickupItems=order=>can("orders.pay")&&!isDecorator()&&order.delivery==="pickup"&&order.status!=="cancel"&&!order.deleted&&!order.deletedAt;
+const canAddPickupItems=order=>!!order?.id&&can("orders.pay")&&!isDecorator()&&order.status!=="cancel"&&!order.deleted&&!order.deletedAt;
 const checkoutPaymentMethods=()=>pmFor("sale").filter(method=>method!=="FOC"&&method!==POS_RECEIVABLE);
 const pickupItemsTotal=items=>items.reduce((sum,line)=>sum+line.price*line.qty,0);
 function pickupOrderPaymentPatch(order,payment,sale){
@@ -6149,6 +6151,8 @@ function previewOrderPaymentDate(form){
   return can("admin")&&picker?readDate(picker)||todayISO():todayISO();
 }
 $("pvPickupOpen").onclick=()=>{
+  const order=orders.find(item=>item.id===pvOrder?.id);
+  if(pvFormMode||!canAddPickupItems(order))return;
   const panel=$("pvHomePayment");
   if(panel.hidden)$("pvHomePay").click();
   if(!panel.hidden){$("pvHomePay").hidden=false;panel.querySelector(".qp")?.openPickupItems?.()}
