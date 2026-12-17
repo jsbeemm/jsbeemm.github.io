@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797492949930"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797493179469"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6054,12 +6054,12 @@ function pickupOrderPaymentPatch(order,payment,sale){
   return patch;
 }
 let refreshPickupCatalog=null;
-function openPickupCatalog(lines,apply){
+function openPickupCatalog(lines,date,apply){
   const dialog=$("pickupCatalog");
   if(dialog.open)return;
   const draft=new Map([...lines].map(([id,line])=>[id,{...line}]));
   const search=$("pickupCatalogSearch"),categories=$("pickupCatalogCategories"),results=$("pickupCatalogResults"),cart=$("pickupCatalogCart");
-  let category="",products=[];
+  let category="",products=[],availableOnly=true;
   const renderCart=()=>{
     const qty=[...draft.values()].reduce((sum,line)=>sum+line.qty,0);
     $("pickupCatalogTotal").textContent=qty+" items · "+fmt(pickupItemsTotal([...draft.values()]));
@@ -6080,12 +6080,15 @@ function openPickupCatalog(lines,apply){
   };
   const renderProducts=()=>{
     products=[...pds,...bakeryRawPosProducts()].filter(p=>Number(p.retail)>0).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-    const cats=[...new Set(products.map(p=>p.cat).filter(Boolean))].sort();
+    const reservations=bakeryOrderStock(date,bakeryStockProductsById(),bakeryStock,orders);
+    const quantities=new Map(products.map(p=>[p.id,stockAvailableAfterReservation(bakeryStockAt(bakeryStock[p.id],date),reservations.get(String(p.id)))]));
+    const visible=availableOnly?products.filter(p=>quantities.get(p.id)>0):products;
+    const cats=[...new Set(visible.map(p=>p.cat).filter(Boolean))].sort();
     if(category&&!cats.includes(category))category="";
-    categories.innerHTML=["",...cats].map(cat=>`<button type="button" class="chip" data-pickup-category="${esc(cat)}" aria-pressed="${cat===category}">${esc(cat||"All")}</button>`).join("");
+    categories.innerHTML=`<button type="button" class="chip" data-pickup-available aria-pressed="${availableOnly}">Show available</button>`+["",...cats].map(cat=>`<button type="button" class="chip" data-pickup-category="${esc(cat)}" aria-pressed="${cat===category}">${esc(cat||"All")}</button>`).join("");
     const query=pdNorm(search.value);
-    const matches=products.filter(p=>posMatchesCategory(p,category)&&(!query||[p.name,p.code,p.barcode].some(value=>pdNorm(value||"").includes(query))));
-    results.innerHTML=matches.length?matches.map(p=>`<button type="button" class="pos-tile" data-pickup-product="${esc(p.id)}"><span class="pos-ph" aria-hidden="true">${PD_IC[p.cat]||"🏷️"}</span><span class="pos-nm">${esc(p.name)}</span><b class="pos-pr">${fmt(Number(p.retail))}</b><small data-pickup-count></small></button>`).join(""):"<p>No matching products.</p>";
+    const matches=visible.filter(p=>posMatchesCategory(p,category)&&(!query||[p.name,p.code,p.barcode].some(value=>pdNorm(value||"").includes(query))));
+    results.innerHTML=matches.length?matches.map(p=>`<button type="button" class="pos-tile" data-pickup-product="${esc(p.id)}"><span class="pos-ph" aria-hidden="true">${PD_IC[p.cat]||"🏷️"}</span><span class="pos-nm">${esc(p.name)}</span><b class="pos-pr">${fmt(Number(p.retail))}</b><small>Available ${bakeryQtyLabel(quantities.get(p.id))}</small><small data-pickup-count></small></button>`).join(""):"<p>No matching products.</p>";
     const tiles=results.querySelectorAll("[data-pickup-product]");
     matches.forEach((p,i)=>renderBakeryStockThumb(tiles[i].querySelector(".pos-ph"),p));
     renderCart();
@@ -6100,10 +6103,16 @@ function openPickupCatalog(lines,apply){
     }
   };
   categories.onclick=event=>{
+    if(event.target.closest("[data-pickup-available]")){
+      availableOnly=!availableOnly;
+      renderProducts();
+      categories.querySelector("[data-pickup-available]").focus({preventScroll:true});
+      return;
+    }
     const button=event.target.closest("[data-pickup-category]");
     if(!button)return;
     category=button.dataset.pickupCategory;renderProducts();
-    categories.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    categories.querySelector('[data-pickup-category][aria-pressed="true"]')?.focus({preventScroll:true});
   };
   results.onclick=event=>{
     const tile=event.target.closest("[data-pickup-product]");
@@ -6152,7 +6161,7 @@ function attachPickupItemPicker(form,order){
     }
     updateTotal();
   };
-  picker.querySelector("[data-pickup-open]").onclick=()=>openPickupCatalog(lines,draft=>{
+  picker.querySelector("[data-pickup-open]").onclick=()=>openPickupCatalog(lines,readDate(form.querySelector(".qp-d"))||todayISO(),draft=>{
     if(!form.isConnected){$("pickupCatalog").close();return false}
     lines.clear();
     for(const [id,line] of draft)lines.set(id,line);
