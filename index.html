@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797502821665"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797504028547"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3230,7 +3230,8 @@ span.star-ic{cursor:default}
         <div class="pos-tot"><span id="posTotLbl">Total</span><b id="posTotal"></b></div>
       </div>
       <div class="pos-pay-fields">
-        <label class="prf pos-pay-field"><span>Payment method</span><select id="posPay"></select></label>
+        <label class="prf pos-pay-field" id="posPayRow"><span>Payment method</span><select id="posPay"></select></label>
+        <p id="posCreditNote" hidden>Food Panda · Credit sale</p>
         <label class="prf pos-pay-field" id="posNotesRow" hidden><span>Notes</span><input id="posNotes" type="text" placeholder="optional"></label>
         <div id="posPaidRow">
           <label class="prf pos-pay-field"><span>Received (Ks)</span><input id="posPaid" type="number" inputmode="numeric" min="0" step="100" placeholder="optional"></label>
@@ -16937,10 +16938,13 @@ const posPrice=(p,t=posTier)=>{if(!p)return null;if(p.js)return has(p.retail)?Nu
   if(t==="panda")return has(p.panda)?Number(p.panda):has(p.retail)?pandaOf(p.retail):null;return has(p.retail)?Number(p.retail):null};
 const isPanda=c=>/food\s*panda/i.test(c?.name||"");
 const posCustObj=()=>posCustId?pts.find(p=>p.id===posCustId)||null:null;
+const isPandaPosSale=s=>s.tier==="panda"||isPanda({name:s.customer});
+const posAutoCredit=()=>saleBrand==="mb"&&(posEdit?isPandaPosSale(posEdit.sale):isPanda(posCustObj()));
 const POS_RECEIVABLE="Receivable";
+const posPaymentMethod=()=>posAutoCredit()?POS_RECEIVABLE:$("posPay").value;
 const isPosReceivable=s=>s.pay===POS_RECEIVABLE&&!!s.custId;
 const posCreditBalance=s=>Math.max(0,Number(s.total||0)-(s.receivablePayments||[]).reduce((sum,p)=>sum+Number(p.amt||0),0));
-const posCanChargeCredit=()=>saleBrand==="mb"&&(posEdit?.sale.pay===POS_RECEIVABLE||posCustObj()?.type==="customer")&&!posRet.length&&posSums().total>0;
+const posCanChargeCredit=()=>saleBrand==="mb"&&!!(posEdit?.sale.custId||posCustObj()?.type==="customer")&&!posRet.length&&posSums().total>0;
 function posFillCust(){const sel=$("posCustSel");if(!sel)return;
   /* each shop sells to its own customers: Mr.Bee customers at Mr.Bee, JS customers at JS (JS has one price for everyone) */
   const ct=saleBrand==="js"?"js":"customer";
@@ -16998,7 +17002,9 @@ async function reviseExistingPosSale(sale,stock,edit){
   if((sale.updatedAt||sale.at||"")!==edit.revision)throw Error("sale-stale");
   const {items,sub,discount,discPct,total,pay,notes,paid,change}=edit.cart;
   if(!items?.length||items.some(line=>!line.pid||!Number.isSafeInteger(line.qty)||line.qty<1||!Number.isFinite(line.price)||line.price<0))throw Error("sale-items");
-  if(pay!==sale.pay&&([POS_RECEIVABLE,"FOC"].includes(sale.pay)||!pmFor("sale").includes(pay)||[POS_RECEIVABLE,"FOC"].includes(pay)))throw Error("sale-payment");
+  if(isPandaPosSale(sale)){
+    if(pay!==POS_RECEIVABLE||!sale.custId||total<=0)throw Error("sale-payment");
+  }else if(pay!==sale.pay&&([POS_RECEIVABLE,"FOC"].includes(sale.pay)||!pmFor("sale").includes(pay)||[POS_RECEIVABLE,"FOC"].includes(pay)))throw Error("sale-payment");
   const next={...sale,items,sub,discount,total,pay,updatedAt:new Date().toISOString(),updatedBy:me.id||null};
   for(const [key,value] of Object.entries({discPct,notes,paid,change})){
     if(value===undefined||value==="")delete next[key];else next[key]=value;
@@ -17047,7 +17053,7 @@ function lastPriceFor(pid){
 const retPrice=p=>{const lp=lastPriceFor(p.id);return lp!=null?{price:lp,last:true}:{price:posPrice(p),last:false}};
 /* cart maths: sold subtotal, discount (Ks or %) on the sold items, returned value, and what is left to pay (negative = cash back) */
 function posSums(){const sub=posCart.reduce((s,l)=>s+l.price*l.qty,0),dv=Math.max(0,Number($("posDisc")?.value)||0),
-  disc=$("posPay").value==="FOC"?sub:Math.min(sub,Math.round($("posDiscUnit")?.value==="%"?sub*dv/100:dv)),ret=posRet.reduce((s,l)=>s+l.price*l.qty,0);return{sub,disc,ret,total:sub-disc-ret}}
+  disc=posPaymentMethod()==="FOC"?sub:Math.min(sub,Math.round($("posDiscUnit")?.value==="%"?sub*dv/100:dv)),ret=posRet.reduce((s,l)=>s+l.price*l.qty,0);return{sub,disc,ret,total:sub-disc-ret}}
 const posCount=()=>posCart.reduce((s,l)=>s+l.qty,0);
 const posRetCount=()=>posRet.reduce((s,l)=>s+l.qty,0);
 const RET_WHY=["Expired","Damaged","Other"];
@@ -17257,7 +17263,9 @@ function renderPosCart(){
   $("posRetRow").hidden=!hasRet;$("posRetAmt").textContent="− "+fmt(ret);
   /* more coming back than going out: the shop pays the difference back in cash */
   $("posTotLbl").textContent=total<0?"Refund to customer":"Total";$("posTotal").textContent=fmt(Math.abs(total));
-  const foc=$("posPay").value==="FOC",credit=$("posPay").value===POS_RECEIVABLE;
+  const pay=posPaymentMethod(),autoCredit=posAutoCredit(),foc=pay==="FOC",credit=pay===POS_RECEIVABLE;
+  $("posPayRow").hidden=autoCredit;
+  $("posCreditNote").hidden=!autoCredit;
   $("posPaidRow").hidden=foc||credit||total<=0;
   $("posNotesRow").hidden=!foc&&!posEdit;
   const paid=Number($("posPaid").value)||0;$("posChange").textContent=paid?fmt(Math.max(0,paid-total)):"—";
@@ -17266,9 +17274,14 @@ function renderPosCart(){
 }
 function fillPosPay(){
   const select=$("posPay"),current=select.value;
+  if(posAutoCredit()){
+    select.replaceChildren(new Option("Credit sale",POS_RECEIVABLE));
+    select.value=POS_RECEIVABLE;
+    return;
+  }
   if(posEdit){
     const pay=posEdit.sale.pay||"";
-    const methods=[POS_RECEIVABLE,"FOC"].includes(pay)?[pay]:[...new Set([pay,...pmFor("sale").filter(method=>method!==FOC&&method!==POS_RECEIVABLE)])];
+    const methods=[POS_RECEIVABLE,"FOC"].includes(pay)?[pay]:[...new Set([pay,...pmFor("sale").filter(method=>method!=="FOC"&&method!==POS_RECEIVABLE)])];
     select.replaceChildren(...methods.map(method=>new Option(pmLabel(method),method)));
     select.value=methods.includes(current)?current:pay;
     return;
@@ -17380,7 +17393,13 @@ function openPosSaleEditor(sale){
   $("posDiscUnit").value=sale.discPct==null?"Ks":"%";
   $("posPaid").value=sale.paid??"";$("posNotes").value=sale.notes||"";
   $("saleDetDlg").hidden=true;
-  go("pos");fillPosPay();$("posPay").value=sale.pay||"";renderPos();
+  go("pos");
+  fillPosPay();
+  if(!posAutoCredit())$("posPay").value=sale.pay||"";
+  renderPosCart();
+  const cart=$("posCartDlg");
+  if(!POS_WIDE.matches)cart.hidden=false;
+  cart.querySelector(".side-body").scrollTop=0;
 }
 function restorePosSaleCart(){
   if(!posEdit)return;
@@ -17399,10 +17418,10 @@ $("posEditCancel").onclick=()=>{if(!posSaving)closePosSaleEditor()};
 
 $("posDone").addEventListener("click",async()=>{
   if(posSaving)return;
-  if(!posCart.length&&!posRet.length)return;const pay=$("posPay").value;if(!pay){toast("Payment method ရွေးပါ");return}
+  if(!posCart.length&&!posRet.length)return;const pay=posPaymentMethod();if(!pay){toast("Payment method ရွေးပါ");return}
   if(pay==="FOC"&&(saleBrand!=="mb"||posRet.length||!posCart.length))return;
   const credit=pay===POS_RECEIVABLE;
-  if(credit&&!posCanChargeCredit()){toast("Choose a registered customer to sell on credit.");return}
+  if(credit&&!posCanChargeCredit()){toast(posAutoCredit()?"Food Panda credit sales require a customer account and a positive sale total without returns.":"Choose a registered customer to sell on credit.");return}
   const notes=pay==="FOC"||posEdit?$("posNotes").value.trim():"";
   const{sub,disc,ret,total}=posSums(),paid=!credit&&total>0?Number($("posPaid").value)||0:0;
   if(paid&&paid<total){toast("ပေးငွေ မလောက်ပါ");$("posPaid").focus();return}
