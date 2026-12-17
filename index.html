@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797491240220"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797491387039"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -2823,7 +2823,7 @@ span.star-ic{cursor:default}
       </div>
 <div class="editor" id="slipDlg" hidden role="dialog" aria-modal="true" aria-label="Print setup">
   <div class="ed-panel slip-panel">
-    <div class="ed-tools pv-head"><b>🖨 Print setup</b><select id="slipPart" aria-label="What to print" hidden><option value="all">All</option><option value="deli" title="Order paper">Delivery · Portrait</option><option value="deliL" title="Order paper">Delivery · Landscape</option><option value="deliRc">Delivery · Receipt</option></select><button type="button" class="x-close" id="slipClose" aria-label="ပိတ်ရန်">✕</button></div>
+    <div class="ed-tools pv-head"><b>🖨 Print setup</b><select id="slipPart" aria-label="What to print" hidden><option value="all">Order paper</option><option value="deli" title="Order paper">Delivery · Portrait</option><option value="deliL" title="Order paper">Delivery · Landscape</option><option value="deliRc">Delivery · Receipt</option></select><button type="button" class="x-close" id="slipClose" aria-label="ပိတ်ရန်">✕</button></div>
     <div class="ed-sub slip-bar" id="slipOpBar"><span class="slip-which" id="slipWhich"></span><label>ပုံ အကြည်/အဖျော့ <input type="range" id="slipOp" min="5" max="100" step="5" value="35" aria-label="ပုံ အကြည်/အဖျော့"><output id="slipOpVal">35%</output></label></div>
     <div class="ed-stage slip-stage"><div class="slip-paper" id="slipPaper"></div></div>
     <div class="ed-foot">
@@ -5920,17 +5920,17 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
   const printPart=$("pvPrintPart");
   if(printPart.dataset.order!==String(o.id||"")){printPart.value="all";printPart.dataset.order=String(o.id||"")}
   printPart.hidden=fromForm||isDecorator();
-  const hasDeliveryCopy=slipTo(o);
+  const hasDeliveryCopy=slipTo(o),canPreviewVoucher=!fromForm&&!isDecorator()&&orders.some(x=>x.id===o.id);
   for(const option of printPart.options){
     if(option.value==="all")continue;
-    option.hidden=option.disabled=!hasDeliveryCopy;
+    option.hidden=option.disabled=option.value==="voucher"?!canPreviewVoucher:!hasDeliveryCopy;
   }
-  if(!hasDeliveryCopy)printPart.value="all";
+  if(printPart.selectedOptions[0]?.disabled)printPart.value="all";
   $("pvPrint").disabled=fromForm;$("pvPrint").title=fromForm?"Save order & image နှိပ်ပြီးမှ Print လုပ်လို့ရပါမယ်":"Print";
   /* offline: the number on this picture may still change once the phone is back online */
   if(db&&typeof db.runTransaction==="function"&&((fromForm&&navigator.onLine===false)||o.noPending))$("pvNote").textContent="📴 Offline — Order နံပါတ်ကို Internet ပြန်ရမှ အတည်ပြုပါမယ်";
   syncPvFinish();pvFormMode=fromForm;syncPvStart();syncPvEdit();syncPvHelp();syncPvAddPhoto();syncPvPrinted();syncPvNo();
-  $("pvVoucher").hidden=fromForm||isDecorator()||!orders.some(x=>x.id===o.id);
+  $("pvVoucher").hidden=!canPreviewVoucher;
   {const live=orders.find(x=>x.id===o.id),n=live?.history?.length||0;$("pvHist").hidden=fromForm||!n;$("pvHist").textContent=`🕘 History (${n})`}
 }
 function renderLedgerPaymentEditor(panel,order,selected){
@@ -6168,8 +6168,8 @@ $("pvHomePay").onclick=()=>{
 };
 /* "Print ပြီး" in the preview footer: a saved order that is not cancelled (decorators: only orders they took) */
 function syncPvPrinted(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id),box=$("pvPrtBox"),cb=$("pvCfmBox"),show=!!(o&&o.status!=="cancel"&&printShown(o)),cf=isCfm(o);
-  /* Print waits for "Confirmed" */
-  if(o){$("pvPrint").disabled=!cf;$("pvPrint").title=cf?"Print":"Order Confirmed လုပ်ပြီးမှ Print ထုတ်လို့ရပါမယ်"}
+  /* Order paper waits for confirmation. A voucher opens in its own preview. */
+  if(o){const voucher=$("pvPrintPart").value==="voucher";$("pvPrint").disabled=!voucher&&!cf;$("pvPrint").title=voucher?"Open Voucher preview":cf?"Print":"Order Confirmed လုပ်ပြီးမှ Print ထုတ်လို့ရပါမယ်"}
   cb.hidden=!show;box.hidden=!show||!cf;box.parentElement.classList.toggle("two-prt",!cb.hidden&&!box.hidden);if(!show)return;
   cb.disabled=!can("orders.printed")||!!o.printed;cb.classList.toggle("on",cf);
   cb.textContent=cf?"✓ Order Confirmed":"Order Confirmed";
@@ -6724,7 +6724,8 @@ async function printOrder(o,previewPart=null){
 function slipNoSync(){const o=slipOrder;$("slipNoBox").hidden=true;$("slipNoBtn").hidden=slipDeli||!(o?.id&&o.no&&canEditOrder(orders.find(x=>x.id===o.id)||o))}
 const slipBar=()=>{$("slipOpBar").hidden=!$("printArea").querySelector(".pr-pic")};
 /* All, or the delivery copy only: for Print and for the JPEG */
-$("pvPrintPart").replaceChildren(...[...$("slipPart").options].map(option=>option.cloneNode(true)));
+$("pvPrintPart").replaceChildren(...[...$("slipPart").options].map(option=>option.cloneNode(true)),new Option("Voucher","voucher"));
+$("pvPrintPart").addEventListener("change",syncPvPrinted);
 function setSlipPart(part){slipDeli=part!=="all";slipRoll=part==="deliRc";slipLand=part==="deliL"}
 $("slipPart").addEventListener("change",async()=>{const o=slipOrder,B=["slipPart","slipPrint","slipGo","slipNoOk"];if(!o)return;
   setSlipPart($("slipPart").value);slipNoSync();B.forEach(x=>$(x).disabled=true);
@@ -7024,7 +7025,17 @@ async function exportSlip(o){
 /* Print from the order preview opens Print setup, where the photo transparency can be adjusted before saving the JPEG
    (the same as the order card's Print) */
 /* Print opens the print setup on top of the preview; the preview stays open underneath for when printing is done */
-$("pvPrint").addEventListener("click",()=>{const o=pvOrder;if(!o)return;printOrder(o,$("pvPrintPart").hidden?"all":$("pvPrintPart").value)});
+$("pvPrint").addEventListener("click",()=>{
+  const o=pvOrder,select=$("pvPrintPart");
+  if(!o)return;
+  const part=select.hidden?"all":select.value;
+  if(part==="voucher"){
+    const voucher=$("pvVoucher");
+    if(!voucher.hidden)voucher.click();
+    return;
+  }
+  printOrder(o,part);
+});
 /* Share opens the phone's share sheet (Viber, Telegram, Messenger …) with the preview photo attached.
    Where the browser or the Claude frame does not allow that, the photo is copied so it can be pasted into a chat,
    and failing that the viewer is told to save it and send it from the chat app. */
