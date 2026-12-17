@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797480050717"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797480171270"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6134,14 +6134,18 @@ $("pvCfmBox").onclick=()=>{
   orderConfirmDialog.showModal();
 };
 $("orderConfirmClose").onclick=()=>orderConfirmDialog.close();
+const orderConfirmSaving=new Set();
 async function setCustomerOrderConfirmed(confirmed){
   const o=orders.find(order=>order.id===orderConfirmDialog.dataset.orderId);
   orderConfirmDialog.close();
-  if(!o||o.status==="cancel"||o.printed||!can("orders.printed")||isCfm(o)===confirmed)return;
+  if(!o||o.status==="cancel"||o.printed||!can("orders.printed")||orderConfirmSaving.has(o.id)||(isCfm(o)===confirmed&&(!confirmed||o.no)))return;
+  orderConfirmSaving.add(o.id);
   $("pvCfmBox").disabled=true;
-  try{await patchOrder(o.id,{confirmed:confirmed?{at:new Date().toISOString(),by:me.id||null}:null})}
-  catch(error){toast("သိမ်းမရပါ")}
-  finally{syncPvPrinted()}
+  try{
+    if(confirmed)await confirmAndNumberOrder(o);
+    else await patchOrder(o.id,{confirmed:null});
+  }catch(error){toast("သိမ်းမရပါ")}
+  finally{orderConfirmSaving.delete(o.id);syncPvPrinted()}
 }
 $("orderConfirmYes").onclick=()=>setCustomerOrderConfirmed(true);
 $("orderConfirmNo").onclick=()=>setCustomerOrderConfirmed(false);
@@ -6613,8 +6617,8 @@ $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipP
 /* Print first shows the slip live; the transparency is set there, then the slip is saved as a JPEG */
 async function printOrder(o){
   if(!o)return;
-  if(!isCfm(orders.find(x=>x.id===o.id)||o)){toast("Confirmed ခြစ်ပြီးမှ Print ထုတ်လို့ရပါမယ်",4000);return}
-  o=await ensureNo(o);if(!o)return;
+  o=orders.find(x=>x.id===o.id)||o;
+  if(!isCfm(o)||!o.no){toast("Order number ရဖို့ Customer confirmation ကို အတည်ပြုပေးပါ။",4000);return}
   slipDeli=slipRoll=slipLand=false;$("slipPart").value="all";$("slipPart").hidden=!slipTo(o);
   await layoutSlip(o);
   slipOrder=o;slipPick=-1;setSlipOp(slipOp);pickSlipPic(-1);
@@ -7708,17 +7712,38 @@ $("orders").addEventListener("change",e=>{const g=e.target.closest(".qp-g");if(!
 /* ---------- tabs / toast ---------- */
 /* ---------- leaving an order being edited with unsaved changes asks first: save / don't save / keep editing ---------- */
 var editSnap=null,editWasPrinted=false,draftSnap=null,afterSave=null,lastSavedId=null,lastSavedOrder=null;
-/* an order is given its number when it is first printed: the next free number, claimed so no two phones get the same one
-   (offline: given now and confirmed once back online, like any number given offline) */
-async function ensureNo(o){if(!o?.id)return o;const live=orders.find(x=>x.id===o.id)||o;if(live.no)return live;
-  let n=nextNo(),c="",tries=0;
-  while(tries++<40){c=await claimNo(n,live.id);if(c==="ok"||c==="offline")break;n=incNo(n)}
-  if(c!=="ok"&&c!=="offline"){toast("Order နံပါတ် မပေးနိုင်ပါ — ပြန်စမ်းကြည့်ပါ",4000);return null}
-  const p={no:n,...(c==="offline"?{noPending:true}:{}),updatedAt:new Date().toISOString(),updatedBy:me.id||null,history:addHist(live,"edit",[`Order No → ${n} (Print)`])};
-  try{await patchOrder(live.id,p);await saveLastNo(n)}catch(e){toast("Order နံပါတ် သိမ်းမရပါ");return null}
-  toast(`Order နံပါတ် ${n}`,3000);
-  const nw={...live,...p};if(!$("preview").hidden&&pvOrder?.id===nw.id&&!pvFormMode)openPreview(nw);
-  return nw}
+async function confirmAndNumberOrder(order){
+  const now=new Date().toISOString(),confirmed={at:now,by:me.id||null};
+  if(order.no){await patchOrder(order.id,{confirmed});return}
+  let no=nextNo(),claimed="";
+  for(let tries=0;tries<40;tries++){
+    claimed=await claimNo(no,order.id);
+    if(claimed==="ok"||claimed==="offline")break;
+    no=incNo(no);
+  }
+  if(claimed!=="ok"&&claimed!=="offline")throw Error("number-unavailable");
+  const makePatch=current=>({no,confirmed:current.confirmed||confirmed,...(claimed==="offline"?{noPending:true}:{}),
+    updatedAt:now,updatedBy:me.id||null,history:addHist(current,"edit",["Order No → "+no+" (Confirmed)"])});
+  let updated;
+  if(col&&claimed==="ok"&&typeof db.runTransaction==="function"){
+    const ref=col.doc(order.id);
+    updated=await db.runTransaction(async tx=>{
+      const snap=await tx.get(ref),current=snap.exists?{...snap.data(),id:order.id}:null;
+      if(!current||current.status==="cancel"||current.deleted||current.deletedAt)throw Error("stale");
+      const patch=current.no?{confirmed:current.confirmed||confirmed}:makePatch(current);
+      tx.update(ref,patch);
+      return {...current,...patch};
+    });
+  }else{
+    const current=orders.find(item=>item.id===order.id)||order;
+    if(current.status==="cancel"||current.deleted||current.deletedAt)throw Error("stale");
+    const patch=current.no?{confirmed:current.confirmed||confirmed}:makePatch(current);
+    await patchOrder(order.id,patch);updated={...current,...patch};
+  }
+  if(updated.no===no)await saveLastNo(no).catch(()=>{});
+  toast("Order နံပါတ် "+updated.no,3000);
+  if(!$("preview").hidden&&pvOrder?.id===order.id&&!pvFormMode)await openPreview(updated);
+}
 function formSig(){const f=readForm();return JSON.stringify({...f,payments:(f.payments||[]).map(({at,...p})=>p),no:$("fNo").value.trim().toUpperCase()})}
 function guardLeave(cont){
   if($("viewNew").hidden)return false;
