@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797524751778"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797525133284"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11542,7 +11542,10 @@ setInterval(()=>{
   if(!$("viewInv").hidden&&invMode==="manual"&&[...$("invList").querySelectorAll("[data-check-until]")].some(cell=>Number(cell.dataset.checkUntil)<=Date.now()))renderManualCounting();
 },5000);
 async function saveManualCount(item,slot,batches,owner,token){
-  const actor=manualCountOwner(),name=manualCountUsers().get(owner),store=db;
+  const prior=item.slots?.[slot];
+  const actor=manualCountOwner(),name=manualCountUsers().get(owner)||(prior?.by===owner?prior.name:""),store=db;
+  const reassigned=!!prior&&prior.by!==owner;
+  if(reassigned&&!can("admin"))throw new Error("Only an admin can change the checker.");
   if(!name||(owner!==actor&&!can("admin")))throw new Error("Choose a valid checker.");
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([item.id,manualCountUnitTotals(batches)])));
   const mark=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");
@@ -11552,7 +11555,7 @@ async function saveManualCount(item,slot,batches,owner,token){
     delete locks[slot];
     const slots={...current.slots};
     const existing=manualCountSlots.find(key=>slots[key]?.by===owner);
-    if((existing&&existing!==slot)||(slots[slot]&&slots[slot].by!==owner))throw new Error("This checker slot has changed. Close and reopen the count form.");
+    if((existing&&existing!==slot)||slots[slot]?.by!==prior?.by)throw new Error("This checker slot has changed. Close and reopen the count form.");
     slots[slot]={by:owner,name,mark,...(actor!==owner?{enteredBy:actor}:{})};
     const match=manualCountSlots.every(key=>slots[key]?.mark===mark)?manualCountNet(batches):"";
     return {...current,slots,match,locks};
@@ -11563,12 +11566,18 @@ async function saveManualCount(item,slot,batches,owner,token){
       const shared=(await tx.get(catalog)).data()?.items||{};
       const own=(await tx.get(personal)).data()?.checks||{};
       const updated=update(shared[item.id]||item);
+      if(reassigned){
+        const previous=manualCountPrivate(store,prior.by),old={...(await tx.get(previous)).data()?.checks};
+        delete old[item.id];
+        tx.set(previous,{checks:old});
+      }
       tx.set(catalog,{items:{...shared,[item.id]:updated}});
       tx.set(personal,{checks:{...own,[item.id]:batches}});
     });
   }else{
     const local=manualCountLocal();
     local.items[item.id]=update(local.items[item.id]||item);
+    if(reassigned&&local.checks[prior.by])delete local.checks[prior.by][item.id];
     (local.checks[owner]||={})[item.id]=batches;
     localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
   }
@@ -11678,8 +11687,10 @@ $("invList").addEventListener("click",async e=>{
   if(!admin&&ownSlot&&ownSlot!==check.dataset.checkSlot){toast("You have already checked this item.");return}
   const slot=check?.dataset.checkSlot||"1";
   const savedChecker=item?.slots?.[slot];
-  const occupied=new Set(Object.values(item?.slots||{}).map(entry=>entry.by));
-  const users=[...manualCountUsers()].filter(([id])=>!occupied.has(id));
+  const occupied=new Set(Object.entries(item?.slots||{}).filter(([key])=>key!==slot).map(([,entry])=>entry.by));
+  const available=manualCountUsers();
+  if(savedChecker&&!available.has(savedChecker.by))available.set(savedChecker.by,savedChecker.name);
+  const users=[...available].filter(([id])=>!occupied.has(id));
   if(admin&&!savedChecker&&!users.length){toast("No other checker is available.");return}
   if(check.disabled||document.querySelector(".manual-count-dialog[open]"))return;
   const token=crypto.randomUUID(),store=db;
@@ -11690,8 +11701,8 @@ $("invList").addEventListener("click",async e=>{
   const release=()=>changeManualCountLease(item,slot,token,store,true).catch(()=>{});
   if(invMode!=="manual"||$("viewInv").hidden||owner!==manualCountOwner()||document.querySelector(".manual-count-dialog[open]")){void release();return}
   const checker=savedChecker?.by||owner;
-  const checkerField=admin&&!savedChecker
-    ? `<label style="margin-inline-end:auto">User <select name="checker" aria-label="Checker">${users.map(([id,name])=>`<option value="${esc(id)}" ${id===owner?"selected":""}>${esc(name)}</option>`).join("")}</select></label>`
+  const checkerField=admin
+    ? `<label style="margin-inline-end:auto">User <select name="checker" aria-label="Checker">${users.map(([id,name])=>`<option value="${esc(id)}" ${id===checker?"selected":""}>${esc(name)}</option>`).join("")}</select></label>`
     : `<span style="margin-inline-end:auto">${esc(savedChecker?.name||me.name||"Local user")}</span>`;
   const dialog=document.createElement("dialog");dialog.className="cfm-box wide manual-count-dialog";dialog.setAttribute("aria-label","Add counted item");
   const entries=[1,2,3].map(i=>`<tr data-count-entry><th scope="row"><span data-count-plus hidden>+ </span>#${i}</th><td><input type="number" name="qty" min="0" step="any" aria-label="Qty #${i}"></td><td><span class="manual-count-pair"><span data-count-times hidden>×</span><input type="number" name="sub" min="0" step="any" placeholder="1" aria-label="Sub qty #${i}"></span></td><td><span data-count-equals hidden>= </span><output>—</output></td><td><select name="unit" aria-label="Unit #${i}">${manualCountUnits("pc")}</select></td></tr>`).join("");
