@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797490897140"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797491009239"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3216,7 +3216,6 @@ span.star-ic{cursor:default}
       <div class="pos-pay-fields">
         <label class="prf pos-pay-field"><span>Payment method</span><select id="posPay"></select></label>
         <label class="prf pos-pay-field" id="posNotesRow" hidden><span>Notes</span><input id="posNotes" type="text" placeholder="optional"></label>
-        <label class="prf pos-pay-field" id="posSaleDayRow"><span>Sale date</span><select id="posSaleDay"><option value="today">Today</option><option value="yesterday">Yesterday</option></select></label>
         <div id="posPaidRow">
           <label class="prf pos-pay-field"><span>Received (Ks)</span><input id="posPaid" type="number" inputmode="numeric" min="0" step="100" placeholder="optional"></label>
           <div class="prf pos-pay-field" id="posChangeRow"><span>Change</span><b class="pos-chg" id="posChange">—</b></div>
@@ -15383,8 +15382,7 @@ async function saveBakerySummaryMove(id,target,after){
 
 let posOrderStock=new Map();
 const bakeryStockProductsById=()=>new Map([...pds,...bakeryRawItems()].map(p=>[String(p.id),p]));
-const posSaleDate=()=>homePanelDate(saleBrand==="mb"?$("posSaleDay").value:"today");
-const bakeryQty=id=>stockAvailableAfterReservation(bakeryStockAt(bakeryStock[id],posSaleDate()),posOrderStock.get(String(id)));
+const bakeryQty=id=>stockAvailableAfterReservation(bakeryStockAt(bakeryStock[id],todayISO()),posOrderStock.get(String(id)));
 function bakeryStockAt(row,date){
   if(!row||row.date<=date)return row;
   if(row.history?.[date])return row.history[date];
@@ -16769,7 +16767,7 @@ $("posSzRows").addEventListener("click",e=>{const b=e.target.closest("[data-szq]
   renderPosSz();renderPos()});
 function renderPos(){
   if(!$("viewPos")||$("viewPos").hidden)return;
-  if(saleBrand==="mb"&&posTab==="sell")posOrderStock=bakeryOrderStock(posSaleDate(),bakeryStockProductsById(),bakeryStock,orders);
+  if(saleBrand==="mb"&&posTab==="sell")posOrderStock=bakeryOrderStock(todayISO(),bakeryStockProductsById(),bakeryStock,orders);
   document.querySelectorAll("[data-pos-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.posTab===posTab));
   if(posTab==="report"&&posReportModule==="orders"&&!canViewCakeReport()){posTab="reports";$("posRepBody").replaceChildren()}
   const hub=posTab==="reports",report=posTab==="report",cakeReport=report&&saleBrand==="mb"&&posReportModule==="orders";
@@ -16931,8 +16929,6 @@ function renderPosCart(){
   const foc=$("posPay").value==="FOC",credit=$("posPay").value===POS_RECEIVABLE;
   $("posPaidRow").hidden=foc||credit||total<=0;
   $("posNotesRow").hidden=!foc;
-  $("posSaleDayRow").hidden=saleBrand!=="mb";
-  $("posSaleDay").disabled=posSaving;
   const paid=Number($("posPaid").value)||0;$("posChange").textContent=paid?fmt(Math.max(0,paid-total)):"—";
   $("posChangeRow").classList.toggle("short",!!paid&&paid<total);
   $("posDone").disabled=posSaving||(foc&&hasRet)||(credit&&!posCanChargeCredit())||!posCart.length&&!hasRet;$("posDone").textContent=credit?"Save as receivable":total<0?"Complete & refund":"Complete sale";renderPosCartBtn();
@@ -17025,7 +17021,6 @@ function setPosLineQuantity(list,index,qty){
 });
 $("posRetLines").addEventListener("change",e=>{const s=e.target.closest("[data-why]");if(!s)return;const l=posRet[Number(s.closest("[data-i]").dataset.i)];if(l)l.reason=s.value});
 $("posPay").addEventListener("change",renderPosCart);
-$("posSaleDay").addEventListener("change",()=>{renderPos();renderPosCart();if(!$("posSzDlg").hidden)renderPosSz()});
 ["posDisc","posDiscUnit","posPaid"].forEach(id=>$(id).addEventListener("input",renderPosCart));
 $("posClear").addEventListener("click",async()=>{if(!posCart.length&&!posRet.length)return;if(!await askConfirm("Clear the cart?","All items (sold and returned) are taken out.","Clear"))return;
   posCart=[];posRet=[];$("posDisc").value="";$("posPaid").value="";$("posNotes").value="";renderPosCart();renderPos()});
@@ -17041,18 +17036,18 @@ $("posDone").addEventListener("click",async()=>{
   const notes=pay==="FOC"?$("posNotes").value.trim():"";
   const{sub,disc,ret,total}=posSums(),paid=!credit&&total>0?Number($("posPaid").value)||0:0;
   if(paid&&paid<total){toast("ပေးငွေ မလောက်ပါ");$("posPaid").focus();return}
-  const cp=jsWalkInOnly()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=posSaleDate(),backdated=d!==todayISO();
-  const s={id:"sl"+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),no:nextSaleNo(d),...(saleBrand==="js"?{brand:"js"}:{}),date:d,at:now.toISOString(),...(backdated?{backdated:true}:{}),by:me.id||null,byName:me.name||"",
+  const cp=jsWalkInOnly()?null:posCustObj(),cn=cp?.name||"",now=new Date(),d=todayISO();
+  const s={id:"sl"+now.getTime().toString(36)+Math.random().toString(36).slice(2,5),no:nextSaleNo(d),...(saleBrand==="js"?{brand:"js"}:{}),date:d,at:now.toISOString(),by:me.id||null,byName:me.name||"",
     tier:posTier,items:posCart.map(l=>({...l})),sub,discount:disc,...(disc&&pay!=="FOC"&&$("posDiscUnit").value==="%"?{discPct:Number($("posDisc").value)}:{}),total,pay,...(notes?{notes}:{}),
     ...(posRet.length?{returns:posRet.map(l=>({...l,reason:l.reason||"Expired"})),retTotal:ret}:{}),
     ...(paid?{paid,change:paid-total}:{}),...(cn?{customer:cn,...(cp?{custId:cp.id}:{})}:{})};
-  posSaving=true;$("posDone").disabled=$("posSaleDay").disabled=true;
+  posSaving=true;$("posDone").disabled=true;
   try{await savePosSale(s);posLast=s;posCart=[];posRet=[];posMode="sell";$("posDisc").value="";$("posPaid").value="";$("posNotes").value="";
     /* back to a walk-in sale */
     posCustId="";posTier="retail";$("posCartDlg").hidden=true;renderPos();
     $("posOkT").textContent=s.returns?"✓ Saved":"✓ Sale saved";
     $("posOkMsg").textContent=`${s.no} · ${s.total<0?`Refund ${fmt(-s.total)}`:fmt(s.total)}${s.returns?` · ↩ ${s.returns.reduce((n,l)=>n+l.qty,0)} returned`:""}${s.change?` · Change ${fmt(s.change)}`:""}`;$("posOkDlg").hidden=false}
-  catch(x){toast(x.message==="backdated-stock"?"Yesterday’s sale would leave a later date short of stock. Check the stock entries.":x.message==="stock"?"ရနိုင်တဲ့ stock မလောက်ပါ။ Cart ကို ပြန်စစ်ပါ။":String(x.message||"").startsWith("Raw Usage:")?x.message:"သိမ်းမရပါ")}finally{posSaving=false;renderPosCart()}
+  catch(x){toast(x.message==="stock"?"ရနိုင်တဲ့ stock မလောက်ပါ။ Cart ကို ပြန်စစ်ပါ။":String(x.message||"").startsWith("Raw Usage:")?x.message:"သိမ်းမရပါ")}finally{posSaving=false;renderPosCart()}
 });
 $("posOkPrint").addEventListener("click",()=>{$("posOkDlg").hidden=true;printSale(posLast)});
 $("posOkNew").addEventListener("click",()=>{$("posOkDlg").hidden=true;$("posQ").focus()});
@@ -18336,7 +18331,7 @@ $("posRepBody").addEventListener("click",async e=>{
   try{await removeSale(s.id);toast("Deleted")}catch(x){toast(x.message==="recipe-linked"?"Adjust the linked Daily production before deleting this sale.":"ဖျက်မရပါ")}});
 $("goSale").addEventListener("click",()=>{setSaleBrand("mb");go("sale")});
 $("goSaleJs").addEventListener("click",()=>{setSaleBrand("js");go("sale")});
-$("goPos").addEventListener("click",()=>{posTab="sell";posShowAvailable=true;posReturnAvailable=false;posCat="";$("posSaleDay").value="today";go("pos")});
+$("goPos").addEventListener("click",()=>{posTab="sell";posShowAvailable=true;posReturnAvailable=false;posCat="";go("pos")});
 $("homePosShortcut").onclick=()=>{if(view!=="home"||!canSeeHomeSaleCash())return;setSaleBrand("mb");$("goPos").click()};
 $("goItems").addEventListener("click",()=>go("items"));
 async function openReportModule(module){
