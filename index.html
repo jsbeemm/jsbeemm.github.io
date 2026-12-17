@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797496504607"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797497245840"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1939,8 +1939,7 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .pv-hd{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;min-width:0;margin:0}.pv-hd[hidden]{display:none}
 .pv-hdic{width:36px;padding:0}.pv-hdic .bi{width:18px;height:18px}.pv-hash{font-weight:700}.pv-sh{display:none}
 .pv-head.noed #pvEdit{display:none}
-#pvPickupOpen{flex:none;margin:0;white-space:nowrap}
-@media(max-width:640px){#preview .pv-head:has(#pvPickupOpen:not([hidden])){flex-wrap:wrap}#pvPickupOpen{order:1;margin-right:auto}}
+#pvHomePayment .pv-pickup-link{display:block;padding:4px 0;margin:4px 0 10px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:600px){.pv-hd .pv-lbl{display:none}.pv-hd .pv-sh{display:inline}}.pv-head:has(.x-close.x-hid) .pv-noctl{margin-right:0}
 #pvNoBtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;margin:0}#pvNoBtn[hidden]{display:none}
 .pv-noctl .slip-no .btn{height:36px;padding-block:0;font-size:13px}.pv-noctl .slip-no input{height:36px;width:72px;font-size:16px}
@@ -2793,7 +2792,6 @@ span.star-ic{cursor:default}
   <div class="ed-panel pv-panel">
     <div class="ed-tools pv-head"><b>Order preview</b>
       <!-- change (or set) the order number; a small field opens in its place -->
-      <button type="button" class="btn ghost pv-hd" id="pvPickupOpen" hidden>+ Add pickup items</button>
       <span class="pv-noctl">
         <button type="button" class="btn ghost pv-hd" id="pvHomePay" hidden>Payment</button><button type="button" class="btn ghost pv-hd pv-hdic" id="pvEdit" hidden aria-label="Edit order" title="Edit order"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14 6l3 3"/></svg></button>
         <button type="button" class="btn ghost pv-hd" id="pvNoBtn" hidden><span class="pv-hash" aria-hidden="true">#</span><span id="pvNoT" class="pv-lbl">Change order no.</span><span class="pv-sh">No.</span></button>
@@ -5870,6 +5868,7 @@ function syncHomeOrderStatus(order){
   const form=panel.querySelector(".qp");
   form.hidden=!(canAddHomePayment(order)||canAddPickupItems(order)&&form.dataset.hasPickup==="true");
   panel.querySelector("[data-pv-payment-title]").hidden=form.hidden;
+  panel.querySelector("#pvPickupOpen").hidden=!canAddPickupItems(order);
 }
 let previewLedgerPayment=null;
 function syncOrderPreviewViewport(){
@@ -5885,8 +5884,7 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
   $("pvHomePayment").hidden=true;
   $("pvHomePayment").replaceChildren();
   const homePayment=canAddHomePayment(o),pickupAllowed=canAddPickupItems(o),rentalAction=canViewRentalReturn(o);
-  $("pvPickupOpen").hidden=fromForm||only||!pickupAllowed;
-  $("pvHomePay").hidden=(!fromHome&&!rentalAction)||fromForm||isDecorator()||(!homePayment&&!rentalAction&&!can("orders.status")&&!ledgerPayment);
+  $("pvHomePay").hidden=(!fromHome&&!rentalAction&&!pickupAllowed)||fromForm||only||isDecorator()||(!homePayment&&!pickupAllowed&&!rentalAction&&!can("orders.status")&&!ledgerPayment);
   $("pvHomePay").textContent=homePayment||ledgerPayment?"Payment":rentalAction?"Rental deposit":"Order status";
   $("pvHomePay").setAttribute("aria-expanded","false");
   const photosReady=fbPrefetch(o);
@@ -5894,7 +5892,7 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
   pvFormMode=fromForm;   /* set first: the decorator's 10-second limit does not apply to an order they are writing */
   $("preview").hidden=false;syncOrderPreviewViewport();$("pvImg").removeAttribute("src");$("pvNote").textContent="ပုံ ပြင်ဆင်နေသည်…";$("pvSave").disabled=$("pvShare").disabled=$("pvSaveAll").disabled=true;
   $("pvSaveAll").hidden=!fromForm||!canWriteOrders();
-  pvOrder=o;if(!$("pvHomePay").hidden)$("pvHomePay").click();
+  pvOrder=o;if((fromHome||rentalAction)&&!$("pvHomePay").hidden)$("pvHomePay").click();
   if(orderCharges(o).some(ch=>isRentalCharge(ch)&&ch.photo))await photosReady;
   if(run!==pvRun)return;
   const blob=await buildPreview(o);if(run!==pvRun)return;
@@ -5934,7 +5932,7 @@ function renderLedgerPaymentEditor(panel,order,selected){
   form.className="pv-home-order-status";
   form.style.display="grid";
   form.innerHTML=`<b>Recorded payment</b><label class="pv-payment-field"><span>Payment date</span><input type="date" name="date" value="${esc(originalDate)}" max="${todayISO()}" required ${editable&&can("admin")?"":"disabled"}></label><label class="pv-payment-field"><span>Payment method</span><select name="method" ${editable?"":"disabled"}>${methods.map(method=>`<option value="${esc(method)}" ${method===payment.method?"selected":""}>${esc(pmLabel(method))}</option>`).join("")}</select></label><label class="pv-payment-field"><span>Amount (Ks)</span><input type="number" name="amount" min="1" step="any" value="${Number(payment.amt)}" required ${editable?"":"disabled"}></label>${editable?'<button class="btn" type="submit" disabled>Save changes</button>':""}<small role="status"></small>`;
-  panel.querySelector("[data-pv-payment-title]").before(form);
+  panel.querySelector("#pvPickupOpen").before(form);
   if(!editable)return;
   const {method:select,date:dateInput,amount:amountInput}=form.elements;
   const save=form.querySelector("button"),status=form.querySelector("small");
@@ -6150,19 +6148,12 @@ function previewOrderPaymentDate(form){
   const picker=form.querySelector(".qp-d");
   return can("admin")&&picker?readDate(picker)||todayISO():todayISO();
 }
-$("pvPickupOpen").onclick=()=>{
-  const order=orders.find(item=>item.id===pvOrder?.id);
-  if(pvFormMode||!canAddPickupItems(order))return;
-  const panel=$("pvHomePayment");
-  if(panel.hidden)$("pvHomePay").click();
-  if(!panel.hidden){$("pvHomePay").hidden=false;panel.querySelector(".qp")?.openPickupItems?.()}
-};
 $("pvHomePay").onclick=()=>{
   const panel=$("pvHomePayment"),order=orders.find(item=>item.id===pvOrder?.id)||(pvOrder?.id?pvOrder:null);
   if(!order||isDecorator()||(!canAddHomePayment(order)&&!canAddPickupItems(order)&&!canViewRentalReturn(order)&&!can("orders.status")&&!previewLedgerPayment))return;
   panel.hidden=!panel.hidden;$("pvHomePay").setAttribute("aria-expanded",String(!panel.hidden));if(panel.hidden)return;
   if(panel.firstElementChild){syncHomeOrderStatus(order);return}
-  panel.innerHTML=`<label class="pv-home-order-status"><span>Order status</span><select data-pv-order-status></select></label><form data-pv-cancel-order hidden><label>Cancellation reason <textarea name="reason" rows="2" required></textarea></label><button type="submit" class="btn">Cancel order</button><button type="button" class="btn ghost" data-pv-cancel-close>Keep order</button></form><div data-preview-rental></div><h3 data-pv-payment-title>Payment</h3><form class="qp"><span>Order balance ${fmt(balOf(order))}</span>${canAddPickupItems(order)?`<div data-pickup-items><div data-pickup-lines></div><p data-pickup-total hidden></p></div>`:""}
+  panel.innerHTML=`<label class="pv-home-order-status"><span>Order status</span><select data-pv-order-status></select></label><form data-pv-cancel-order hidden><label>Cancellation reason <textarea name="reason" rows="2" required></textarea></label><button type="submit" class="btn">Cancel order</button><button type="button" class="btn ghost" data-pv-cancel-close>Keep order</button></form><div data-preview-rental></div><button type="button" class="link pv-pickup-link" id="pvPickupOpen" hidden>+ Add pickup items</button><h3 data-pv-payment-title>Payment</h3><form class="qp"><span>Order balance ${fmt(balOf(order))}</span>${canAddPickupItems(order)?`<div data-pickup-items><div data-pickup-lines></div><p data-pickup-total hidden></p></div>`:""}
     ${can("admin")?`<label class="pv-payment-field"><span>Date</span>${dateSelect("qp-d",todayISO(),"Payment date","",false,todayISO())}</label>`:""}
     <label class="pv-payment-field"><span>Method</span><select name="method" required><option value="">Choose method</option>${pmFor("sale").map(method=>`<option value="${esc(method)}">${esc(pmLabel(method))}</option>`).join("")}</select></label>
     <label class="pv-payment-field"><span>Amount</span><input name="amount" type="number" min="1" step="any" required></label><button type="submit" class="btn">Save payment</button><small data-pickup-error role="status"></small></form>`;
@@ -6194,6 +6185,10 @@ $("pvHomePay").onclick=()=>{
   syncHomeOrderStatus(order);
   if(previewLedgerPayment)renderLedgerPaymentEditor(panel,order,previewLedgerPayment);
   const form=panel.querySelector(".qp"),pickupItems=attachPickupItemPicker(form,order);
+  panel.querySelector("#pvPickupOpen").onclick=()=>{
+    const current=orders.find(item=>item.id===order.id);
+    if(!pvFormMode&&pvOrder?.id===order.id&&canAddPickupItems(current))form.openPickupItems?.();
+  };
   form.onsubmit=async event=>{
     event.preventDefault();if(form.inert||!can("orders.pay")||isDecorator())return;
     const current=orders.find(item=>item.id===order.id),amount=Number(form.elements.amount.value),method=form.elements.method.value;
