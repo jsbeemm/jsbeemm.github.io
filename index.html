@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797492585280"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797492805437"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1361,6 +1361,8 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 .pos-cust{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}.pos-cust select{width:auto;min-width:200px;max-width:100%;padding:8px 10px;font-weight:600;color:var(--ink)}
 .pos-cust small{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
 .pos-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}.pos-top input{flex:1;min-width:200px;padding:9px 14px;border-radius:999px}
+.pos-sticky-filters{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 8px;margin-bottom:4px}.pos-sticky-filters #posCats{margin-bottom:0}
+@media(max-width:640px){.pos-sticky-filters #posCats{max-height:23dvh;overflow:auto}}
 .pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
 /* tablets / laptops: the receipt docked on the right of POS Sell */
 @media (min-width:900px){
@@ -2474,9 +2476,11 @@ span.star-ic{cursor:default}
   <section id="viewPos" hidden>
     <div class="chips pos-tabs" id="posTabs" hidden><button type="button" class="chip" data-pos-tab="sell">Sell</button><button type="button" class="chip" data-pos-tab="report">Daily report</button></div>
     <div id="posSell">
-      <small class="pos-mode-hint" id="posModeHint"></small>
-      <div class="pos-top"><label class="pos-cust"><span>Customer</span><select id="posCustSel" aria-label="Customer"></select><small id="posTierNote"></small></label><div class="pos-qw"><div class="pos-search-field"><input type="search" id="posQ" placeholder="Search or scan barcode" aria-label="Search or scan" autocomplete="off"><button type="button" class="pos-search-clear" id="posQClear" aria-label="Clear product search" hidden>×</button></div><button type="button" class="o-ic pos-scan" id="posScanBtn" aria-label="Scan barcode with camera" title="Scan barcode with camera">📷</button></div></div>
-      <div class="chips pd-cats" id="posCats"></div>
+      <div class="pos-sticky-filters">
+        <small class="pos-mode-hint" id="posModeHint"></small>
+        <div class="pos-top"><label class="pos-cust"><span>Customer</span><select id="posCustSel" aria-label="Customer"></select><small id="posTierNote"></small></label><div class="pos-qw"><div class="pos-search-field"><input type="search" id="posQ" placeholder="Search or scan barcode" aria-label="Search or scan" autocomplete="off"><button type="button" class="pos-search-clear" id="posQClear" aria-label="Clear product search" hidden>×</button></div><button type="button" class="o-ic pos-scan" id="posScanBtn" aria-label="Scan barcode with camera" title="Scan barcode with camera">📷</button></div></div>
+        <div class="chips pd-cats" id="posCats"></div>
+      </div>
       <div class="pos-grid" id="posGrid"></div>
     </div>
     <aside id="posRightRail" aria-label="POS cart" hidden></aside>
