@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484472127"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484971283"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6763,36 +6763,55 @@ function printKeepingView(target){
 }
 function printBlocksBack(){return printBackGuards>0||Date.now()<printBackUntil}
 let slipPrinting=false;
-function runSlipPrint(){
+async function runSlipPrint(){
   if(!slipOrder||slipPrinting)return;
   slipPrinting=true;
-  let opened=false;
-  const area=$("printArea"),paper=$("slipPaper"),button=$("slipPrint");
+  const area=$("printArea"),button=$("slipPrint");
   const roll=area.classList.contains("roll"),land=area.classList.contains("land");
-  const mark=()=>{opened=true};
-  function finish(){
-    if(!slipPrinting)return;
-    slipPrinting=false;button.disabled=false;
-    removeEventListener("beforeprint",mark);removeEventListener("afterprint",finish);
-    $("rollPage")?.remove();
-    if(!$("slipDlg").hidden){paper.append(area);fitSlip();button.focus({preventScroll:true})}
-  }
-  addEventListener("beforeprint",mark,{once:true});
-  addEventListener("afterprint",finish,{once:true});
+  const frame=document.createElement("iframe");
+  frame.style.cssText="position:fixed;left:-20000px;top:0;width:800px;height:1000px;border:0";
+  frame.setAttribute("aria-hidden","true");
+  frame.tabIndex=-1;
   button.disabled=true;
-  if(roll||land){
-    $("rollPage")?.remove();
-    const style=document.createElement("style");style.id="rollPage";
-    style.textContent=roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}";
-    document.head.append(style);
+  let timer,target;
+  function finish(){
+    clearTimeout(timer);
+    target?.removeEventListener("afterprint",finish);
+    window.removeEventListener("afterprint",finish);
+    frame.remove();
+    slipPrinting=false;
+    button.disabled=false;
+    if(!$("slipDlg").hidden)button.focus({preventScroll:true});
   }
-  document.body.append(area);
-  try{printKeepingView(window)}catch(error){finish()}
-  setTimeout(()=>{
-    if(opened||!slipPrinting)return;
-    finish();
-    toast(tr("ဒီနေရာကနေ Printer ခေါ်လို့ မရပါ — JPEG သိမ်းပြီး Print ထုတ်ပါ"),6000);
-  },1500);
+  try{
+    document.body.append(frame);
+    const doc=frame.contentDocument;
+    target=frame.contentWindow;
+    doc.title=slipOrder.no||"Order";
+    doc.documentElement.lang=document.documentElement.lang;
+    const base=doc.createElement("base");
+    base.href=document.baseURI;
+    doc.head.append(base);
+    for(const style of document.head.querySelectorAll("style,link[rel=stylesheet]"))doc.head.append(doc.importNode(style,true));
+    if(roll||land){
+      const style=doc.createElement("style");
+      style.textContent=roll?"@page{size:auto;margin:3mm}@media print{body{max-height:none!important}}":"@page{size:5.85in 4in;margin:.25in .25in 0 .25in}";
+      doc.head.append(style);
+    }
+    const copy=doc.importNode(area,true);
+    copy.removeAttribute("aria-hidden");
+    copy.style.display="flex";
+    doc.body.append(copy);
+    await Promise.race([
+      Promise.allSettled([doc.fonts?.ready,...Array.from(copy.querySelectorAll("img"),image=>image.decode())]),
+      new Promise(resolve=>setTimeout(resolve,2500))
+    ]);
+    if($("slipDlg").hidden){finish();return}
+    target.addEventListener("afterprint",finish,{once:true});
+    window.addEventListener("afterprint",finish,{once:true});
+    timer=setTimeout(finish,60000);
+    printKeepingView(target);
+  }catch(error){finish();toast("Print မရပါ — Save image ကို သုံးနိုင်ပါတယ်")}
 }
 $("slipPrint").addEventListener("click",runSlipPrint);
 /* the slip's content, shared by the print slip and the live summary beside the order form (live: full-colour photos,
