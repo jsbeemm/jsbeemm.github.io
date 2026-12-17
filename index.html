@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797507002633"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797507212165"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -5924,6 +5924,7 @@ function syncOrderPreviewViewport(){
 window.addEventListener("resize",syncOrderPreviewViewport);
 window.visualViewport?.addEventListener("resize",syncOrderPreviewViewport);
 async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPayment=null){const run=++pvRun;
+  if(!fromForm&&!ledgerPayment&&isPreviouslyCompleted(o))only=true;
   previewLedgerPayment=ledgerPayment;
   $("preview").classList.toggle("pv-ledger-only",!!ledgerPayment&&!!o.date&&o.date<todayISO());
   $("pvHomePayment").hidden=true;
@@ -7202,7 +7203,9 @@ $("previewBtn").addEventListener("click",()=>{
 });
 
 /* ---------- list ---------- */
-const isOpen=o=>o.status!=="done"&&o.status!=="cancel";
+const isPreviouslyCompleted=o=>o.status!=="cancel"&&/^\d{4}-\d{2}-\d{2}$/.test(o.date||"")&&o.date<"2026-12-17";
+const displayedOrderStatus=o=>isPreviouslyCompleted(o)?"done":o.status;
+const isOpen=o=>!["done","cancel"].includes(displayedOrderStatus(o));
 function daysFromToday(iso){return Math.round((new Date(iso+"T00:00")-new Date(todayISO()+"T00:00"))/864e5)}
 var shownList=[];   /* the orders the list shows right now (after the filters) — what the Excel export writes */
 let liveOrderStart="",liveOrderParts=new Map(),stopLiveOrders=[],archiveOrders=[],archiveOrderLoad=null,archiveOrderFrom="",archiveOrderTo="",allOrdersLoad=null;
@@ -7330,8 +7333,8 @@ function render(){
   /* Confirm and print are separate stages for open orders. */
   const SF=[{k:"all",n:"All",f:()=>true},...STATUS.filter(s=>s.k!=="cancel").flatMap(s=>[
     /* "Pending to deliver": delivery orders not yet Done whose cake is decorated (Bakery Products have nothing to decorate), listed just above Requested delivery */
-    ...(s.k==="deli_req"?[{k:"todeliver",n:"Pending to deliver",f:o=>o.delivery==="delivery"&&!orderWasPickedUp(o)&&o.status!=="cancel"&&(isNonCake(o)||decoSt(o)==="done")}]:[]),
-    {k:s.k,n:s.n,f:o=>o.status===s.k}]),{k:"confirm",n:"Need to confirm",f:needConfirm},{k:"print",n:"Need to print",f:needPrint}];
+    ...(s.k==="deli_req"?[{k:"todeliver",n:"Pending to deliver",f:o=>o.delivery==="delivery"&&isOpen(o)&&!orderWasPickedUp(o)&&(isNonCake(o)||decoSt(o)==="done")}]:[]),
+    {k:s.k,n:s.n,f:o=>displayedOrderStatus(o)===s.k}]),{k:"confirm",n:"Need to confirm",f:needConfirm},{k:"print",n:"Need to print",f:needPrint}];
   const inDates=orders.filter(DF.find(x=>x.k===dateF).f);
   /* each row starts with a small label so the two rows (dates / status) read apart */
   /* "Today's accepted orders" is its own button beside the date dropdown (Admin and Sale); tapping it again goes back to All dates */
@@ -7367,13 +7370,13 @@ function render(){
   $("orders").innerHTML=list.map(o=>{
     const d=new Date(o.date+"T00:00"),dd=daysFromToday(o.date);
     const fl=(o.flavorName||FLAVORS.find(x=>x.k===o.flavor)?.n||o.flavor)+fondTag(o),sz=o.sizeName||SIZES.find(x=>x.k===o.size)?.n||o.size;
-    const st=STATUS.find(s=>s.k===o.status)||STATUS[0];
+    const historical=isPreviouslyCompleted(o),st=STATUS.find(s=>s.k===displayedOrderStatus(o))||STATUS[0];
     const bal=Math.max(0,(o.total||0)-(o.deposit||0));
     const grp=custGrp(o),gOwe=grp.filter(x=>balOf(x)>0),gBal=gOwe.reduce((a,x)=>a+balOf(x),0);
     const ex=(o.extras||[]).map(k=>EXTRAS.find(e=>e.k===k)?.n).filter(Boolean);
     const when=dd===0?"ဒီနေ့":dd===1?"မနက်ဖြန်":dd>1?`နောက် ${dd} ရက်`:`${-dd} ရက် ကျော်လွန်`;
     /* decorators and Admins see each cake coloured by its decorating stage; only decorators lose the status box */
-    const ds=(decoView()||(!!db&&can("admin")))&&!isNonCake(o)&&o.status!=="cancel"?decoSt(o):"";
+    const ds=(decoView()||(!!db&&can("admin")))&&!isNonCake(o)&&o.status!=="cancel"&&!historical?decoSt(o):"";
     return `<article class="order ${isOpen(o)?"":"done"}${ds?" ds-"+ds:""}${ds&&decoView()?" ds-nost":""}" data-oid="${o.id}">
       <div class="o-main">
         <!-- no per-card warning: the bar at the top already lists orders needing attention -->
@@ -7402,7 +7405,7 @@ function render(){
       </div>
       <div class="o-side">
         <div class="o-top"></div>   <!-- Edit and Delete are in the order preview (tap the card) -->
-        ${ds?`<span class="ds-pill">${{pending:"Pending",run:"Decorating",done:"Done"}[ds]}</span>`:""}<select class="status ${st.c}" data-status="${o.id}" aria-label="အခြေအနေ" ${can("orders.status")?"":"disabled"}>${orderStatusOptions(o)}</select>${o.status==="deli_req"?`<span class="st-at">${o.reqDeliAt?`Requested ${fmtStamp(o.reqDeliAt)}`:""}${o.deliBy?` · 🚚 ${esc(o.deliBy)}`:""}${can("orders.status")?` <button type="button" class="link st-cancel" data-deli-cancel="${o.id}">Cancel</button> <button type="button" class="link st-cancel" data-deli-picked="${o.id}">✓ Picked up</button>`:""}</span>`:orderWasPickedUp(o)&&o.pickedUpAt?`<span class="st-at">🚚 Picked up ${fmtStamp(o.pickedUpAt)}${o.deliBy?` · ${esc(o.deliBy)}`:""}</span>`:o.status==="cancel"&&o.cancelReason?`<span class="st-at st-why">Reason: ${esc(o.cancelReason)}</span>`:""}
+        ${ds?`<span class="ds-pill">${{pending:"Pending",run:"Decorating",done:"Done"}[ds]}</span>`:""}${historical?`<span class="status ${st.c}">Done</span>`:`<select class="status ${st.c}" data-status="${o.id}" aria-label="အခြေအနေ" ${can("orders.status")?"":"disabled"}>${orderStatusOptions(o)}</select>${o.status==="deli_req"?`<span class="st-at">${o.reqDeliAt?`Requested ${fmtStamp(o.reqDeliAt)}`:""}${o.deliBy?` · 🚚 ${esc(o.deliBy)}`:""}${can("orders.status")?` <button type="button" class="link st-cancel" data-deli-cancel="${o.id}">Cancel</button> <button type="button" class="link st-cancel" data-deli-picked="${o.id}">✓ Picked up</button>`:""}</span>`:orderWasPickedUp(o)&&o.pickedUpAt?`<span class="st-at">🚚 Picked up ${fmtStamp(o.pickedUpAt)}${o.deliBy?` · ${esc(o.deliBy)}`:""}</span>`:o.status==="cancel"&&o.cancelReason?`<span class="st-at st-why">Reason: ${esc(o.cancelReason)}</span>`:""}`}
         <!-- "Start decorating" sits right under the status (computer); on phones the whole decorating block sits here, above the status and Print -->
         <div class="deco-side ${o.deco?.startAt?"":"ds-start"}">${decoBlock(o)}</div>
         ${completedCakePhotoId(o)?`<button type="button" class="deco-pic" data-zoom="${esc(photoUrl(o.deco.photo))}" aria-label="Finished cake photo" title="Finished cake"><img src="${esc(photoUrl(o.deco.photo))}" alt="Finished cake" loading="lazy"></button>`:""}
@@ -7472,7 +7475,7 @@ function minsUntil(o){
   return mins<-720?null:mins;   /* orders more than 12 hours overdue are no longer flagged */
 }
 function dueInfo(o){
-  if(orderWasPickedUp(o)||o.status==="cancel")return null;
+  if(!isOpen(o)||orderWasPickedUp(o))return null;
   const mins=minsUntil(o);if(mins===null)return null;
   /* who sees which alert: Decoration only the Pending Order alert, Sale only the Delivery alert, everyone else both */
   let role="admin";try{role=myRole()}catch(x){}
@@ -8935,9 +8938,9 @@ function renderHomeNotifications(){
   $("homeTodayOrders").toggleAttribute("data-limited",expandable&&!homeOrdersExpanded);
   $("homeTodayOrders").innerHTML=`<h3>${title} (${results.length})</h3>`+(results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
     const due=order.date===date?dueInfo(order):null,controls=due?.deli?dueDeliveryControls(order,due):"";
-    const decorating=order.status!=="done"&&order.status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
-    const rowClass=order.status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
-    return `<li class="${rowClass}"><button class="home-order-open" type="button" data-home-order="${esc(order.id)}"><span class="home-order-no"><b>${esc(order.no||"—")}</b>${order.time?`<small>${esc(fmtTime(order.time))}</small>`:""}</span><span class="home-order-detail">${esc(order.name||"—")}<small>${esc([order.phone,decorating?"Decorating":order.status==="new"?"":statusName(order.status),query&&order.date?fmtDate(order.date):""].filter(Boolean).join(" · "))}</small>${due?`<small>${esc(due.text)}</small>`:""}</span></button>${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
+    const status=displayedOrderStatus(order),decorating=status!=="done"&&status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
+    const rowClass=status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
+    return `<li class="${rowClass}"><button class="home-order-open" type="button" data-home-order="${esc(order.id)}"><span class="home-order-no"><b>${esc(order.no||"—")}</b>${order.time?`<small>${esc(fmtTime(order.time))}</small>`:""}</span><span class="home-order-detail">${esc(order.name||"—")}<small>${esc([order.phone,decorating?"Decorating":status==="new"?"":statusName(status),query&&order.date?fmtDate(order.date):""].filter(Boolean).join(" · "))}</small>${due?`<small>${esc(due.text)}</small>`:""}</span></button>${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
   }).join("")+"</ul>":query?"<p>No matching orders.</p>":"<p>No orders today.</p>")
     +(expandable?`<button type="button" class="chip" data-home-orders-toggle aria-controls="homeTodayOrderList" aria-expanded="${homeOrdersExpanded}">${homeOrdersExpanded?"Show fewer orders":"Show all "+results.length+" orders"}</button>`:"");
 }
@@ -9394,7 +9397,7 @@ function renderHome(){
   $("goMd").hidden=!canSeeMasterData();
   decoRemSync();
   if(!prs)return;
-  const open=orders.filter(o=>["new","baking","ready","deli_req","awaiting_pay"].includes(o.status)).length,toBuy=prs.filter(r=>!r.done).length;
+  const open=orders.filter(o=>["new","baking","ready","deli_req","awaiting_pay"].includes(displayedOrderStatus(o))).length,toBuy=prs.filter(r=>!r.done).length;
   $("homeOrdersN").textContent=`${open} open order${open===1?"":"s"}${seenDrafts().length?` · 📝 ${seenDrafts().length} draft${seenDrafts().length===1?"":"s"}`:""}`;
   $("homePRN").textContent=`${toBuy} item${toBuy===1?"":"s"} to buy`;
   {const n=tds.filter(t=>!t.done).length,review=tds.filter(t=>tdPendingReview(t)&&tdIsOwner(t)).length;$("homeMyTodoN").textContent=review?`စစ်ဆေးရန် (${review})`:`${n} open task${n===1?"":"s"}`;$("homeTodoN").textContent=`${toBuy} to buy · ${n} task${n===1?"":"s"}`}
