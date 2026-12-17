@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797498165145"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797498656228"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3059,7 +3059,7 @@ span.star-ic{cursor:default}
         <div class="pd-usage-pick"><input id="pdUsageSearch" type="search" placeholder="Search raw material or short code" aria-label="Search raw material or short code" aria-controls="pdUsageResults" autocomplete="off"><div id="pdUsageResults" class="pd-usage-results" aria-label="Matching ingredients" hidden></div></div>
         <div id="pdUsageRows"></div>
       </section></div>
-      <label class="prf" id="pdRawLinkField" hidden>Link to Raw Material<select id="pdRawLink"></select></label>
+      <div id="pdRawLinkField" hidden><label class="prf">Link to Raw Material<input type="search" id="pdRawLinkSearch" placeholder="Search name or short code" autocomplete="off"></label><label class="prf"><select id="pdRawLink" aria-label="Choose Raw Material"></select></label></div>
     </form>
   </div>
       </div>
@@ -12641,9 +12641,15 @@ const pdCanLinkRaw=category=>["other","raw"].includes(pdNorm(category));
 function renderPdRawLink(selected=$("pdRawLink").value){
   const field=$("pdRawLinkField"),select=$("pdRawLink");
   field.hidden=!pdEditing||!pdCanLinkRaw($("pdCatSel").value);
-  const options=items.filter(item=>item.id).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
-  select.replaceChildren(new Option("Choose Raw Material",""),...options.map(item=>new Option([item.name,item.code].filter(Boolean).join(" / "),item.id)));
-  if(selected&&!options.some(item=>String(item.id)===selected))select.add(new Option("Previously selected Raw Material",selected));
+  const query=pdNorm($("pdRawLinkSearch").value),label=item=>[item.name,item.code].filter(Boolean).join(" / ");
+  const available=items.filter(item=>item.id);
+  const options=available.filter(item=>!query||[item.code,item.name].some(value=>pdNorm(value).includes(query)))
+    .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  select.replaceChildren(new Option(query&&!options.length?"No matching Raw Material":"Choose Raw Material",""),...options.map(item=>new Option(label(item),item.id)));
+  if(selected&&!options.some(item=>String(item.id)===selected)){
+    const saved=available.find(item=>String(item.id)===selected);
+    select.add(new Option(saved?label(saved):"Previously selected Raw Material",selected));
+  }
   select.value=selected;
 }
 function openPdForm(p,fromPos=false){
@@ -12655,6 +12661,7 @@ function openPdForm(p,fromPos=false){
   $("pdCode").value=p?.code||"";$("pdName").value=p?.name||"";
   $("pdAutoProductionField").hidden=isBC();$("pdAutoProduction").checked=p?.autoProduction===true;
   $("pdCatSel").innerHTML=`<option value="">— ရွေးပါ —</option>`+pdCats().map(c=>`<option value="${esc(c.name)}" ${c.name===(p?.cat||pdCat)?"selected":""}>${esc(c.name)} (${c.code})</option>`).join("");
+  $("pdRawLinkSearch").value="";
   renderPdRawLink(String(p?.linkedRawId||""));
   $("pdRetail").value=p?.retail??"";$("pdDist").value=p?.dist??"";$("pdPromo").value=p?.promo??"";$("pdShelf").value=p?.shelf||"";
   /* "Auto" shows ticked when the product says so, or when its saved Food Panda price is exactly Retail + 30% (rounded up to 500);
@@ -12670,6 +12677,10 @@ function openPdForm(p,fromPos=false){
   $("pdDlg").hidden=false;(p?$("pdName"):$("pdCatSel")).focus();
 }
 $("pdFlvEdit").innerHTML=PENCIL;$("pdFlvDel").innerHTML=TRASH_IC;
+$("pdRawLinkSearch").addEventListener("input",()=>renderPdRawLink());
+$("pdRawLinkSearch").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){event.preventDefault();$("pdRawLink").focus()}
+});
 $("pdCatSel").addEventListener("change",()=>{renderPdRawLink();pdSyncBarcode();if(!isBC())pdFlv="";pdSyncMode()});
 $("pdFlvSel").addEventListener("change",e=>pdLoadFlavor(e.target.value));
 $("pdRowAdd").addEventListener("click",()=>pdAddRow(null));
