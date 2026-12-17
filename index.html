@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797485661770"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797485910998"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6382,8 +6382,12 @@ function legacySmallCakeStock(part,flavor){
   });
   return matches.length===1?matches[0]:null;
 }
+function cupcakeProductionProduct(product){
+  if(!product.cupcakeStockId||String(product.code||"").trim().toLowerCase()==="cfcc")return product;
+  return pds.find(candidate=>String(candidate.id)===String(product.cupcakeStockId));
+}
 function sharedCupcakeStock(variants,legacy){
-  const ids=new Set(variants.map(product=>String(product.cupcakeStockId||product.id)));
+  const ids=new Set(variants.map(product=>String(cupcakeProductionProduct(product)?.id||product.cupcakeStockId)));
   if(!ids.size)return legacy;
   return ids.size===1?pds.find(product=>ids.has(String(product.id))):null;
 }
@@ -6397,7 +6401,7 @@ function decorationFlavorChoices(part,linkStock=false){
     const legacy=inferred&&(!linkStock||Number(inferred.retail)>0)?inferred:null;
     const priced=linkStock?matches.filter(product=>Number(product.retail)>0):matches;
     if(cupcake&&linkStock)return (priced.length?priced:legacy?[legacy]:[]).flatMap(variant=>{
-      const stock=variant.cupcakeStockId?pds.find(p=>String(p.id)===String(variant.cupcakeStockId)):variant;
+      const stock=cupcakeProductionProduct(variant);
       if(!stock)return [];
       return [{key:String(variant.id),variantId:String(variant.id),flavor:flavor.k,flavorName:flavor.n,shape:part.shape,qty:part.qty,
         pid:String(stock.id),product:stock.name}];
@@ -6413,6 +6417,10 @@ function selectDecorationFlavors(order,linkStock=false){
   if(dialog.open)return Promise.resolve(null);
   const parts=decorationCakeParts(order);
   const choiceLists=parts.map(part=>decorationFlavorChoices(part,linkStock));
+  if(linkStock&&(!parts.length||choiceLists.some(choices=>!choices.length))){
+    toast("No matching priced Bakery Product for this order. Check its Cake Orders size and flavor in Bakery Products.",6000);
+    return Promise.resolve(null);
+  }
   $("decoFlavorTitle").textContent=linkStock?"Link Production stock":"Cake flavor used";
   form.querySelector("[type=submit]").textContent=linkStock?"Link stock":"Start decorating";
   const container=$("decoFlavorLines");
@@ -6431,7 +6439,9 @@ function selectDecorationFlavors(order,linkStock=false){
     const saved=order.decorationStock?.lines?.[i];
     const choices=choiceLists[i];
     const savedVariant=choices.find(choice=>choice.variantId===saved?.variantId);
-    select.value=chooseProduct?(savedVariant?.key||(choices.length===1?choices[0].key:"")):(saved?.flavor||parts[i].flavor||"");
+    const flavor=parts[i].flavor||order.flavor;
+    const matchingVariants=chooseProduct?choices.filter(choice=>choice.flavor===flavor):[];
+    select.value=chooseProduct?(savedVariant?.key||(matchingVariants.length===1?matchingVariants[0].key:"")||(choices.length===1?choices[0].key:"")):(saved?.flavor||parts[i].flavor||"");
     label.append(select);
     if(chooseProduct){
       const detail=document.createElement("small");
@@ -7657,12 +7667,13 @@ function canLinkYesterdayCake(order){
 async function linkYesterdayCake(order){
   if(!canLinkYesterdayCake(order))return;
   const parts=JSON.stringify(decorationCakeParts(order));
-  const previousStock=JSON.stringify(order.decorationStock||null);
+  const stockSignature=stock=>JSON.stringify([stock?.date||"",...(stock?.lines||[]).map(line=>Object.entries(line).sort(([a],[b])=>a.localeCompare(b)))]);
+  const previousStock=stockSignature(order.decorationStock);
   const selection=await selectDecorationFlavors(order,true);
   if(!selection)return;
   const lines=selection.map(({key,...line})=>line);
   const makePatch=current=>{
-    if(!canLinkYesterdayCake(current)||JSON.stringify(current.decorationStock||null)!==previousStock||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
+    if(!canLinkYesterdayCake(current)||stockSignature(current.decorationStock)!==previousStock||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
     const date=current.decorationStock?.date||localDay(current.deco?.endAt)||localDay(current.pickedUpAt)||current.date;
     return {decorationStock:{date,lines},updatedAt:new Date().toISOString(),updatedBy:me.id||null,
       history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.variantId?line.product:line.flavorName).join(", ")])};
@@ -7670,13 +7681,19 @@ async function linkYesterdayCake(order){
   try{
     if(col){
       const ref=col.doc(order.id);
-      await db.runTransaction(async tx=>{
+      const patch=await db.runTransaction(async tx=>{
         const snap=await tx.get(ref);
-        tx.update(ref,makePatch(snap.exists?{...snap.data(),id:order.id}:null));
+        const update=makePatch(snap.exists?{...snap.data(),id:order.id}:null);
+        tx.update(ref,update);
+        return update;
       });
+      const archived=archiveOrders.find(item=>item.id===order.id);
+      if(archived){Object.assign(archived,patch);receiveOrderRows()}
     }else await patchOrder(order.id,makePatch(orders.find(item=>item.id===order.id)));
     toast(lines.some(line=>!line.pid)?"Flavor saved. Matching Production stock product is missing.":"Production stock linked.");
-  }catch{toast("Could not link Production stock. Reopen the order and try again.")}
+  }catch(error){
+    toast(error.code==="permission-denied"?"This account cannot save the Production stock link.":error.message==="stale"?"The order changed. Open Link Production stock again.":"Could not save the Production stock link. Check the shared data connection and try again.",6000);
+  }
 }
 function rentalOrderActions(o,showSettled=false){
   if(!canViewRentalReturn(o)||(!showSettled&&!rentalPending(o)))return "";
