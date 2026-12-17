@@ -1,12 +1,12 @@
 /* Keeps a copy of the app on the phone, so it opens straight away — with no internet, a slow one,
    or when the site's address is blocked (the data itself comes from Firestore's copy on the phone).
    - opening or refreshing a cached app checks version.json before downloading a new page.
-     An already open page still offers updates through the notification bell.
+     An idle Home page updates automatically after the published build is ready.
    - the very first visit (nothing saved yet): the internet
    - libraries, fonts, pictures: the saved copy first, else the internet
    - version.json always goes to the internet and is never saved
    - database traffic (googleapis.com) is never touched */
-const CACHE = "golden-bee-v161";
+const CACHE = "golden-bee-v162";
 const CORE = [
   "manifest.json", "icon-192.png", "icon-512.png",
   "https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js",
@@ -96,15 +96,20 @@ async function appFirst(req) {
   const appUrls = [self.registration.scope, appPage()];
   if (!appUrls.includes(req.url.split("?")[0].split("#")[0])) return fetch(req).catch(() => c.match(req).then(r => r || Response.error()));
   const saved = await savedPage(c);
+  const requested = Number(new URL(req.url).searchParams.get("b"));
+  const minimum = Number.isSafeInteger(requested) && requested > 0 ? requested : 0;
   const controller = new AbortController();
   const timeout = saved ? setTimeout(() => controller.abort(), 4000) : null;
   try {
-    let build;
+    let build = minimum;
     if (saved) {
       const version = await fetch(versionPage(), {cache:"no-store",signal:controller.signal});
-      if (!version.ok) return saved;
-      build = (await version.json()).build;
-      if (!Number.isSafeInteger(build) || build <= await pageBuild(saved)) return saved;
+      if (!version.ok && !minimum) return saved;
+      if (version.ok) {
+        const latest = (await version.json()).build;
+        if (Number.isSafeInteger(latest)) build = Math.max(build,latest);
+      }
+      if (build <= await pageBuild(saved)) return saved;
     }
     const response = await refreshPage(controller.signal,build);
     return response.ok ? response : saved || response;
