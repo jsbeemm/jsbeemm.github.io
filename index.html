@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797482200782"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797482444393"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1088,7 +1088,7 @@ body:not(.off-home) header.top{flex-wrap:nowrap}body:not(.off-home) .brand{min-w
 @media (max-width:560px){.brand-btn{padding:8px 10px;gap:8px;font-size:13px}.brand-btn img{width:40px;height:40px}}
 #itSort{flex:0 0 auto;width:auto;max-width:100%;margin:0}.it-list{display:grid;gap:6px}@media (max-width:560px){#viewItems .pd-bar{flex-wrap:wrap}#viewItems .pd-bar input[type=search]{flex:1 1 100%;max-width:none}}
 .it-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"pic nm pr" "pic meta pr";gap:2px 12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.it-row .it-pic{grid-area:pic;align-self:center}.it-row .it-pic img,.it-row .it-noph{display:block;width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--sunk)}
+.it-row .it-pic{grid-area:pic;align-self:center}.it-photo-zoom{display:block;padding:0;border:0;border-radius:8px;background:transparent;cursor:zoom-in}.it-row .it-pic img,.it-row .it-noph{display:block;width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--sunk)}
 .it-row .it-nm{grid-area:nm;align-self:end;font-weight:600;overflow-wrap:anywhere}
 .it-row .it-meta{grid-area:meta;align-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;color:var(--muted)}
 .it-row .it-meta code{flex:none;font-size:12px;color:var(--muted)}.it-row .it-meta small{color:var(--muted);overflow-wrap:anywhere}
@@ -18305,7 +18305,7 @@ function renderItems(){
   $("itList").innerHTML=shown.map(i=>{const r=i.ref?byCode.get(pdNorm(i.ref)):null;
     /* picture on the left; the name, and under it the Short Code with the category and details beside it; prices on the right */
     const avst=itPartStock(i),av=avst&&avst.sell!=null?Math.max(0,avst.sell):null;
-    return`<div class="it-row${av!=null?" it-hasav":""}"${can("items.edit")?` data-it="${esc(i.id)}" role="button" tabindex="0" title="ဈေး ပြင်ရန်"`:""}><span class="it-pic">${i.photo?`<img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy">`:`<span class="it-noph"></span>`}</span>
+    return`<div class="it-row${av!=null?" it-hasav":""}"${can("items.edit")?` data-it="${esc(i.id)}" role="button" tabindex="0" title="ဈေး ပြင်ရန်"`:""}><span class="it-pic">${i.photo?`<button type="button" class="it-photo-zoom" data-it-photo="${esc(i.photo)}" aria-label="Enlarge photo of ${esc(i.name)}"><img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy"></button>`:`<span class="it-noph"></span>`}</span>
       <span class="it-nm"><span data-t="${esc(i.name)}"></span>${i.price>0?`<span class="it-js" title="Sold at JS Bakery Supply">JS</span>`:""}${i.unitOk?`<span class="it-okb" title="Unit နဲ့ ဈေး စစ်ပြီး">✓</span>`:""}</span>
       ${av!=null?`<span class="it-av"><small>Available stock</small><b>${fmtQ(av)}</b><small>${esc(invUnitOf(i))}</small></span>`:""}<span class="it-pr">${i.mbRental?`<span class="it-rental-badge">Mr.Bee ပစ္စည်းအငှား</span>`:""}${[[i.price,i.whPrice>0||i.mbPrice>0?"JS":""],[i.whPrice,"Wholesale"],[i.mbPrice,"Mr.Bee"]].filter(([p])=>p>0).map(([p,l])=>`${l?`<small class="it-pl">${l}</small> `:""}${fmt(p)}`).join("<br>")}</span>
       <span class="it-meta"><code>${esc(i.code||"")}</code><small>${esc([i.cat,i.sub].filter(Boolean).join(" › "))}${i.ref?` · Ref: ${esc(i.ref)}${r&&r.code!==i.ref?"":r?` (<span data-t="${esc(r.name)}"></span>)`:""}`:""}${i.note?` · ${esc(i.note)}`:""}</small>${(i.parts||[]).length?`<small class="it-partl">📦 ${itPartLine(i,true)}</small>`:""}${itStockLine(i)}${itShareLine(i)}${ls?(x=>x?`<small class="it-last">🕒 ${esc(soDate(x.date))} · ${esc(x.no)}</small>`:`<small class="it-last">🕒 JS voucher မှာ မရောင်းရသေး</small>`)(ls.get(i.id)):""}</span></div>`}).join("");
@@ -18698,7 +18698,20 @@ $("itMgGo").addEventListener("click",async()=>{const from=itEditing,to=mgTo,p=mg
       soDraftLocal();purLocalSave();items=items.filter(x=>x.id!==from.id);try{localStorage.setItem("cakeItems",JSON.stringify(items))}catch(x){}renderItems()}
     $("itMgDlg").hidden=true;$("itDlg").hidden=true;itEditing=null;toast(`✓ ပေါင်းပြီး · ${fresh.length} ခု ပြောင်းပြီး`,5000)}
   catch(x){toast("ပေါင်းမရပါ — ပြန်ကြိုးစားပါ",5000);$("itMgGo").disabled=false}});
-$("itList").addEventListener("click",e=>{const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
+$("itList").addEventListener("click",async e=>{
+  const photo=e.target.closest("[data-it-photo]");
+  if(photo){
+    const id=photo.dataset.itPhoto,src=photoUrl(id)||await soPhoto(id);
+    if(!photo.isConnected)return;
+    if(!src){toast("Photo could not load. Try again.");return}
+    lbOrder=null;lbBlob=null;lbName="";
+    $("lbTip").hidden=$("lbSave").hidden=true;
+    $("lightImg").src=src;$("lightbox").hidden=false;$("lbClose").focus();
+    return;
+  }
+  const row=e.target.closest("[data-it]");
+  if(row)openItForm(items.find(item=>item.id===row.dataset.it));
+});
 /* Ref: type a Short Code or a name, pick the item from the list; its name shows under the box */
 function itRefName(){const v=$("itRef").value.trim(),r=v&&items.find(i=>pdNorm(i.code)===pdNorm(v));$("itRefNm").textContent=r?r.name:v?"ဒီ Short Code နဲ့ ပစ္စည်း မရှိပါ":""}
 function itRefShow(){const q=pdNorm($("itRef").value),self=itEditing?.id;
@@ -18713,7 +18726,7 @@ $("itRef").addEventListener("blur",()=>setTimeout(()=>{$("itRefHits").hidden=tru
 $("itRef").addEventListener("keydown",e=>{if(e.key==="Escape"){$("itRefHits").hidden=true;e.stopPropagation()}});
 $("itRefHits").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-ref]");if(!b)return;e.preventDefault();
   $("itRef").value=b.dataset.ref;$("itRefHits").hidden=true;itRefName()});
-$("itList").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
+$("itList").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.closest("[data-it-photo]"))return;const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
 const rawItemsReferencing=item=>{
   const code=pdNorm(item?.code);
   return code?items.filter(other=>other.id!==item.id&&pdNorm(other.ref)===code):[];
