@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797483932226"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484239077"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -12298,9 +12298,6 @@ function pdNextCodes(n){const c=pdCats().find(x=>x.name===BC);if(!c)return[];con
   const used=[...pds.map(p=>String(p.barcode||"")),...[...$("pdRows").querySelectorAll(".r-bc")].map(i=>i.value)].filter(b=>b.startsWith(pre)).map(b=>Number(b.slice(pre.length))||0);
   return bcFirstFree(pre,used,n)}
 const isPdCupcakeSize=size=>size==="cup"||size==="cupcake";
-function cupcakeStockOptions(product){
-  return '<option value="">Use this product</option>'+pds.filter(p=>p.id!==product?.id&&!p.cupcakeStockId).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.id)}" ${product?.cupcakeStockId===String(p.id)?"selected":""}>${esc(p.name)}</option>`).join("");
-}
 const pdOrderSizeLabel=size=>isPdCupcakeSize(size)?"Cupcake":SIZES.find(s=>s.k===size)?.n||"";
 function pdRowHtml(p){const cupcake=isPdCupcakeSize(p?.cakeSize);return`<div class="pd-row" data-id="${esc(p?.id||"")}">
     <div class="pd-r1"><label><small>ID *</small><input class="r-code" autocomplete="off" value="${esc(p?.code||"")}"></label><label class="pd-rname"><small>Name *</small><input class="r-name" autocomplete="off" value="${esc(p?.name||"")}"></label>
@@ -12309,7 +12306,6 @@ function pdRowHtml(p){const cupcake=isPdCupcakeSize(p?.cakeSize);return`<div cla
       <label class="pd-tierck"><small>အဆင့်ကိတ်ဈေး</small><span><input type="checkbox" class="r-tier" ${p?.cakeTier?"checked":""}> Fondant tier</span></label>
       <label ${cupcake||p?.cakeTier?"hidden":""}><small>Shape</small><select class="r-shape" ${cupcake?"disabled":""}><option value="">— Any shape —</option>${SHAPES.map(s=>`<option value="${s.k}" ${p?.cakeShape===s.k?"selected":""}>${esc(s.n)}</option>`).join("")}</select></label>
       <label><small>Barcode</small><input class="r-bc ro" readonly value="${esc(p?.barcode||"")}"></label></div>
-    <label class="pd-cup-stock" ${cupcake?"":"hidden"}><small>Production stock product</small><select class="r-cup-stock">${cupcake?cupcakeStockOptions(p):""}</select></label>
     <div class="pd-r3"><label><small>Retail *</small><input class="r-retail" type="number" inputmode="numeric" min="0" value="${p?.retail??""}"></label><label><small>Distribution</small><input class="r-dist" type="number" inputmode="numeric" min="0" value="${p?.dist??""}"></label>
       <label><small>Food Panda</small><input class="r-panda" type="number" inputmode="numeric" min="0" value="${p?.panda??""}"></label><label><small>Promotion</small><input class="r-promo" type="number" inputmode="numeric" min="0" value="${p?.promo??""}"></label></div>
     <!-- an any-shape row: the shapes it can be made in (untick the ones it cannot). A shape with its own ID / barcode / price
@@ -12507,9 +12503,6 @@ $("pdRows").addEventListener("change",e=>{
   if(!control)return;
   const row=control.closest(".pd-row"),shape=row.querySelector(".r-shape");
   const cupcake=isPdCupcakeSize(row.querySelector(".r-size").value),tier=row.querySelector(".r-tier").checked;
-  const stockField=row.querySelector(".pd-cup-stock"),stock=stockField.querySelector("select");
-  stockField.hidden=!cupcake;
-  if(cupcake&&!stock.options.length)stock.innerHTML=cupcakeStockOptions(pds.find(product=>product.id===row.dataset.id));
   shape.disabled=cupcake;
   shape.closest("label").hidden=cupcake||tier;
   row.querySelector(".pd-shp").hidden=cupcake||tier||!!shape.value;
@@ -12577,7 +12570,7 @@ async function savePdSheet(){
   const data=rows.map(r=>{const size=r.querySelector(".r-size").value,cupcake=isPdCupcakeSize(size);
     return {row:r,id:r.dataset.id||"",code:r.querySelector(".r-code").value.trim(),name:r.querySelector(".r-name").value.trim().replace(/\s+/g," "),size,
     barcode:r.querySelector(".r-bc").value.trim(),retail:num(r.querySelector(".r-retail").value),dist:num(r.querySelector(".r-dist").value),panda:num(r.querySelector(".r-panda").value),promo:num(r.querySelector(".r-promo").value),
-    cupcakeStockId:cupcake?r.querySelector(".r-cup-stock").value:"",tier:r.querySelector(".r-tier").checked,shape:cupcake||r.querySelector(".r-tier").checked?"":r.querySelector(".r-shape").value,shapeOff:cupcake?[]:[...r.querySelectorAll(".r-shp")].filter(c=>!c.checked).map(c=>c.value)};
+    tier:r.querySelector(".r-tier").checked,shape:cupcake||r.querySelector(".r-tier").checked?"":r.querySelector(".r-shape").value,shapeOff:cupcake?[]:[...r.querySelectorAll(".r-shp")].filter(c=>!c.checked).map(c=>c.value)};
   });
   const mine=new Set([...data.map(d=>d.id).filter(Boolean),...pdRowsDel]),others=pds.filter(p=>!mine.has(p.id));
   const bad=(d,msg,sel)=>{toast(msg,4000);const el=d.row.querySelector(sel);el?.focus();d.row.classList.add("need");setTimeout(()=>d.row.classList.remove("need"),2400);return false};
@@ -12589,7 +12582,6 @@ async function savePdSheet(){
     if(others.some(p=>pdNorm(p.code)===pdNorm(d.code))||rest.some(x=>pdNorm(x.code)===pdNorm(d.code)))return bad(d,`ID "${d.code}" ထပ်နေပါတယ်`,".r-code");
     if(others.some(p=>pdNorm(p.name)===pdNorm(d.name))||rest.some(x=>pdNorm(x.name)===pdNorm(d.name)))return bad(d,`"${d.name}" ဆိုတဲ့ နာမည် ထပ်နေပါတယ်`,".r-name");
     if(!d.barcode||others.some(p=>String(p.barcode)===d.barcode)||rest.some(x=>x.barcode===d.barcode))return bad(d,"Barcode ထပ်နေပါတယ်",".r-bc");
-    if(d.cupcakeStockId&&(!pds.some(p=>String(p.id)===d.cupcakeStockId)||pdRowsDel.includes(d.cupcakeStockId)))return bad(d,"Choose an existing Production stock product.",".r-cup-stock");
     if(d.size&&!isPdCupcakeSize(d.size)&&(others.some(p=>p.cakeFlavor===pdFlv&&(p.cakeSize===d.size||isPdCupcakeSize(p.cakeSize)&&isPdCupcakeSize(d.size))&&(isPdCupcakeSize(d.size)||(p.cakeShape||"")===d.shape)&&!!p.cakeTier===d.tier)||rest.some(x=>x.size===d.size&&x.shape===d.shape&&x.tier===d.tier)))return bad(d,`${pdOrderSizeLabel(d.size)}${d.shape?" "+SHAPES.find(s=>s.k===d.shape)?.n:""} ကို နှစ်ခါ ထည့်ထားပါတယ်`,".r-size");
   }
   const now=new Date().toISOString();
@@ -12604,7 +12596,7 @@ async function savePdSheet(){
     const p={...(old||{}),id:old?.id||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),code:d.code,name:d.name,cat:BC,barcode:d.barcode,retail:d.retail,cakeFlavor:pdFlv,
       ...(old?{updatedAt:now,updatedBy:me.id||null}:{at:now,by:me.id||null})};
     if(d.size)p.cakeSize=d.size;else delete p.cakeSize;
-    if(d.cupcakeStockId)p.cupcakeStockId=d.cupcakeStockId;else delete p.cupcakeStockId;
+    if(!isPdCupcakeSize(d.size)||String(d.code).trim().toLowerCase()==="cfcc")delete p.cupcakeStockId;
     for(const [k,v] of [["dist",d.dist],["panda",d.panda],["promo",d.promo]])if(v==null)delete p[k];else p[k]=v;
     if(d.shape)p.cakeShape=d.shape;else delete p.cakeShape;
     if(d.tier)p.cakeTier=true;else delete p.cakeTier;
