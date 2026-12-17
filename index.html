@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797480171270"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797480416642"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1835,14 +1835,14 @@ body:has(#viewRcv:not([hidden])) .wrap{max-width:none}.gr-tq-wrap{display:flex;a
 .cup-qrow[hidden],#cupNew[hidden]{display:none}
 .cup-lines{display:grid;gap:8px}
 /* one row: cupcake | qty × price (price can be changed) | close icon; on phones the qty × price sits under the cupcake */
-.cup-line{display:grid;grid-template-columns:auto minmax(0,1fr) 190px 24px;grid-template-areas:"c p a x";gap:8px;align-items:center}
-.cup-line .cup-n{grid-area:c;font-weight:600;font-size:14px;padding-right:2px}.cup-line .cup-p{grid-area:p}.cup-line .cup-qa{grid-area:a;display:flex;align-items:center;gap:6px;min-width:0}.cup-line .rm{grid-area:x}
+.cup-line{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 190px 24px;grid-template-areas:"c p f a x";gap:8px;align-items:center}
+.cup-line .cup-n{grid-area:c;font-weight:600;font-size:14px;padding-right:2px}.cup-line .cup-p{grid-area:p}.cup-line .cup-flavor{grid-area:f}.cup-line select{min-width:0}.cup-line .cup-qa{grid-area:a;display:flex;align-items:center;gap:6px;min-width:0}.cup-line .rm{grid-area:x}
 .cup-line select,.cup-line input{box-sizing:border-box;margin:0;height:46px}.cup-line select{padding-block:0}
 .cup-qa .cup-q{width:58px;flex:none;text-align:center;padding-inline:4px}.cup-qa .cup-a{flex:1 1 auto;min-width:0}.cup-qa .cx{color:var(--muted);font-weight:600}
 .cup-line .rm{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--muted);cursor:pointer;padding:0}
 .cup-line .rm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .cup-line .rm:hover{color:var(--accent)}
-@media (max-width:520px){.cup-line{grid-template-columns:auto minmax(0,1fr) 24px;grid-template-areas:"c p x" "a a .";row-gap:6px}.cup-lines{gap:16px}}
+@media (max-width:520px){.cup-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 24px;grid-template-areas:"c c x" "p f ." "a a .";row-gap:6px}.cup-lines{gap:16px}}
 .pd-addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pd-addrow select{width:auto;max-width:100%;flex:1 1 220px}
 .pd-tierck span{display:flex;align-items:center;gap:6px;min-height:38px;font-size:13px;white-space:nowrap}
 .pd-shp>small{display:block;margin-bottom:4px}.pd-shps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
@@ -4136,23 +4136,30 @@ const bakSetText=l=>bakSetAll(l).map(p=>`${p.name} × ${p.qty}`).join("၊ ");
 const CUP_DECO={cream:"Cream",fondant:"Fondant",mixed:"Cream and fondant",mixdeco:"Mixed Decoration"};
 var cupLegacy=false;   /* an older cupcake order (Cream / Fondant pieces, one typed total) keeps its old fields */
 const cupOn=()=>!cupLegacy;
-const cupLbl=l=>l.deco?`Cupcake (${CUP_DECO[l.deco]||l.deco})`:(l.name||"Cupcake");
+const cupLbl=l=>{const label=l.deco?`Cupcake (${CUP_DECO[l.deco]||l.deco})`:(l.name||"Cupcake");return l.flavorName?label+" · "+l.flavorName:label};
+function fillCupFlavor(select,flavor="",label=""){
+  const flavors=FLAVORS.filter(f=>!f.off||f.k===flavor);
+  select.replaceChildren(new Option("Flavor (optional)",""),...flavors.map(f=>new Option(f.n,f.k)));
+  if(flavor&&!flavors.some(f=>f.k===flavor))select.add(new Option(label||flavor,flavor));
+  select.value=flavor;
+}
 const cupText=o=>(o.cupItems||[]).map(l=>`${cupLbl(l)} × ${l.qty}`).join("၊ ");
 function cupRow(l={}){
   const r=document.createElement("div");r.className="cup-line";
-  r.innerHTML=`<span class="cup-n">Cupcake</span><select class="cup-p" aria-label="Cupcake design">${Object.entries(CUP_DECO).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><span class="cup-qa"><input class="cup-q" type="text" inputmode="numeric" autocomplete="off" placeholder="Qty" aria-label="Quantity" title="Qty"><span class="cx" aria-hidden="true">×</span><input class="cup-a" type="number" min="0" step="100" placeholder="Ks" aria-label="Price (one)" title="Price (one)"></span><button type="button" class="rm" aria-label="ဖယ်ရှားရန်" title="ဖယ်ရှားရန်"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  r.innerHTML=`<span class="cup-n">Cupcake</span><select class="cup-p" aria-label="Cupcake design">${Object.entries(CUP_DECO).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select><select class="cup-flavor" aria-label="Cupcake flavor (optional)"></select><span class="cup-qa"><input class="cup-q" type="text" inputmode="numeric" autocomplete="off" placeholder="Qty" aria-label="Quantity" title="Qty"><span class="cx" aria-hidden="true">×</span><input class="cup-a" type="number" min="0" step="100" placeholder="Ks" aria-label="Price (one)" title="Price (one)"></span><button type="button" class="rm" aria-label="ဖယ်ရှားရန်" title="ဖယ်ရှားရန်"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  fillCupFlavor(r.querySelector(".cup-flavor"),l.flavor,l.flavorName);
   r.querySelector(".cup-p").value=CUP_DECO[l.deco]?l.deco:"cream";r.querySelector(".cup-q").value=l.qty||"";r.querySelector(".cup-a").value=l.price??"";$("cupLines").append(r);return r}
 /* raw: every row as typed (for checks); otherwise only rows with a quantity */
 function readCups(raw){return[...document.querySelectorAll("#cupLines .cup-line")].map(r=>{const qty=Math.max(0,parseInt(String(r.querySelector(".cup-q").value).replace(/\D/g,""))||0),
-      a=r.querySelector(".cup-a").value;
-    return{name:"Cupcake",deco:r.querySelector(".cup-p").value||"cream",qty,price:Math.max(0,Number(a)||0),...(raw?{typed:a!==""}:{})}})
+      a=r.querySelector(".cup-a").value,flavor=r.querySelector(".cup-flavor");
+    return{name:"Cupcake",...(flavor.value?{flavor:flavor.value,flavorName:flavor.selectedOptions[0].textContent}:{}),deco:r.querySelector(".cup-p").value||"cream",qty,price:Math.max(0,Number(a)||0),...(raw?{typed:a!==""}:{})}})
   .filter(l=>raw||l.qty)}
 function setCups(items,legacy){cupLegacy=!!legacy;$("cupLines").innerHTML="";(items?.length?items:[{}]).forEach(cupRow);syncCupUi()}
 function syncCupUi(){const on=cupOn();$("cupNew").hidden=!on;$("cupOld").hidden=on}
 function cupFresh(){syncCupUi()}
 $("cupAdd").addEventListener("click",()=>{cupRow().querySelector(".cup-p").focus();updateReceipt()});
 $("cupLines").addEventListener("click",e=>{const b=e.target.closest(".rm");if(!b)return;const r=b.closest(".cup-line");
-  if($("cupLines").children.length>1)r.remove();else{r.querySelector(".cup-p").value="cream";r.querySelector(".cup-q").value="";r.querySelector(".cup-a").value=""}updateReceipt()});
+  if($("cupLines").children.length>1)r.remove();else{r.querySelector(".cup-p").value="cream";r.querySelector(".cup-flavor").value="";r.querySelector(".cup-q").value="";r.querySelector(".cup-a").value=""}updateReceipt()});
 function readForm(){
   /* flavor and size start unpicked on a new order ("") and must be chosen before saving */
   const tk=hasTiers($("fTiers").value),sk=tk?"":smallKind(),qn=id=>Math.max(0,parseInt(String($(id).value).replace(/\D/g,""))||0),
@@ -6336,7 +6343,8 @@ function decorationCakeParts(order){
   if(isNonCake(order))return [];
   const qty=order.decoType==="cupcake"?(Number(order.qty)||Number(order.cupCream||0)+Number(order.cupFondant||0)||Number(order.count)||1):(Number(order.count)||1);
   const tiers=tiersOf(order);
-  if(!tiers.length)return [{size:order.size||"",label:order.sizeName||"Cake",shape:shapeKey(order.shape),qty}];
+  if(!tiers.length&&order.decoType==="cupcake"&&order.cupItems?.length)return order.cupItems.filter(line=>Number(line.qty)>0).map(line=>({size:"cup",label:cupLbl(line),shape:shapeKey(order.shape),qty:Number(line.qty),flavor:line.flavor||""}));
+  if(!tiers.length)return [{size:order.decoType==="cupcake"?"cup":order.size||"",label:order.sizeName||"Cake",shape:shapeKey(order.shape),qty}];
   return tiers.flatMap((tier,i)=>{
     if(tier.dummy)return [];
     const layers=tier.layers?.length?tier.layers:[""];
@@ -6345,18 +6353,18 @@ function decorationCakeParts(order){
   });
 }
 function legacySmallCakeStock(part,flavor){
-  if(!["m4","m5","cupcake"].includes(part.size))return null;
+  if(!["m4","m5","cup","cupcake"].includes(part.size))return null;
   const matchNames=FLAVORS.filter(f=>!f.off).map(f=>({key:f.k,name:pdNorm(f.n.replace(/\s+cake$/i,""))})).filter(f=>f.name&&f.name!=="other").sort((a,b)=>b.name.length-a.name.length);
   const matches=pds.filter(product=>{
     if(product.cakeFlavor&&product.cakeFlavor!==flavor.k)return false;
     const label=pdNorm(product.name);
-    const size=part.size==="cupcake"?/cup\s*cakes?/.test(label):new RegExp("(?:^|\\D)"+part.size.slice(1)+"\\s*(?:[″\"]|inch\\b)").test(label);
+    const size=["cup","cupcake"].includes(part.size)?/cup\s*cakes?/.test(label):new RegExp("(?:^|\\D)"+part.size.slice(1)+"\\s*(?:[″\"]|inch\\b)").test(label);
     return size&&matchNames.find(candidate=>label.includes(candidate.name))?.key===flavor.k;
   });
   return matches.length===1?matches[0]:null;
 }
 function decorationFlavorChoices(part){
-  const products=pds.filter(p=>p.cakeFlavor&&String(p.cakeSize)===String(part.size)&&
+  const products=pds.filter(p=>p.cakeFlavor&&(String(p.cakeSize)===String(part.size)||["cup","cupcake"].includes(part.size)&&["cup","cupcake"].includes(p.cakeSize))&&
     (p.cakeShape?p.cakeShape===part.shape:!(p.shapeOff||[]).includes(part.shape)));
   return FLAVORS.filter(flavor=>!flavor.off).map(flavor=>{
     const matches=products.filter(product=>product.cakeFlavor===flavor.k);
@@ -6383,7 +6391,7 @@ function selectDecorationFlavors(order,linkStock=false){
     for(const choice of choiceLists[i]){
       select.append(new Option(choice.flavorName,choice.key));
     }
-    select.value=order.decorationStock?.lines?.[i]?.flavor||"";
+    select.value=order.decorationStock?.lines?.[i]?.flavor||parts[i].flavor||"";
     label.append(select);container.append(label);fields.push(select);
   }
   return new Promise(resolve=>{
@@ -12677,7 +12685,7 @@ async function saveFlavors(list){
   if(db)await db.doc("meta/cakeFlavors").set({list,updatedAt:new Date().toISOString(),updatedBy:me.id||null});
   else{try{localStorage.setItem("cakeFlavors",JSON.stringify(list))}catch(x){}}
   applyFlavors(list);flavorsChanged()}
-function flavorsChanged(){renderFlavorPills();renderPd();if(view==="pos")renderPos();if(!$("viewNew").hidden){renderSizes();updateReceipt()}}
+function flavorsChanged(){document.querySelectorAll("#cupLines .cup-flavor").forEach(select=>fillCupFlavor(select,select.value,select.selectedOptions[0]?.textContent));renderFlavorPills();renderPd();if(view==="pos")renderPos();if(!$("viewNew").hidden){renderSizes();updateReceipt()}}
 function initPd(){
   if(!db){pds=pdLocalLoad();try{pdCatsDoc=JSON.parse(localStorage.getItem("cakeProdCats")||"null")}catch(e){}
     try{const sz=JSON.parse(localStorage.getItem("cakeSizes")||"null");if(sz)applySizes(sz)}catch(e){}
