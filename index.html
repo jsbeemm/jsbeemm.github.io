@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797451445861"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797478654767"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6330,7 +6330,7 @@ redoReasonForm.addEventListener("submit",event=>{
 
 function decorationCakeParts(order){
   if(isNonCake(order))return [];
-  const qty=Number(order.count)||1;
+  const qty=order.decoType==="cupcake"?(Number(order.qty)||Number(order.cupCream||0)+Number(order.cupFondant||0)||Number(order.count)||1):(Number(order.count)||1);
   const tiers=tiersOf(order);
   if(!tiers.length)return [{size:order.size||"",label:order.sizeName||"Cake",shape:shapeKey(order.shape),qty}];
   return tiers.flatMap((tier,i)=>{
@@ -6350,20 +6350,23 @@ function decorationFlavorChoices(part){
   }
   return choices;
 }
-function selectDecorationFlavors(order){
+function selectDecorationFlavors(order,linkStock=false){
   const dialog=$("decoFlavorDlg"),form=$("decoFlavorForm");
   if(dialog.open)return Promise.resolve(null);
-  const parts=decorationCakeParts(order),choiceLists=parts.map(decorationFlavorChoices);
+  const parts=decorationCakeParts(order);
+  const stockProducts=pds.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const choiceLists=parts.map(part=>linkStock?stockProducts.map(product=>({key:"product:"+product.id,pid:String(product.id),product:product.name,flavor:product.cakeFlavor||"",flavorName:FLAVORS.find(f=>f.k===product.cakeFlavor)?.n||product.name,shape:part.shape,qty:part.qty})):decorationFlavorChoices(part));
+  $("decoFlavorTitle").textContent=linkStock?"Link Production stock":"Cake flavor used";
+  form.querySelector("[type=submit]").textContent=linkStock?"Link stock":"Finish decorating";
   const container=$("decoFlavorLines");
   container.replaceChildren();
   const fields=[];
-  const stockProducts=pds.slice().sort((a,b)=>a.name.localeCompare(b.name));
   for(let i=0;i<parts.length;i++){
     const label=document.createElement("label"),select=document.createElement("select");
     label.className="prf";label.textContent=parts[i].label;
-    select.required=true;select.append(new Option("Choose cake flavor",""));
+    select.required=true;select.append(new Option(linkStock?"Choose the stock product used":"Choose cake flavor",""));
     for(const choice of choiceLists[i]){
-      select.append(new Option(choice.pid?choice.flavorName+" · "+choice.product:choice.flavorName+" · Stock link missing",choice.key));
+      select.append(new Option(linkStock?choice.product:choice.pid?choice.flavorName+" · "+choice.product:choice.flavorName+" · Stock link missing",choice.key));
     }
     const stockLabel=document.createElement("label"),stockSelect=document.createElement("select");
     stockLabel.className="prf";stockLabel.textContent="Stock product (optional)";stockLabel.hidden=true;
@@ -7128,6 +7131,7 @@ function render(){
         ${o.orderNote?`<div class="o-notes"><span><b>Order မှတ်ချက် –</b> ${esc(o.orderNote)}</span></div>`:""}
         ${o.productionNote?`<p class="o-notes"><b>Production Note</b> · ${esc(o.productionNote)}</p>`:""}
         <div class="deco-main ${o.deco?.startAt?"":"dm-start"}">${decoBlock(o)}</div>
+        ${canLinkYesterdayCake(o)?`<button type="button" class="chip" data-link-cake-stock="${esc(o.id)}">Link Production stock</button>`:""}
       </div>
       <div class="o-side">
         <div class="o-top"></div>   <!-- Edit and Delete are in the order preview (tap the card) -->
@@ -7518,6 +7522,37 @@ $("orders").addEventListener("change",async e=>{
 });
 const canViewRentalReturn=o=>!isDecorator()&&!o.deleted&&!o.deletedAt&&o.status!=="cancel"&&Number(o.rental?.deposit)>0&&(can("orders.status")||can("orders.pay"));
 const rentalPaymentMethods=()=>checkoutPaymentMethods().filter(method=>pmCur(method)==="MMK");
+
+function canLinkYesterdayCake(order){
+  if(!order||order.decorationStock?.lines?.some(line=>line.pid)||order.deleted||order.deletedAt||order.status==="cancel"||isNonCake(order))return false;
+  if(!["mini","cupcake"].includes(order.decoType)&&!SMALL.mini.sizes.some(size=>size.k===order.size))return false;
+  const yesterday=homePanelDate("yesterday");
+  return (order.date===yesterday||localDay(order.deco?.endAt)===yesterday)&&
+    !!(order.deco?.endAt||orderWasPickedUp(order))&&(can("orders.status")||canEditOrder(order)||can("orders.decorate")&&decoIsMine(order));
+}
+async function linkYesterdayCake(order){
+  if(!canLinkYesterdayCake(order))return;
+  const parts=JSON.stringify(decorationCakeParts(order));
+  const selection=await selectDecorationFlavors(order,true);
+  if(!selection)return;
+  const lines=selection.map(({key,...line})=>line);
+  const makePatch=current=>{
+    if(!canLinkYesterdayCake(current)||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
+    const date=current.decorationStock?.date||localDay(current.deco?.endAt)||localDay(current.pickedUpAt)||current.date;
+    return {decorationStock:{date,lines},updatedAt:new Date().toISOString(),updatedBy:me.id||null,
+      history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.product).join(", ")])};
+  };
+  try{
+    if(col){
+      const ref=col.doc(order.id);
+      await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        tx.update(ref,makePatch(snap.exists?{...snap.data(),id:order.id}:null));
+      });
+    }else await patchOrder(order.id,makePatch(orders.find(item=>item.id===order.id)));
+    toast("Production stock linked.");
+  }catch{toast("Could not link Production stock. Reopen the order and try again.")}
+}
 function rentalOrderActions(o,showSettled=false){
   if(!canViewRentalReturn(o)||(!showSettled&&!rentalPending(o)))return "";
   const r=o.rental,picked=orderWasPickedUp(o);
@@ -7595,6 +7630,7 @@ $("orders").addEventListener("click",async e=>{
   const du=e.target.closest("[data-deco-undo]");
   if(du){const o=orders.find(x=>x.id===du.dataset.decoUndo);if(!o||!decoMineLive(o))return;await decoCancel(o);return}
   const t=e.target.closest("button");
+  if(t?.dataset.linkCakeStock){await linkYesterdayCake(orders.find(o=>o.id===t.dataset.linkCakeStock));return}
   /* a tap on the card itself (not on a button, link, field or a text selection) opens the order preview */
   if(!t){const card=e.target.closest("article.order[data-oid]");if(card&&!e.target.closest("a,select,input,label,textarea,.qp,.confirm,.rental-order-actions")&&!String(getSelection()).trim())openPreview(orders.find(o=>o.id===card.dataset.oid));return}
   if(t.dataset.zoom){lbOrder=orders.find(o=>o.id===t.closest("article")?.dataset.oid)||null;$("lightImg").src=t.dataset.zoom;$("lbTip").hidden=true;$("lightbox").hidden=false;return}
