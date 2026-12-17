@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797521808506"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797522152725"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11519,8 +11519,8 @@ async function saveManualCount(item,slot,batches){
     localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
   }
 }
-function manualCountWorkbookPhotos(data,sheetName){
-  const archive=XLSX.CFB.read(new Uint8Array(data),{type:"array"});
+function manualCountWorkbookPhotos(reader,data,sheetName){
+  const archive=reader.CFB.read(new Uint8Array(data),{type:"array"});
   const paths=new Map(archive.FullPaths.map((path,i)=>[path.replace(/^[^/]+\//,""),archive.FileIndex[i].content]));
   const xml=path=>{
     const bytes=paths.get(path);
@@ -11556,14 +11556,15 @@ function manualCountWorkbookPhotos(data,sheetName){
 }
 async function importManualCountWorkbook(file){
   try{await loadLib("lib/xlsx-0.18.5.full.min.js")}catch{throw new Error("Could not load the Excel reader.")}
-  if(!window.XLSX)throw new Error("Could not load the Excel reader.");
-  const data=await file.arrayBuffer(),book=XLSX.read(data);
+  const reader=window.XLSX;
+  if(!reader?.read||!reader?.utils||!reader?.CFB?.read)throw new Error("Could not load the Excel reader.");
+  const data=await file.arrayBuffer(),book=reader.read(data);
   const sheetName=book.SheetNames.find(name=>name.trim().toLowerCase()==="inventory counting")||book.SheetNames[0];
-  const rows=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,blankrows:true,range:0});
+  const rows=reader.utils.sheet_to_json(book.Sheets[sheetName],{header:1,blankrows:true,range:0});
   const nameColumn=(rows[0]||[]).findIndex(v=>/^item name/i.test(String(v).trim()));
   const photoColumn=(rows[0]||[]).findIndex(v=>/^(pic|photo|picture)$/i.test(String(v).trim()));
   if(nameColumn<0)throw new Error("The workbook needs an Item name column.");
-  const photos=photoColumn<0?new Map():manualCountWorkbookPhotos(data,sheetName);
+  const photos=photoColumn<0?new Map():manualCountWorkbookPhotos(reader,data,sheetName);
   const images=new Map(),items={};
   const hash=new Uint8Array(await crypto.subtle.digest("SHA-256",data));
   const prefix=Array.from(hash.slice(0,12),n=>n.toString(16).padStart(2,"0")).join("");
@@ -11571,7 +11572,7 @@ async function importManualCountWorkbook(file){
     if(!i)continue;
     const name=String(row[nameColumn]??"").trim();
     if(!name)continue;
-    const address=XLSX.utils.encode_cell({r:i,c:photoColumn<0?0:photoColumn}),image=photos.get(address);
+    const address=reader.utils.encode_cell({r:i,c:photoColumn<0?0:photoColumn}),image=photos.get(address);
     if(image&&!images.has(image.path)){
       const ext=image.path.split(".").pop().toLowerCase();
       const type={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp"}[ext];
