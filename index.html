@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797524489782"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797524544584"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -8898,7 +8898,7 @@ function go(v){
   if((v==="pe"&&canSeeEx())||v==="biz")v="ex";   /* one Expense page (Personal and Business together) */
   if((v==="pur"||v==="purchaseHub")&&!canPur())v="home";
   if(v!=="pur"&&!$("purView").hidden){$("purView").hidden=true;purOpen=null}
-  if(v==="inv"&&!can("admin")&&!can("inv.count")&&!isMyInvTask(invTaskNow()))v="home";   /* Inventory: Admins, or someone given a check */
+  if(v==="inv"&&!can("admin")&&!can("inv.count")&&!isMyInvTask(invTaskNow()))invMode="manual";
   if(v!=="inv"){invTaskCur=null;invTaskView=null;if($("invStockLookup").open)$("invStockLookup").close()}
   if(v==="rcv"&&!canPur())v="home";   /* Goods Received: Admins and whoever buys */
   if(v==="trn"&&!trnCan())v="home";   /* Training: Admins, and the people it is given to */
@@ -9465,7 +9465,7 @@ function renderHome(){
   $("homePRN").textContent=`${toBuy} item${toBuy===1?"":"s"} to buy`;
   {const n=tds.filter(t=>!t.done).length,review=tds.filter(t=>tdPendingReview(t)&&tdIsOwner(t)).length;$("homeMyTodoN").textContent=review?`စစ်ဆေးရန် (${review})`:`${n} open task${n===1?"":"s"}`;$("homeTodoN").textContent=`${toBuy} to buy · ${n} task${n===1?"":"s"}`}
   $("goPE").hidden=!can("admin")&&!canSeeEx();purHome();$("goRcv").hidden=true;$("prRcvBtn").hidden=!canPur();   /* Goods Received: Admins and whoever buys, from Purchase (or To Buy List) */
-  $("goInv").hidden=!can("admin")&&!can("inv.count");trnHome();$("goRd").hidden=!can("rd.test");if(can("rd.test")){initRd();$("homeRdN").textContent=rdTests.length?`${rdTests.length} test`:"Product စစ်ချက်"}
+  $("goInv").hidden=false;trnHome();$("goRd").hidden=!can("rd.test");if(can("rd.test")){initRd();$("homeRdN").textContent=rdTests.length?`${rdTests.length} test`:"Product စစ်ချက်"}
   {const n=rcvs.filter(rcvTodo).length,t=rcvs.filter(r=>r.date===todayISO()).length;$("homeRcvN").textContent=`Today ${t}${n?` · ${n} to unpack`:""}`}
   /* anyone (Admins too) with an open To Buy item or task assigned to them sees the tiles light up */
   const mine=prs.filter(r=>!r.done&&isMyPR(r)).length;
@@ -11609,18 +11609,18 @@ $("manualCountPicker").addEventListener("cancel",event=>{if(event.currentTarget.
 const manualCountPhoto=item=>(item.photoId&&photoUrl(item.photoId))||item.photo||"";
 function renderManualCounting(){
   watchManualCounts();
-  const {items,checks}=manualCountRows(),owner=manualCountOwner(),admin=can("admin");
+  const {items,checks}=manualCountRows(),owner=manualCountOwner(),admin=can("admin"),canCount=admin||can("inv.count");
   const rows=Object.values(items).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   const cell=(item,key)=>{
     const slot=item.slots?.[key];
     const btn=label=>`<button type="button" class="link manual-count-link" data-check-item="${esc(item.id)}" data-check-slot="${key}">${label}</button>`;
-    if(!slot)return btn("Check");
+    if(!slot)return canCount?btn("Check"):"—";
     if(slot.by!==owner&&!admin&&!item.match)return "***";
     const batches=checks[slot.by]?.[item.id],total=batches?manualCountNet(batches):item.match||"—";
     const value=`<strong>${esc(total)}</strong><br><small>${esc(slot.name)}</small>`;
-    return admin||slot.by===owner?btn(value):value;
+    return canCount&&(admin||slot.by===owner)?btn(value):value;
   };
-  $("invList").innerHTML=`${manualCountError?`<p role="alert">${esc(manualCountError)}</p>`:""}<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th>${manualCountSlots.map(key=>`<th>Checker ${key}<br><small>Total qty</small></th>`).join("")}<th>Result</th><th>Link with Raw Material</th></tr></thead><tbody>${rows.map(item=>`<tr><td>${manualCountPhoto(item)?`<img src="${esc(manualCountPhoto(item))}" alt="">`:"—"}</td><td>${esc(item.name)}</td>${manualCountSlots.map(key=>`<td>${cell(item,key)}</td>`).join("")}<td>${item.match?"Counting correct":""}</td><td><button type="button" class="link manual-count-link" data-count-link="${esc(item.id)}">${esc(item.rawMaterialName||(item.id.startsWith("raw:")?item.name:"Link"))}</button></td></tr>`).join("")||'<tr><td colspan="7">No counted items yet.</td></tr>'}</tbody></table></div></section><button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`;
+  $("invList").innerHTML=`${manualCountError?`<p role="alert">${esc(manualCountError)}</p>`:""}<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th>${manualCountSlots.map(key=>`<th>Checker ${key}<br><small>Total qty</small></th>`).join("")}<th>Result</th><th>Link with Raw Material</th></tr></thead><tbody>${rows.map(item=>`<tr><td>${manualCountPhoto(item)?`<img src="${esc(manualCountPhoto(item))}" alt="">`:"—"}</td><td>${esc(item.name)}</td>${manualCountSlots.map(key=>`<td>${cell(item,key)}</td>`).join("")}<td>${item.match?"Counting correct":""}</td><td>${canCount?`<button type="button" class="link manual-count-link" data-count-link="${esc(item.id)}">${esc(item.rawMaterialName||(item.id.startsWith("raw:")?item.name:"Link"))}</button>`:(esc(item.rawMaterialName||(item.id.startsWith("raw:")?item.name:"—")))}</td></tr>`).join("")||'<tr><td colspan="7">No counted items yet.</td></tr>'}</tbody></table></div></section>${canCount?`<button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`:""}`;
 }
 $("invList").addEventListener("click",e=>{
   if(!(can("admin")||can("inv.count")))return;
@@ -11712,9 +11712,9 @@ $("invList").addEventListener("click",e=>{
   if(check)entryRows[0].querySelector("[name=qty]").focus();
 });
 function renderInv(){renderInvPage();locCasSync();if($("manualCountPicker").open)renderManualCountPicker()}
-function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if((invMode==="count"||invMode==="manual")&&!admin&&!can("inv.count"))invMode="sum";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
+function renderInvPage(){if($("viewInv").hidden)return;const T=invTaskShown(),admin=can("admin");$("invExport").hidden=!admin;if(!T&&!admin&&(invMode==="open"||invMode==="move"))invMode=can("inv.count")?"count":"sum";if(invMode==="count"&&!admin&&!can("inv.count"))invMode="manual";if(invMode==="rep"&&!admin)invMode="sum";if(!T&&invMode==="open")invMode=admin||can("inv.count")?"count":"sum";if(T){invMode="open";invLocCur=T.loc}if(invMode==="move"&&!admin)invMode="open";
   if(document.activeElement!==$("invLoc"))rcvFillList("loc",invLocCur);
-  $("invTabs").innerHTML=[...(admin||can("inv.count")?[["manual","Counting"],["count","Stock In/Out"]]:[]),...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
+  $("invTabs").innerHTML=[["manual","Counting"],...(admin||can("inv.count")?[["count","Stock In/Out"]]:[]),...(admin?[["rep","📊 Report"]]:[])].map(([k,n])=>`<button type="button" class="chip" data-invmode="${k}" aria-pressed="${invMode===k}">${n}</button>`).join("");
   $("invStockSearch").hidden=invMode==="manual";
   $("invLocW").hidden=(invMode!=="open"&&invMode!=="move")||!!T;$("invTabs").hidden=!!T;$("invSearchRow").hidden=invMode==="manual"||invMode==="move"||invMode==="count";
   const category=$("invRepCategory");category.hidden=invMode!=="rep";
