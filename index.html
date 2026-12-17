@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484327303"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797484472127"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -4763,6 +4763,7 @@ function custGrp(o){if(!o?.date||!o.time||timeWord(o.time)||!custPh(o.phone)||o.
   return[...list,o].sort((a,b)=>String(a.no||"").localeCompare(String(b.no||"")))}
 const grpText=g=>g.length>3?`📦 အော်ဒါ စုစုပေါင်း ${g.length} ခု`:`📦 အော်ဒါ ${g.length} ခု${g.every(x=>x.no)?" – "+g.map(x=>x.no).join(" + "):""}`;
 const phHtml=s=>phList(s).map(esc).join("<br>");
+const isRentalCharge=ch=>!!ch.rentalId||/^အငှား\s*[·:]/.test(String(ch.note||""));
 const storedOrderCharges=o=>o.charges||(o.addAmt?[{note:o.addNote||"",amt:o.addAmt}]:[]);
 function orderCharges(o){
   const charges=storedOrderCharges(o);
@@ -5562,6 +5563,10 @@ async function buildPreviewCanvas(o){
   try{await Promise.all([document.fonts.load(`400 40px "Noto Sans Myanmar"`,MM_SAMPLE),document.fonts.load(`700 40px "Noto Sans Myanmar"`,MM_SAMPLE),document.fonts.load(`400 40px "Noto Sans Myanmar"`,LAT),document.fonts.load(`700 40px "Noto Sans Myanmar"`,LAT),document.fonts.load(`500 40px "IBM Plex Mono"`,LAT)])}catch(e){}
   /* the cake's shape is drawn as its outline icon in front of the size (only a customized shape keeps its words);
      plain canvas paths, not an SVG image, so the canvas stays exportable on every phone */
+  const rentalPhotos=new Map(await Promise.all(orderCharges(o).filter(ch=>isRentalCharge(ch)&&ch.photo).map(async ch=>{
+    const src=photoUrl(ch.photo);
+    return [ch.photo,src?await loadImage(src).catch(()=>null):null];
+  })));
   const shpKey=shapeKey(o.shape);
   const shapePath=k=>{const p=new Path2D();
     if(k==="circle")p.arc(20,20,15,0,Math.PI*2);
@@ -5680,7 +5685,18 @@ async function buildPreviewCanvas(o){
     if(!isNonCake(o)&&o.cupItems?.length)o.cupItems.forEach(l=>row(cupLbl(l),Math.round(Number(l.qty||0)*Number(l.price||0)),{color:C.muted,info:`${money(l.price)} × ${l.qty}`}));
     else if(!isNonCake(o))row("Cake",o.basePrice,{color:C.muted,info:o.count>1?`${money(o.basePrice/o.count)} × ${o.count}`:""});
     /* a charge written on several lines: the first line with the amount, the rest under it */
-    orderCharges(o).forEach(ch=>{const [l1,...more]=String(ch.note||"Additional").split("\n");row(l1,ch.amt,{color:C.muted,info:chQty(ch)});
+    orderCharges(o).forEach(ch=>{
+      const photo=isRentalCharge(ch)&&rentalPhotos.get(ch.photo);
+      if(photo){
+        const scale=Math.min(110/photo.naturalWidth,100/photo.naturalHeight),w=photo.naturalWidth*scale,h=photo.naturalHeight*scale;
+        y+=12;
+        if(paint)ctx.drawImage(photo,P,y,w,h);
+        if(ch.qty>1)text("× "+ch.qty,P+w+12,y+h/2+9,24,{color:C.muted});
+        text(money(ch.amt),P+LW,y+h/2+9,28,{align:"right",color:C.muted});
+        y+=h;
+        return;
+      }
+      const [l1,...more]=String(ch.note||"Additional").split("\n");row(l1,ch.amt,{color:C.muted,info:chQty(ch)});
       more.forEach(l=>{if(!l.trim())return;font(24);wrapLines(ctx,l,LW).forEach(w=>{y+=36;text(w,P,y,24,{color:C.muted})})})});
     if(deli)row("Delivery",o.delivAmt,{color:C.muted});
     if(o.rental?.deposit)row("Refundable rental deposit",o.rental.deposit,{color:C.muted});
@@ -5866,12 +5882,14 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
   $("pvHomePay").hidden=(!fromHome&&!rentalAction)||fromForm||isDecorator()||(!homePayment&&!rentalAction&&!can("orders.status")&&!ledgerPayment);
   $("pvHomePay").textContent=homePayment||ledgerPayment?"Payment":rentalAction?"Rental deposit":"Order status";
   $("pvHomePay").setAttribute("aria-expanded","false");
-  fbPrefetch(o);
+  const photosReady=fbPrefetch(o);
   $("preview").classList.toggle("pv-only",only);
   pvFormMode=fromForm;   /* set first: the decorator's 10-second limit does not apply to an order they are writing */
   $("preview").hidden=false;$("pvImg").removeAttribute("src");$("pvNote").textContent="ပုံ ပြင်ဆင်နေသည်…";$("pvSave").disabled=$("pvShare").disabled=$("pvSaveAll").disabled=true;
   $("pvSaveAll").hidden=!fromForm||!canWriteOrders();
   pvOrder=o;if(!$("pvHomePay").hidden)$("pvHomePay").click();
+  if(orderCharges(o).some(ch=>isRentalCharge(ch)&&ch.photo))await photosReady;
+  if(run!==pvRun)return;
   const blob=await buildPreview(o);if(run!==pvRun)return;
   pvBlob=blob;pvName=`${o.no||"order"} ${o.name||""}`.trim()+".png";pvJpg=toJpeg(blob).catch(()=>null);   /* ready before Share is tapped */
   /* a data: picture (not a blob: link), so pressing and holding it on a phone saves / shares the picture itself */
@@ -6787,7 +6805,7 @@ document.addEventListener("error",event=>{
 },true);
 function slipChargePhoto(ch,src){
   const name=esc(ch.note||"Additional");
-  if(!ch.rentalId)return `<img class="pr-chimg" src="${esc(src)}" alt="">${name}${ch.qty>1?` <small>${esc(chQty(ch))}</small>`:""}`;
+  if(!isRentalCharge(ch))return `<img class="pr-chimg" src="${esc(src)}" alt="">${name}${ch.qty>1?` <small>${esc(chQty(ch))}</small>`:""}`;
   return `<img class="pr-chimg pr-rental-img" src="${esc(src)}" alt="${name}"><span hidden>${name}</span>${ch.qty>1?` <small>× ${esc(ch.qty)}</small>`:""}`;
 }
 function slipHTML(o,live=false){
@@ -6865,10 +6883,10 @@ async function layoutSlip(o){
   el.innerHTML=slipHTML(o);
   /* the delivery copy on the receipt roll: as wide as the roll, black (a thermal printer turns colours into dots), as long as it needs */
   el.classList.toggle("roll",slipDeli&&slipRoll);el.classList.toggle("land",slipDeli&&slipLand);
+  await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
   if(slipDeli&&slipRoll){el.style.setProperty("--pc","#000");el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.setProperty("--tz","1.25");return}const pics=el.querySelectorAll(".pr-pic");
   /* wait for photos; spare room at the bottom goes to bigger photos (3–4 photos move to a 2 × 2 grid),
      then the slip is shrunk if it is still taller than the printable area (3.5" × 5.6") */
-  await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
   /* a little less than the 5.6" the paper has: printed text runs a touch taller than on screen, and a sliver over made a second, empty sheet */
   const room=Math.floor((el.classList.contains("land")?3.75:5.6)*96)-12,measure=()=>{el.classList.add("measure");const h=el.scrollHeight;el.classList.remove("measure");return h};
   el.style.zoom="";el.style.minHeight="";el.style.removeProperty("--ph");el.style.removeProperty("--tz");
@@ -8710,8 +8728,9 @@ function renderHomeNotifications(){
   $("homeTodayOrders").toggleAttribute("data-limited",expandable&&!homeOrdersExpanded);
   $("homeTodayOrders").innerHTML=`<h3>${title} (${results.length})</h3>`+(results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
     const due=!yesterday&&order.date===date?dueInfo(order):null,controls=due?.deli?dueDeliveryControls(order,due):"";
-    const rowClass=order.status==="done"?"home-order-done":order.status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run"?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
-    return `<li class="${rowClass}"><button class="home-order-open" type="button" data-home-order="${esc(order.id)}"><span class="home-order-no"><b>${esc(order.no||"—")}</b>${order.time?`<small>${esc(fmtTime(order.time))}</small>`:""}</span><span class="home-order-detail">${esc(order.name||"—")}<small>${esc([order.phone,order.status==="new"?"":statusName(order.status),query&&order.date?fmtDate(order.date):""].filter(Boolean).join(" · "))}</small>${due?`<small>${esc(due.text)}</small>`:""}</span></button>${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
+    const decorating=order.status!=="done"&&order.status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
+    const rowClass=order.status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
+    return `<li class="${rowClass}"><button class="home-order-open" type="button" data-home-order="${esc(order.id)}"><span class="home-order-no"><b>${esc(order.no||"—")}</b>${order.time?`<small>${esc(fmtTime(order.time))}</small>`:""}</span><span class="home-order-detail">${esc(order.name||"—")}<small>${esc([order.phone,decorating?"Decorating":order.status==="new"?"":statusName(order.status),query&&order.date?fmtDate(order.date):""].filter(Boolean).join(" · "))}</small>${due?`<small>${esc(due.text)}</small>`:""}</span></button>${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
   }).join("")+"</ul>":query?"<p>No matching orders.</p>":yesterday?"<p>No orders yesterday.</p>":"<p>No orders today.</p>")
     +(expandable?`<button type="button" class="chip" data-home-orders-toggle aria-controls="homeTodayOrderList" aria-expanded="${homeOrdersExpanded}">${homeOrdersExpanded?"Show fewer orders":"Show all "+results.length+" orders"}</button>`:"");
 }
