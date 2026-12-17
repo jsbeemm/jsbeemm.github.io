@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797525133284"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797525241782"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11582,6 +11582,35 @@ async function saveManualCount(item,slot,batches,owner,token){
     localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
   }
 }
+async function clearManualCount(item,slot,token){
+  const owner=item.slots?.[slot]?.by,actor=manualCountOwner(),store=db;
+  if(!owner||(owner!==actor&&!can("admin")))throw Error("You can only clear your own check.");
+  const update=current=>{
+    if(current?.slots?.[slot]?.by!==owner||current.locks?.[slot]?.token!==token||current.locks[slot].until<=Date.now()){
+      throw Error("This check has changed. Close and reopen the count form.");
+    }
+    const slots={...current.slots},locks={...current.locks};
+    delete slots[slot];
+    delete locks[slot];
+    return {...current,slots,locks,match:""};
+  };
+  if(store){
+    const catalog=manualCountCatalog(store),personal=manualCountPrivate(store,owner);
+    await store.runTransaction(async tx=>{
+      const items=(await tx.get(catalog)).data()?.items||{};
+      const checks={...(await tx.get(personal)).data()?.checks};
+      const changed=update(items[item.id]);
+      delete checks[item.id];
+      tx.set(catalog,{items:{...items,[item.id]:changed}});
+      tx.set(personal,{checks});
+    });
+  }else{
+    const local=manualCountLocal();
+    local.items[item.id]=update(local.items[item.id]);
+    if(local.checks[owner])delete local.checks[owner][item.id];
+    localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
+  }
+}
 function openManualCountPicker(countId=""){
   initItems();
   const dialog=$("manualCountPicker");
@@ -11706,9 +11735,20 @@ $("invList").addEventListener("click",async e=>{
     : `<span style="margin-inline-end:auto">${esc(savedChecker?.name||me.name||"Local user")}</span>`;
   const dialog=document.createElement("dialog");dialog.className="cfm-box wide manual-count-dialog";dialog.setAttribute("aria-label","Add counted item");
   const entries=[1,2,3].map(i=>`<tr data-count-entry><th scope="row"><span data-count-plus hidden>+ </span>#${i}</th><td><input type="number" name="qty" min="0" step="any" aria-label="Qty #${i}"></td><td><span class="manual-count-pair"><span data-count-times hidden>×</span><input type="number" name="sub" min="0" step="any" placeholder="1" aria-label="Sub qty #${i}"></span></td><td><span data-count-equals hidden>= </span><output>—</output></td><td><select name="unit" aria-label="Unit #${i}">${manualCountUnits("pc")}</select></td></tr>`).join("");
-  dialog.innerHTML=`<form><h3>Add counted item</h3><div class="form-photos count-photos"><label class="add-ph"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="photo"><span><b>+</b><span data-count-photo-caption>Add photo</span></span></label><div class="count-photo-preview" hidden><img alt="Counted item photo"><button type="button" class="o-ic" data-count-photo-remove aria-label="Remove photo">✕</button></div></div><label class="prf">Item name (Staff' usage)<input name="itemName" required maxlength="200" autofocus></label><table class="ex-tbl manual-count-entry"><thead><tr><th scope="col">#</th><th scope="col">Qty</th><th scope="col">Sub qty</th><th scope="col">Total qty</th><th scope="col">Unit</th></tr></thead><tbody>${entries}</tbody><tfoot><tr><th colspan="3" scope="row">Net qty</th><td colspan="2"><output data-count-net>0</output></td></tr></tfoot></table><p role="alert"></p><div class="cfm-btns" style="flex-wrap:wrap">${checkerField}<button type="button" class="btn ghost">Cancel</button><button type="submit" class="btn">Save</button></div></form>`;
+  dialog.innerHTML=`<form><h3>Add counted item</h3><div class="form-photos count-photos"><label class="add-ph"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="photo"><span><b>+</b><span data-count-photo-caption>Add photo</span></span></label><div class="count-photo-preview" hidden><img alt="Counted item photo"><button type="button" class="o-ic" data-count-photo-remove aria-label="Remove photo">✕</button></div></div><label class="prf">Item name (Staff' usage)<input name="itemName" required maxlength="200" autofocus></label><table class="ex-tbl manual-count-entry"><thead><tr><th scope="col">#</th><th scope="col">Qty</th><th scope="col">Sub qty</th><th scope="col">Total qty</th><th scope="col">Unit</th></tr></thead><tbody>${entries}</tbody><tfoot><tr><th colspan="3" scope="row">Net qty</th><td colspan="2"><output data-count-net>0</output></td></tr></tfoot></table><p role="alert"></p><div class="cfm-btns" style="flex-wrap:wrap">${checkerField}${savedChecker?'<button type="button" class="btn ghost danger-t" data-clear-count>Clear check</button>':""}<button type="button" class="btn ghost" data-close-count>Cancel</button><button type="submit" class="btn">Save</button></div></form>`;
   const form=dialog.querySelector("form"),fields=form.elements;
-  form.querySelector(".cfm-btns [type=button]").onclick=()=>dialog.close();
+  form.querySelector("[data-close-count]").onclick=()=>dialog.close();
+  const clear=form.querySelector("[data-clear-count]");
+  if(clear)clear.onclick=async()=>{
+    if(form.inert||!window.confirm("Clear this saved check and reopen the slot for counting?"))return;
+    form.inert=true;
+    try{
+      await clearManualCount(item,slot,token);
+      dialog.close();
+      if(!$("viewInv").hidden&&invMode==="manual")renderManualCounting();
+    }catch(error){form.querySelector("[role=alert]").textContent=error.message||"Could not clear this check."}
+    finally{form.inert=false}
+  };
   const preview=form.querySelector(".count-photo-preview"),photoInput=fields.photo;
   let photoUrl="";
   const showPhoto=()=>{
