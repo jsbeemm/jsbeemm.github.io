@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797502423204"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797502821665"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1939,6 +1939,8 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .pv-hd{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;min-width:0;margin:0}.pv-hd[hidden]{display:none}
 .pv-hdic{width:36px;padding:0}.pv-hdic .bi{width:18px;height:18px}.pv-hash{font-weight:700}.pv-sh{display:none}
 .pv-head.noed #pvEdit{display:none}
+#preview.pv-ledger-only :is(.ed-foot,#pvEdit,#pvNoBtn,#pvNoBox){display:none!important}
+#cakeSectionNav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;display:flex;gap:6px;margin:0 0 10px;padding:4px 0;background:var(--bg,#f9f4f6);border-bottom:1px solid var(--line)}#cakeSectionNav button{padding:9px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}#cakeSectionNav button[aria-current]{border-color:var(--accent);color:var(--accent);font-weight:700}
 #pvHomePayment .pv-pickup-link{display:block;padding:4px 0;margin:4px 0 10px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:600px){.pv-hd .pv-lbl{display:none}.pv-hd .pv-sh{display:inline}}.pv-head:has(.x-close.x-hid) .pv-noctl{margin-right:0}
 #pvNoBtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;margin:0}#pvNoBtn[hidden]{display:none}
@@ -2117,6 +2119,7 @@ span.star-ic{cursor:default}
   <section id="viewNew" hidden>
     <!-- what is being ordered: a cake, or bakery products (then products take the place of the cake and its design) -->
     <div class="opts kind-bar" id="optKind" role="radiogroup" aria-label="Order type"><label class="opt"><input type="radio" name="fKind" value="cake" checked><span>🎂 Cake order</span></label><label class="opt"><input type="radio" name="fKind" value="bakery"><span>🥐 Bakery products</span></label><label class="opt"><input type="radio" name="fKind" value="bouquet"><span>💐 Bouquet</span></label></div>
+    <nav id="cakeSectionNav" aria-label="Cake order sections"><button type="button" data-section="custSet" aria-current="location">Customer</button><button type="button" data-section="typeSet">Cake</button><button type="button" data-section="paySet">Payment</button></nav>
     <form id="form" class="form-grid" novalidate>
       <div>
         <fieldset>
@@ -4100,6 +4103,8 @@ function renderBak(){if(!$("bakSet")||$("bakSet").hidden)return;bakFillCust();
   $("bakSet").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 /* cake parts hide for a bakery products order, the products part shows */
 function syncKind(){const kind=kindVal(),b=kind==="bakery";
+  $("cakeSectionNav").hidden=kind!=="cake";
+  if(kind==="cake"){custTop();requestAnimationFrame(syncCakeSectionNav)}
   const bouquet=kind==="bouquet",photoField=$("orderPhotoField"),photoSlot=$(bouquet?"bouquetPhotoSlot":"cakePhotoSlot");
   $("bouquetSet").hidden=!bouquet;
   if(photoField.parentElement!==photoSlot)photoSlot.append(photoField);
@@ -4538,6 +4543,7 @@ function placeCust(f,fromScroll){
   /* "started" = anything outside the Customer frame is filled: date, time, cake type, size, flavor, shape, design, message, photos.
      The frame is complete with channel, name, phone and pickup / delivery. Its low place is right above Delivery info (then Payment). */
   if(f)custNeed=!(f.name&&f.phone&&f.channel&&(f.channel!=="Others"||f.chOther)&&f.delivery)&&!!(f.date||f.time||f.size||f.flavor||f.shape||(f.cakeType&&f.cakeType!=="std")||f.design||f.msg||f.designNote||(f.photos||[]).length);
+  if(kindVal()==="cake")return;
   const c=$("custSet");if(!c||$("viewNew").hidden||c.contains(document.activeElement))return;
   const top=c.parentElement.firstElementChild,atTop=top===c,low=c.nextElementSibling===$("delivSet");
   if(!custNeed){if(!atTop)top.before(c);return}
@@ -4547,10 +4553,26 @@ function placeCust(f,fromScroll){
     $("delivSet").before(c);const dy=ref.getBoundingClientRect().top-y0;if(dy)scrollBy(0,dy)}
   else if(fromScroll&&low&&top.getBoundingClientRect().top>0)top.before(c);   /* scrolled back up to the top of the form: it shows there again */
 }
+function syncCakeSectionNav(){
+  const nav=$("cakeSectionNav");
+  if(nav.hidden||$("viewNew").hidden)return;
+  const buttons=[...nav.querySelectorAll("button")],edge=nav.getBoundingClientRect().bottom+14;
+  const current=buttons.filter(button=>$(button.dataset.section).getBoundingClientRect().top<=edge).at(-1)||buttons[0];
+  for(const button of buttons){if(button===current)button.setAttribute("aria-current","location");else button.removeAttribute("aria-current")}
+}
+$("cakeSectionNav").addEventListener("click",event=>{
+  const button=event.target.closest("[data-section]");if(!button)return;
+  const nav=$("cakeSectionNav"),section=$(button.dataset.section);
+  const top=scrollY+section.getBoundingClientRect().top-nav.offsetHeight-(parseFloat(getComputedStyle(nav).top)||0)-8;
+  scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+});
+let cakeNavFrame=0;
+addEventListener("scroll",()=>{if(!cakeNavFrame&&!$("viewNew").hidden&&!$("cakeSectionNav").hidden)cakeNavFrame=requestAnimationFrame(()=>{cakeNavFrame=0;syncCakeSectionNav()})},{passive:true});
+addEventListener("resize",syncCakeSectionNav);
 let custT=0;addEventListener("scroll",()=>{if(custT)return;custT=setTimeout(()=>{custT=0;placeCust(null,true)},80)},{passive:true});
 /* also, as soon as Delivery info or Payment is being filled, an unfinished Customer frame comes down to sit above them
    (what was tapped stays where it is on screen) */
-$("form").addEventListener("focusin",e=>{const c=$("custSet");if(!custNeed||!c||c.nextElementSibling===$("delivSet"))return;
+$("form").addEventListener("focusin",e=>{const c=$("custSet");if(kindVal()==="cake"||!custNeed||!c||c.nextElementSibling===$("delivSet"))return;
   if(!e.target.closest("#delivSet,#paySet"))return;
   const ref=e.target,y0=ref.getBoundingClientRect().top;$("delivSet").before(c);const dy=ref.getBoundingClientRect().top-y0;if(dy)scrollBy(0,dy)});
 /* summary panel at the top of the Cake section: big photo, price, flavor, size */
@@ -5881,6 +5903,7 @@ window.addEventListener("resize",syncOrderPreviewViewport);
 window.visualViewport?.addEventListener("resize",syncOrderPreviewViewport);
 async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPayment=null){const run=++pvRun;
   previewLedgerPayment=ledgerPayment;
+  $("preview").classList.toggle("pv-ledger-only",!!ledgerPayment&&!!o.date&&o.date<todayISO());
   $("pvHomePayment").hidden=true;
   $("pvHomePayment").replaceChildren();
   const homePayment=canAddHomePayment(o),pickupAllowed=canAddPickupItems(o),rentalAction=canViewRentalReturn(o);
@@ -5927,35 +5950,51 @@ function renderLedgerPaymentEditor(panel,order,selected){
   const {index,payment}=selected;
   const methods=[...new Set([payment.method,...pmFor("sale")].filter(Boolean))];
   const originalDate=payment.date||payDay(payment)||todayISO();
-  const editable=can("orders.pay")&&!isDecorator()&&!payLocked(payment)&&!payment.pickupSaleId&&order.status!=="cancel";
+  const editable=!$("preview").classList.contains("pv-ledger-only")&&can("orders.pay")&&!isDecorator()&&!payLocked(payment)&&!payment.pickupSaleId&&order.status!=="cancel";
+  const removable=can("admin")&&!payment.pickupSaleId&&!order.deleted&&!order.deletedAt;
   const form=document.createElement("form");
   form.className="pv-home-order-status";
   form.style.display="grid";
-  form.innerHTML=`<b>Recorded payment</b><label class="pv-payment-field"><span>Payment date</span><input type="date" name="date" value="${esc(originalDate)}" max="${todayISO()}" required ${editable&&can("admin")?"":"disabled"}></label><label class="pv-payment-field"><span>Payment method</span><select name="method" ${editable?"":"disabled"}>${methods.map(method=>`<option value="${esc(method)}" ${method===payment.method?"selected":""}>${esc(pmLabel(method))}</option>`).join("")}</select></label><label class="pv-payment-field"><span>Amount (Ks)</span><input type="number" name="amount" min="1" step="any" value="${Number(payment.amt)}" required ${editable?"":"disabled"}></label>${editable?'<button class="btn" type="submit" disabled>Save changes</button>':""}<small role="status"></small>`;
+  form.innerHTML=`<b>Recorded payment</b><label class="pv-payment-field"><span>Payment date</span><input type="date" name="date" value="${esc(originalDate)}" max="${todayISO()}" required ${editable&&can("admin")?"":"disabled"}></label><label class="pv-payment-field"><span>Payment method</span><select name="method" ${editable?"":"disabled"}>${methods.map(method=>`<option value="${esc(method)}" ${method===payment.method?"selected":""}>${esc(pmLabel(method))}</option>`).join("")}</select></label><label class="pv-payment-field"><span>Amount (Ks)</span><input type="number" name="amount" min="1" step="any" value="${Number(payment.amt)}" required ${editable?"":"disabled"}></label>${editable?'<button class="btn" type="submit" disabled>Save changes</button>':""}${removable?'<button class="btn ghost danger" type="button" data-remove-payment>Delete payment</button>':""}<small role="status"></small>`;
   panel.querySelector("#pvPickupOpen").before(form);
-  if(!editable)return;
+  if(!editable&&!removable)return;
   const {method:select,date:dateInput,amount:amountInput}=form.elements;
-  const save=form.querySelector("button"),status=form.querySelector("small");
-  form.oninput=()=>{
+  const save=form.querySelector("[type=submit]"),status=form.querySelector("small");
+  if(save)form.oninput=()=>{
     save.disabled=!form.checkValidity()||(select.value===payment.method&&dateInput.value===originalDate&&amountInput.valueAsNumber===Number(payment.amt));
     status.textContent="";
   };
-  form.onsubmit=async event=>{
+  if(save)form.onsubmit=async event=>{
     event.preventDefault();
     const method=select.value,date=can("admin")?dateInput.value:originalDate,amt=amountInput.valueAsNumber;
     if(form.inert||save.disabled||!form.checkValidity()||!Number.isFinite(amt)||amt<=0||
       (method!==payment.method&&!pmFor("sale").includes(method))||!can("orders.pay"))return;
+    await persist(false,{date,method,amt});
+  };
+  const remove=form.querySelector("[data-remove-payment]");
+  if(remove)remove.onclick=async()=>{
+    if(form.inert||!can("admin"))return;
+    form.inert=true;
+    try{
+      if(await askConfirm("Delete payment?",[order.no,fmt(Number(payment.amt)),pmLabel(payment.method),fmtDate(originalDate)].filter(Boolean).join(" · "),"Delete"))await persist(true);
+    }finally{form.inert=false}
+  };
+  async function persist(deleting,fields){
     form.inert=true;
     function change(current){
       const payments=[...orderPayments(current)],old=payments[index];
-      if(!old||current.status==="cancel"||current.deleted||current.deletedAt||payLocked(old)||
+      if(!old||current.deleted||current.deletedAt||old.pickupSaleId||payLocked(old)||
+        (deleting?!can("admin"):(!can("orders.pay")||current.status==="cancel"))||
         ["at","date","method","amt","by"].some(key=>old[key]!==payment[key]))throw Error("Payment changed. Reopen the order and try again.");
-      const updated={...old,date,method,amt};
-      if(method!==old.method||amt!==Number(old.amt)){delete updated.conf;delete updated.sconf}
-      payments[index]=updated;
+      const updated=deleting?null:{...old,...fields};
+      if(deleting)payments.splice(index,1);
+      else{
+        if(updated.method!==old.method||updated.amt!==Number(old.amt)){delete updated.conf;delete updated.sconf}
+        payments[index]=updated;
+      }
       const deposit=payments.reduce((total,line)=>total+(Number(line.amt)||0),0);
-      const patch={payments,deposit,pay:payments.at(-1).method,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
-        history:addHist(current,"pay",[`Payment changed: ${payDesc(old)} → ${payDesc(updated)}`])};
+      const patch={payments,deposit,pay:payments.at(-1)?.method||"",updatedAt:new Date().toISOString(),updatedBy:me.id||null,
+        history:addHist(current,"pay",[deleting?`Payment deleted: ${payDesc(old)}`:`Payment changed: ${payDesc(old)} → ${payDesc(updated)}`])};
       const order={...current,...patch};
       if(orderWasPickedUp(order))patch.status=pickupPaymentStatus(order);
       return patch;
@@ -5982,14 +6021,15 @@ function renderLedgerPaymentEditor(panel,order,selected){
         updated={...current,...patch};
       }
       renderHomeSaleCash();
-      toast("Payment updated");
+      toast(deleting?"Payment deleted":"Payment updated");
       if(!$("preview").hidden&&pvOrder?.id===order.id&&panel.contains(form)){
-        openPreview(updated,false,false,true,{index,payment:orderPayments(updated)[index]});
+        if(deleting)openPreview(updated,false,!!updated.date&&updated.date<todayISO(),true);
+        else openPreview(updated,false,false,true,{index,payment:orderPayments(updated)[index]});
       }
     }catch(error){
-      status.textContent=error.code?"Could not save payment. Try again.":error.message;
+      status.textContent=error.code?(deleting?"Could not delete payment. Try again.":"Could not save payment. Try again."):error.message;
     }finally{form.inert=false}
-  };
+  }
 }
 
 const canAddPickupItems=order=>!!order?.id&&can("orders.pay")&&!isDecorator()&&order.status!=="cancel"&&!order.deleted&&!order.deletedAt;
@@ -6153,6 +6193,10 @@ $("pvHomePay").onclick=()=>{
   if(!order||isDecorator()||(!canAddHomePayment(order)&&!canAddPickupItems(order)&&!canViewRentalReturn(order)&&!can("orders.status")&&!previewLedgerPayment))return;
   panel.hidden=!panel.hidden;$("pvHomePay").setAttribute("aria-expanded",String(!panel.hidden));if(panel.hidden)return;
   if(panel.firstElementChild){syncHomeOrderStatus(order);return}
+  if($("preview").classList.contains("pv-ledger-only")&&previewLedgerPayment){
+    const anchor=document.createElement("span");anchor.id="pvPickupOpen";anchor.hidden=true;panel.append(anchor);
+    renderLedgerPaymentEditor(panel,order,previewLedgerPayment);return;
+  }
   panel.innerHTML=`<label class="pv-home-order-status"><span>Order status</span><select data-pv-order-status></select></label><form data-pv-cancel-order hidden><label>Cancellation reason <textarea name="reason" rows="2" required></textarea></label><button type="submit" class="btn">Cancel order</button><button type="button" class="btn ghost" data-pv-cancel-close>Keep order</button></form><div data-preview-rental></div><button type="button" class="link pv-pickup-link" id="pvPickupOpen" hidden>+ Add pickup items</button><h3 data-pv-payment-title>Payment</h3><form class="qp"><span>Order balance ${fmt(balOf(order))}</span>${canAddPickupItems(order)?`<div data-pickup-items><div data-pickup-lines></div><p data-pickup-total hidden></p></div>`:""}
     ${can("admin")?`<label class="pv-payment-field"><span>Date</span>${dateSelect("qp-d",todayISO(),"Payment date","",false,todayISO())}</label>`:""}
     <label class="pv-payment-field"><span>Method</span><select name="method" required><option value="">Choose method</option>${pmFor("sale").map(method=>`<option value="${esc(method)}">${esc(pmLabel(method))}</option>`).join("")}</select></label>
@@ -7967,7 +8011,7 @@ function showTab(which){
   if(which==="list")autoDraft();
   $("tabList").setAttribute("aria-selected",which==="list");$("tabNew").setAttribute("aria-selected",which==="new");
   $("viewList").hidden=which!=="list";$("viewNew").hidden=which!=="new";
-  if(which==="new")custTop();   /* the form always opens with Customer at the top (it moves down later only while scrolling) */
+  if(which==="new"){custTop();requestAnimationFrame(syncCakeSectionNav)}   /* the form always opens with Customer at the top (it moves down later only while scrolling) */
   if(which==="list")render();
   syncNewBtns();
 }
@@ -9270,7 +9314,10 @@ function renderHomeSaleCash(){
     const button=event.target.closest("[data-ledger-payment]");
     if(!button)return;
     const row=rows[Number(button.dataset.ledgerPayment)];
-    if(row?.order)openPreview(row.order,false,false,true,row.payment?{index:row.index,payment:row.payment}:null);
+    if(row?.order){
+      const past=!!row.order.date&&row.order.date<todayISO();
+      openPreview(row.order,false,past&&!(admin&&row.payment),true,row.payment&&(!past||admin)?{index:row.index,payment:row.payment}:null);
+    }
     else if(row?.saleId)openSaleDet(sales.find(sale=>sale.id===row.saleId));
   };
   const summary=homeSaleCashSummary(rows);
