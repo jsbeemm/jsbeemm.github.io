@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797479584850"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797480050717"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6340,51 +6340,55 @@ function decorationCakeParts(order){
       label:"Tier "+(i+1)+(layers.length>1?" · Layer "+(j+1):"")+" · "+tierSz(tier),qty:qty*lpOf(tier,j)}));
   });
 }
+function legacySmallCakeStock(part,flavor){
+  if(!["m4","m5","cupcake"].includes(part.size))return null;
+  const matchNames=FLAVORS.filter(f=>!f.off).map(f=>({key:f.k,name:pdNorm(f.n.replace(/\s+cake$/i,""))})).filter(f=>f.name&&f.name!=="other").sort((a,b)=>b.name.length-a.name.length);
+  const matches=pds.filter(product=>{
+    if(product.cakeFlavor&&product.cakeFlavor!==flavor.k)return false;
+    const label=pdNorm(product.name);
+    const size=part.size==="cupcake"?/cup\s*cakes?/.test(label):new RegExp("(?:^|\\D)"+part.size.slice(1)+"\\s*(?:[″\"]|inch\\b)").test(label);
+    return size&&matchNames.find(candidate=>label.includes(candidate.name))?.key===flavor.k;
+  });
+  return matches.length===1?matches[0]:null;
+}
 function decorationFlavorChoices(part){
   const products=pds.filter(p=>p.cakeFlavor&&String(p.cakeSize)===String(part.size)&&
     (p.cakeShape?p.cakeShape===part.shape:!(p.shapeOff||[]).includes(part.shape)));
-  const choices=products.map(p=>({key:"product:"+p.id,pid:String(p.id),flavor:p.cakeFlavor,
-    flavorName:FLAVORS.find(f=>f.k===p.cakeFlavor)?.n||p.name,product:p.name,shape:part.shape,qty:part.qty}));
-  for(const f of FLAVORS){
-    if(!f.off&&!products.some(p=>p.cakeFlavor===f.k))choices.push({key:"flavor:"+f.k,flavor:f.k,flavorName:f.n,shape:part.shape,qty:part.qty});
-  }
-  return choices;
+  return FLAVORS.filter(flavor=>!flavor.off).map(flavor=>{
+    const matches=products.filter(product=>product.cakeFlavor===flavor.k);
+    const legacy=legacySmallCakeStock(part,flavor);
+    const product=matches.find(p=>!p.cakeTier&&p.cakeShape===part.shape)||matches.find(p=>!p.cakeTier&&!p.cakeShape)||matches[0]||legacy;
+    return {key:flavor.k,flavor:flavor.k,flavorName:flavor.n,shape:part.shape,qty:part.qty,
+      ...(product?{pid:String(product.id),product:product.name}:{})};
+  });
 }
 function selectDecorationFlavors(order,linkStock=false){
   const dialog=$("decoFlavorDlg"),form=$("decoFlavorForm");
   if(dialog.open)return Promise.resolve(null);
   const parts=decorationCakeParts(order);
-  const stockProducts=pds.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  const choiceLists=parts.map(part=>linkStock?stockProducts.map(product=>({key:"product:"+product.id,pid:String(product.id),product:product.name,flavor:product.cakeFlavor||"",flavorName:FLAVORS.find(f=>f.k===product.cakeFlavor)?.n||product.name,shape:part.shape,qty:part.qty})):decorationFlavorChoices(part));
+  const choiceLists=parts.map(decorationFlavorChoices);
   $("decoFlavorTitle").textContent=linkStock?"Link Production stock":"Cake flavor used";
-  form.querySelector("[type=submit]").textContent=linkStock?"Link stock":"Finish decorating";
+  form.querySelector("[type=submit]").textContent=linkStock?"Link stock":"Start decorating";
   const container=$("decoFlavorLines");
   container.replaceChildren();
   const fields=[];
   for(let i=0;i<parts.length;i++){
     const label=document.createElement("label"),select=document.createElement("select");
     label.className="prf";label.textContent=parts[i].label;
-    select.required=true;select.append(new Option(linkStock?"Choose the stock product used":"Choose cake flavor",""));
+    select.required=true;select.append(new Option("Choose cake flavor",""));
     for(const choice of choiceLists[i]){
-      select.append(new Option(linkStock?choice.product:choice.pid?choice.flavorName+" · "+choice.product:choice.flavorName+" · Stock link missing",choice.key));
+      select.append(new Option(choice.flavorName,choice.key));
     }
-    const stockLabel=document.createElement("label"),stockSelect=document.createElement("select");
-    stockLabel.className="prf";stockLabel.textContent="Stock product (optional)";stockLabel.hidden=true;
-    stockSelect.append(new Option("Choose the stock product used",""));
-    for(const product of stockProducts)stockSelect.append(new Option(product.name+(product.code?" · "+product.code:""),String(product.id)));
-    select.onchange=()=>{stockSelect.value="";stockLabel.hidden=!select.value||select.value.startsWith("product:")};
-    label.append(select);stockLabel.append(stockSelect);container.append(label,stockLabel);fields.push({select,stockSelect});
+    select.value=order.decorationStock?.lines?.[i]?.flavor||"";
+    label.append(select);container.append(label);fields.push(select);
   }
   return new Promise(resolve=>{
     let selection=null;
     form.onsubmit=event=>{
       event.preventDefault();
-      selection=fields.map(({select,stockSelect},i)=>{
-        const choice=choiceLists[i].find(option=>option.key===select.value);
-        const product=stockProducts.find(p=>String(p.id)===stockSelect.value);
-        return choice&&product?{...choice,pid:String(product.id),product:product.name}:choice;
-      });
-      if(selection.some(choice=>!choice))return;
+      const chosen=fields.map((select,i)=>choiceLists[i].find(option=>option.key===select.value));
+      if(chosen.some(choice=>!choice))return;
+      selection=chosen;
       dialog.close();
     };
     dialog.addEventListener("close",()=>{form.onsubmit=null;resolve(selection)},{once:true});
@@ -6411,7 +6415,7 @@ async function finishPreviewDeco(o,file,reason){
 $("pvFinishLater").addEventListener("click",async()=>{
   const o=previewFinishOrder();if(!canFinishDeco(o))return;
   if(needsRedoReason(o)){askRedoReason("Finish decorating",reason=>finishPreviewDeco(o,null,reason));return}
-  if((o.decorationStock||!decorationCakeParts(o).length)&&!await askConfirm(`Finish decorating ${o.no}?`,"The order will be set to Ready. You can add the photo later from Order preview.","Finish decorating"))return;
+  if(!await askConfirm(`Finish decorating ${o.no}?`,"The order will be set to Ready. You can add the photo later from Order preview.","Finish decorating"))return;
   await finishPreviewDeco(o,null,null);
 });
 /* the finished-cake photo added afterwards, by anyone who decorates (or an Admin) */
@@ -7119,7 +7123,7 @@ function render(){
         <!-- Delivery / call if early / send a photo: one line each, as wide as their words, on the right under the number and date -->
         ${o.delivery==="delivery"||o.delivery==="later"||o.callEarly||o.sendPhoto||o.withVoucher||o.noCollect||grp.length>1||o.noPending?`<div class="o-modes">${o.noPending?`<span class="mode call" title="Offline ဖြစ်နေတုန်း သိမ်းထားလို့ Internet ပြန်ရမှ အတည်ပြုပါမယ်">📴 No. အတည်မပြုရသေး</span>`:""}${o.delivery==="delivery"?`<span class="mode deli">🚚 Delivery</span>`:o.delivery==="later"?`<span class="mode call" title="Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်">🕓 Delivery ယူဖြစ်မယူဖြစ် ပြန်ပြောမည်</span>`:o.callEarly?`<span class="mode call" title="စောရလျှင် ဖုန်းဆက်ပေးပါ">📞 စောရလျှင် ဖုန်းဆက်</span>`:""}${o.withVoucher?`<span class="mode call" title="ဘောက်ချာထည့်ရန်">🧾 ဘောက်ချာထည့်ရန်</span>`:""}${o.sendPhoto?`<span class="mode call" title="ဓာတ်ပုံပို့ပေးရန်">📷 ဓာတ်ပုံပို့ရန်</span>`:""}${o.noCollect?`<span class="mode call" title="ဝယ်သူဆီက ငွေကောက်ရန်မလို">💸 ငွေကောက်ရန်မလို</span>`:""}${grp.length>1?`<span class="mode grp" title="Same customer, same day, time and place">${esc(grpText(grp))}</span>`:""}</div>`:""}
         ${isNonCake(o)?bakCard(o):""}<p class="o-cake"${isNonCake(o)?" hidden":""}><b class="o-flv">${(()=>{const sk=shapeKey(o.shape),show=o.shape||o.decoType!=="cupcake",inside=show?shapeSizeIcon(sk,sz):"";
-          return`<span class="o-shape" title="${esc(shapeName(o))}">${show?(inside||shapeIcon(sk,"shp-ic"))+(sk==="custom"?esc(shapeName(o)):""):""}</span>${inside?"":` <span class="nw">${sz}</span>`}`})()} ${esc(fl)}</b>${[dcLabel(o)?`<span class="dc">${esc(dcLabel(o))}</span>`:"",ctOf(o)!=="std"?`<b>${ctLbl(o)}</b>`:o.tiers>1?`${o.tiers} ထပ်`:""].filter(Boolean).join(" · ")}</p>
+          return`<span class="o-shape" title="${esc(shapeName(o))}">${show?(inside||shapeIcon(sk,"shp-ic"))+(sk==="custom"?esc(shapeName(o)):""):""}</span>${inside?"":` <span class="nw">${sz}</span>`}`})()} ${esc(fl)}${o.decorationStock?.lines?.length?` (${esc([...new Set(o.decorationStock.lines.map(line=>line.flavorName).filter(Boolean))].join(", "))})`:""}</b>${[dcLabel(o)?`<span class="dc">${esc(dcLabel(o))}</span>`:"",ctOf(o)!=="std"?`<b>${ctLbl(o)}</b>`:o.tiers>1?`${o.tiers} ထပ်`:""].filter(Boolean).join(" · ")}</p>
         ${(()=>{/* everything about the cake's design sits right under the design code */
           const dn=o.designNote??[o.color?"ခရင်မ် – "+o.color:"",o.note||""].filter(Boolean).join("၊ ");
           const adds=[...orderCharges(o).map(c=>`${esc(c.note||"Additional")} ${fmt(c.amt)}`),...ex.map(esc)];
@@ -7424,6 +7428,15 @@ function decoReopen(){if(decoReopened||performance.now()>20000||!db||!me.id||vie
   const l=myLiveDecos();if(l.length!==1)return;decoReopened=true;openPreview(l[0]);toast(`${l[0].no} — Decorating လုပ်နေဆဲပါ`,4000)}
 setInterval(()=>{decoReopen();if(!$("viewHome").hidden)decoRemSync()},1500);
 async function decoStart(o){
+  const parts=decorationCakeParts(o);
+  let selected=null;
+  if(!o.decorationStock&&parts.length){
+    selected=await selectDecorationFlavors(o);
+    if(!selected)return;
+    const current=orders.find(order=>order.id===o.id);
+    if(!current||current.deleted||current.deletedAt||current.status==="cancel"||current.deco?.startAt!==o.deco?.startAt||JSON.stringify(decorationCakeParts(current))!==JSON.stringify(parts))return;
+    o=current;
+  }
   const now=new Date().toISOString(),redo=!!(o.deco?.endAt||o.deco?.redo)||o.status==="ready"||o.status==="deli_req";   /* a Ready cake is redecorated, even if it was set Ready by hand */
   /* redecorating a finished cake carries on from its whole decorating time; the new finish photo replaces the old one */
   const before=o.deco?(o.deco.endAt?decoSecs(o.deco):prevSecsOf(o.deco)):0,what=redo?"Redecorating":"Started decorating";
@@ -7434,7 +7447,20 @@ async function decoStart(o){
   /* there is no "Preparing" any more: a cake being decorated stays Pending Order (a Ready cake redecorated goes back to it) */
   /* a cake already asked for delivery keeps that status while it is redecorated */
   if(o.status==="ready"){patch.status="new";patch.history=addHist(o,"deco",[what,`${statusName("ready")} → ${statusName("new")}`])}
-  try{await patchOrder(o.id,patch);if(!redo&&!before)toast("Decorating started");   /* no "… so far" message when resuming or redecorating */
+  if(selected&&!o.decorationStock){
+    patch.decorationStock={date:localDay(now),lines:selected.map(({key,...line})=>line)};
+    patch.history[patch.history.length-1].changes.push("Cake used: "+selected.map(line=>line.flavorName).join(", "));
+  }
+  try{
+    if(col&&selected){
+      const ref=col.doc(o.id);
+      await db.runTransaction(async tx=>{
+        const snap=await tx.get(ref),current=snap.data();
+        if(!current||current.decorationStock||current.deleted||current.deletedAt||(current.status==="baking"?"new":current.status)!==(o.status==="baking"?"new":o.status)||(current.deco?.startAt||null)!==(o.deco?.startAt||null)||JSON.stringify(decorationCakeParts(current))!==JSON.stringify(parts))throw Error("stale");
+        tx.update(ref,patch);
+      });
+    }else await patchOrder(o.id,patch);
+    if(selected?.some(line=>!line.pid))toast("Flavor saved. Matching Production stock product is missing.");else if(!redo&&!before)toast("Decorating started");   /* no "… so far" message when resuming or redecorating */
     /* jump to the Preparing tab and open the order, so the decorator has the full details in front of them */
     statusF="new";render();openPreview({...(orders.find(x=>x.id===o.id)||o),...patch})}
   catch(x){toast("သိမ်းမရပါ")}
@@ -7450,34 +7476,21 @@ async function decoFinish(o,file,reason){
     });return;
   }
   if(file&&!canStore()){toast("ဒီစာမျက်နှာမှာ ဓာတ်ပုံတင်ခွင့် မရှိပါ",4000);return}
-  let selected=null;
-  const parts=decorationCakeParts(o);
-  if(!o.decorationStock&&parts.length){
-    selected=await selectDecorationFlavors(o);
-    if(!selected)return;
-  }
   const live=orders.find(order=>order.id===o.id);
   if(!canFinishDeco(live)||live.deco.startAt!==o.deco.startAt||finishingDecos.has(o.id))return;
-  if(selected&&JSON.stringify(decorationCakeParts(live))!==JSON.stringify(parts)){toast("Order changed. Reopen it and select the cake flavor again.");return}
   o=live;
   finishingDecos.add(o.id);if(file)toast("Uploading photo…",15000);
   try{
 
     const photo=file?await storePhoto(await shrinkImage(file)):null,now=new Date().toISOString();
     const finishPatch=current=>{
-      if(!canFinishDeco(current)||current.deco.startAt!==o.deco.startAt||
-        (selected&&JSON.stringify(decorationCakeParts(current))!==JSON.stringify(parts)))throw Error("stale");
+      if(!canFinishDeco(current)||current.deco.startAt!==o.deco.startAt)throw Error("stale");
       const deco={...current.deco,endAt:now,photo:photo?.id||null};
       Object.assign(deco,closeAllHelp(deco,now));
       const changes=[`Finished decorating · ${fmtDur(decoMins(deco))}${file?"":" · photo later"}`];
       const lateRedo=needsRedoReason(current)&&reason;
       if(lateRedo){deco.redoReason=reason;changes.push("Redecorate reason: "+redoReasonText(reason))}
       const patch={deco,updatedAt:now,updatedBy:me.id||null};
-      if(selected&&!current.decorationStock){
-        const lines=selected.map(({key,...line})=>line);
-        patch.decorationStock={date:localDay(now),lines};
-        changes.push("Cake used: "+lines.map(line=>line.flavorName+(line.pid?"":" (stock link missing)")).join(", "));
-      }
       if(current.status==="new"||current.status==="baking"){
         patch.status="ready";
         changes.push(statusName(current.status)+" → "+statusName("ready"));
@@ -7540,7 +7553,7 @@ async function linkYesterdayCake(order){
     if(!canLinkYesterdayCake(current)||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
     const date=current.decorationStock?.date||localDay(current.deco?.endAt)||localDay(current.pickedUpAt)||current.date;
     return {decorationStock:{date,lines},updatedAt:new Date().toISOString(),updatedBy:me.id||null,
-      history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.product).join(", ")])};
+      history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.flavorName).join(", ")])};
   };
   try{
     if(col){
@@ -7550,7 +7563,7 @@ async function linkYesterdayCake(order){
         tx.update(ref,makePatch(snap.exists?{...snap.data(),id:order.id}:null));
       });
     }else await patchOrder(order.id,makePatch(orders.find(item=>item.id===order.id)));
-    toast("Production stock linked.");
+    toast(lines.some(line=>!line.pid)?"Flavor saved. Matching Production stock product is missing.":"Production stock linked.");
   }catch{toast("Could not link Production stock. Reopen the order and try again.")}
 }
 function rentalOrderActions(o,showSettled=false){
