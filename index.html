@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797504028547"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797506920588"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -3927,7 +3927,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["reportFullTimeScore","reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","decorationStock","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["reportFullTimeScore","reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","decorationStock","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","pickupPreviousStatus","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -5875,7 +5875,7 @@ function canAddHomePayment(order){return can("orders.pay")&&!isDecorator()&&orde
 async function saveOrderStatus(order,status,reason=""){
   const now=new Date().toISOString();
   const pickedUp=status==="done",nextStatus=pickedUp?pickupPaymentStatus(order):status;
-  const change=status==="cancel"?{cancelReason:reason,cancelAt:now,cancelBy:me.id||null}:{pickedUpAt:pickedUp?(order.pickedUpAt||now):null};
+  const change=status==="cancel"?{cancelReason:reason,cancelAt:now,cancelBy:me.id||null}:{pickedUpAt:pickedUp?(order.pickedUpAt||now):null,pickupPreviousStatus:pickedUp?(orderWasPickedUp(order)?order.pickupPreviousStatus||null:order.status):null};
   const fromLabel=pickedUp&&order.delivery==="delivery"&&order.deliBy?"Delivery picked up ("+order.deliBy+")":statusName(order.status);
   await patchOrder(order.id,{status:nextStatus,...change,updatedAt:now,updatedBy:me.id||null,
     history:addHist(order,"status",[fromLabel+" → "+statusName(nextStatus)])});
@@ -9259,6 +9259,46 @@ $("homeActivitiesToggle").onclick=()=>{
   homeActivitiesUser=homeActivitiesUser===user?null:user;
   renderHomeSaleCash();
 };
+function previousPickupStatus(order){
+  const allowed=["new","baking","ready","deli_req"];
+  if(allowed.includes(order.pickupPreviousStatus))return order.pickupPreviousStatus;
+  for(const event of [...(order.history||[])].reverse()){
+    if(event.act!=="status")continue;
+    for(const line of event.changes||[]){
+      const [from,to]=String(line).split(" → ");
+      if(!["done","awaiting_pay"].some(status=>statusName(status)===to))continue;
+      if(from.startsWith("Delivery picked up (")&&order.delivery==="delivery"&&order.reqDeliAt)return "deli_req";
+      const prior=allowed.find(status=>statusName(status)===from);
+      if(prior)return prior;
+    }
+  }
+  return "ready";
+}
+async function undoHomePickup(order){
+  if(myRole()!=="admin"||!order.pickedUpAt||!orderWasPickedUp(order))return;
+  const status=previousPickupStatus(order);
+  if(!await askConfirm("Undo pickup?",order.no+" · Restore status: "+statusName(status),"Undo pickup",true))return;
+  const change=current=>{
+    if(myRole()!=="admin"||!current||current.deleted||current.deletedAt||!orderWasPickedUp(current)||current.pickedUpAt!==order.pickedUpAt||previousPickupStatus(current)!==status)throw Error("Pickup changed. Reopen Today’s activities and try again.");
+    return {status,pickedUpAt:null,pickupPreviousStatus:null,updatedAt:new Date().toISOString(),updatedBy:me.id||null,
+      history:addHist(current,"status",["Pickup undone → "+statusName(status)])};
+  };
+  try{
+    if(col){
+      const ref=col.doc(order.id);
+      const patch=await db.runTransaction(async tx=>{
+        const update=change((await tx.get(ref)).data());
+        tx.update(ref,update);
+        return update;
+      });
+      for(const list of [orders,archiveOrders,homeSaleOrderFeed?.legacy,homeSaleOrderFeed?.indexed,homeSaleOrderFeed?.pickups]){
+        const cached=list?.find(o=>o.id===order.id);
+        if(cached)Object.assign(cached,patch);
+      }
+    }else await patchOrder(order.id,change(orders.find(o=>o.id===order.id)));
+    renderHomeSaleCash();toast("Pickup undone");
+  }catch(error){toast(error.code?"Could not undo pickup. Try again.":error.message)}
+}
 function renderHomeSaleCash(){
   const onHome=view==="home"&&!document.body.classList.contains("locked");
   const admin=onHome&&myRole()==="admin",seller=onHome&&canSeeHomeSaleCash();
@@ -9297,9 +9337,11 @@ function renderHomeSaleCash(){
   rows.sort((a,b)=>homeActivityTime(b.at,date)-homeActivityTime(a.at,date)||String(a.no||"").localeCompare(String(b.no||"")));
   const amount=(value,currency)=>(currency==="MMK"?fmt(value):Number(value).toLocaleString("en-US")+" "+currency);
   const today=todayISO();
-  $("homeSaleCashRows").innerHTML=rows.length?`<ul>${rows.map((row,index)=>`<li>${row.order||row.saleId?`<button type="button" class="cash-order-link" data-ledger-payment="${index}">`:""}<div><b>${esc(row.no||"—")}</b>${row.name?` <span>${esc(row.name)}</span>`:""}${((orderDate)=>orderDate?`<small>Order date · ${esc(orderDate)}</small>`:"")(homeActivityOrderDate(row.order,today))}<small>${esc(row.type)}${row.method?" · "+esc(pmLabel(row.method)):""}</small></div><strong class="${row.activity?"cash-activity":row.amount<0?"cash-out":"cash-in"}">${row.activity?(row.amount?esc(amount(row.amount,row.currency)):""):((row.amount<0?"−":"+")+esc(amount(Math.abs(row.amount),row.currency)))}</strong>${row.order||row.saleId?"</button>":""}${row.cashKind&&canManageHomeCash(row.cashRecord.by)?`<div class="home-cash-row-actions"><button type="button" class="link" data-cash-edit="${index}">Edit</button><button type="button" class="link danger" data-cash-delete="${index}">Delete</button></div>`:""}</li>`).join("")}</ul>`:
+  $("homeSaleCashRows").innerHTML=rows.length?`<ul>${rows.map((row,index)=>`<li>${row.order||row.saleId?`<button type="button" class="cash-order-link" data-ledger-payment="${index}">`:""}<div><b>${esc(row.no||"—")}</b>${row.name?` <span>${esc(row.name)}</span>`:""}${((orderDate)=>orderDate?`<small>Order date · ${esc(orderDate)}</small>`:"")(homeActivityOrderDate(row.order,today))}<small>${esc(row.type)}${row.method?" · "+esc(pmLabel(row.method)):""}</small></div><strong class="${row.activity?"cash-activity":row.amount<0?"cash-out":"cash-in"}">${row.activity?(row.amount?esc(amount(row.amount,row.currency)):""):((row.amount<0?"−":"+")+esc(amount(Math.abs(row.amount),row.currency)))}</strong>${row.order||row.saleId?"</button>":""}${admin&&row.activity&&row.order?.pickedUpAt?`<div class="home-cash-row-actions"><button type="button" class="link danger" data-undo-pickup="${index}">Undo pickup</button></div>`:""}${row.cashKind&&canManageHomeCash(row.cashRecord.by)?`<div class="home-cash-row-actions"><button type="button" class="link" data-cash-edit="${index}">Edit</button><button type="button" class="link danger" data-cash-delete="${index}">Delete</button></div>`:""}</li>`).join("")}</ul>`:
     `<p>${feed?.loading?"Loading payments…":feed?.error?"Could not load all order payments.":"No activities today."}</p>`;
   $("homeSaleCashRows").onclick=async event=>{
+    const undo=event.target.closest("[data-undo-pickup]");
+    if(undo){const row=rows[Number(undo.dataset.undoPickup)];if(row?.activity&&row.order)await undoHomePickup(row.order);return}
     const cashButton=event.target.closest("[data-cash-edit],[data-cash-delete]");
     if(cashButton){
       const row=rows[Number(cashButton.dataset.cashEdit??cashButton.dataset.cashDelete)];
