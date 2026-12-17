@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797523019169"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797523597242"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11534,12 +11534,14 @@ async function saveManualCount(item,slot,batches,owner=manualCountOwner()){
     localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
   }
 }
-function openManualCountPicker(){
+function openManualCountPicker(countId=""){
   initItems();
   const dialog=$("manualCountPicker");
   $("manualCountPickerQuery").value="";
   $("manualCountPickerStatus").textContent="";
   dialog.dataset.category="";
+  dialog.dataset.countId=countId;
+  $("manualCountPickerTitle").textContent=countId?"Link with Raw Material":"Add raw material";
   renderManualCountPicker();
   dialog.showModal();
 }
@@ -11553,25 +11555,34 @@ function renderManualCountPicker(){
   const counted=manualCountRows().items;
   const filtered=matches.filter(item=>!category||(item.cat||"Other")===category).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   $("manualCountPickerItems").innerHTML=filtered.length?filtered.map(item=>{
-    const added=Object.hasOwn(counted,"raw:"+item.id);
+    const added=!dialog.dataset.countId&&Object.hasOwn(counted,"raw:"+item.id);
     return `<button type="button" class="so-hit so-phit so-one" data-count-material="${esc(item.id)}" ${added?"disabled":""}>${item.photo?`<img src="${esc(photoUrl(item.photo))}" alt="" loading="lazy">`:'<span class="so-ph">📦</span>'}<span><b>${esc(item.name)}</b><br><code>${esc(item.code||"")}</code></span>${added?"<small>Added</small>":""}</button>`;
   }).join(""):'<p class="side-help">No raw materials found.</p>';
 }
-async function addManualCountMaterial(material){
+async function addManualCountMaterial(material,countId=""){
   if(!(can("admin")||can("inv.count")))throw Error("Inventory counting access is required.");
-  const id="raw:"+material.id;
+  const id=countId||"raw:"+material.id;
   const item={id,name:material.name,photo:"",photoId:material.photo||"",unit:invUnitOf(material)||"pc",slots:{}};
+  const linkedItem=countId?manualCountRows().items[countId]:null;
+  const update=current=>{
+    if(!countId)return current||item;
+    const existing=current||linkedItem;
+    if(!existing)throw Error("Counting item is no longer available.");
+    return {...existing,rawMaterialId:material.id,rawMaterialName:material.name,photoId:material.photo||""};
+  };
   const store=db;
   if(store){
     const ref=manualCountCatalog(store);
     await store.runTransaction(async tx=>{
       const catalog=(await tx.get(ref)).data()?.items||{};
-      if(!Object.hasOwn(catalog,id))tx.set(ref,{items:{...catalog,[id]:item}});
+      const next=update(catalog[id]);
+      if(next!==catalog[id])tx.set(ref,{items:{...catalog,[id]:next}});
     });
   }else{
     const local=manualCountLocal();
-    if(!Object.hasOwn(local.items,id)){
-      local.items[id]=item;
+    const next=update(local.items[id]);
+    if(next!==local.items[id]){
+      local.items[id]=next;
       localStorage.setItem(manualCountLocalKey,JSON.stringify(local));
     }
   }
@@ -11588,13 +11599,14 @@ $("manualCountPickerItems").addEventListener("click",async event=>{
   if(dialog.inert)return;
   dialog.inert=true;
   try{
-    await addManualCountMaterial(item);
+    await addManualCountMaterial(item,dialog.dataset.countId||"");
     dialog.close();
     if(!$("viewInv").hidden&&invMode==="manual")renderManualCounting();
   }catch(error){status.textContent=error.message||"Could not add raw material."}
   finally{dialog.inert=false}
 });
 $("manualCountPicker").addEventListener("cancel",event=>{if(event.currentTarget.inert)event.preventDefault()});
+const manualCountPhoto=item=>(item.photoId&&photoUrl(item.photoId))||item.photo||"";
 function renderManualCounting(){
   watchManualCounts();
   const {items,checks}=manualCountRows(),owner=manualCountOwner(),admin=can("admin");
@@ -11608,10 +11620,12 @@ function renderManualCounting(){
     const value=`<strong>${esc(total)}</strong><br><small>${esc(slot.name)}</small>`;
     return admin||slot.by===owner?btn(value):value;
   };
-  $("invList").innerHTML=`${manualCountError?`<p role="alert">${esc(manualCountError)}</p>`:""}<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th>${manualCountSlots.map(key=>`<th>Checker ${key}<br><small>Total qty</small></th>`).join("")}<th>Result</th></tr></thead><tbody>${rows.map(item=>`<tr><td>${(item.photoId||item.photo)?`<img src="${esc(item.photoId?photoUrl(item.photoId):item.photo)}" alt="">`:"—"}</td><td>${esc(item.name)}</td>${manualCountSlots.map(key=>`<td>${cell(item,key)}</td>`).join("")}<td>${item.match?"Counting correct":""}</td></tr>`).join("")||'<tr><td colspan="6">No counted items yet.</td></tr>'}</tbody></table></div></section><button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`;
+  $("invList").innerHTML=`${manualCountError?`<p role="alert">${esc(manualCountError)}</p>`:""}<section class="ex-card"><div class="mb-report-table"><table class="ex-tbl manual-count"><thead><tr><th>Photo</th><th>Item name</th>${manualCountSlots.map(key=>`<th>Checker ${key}<br><small>Total qty</small></th>`).join("")}<th>Result</th><th>Link with Raw Material</th></tr></thead><tbody>${rows.map(item=>`<tr><td>${manualCountPhoto(item)?`<img src="${esc(manualCountPhoto(item))}" alt="">`:"—"}</td><td>${esc(item.name)}</td>${manualCountSlots.map(key=>`<td>${cell(item,key)}</td>`).join("")}<td>${item.match?"Counting correct":""}</td><td><button type="button" class="link manual-count-link" data-count-link="${esc(item.id)}">${esc(item.rawMaterialName||(item.id.startsWith("raw:")?item.name:"Link"))}</button></td></tr>`).join("")||'<tr><td colspan="7">No counted items yet.</td></tr>'}</tbody></table></div></section><button type="button" class="btn prq-new fab" id="invManualAdd">+ Item</button>`;
 }
 $("invList").addEventListener("click",e=>{
   if(!(can("admin")||can("inv.count")))return;
+  const link=e.target.closest("[data-count-link]");
+  if(link){openManualCountPicker(link.dataset.countLink);return}
   if(e.target.closest("#invManualAdd")){openManualCountPicker();return}
   const check=e.target.closest("[data-check-item]");
   if(!check)return;
@@ -11650,7 +11664,7 @@ $("invList").addEventListener("click",e=>{
     fields.itemName.value=item.name;
     fields.itemName.readOnly=true;
     photoInput.closest("label").hidden=true;
-    const source=item.photoId?photoUrl(item.photoId):item.photo;
+    const source=manualCountPhoto(item);
     if(source){preview.hidden=false;preview.querySelector("img").src=source}
     preview.querySelector("button").hidden=true;
     if(item.unit)for(const row of entryRows)row.querySelector("select").innerHTML=manualCountUnits(item.unit);
