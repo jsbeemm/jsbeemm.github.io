@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797506920588"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797507002633"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1940,7 +1940,13 @@ input.ro{background:var(--sunk);font-family:var(--mono)}
 .pv-hdic{width:36px;padding:0}.pv-hdic .bi{width:18px;height:18px}.pv-hash{font-weight:700}.pv-sh{display:none}
 .pv-head.noed #pvEdit{display:none}
 #preview.pv-ledger-only :is(.ed-foot,#pvEdit,#pvNoBtn,#pvNoBox){display:none!important}
-#cakeSectionNav{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;display:flex;gap:6px;margin:0 0 10px;padding:4px 0;background:var(--bg,#f9f4f6);border-bottom:1px solid var(--line)}#cakeSectionNav button{padding:9px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}#cakeSectionNav button[aria-current]{border-color:var(--accent);color:var(--accent);font-weight:700}
+#cakeSectionNavSlot{margin-bottom:10px}
+@media(min-width:861px){
+  #cakeSectionNavSlot{width:calc(100% - 340px)}
+  #viewNew:has(#cakeSectionNavSlot:not([hidden])) .receipt{box-sizing:border-box;top:env(safe-area-inset-top,0px);margin-top:calc(-1 * var(--cake-nav-offset, 54px));height:clamp(245px,var(--cake-customer-height,320px),max(245px,calc(100dvh - 90px)));display:flex;flex-direction:column;overflow:auto}
+  #viewNew:has(#cakeSectionNavSlot:not([hidden])) .receipt > .live-slip{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+  #viewNew:has(#cakeSectionNavSlot:not([hidden])) .receipt > button{flex:none}
+}#cakeSectionNav{box-sizing:border-box;display:flex;gap:6px;margin:0;padding:4px 0;background:var(--bg,#f9f4f6);border-bottom:1px solid var(--line)}#cakeSectionNav[data-pinned]{position:fixed;top:env(safe-area-inset-top,0px);left:var(--cake-nav-left);width:var(--cake-nav-width);z-index:12}#cakeSectionNav button{padding:9px 14px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}#cakeSectionNav button[aria-current]{border-color:var(--accent);color:var(--accent);font-weight:700}
 #pvHomePayment .pv-pickup-link{display:block;padding:4px 0;margin:4px 0 10px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:600px){.pv-hd .pv-lbl{display:none}.pv-hd .pv-sh{display:inline}}.pv-head:has(.x-close.x-hid) .pv-noctl{margin-right:0}
 #pvNoBtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;font-size:13px;width:auto;margin:0}#pvNoBtn[hidden]{display:none}
@@ -2119,7 +2125,7 @@ span.star-ic{cursor:default}
   <section id="viewNew" hidden>
     <!-- what is being ordered: a cake, or bakery products (then products take the place of the cake and its design) -->
     <div class="opts kind-bar" id="optKind" role="radiogroup" aria-label="Order type"><label class="opt"><input type="radio" name="fKind" value="cake" checked><span>🎂 Cake order</span></label><label class="opt"><input type="radio" name="fKind" value="bakery"><span>🥐 Bakery products</span></label><label class="opt"><input type="radio" name="fKind" value="bouquet"><span>💐 Bouquet</span></label></div>
-    <nav id="cakeSectionNav" aria-label="Cake order sections"><button type="button" data-section="custSet" aria-current="location">Customer</button><button type="button" data-section="typeSet">Cake</button><button type="button" data-section="paySet">Payment</button></nav>
+    <div id="cakeSectionNavSlot"><nav id="cakeSectionNav" aria-label="Cake order sections"><button type="button" data-section="custSet" aria-current="location">Customer</button><button type="button" data-section="typeSet">Cake</button><button type="button" data-section="paySet">Payment</button></nav></div>
     <form id="form" class="form-grid" novalidate>
       <div>
         <fieldset>
@@ -4104,7 +4110,7 @@ function renderBak(){if(!$("bakSet")||$("bakSet").hidden)return;bakFillCust();
   $("bakSet").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t)}
 /* cake parts hide for a bakery products order, the products part shows */
 function syncKind(){const kind=kindVal(),b=kind==="bakery";
-  $("cakeSectionNav").hidden=kind!=="cake";
+  $("cakeSectionNavSlot").hidden=kind!=="cake";
   if(kind==="cake"){custTop();requestAnimationFrame(syncCakeSectionNav)}
   const bouquet=kind==="bouquet",photoField=$("orderPhotoField"),photoSlot=$(bouquet?"bouquetPhotoSlot":"cakePhotoSlot");
   $("bouquetSet").hidden=!bouquet;
@@ -4556,7 +4562,19 @@ function placeCust(f,fromScroll){
 }
 function syncCakeSectionNav(){
   const nav=$("cakeSectionNav");
-  if(nav.hidden||$("viewNew").hidden)return;
+  const slot=$("cakeSectionNavSlot");
+  if(slot.hidden||$("viewNew").hidden)return;
+  const rect=slot.getBoundingClientRect(),formView=$("viewNew");
+  formView.style.setProperty("--cake-nav-offset",(nav.offsetHeight+10)+"px");
+  formView.style.setProperty("--cake-customer-height",$("custSet").offsetHeight+"px");
+  const safeTop=parseFloat(getComputedStyle(document.body).paddingTop)||0;
+  const pinned=rect.top<=safeTop;
+  if(pinned){
+    slot.style.minHeight=nav.offsetHeight+"px";
+    nav.style.setProperty("--cake-nav-left",rect.left+"px");
+    nav.style.setProperty("--cake-nav-width",rect.width+"px");
+  }else slot.style.minHeight="";
+  nav.toggleAttribute("data-pinned",pinned);
   const buttons=[...nav.querySelectorAll("button")],edge=nav.getBoundingClientRect().bottom+14;
   const current=buttons.filter(button=>$(button.dataset.section).getBoundingClientRect().top<=edge).at(-1)||buttons[0];
   for(const button of buttons){if(button===current)button.setAttribute("aria-current","location");else button.removeAttribute("aria-current")}
@@ -4564,12 +4582,15 @@ function syncCakeSectionNav(){
 $("cakeSectionNav").addEventListener("click",event=>{
   const button=event.target.closest("[data-section]");if(!button)return;
   const nav=$("cakeSectionNav"),section=$(button.dataset.section);
-  const top=scrollY+section.getBoundingClientRect().top-nav.offsetHeight-(parseFloat(getComputedStyle(nav).top)||0)-8;
+  const safeTop=parseFloat(getComputedStyle(document.body).paddingTop)||0;
+  const top=scrollY+section.getBoundingClientRect().top-nav.offsetHeight-safeTop-8;
   scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 });
 let cakeNavFrame=0;
-addEventListener("scroll",()=>{if(!cakeNavFrame&&!$("viewNew").hidden&&!$("cakeSectionNav").hidden)cakeNavFrame=requestAnimationFrame(()=>{cakeNavFrame=0;syncCakeSectionNav()})},{passive:true});
+addEventListener("scroll",()=>{if(!cakeNavFrame&&!$("viewNew").hidden&&!$("cakeSectionNavSlot").hidden)cakeNavFrame=requestAnimationFrame(()=>{cakeNavFrame=0;syncCakeSectionNav()})},{passive:true});
 addEventListener("resize",syncCakeSectionNav);
+const cakeSectionResize=new ResizeObserver(syncCakeSectionNav);
+for(const id of ["custSet","cakeSectionNav"])cakeSectionResize.observe($(id));
 let custT=0;addEventListener("scroll",()=>{if(custT)return;custT=setTimeout(()=>{custT=0;placeCust(null,true)},80)},{passive:true});
 /* also, as soon as Delivery info or Payment is being filled, an unfinished Customer frame comes down to sit above them
    (what was tapped stays where it is on screen) */
