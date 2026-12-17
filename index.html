@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797487799115"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797487923857"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -19750,7 +19750,7 @@ function soSoNo(d){const pre="SO"+d.slice(2,4)+SO_MON[Number(d.slice(5,7))-1]+d.
 /* what a voucher goes by: its invoice number, else its SO No */
 const soLbl=v=>soNoTx(v)||v.so||"Quotation";
 /* both numbers on the voucher and the receipt: SO No, then Invoice No (blank on a Quotation). Mr.Bee's has its one number. */
-const soNosHtml=v=>vBrand(v)!=="js"?`<span class="k">SO No#</span><span>${esc(v.no)}</span>`
+const soNosHtml=v=>v.orderCount>1?`<span class="k">အော်ဒါ စုစုပေါင်း</span><span>${v.orderCount} ခု</span>`:vBrand(v)!=="js"?`<span class="k">SO No#</span><span>${esc(v.no)}</span>`
   :`${v.so?`<span class="k">SO No</span><span>${esc(v.so)}</span>`:""}<span class="k">Invoice No</span><span>${esc(soNoTx(v))}</span>`;
 /* one voucher changed as it is saved now (someone else may have just changed it) */
 async function soChange(id,fn){let n;
@@ -21209,7 +21209,7 @@ function orderVoucher(list){const many=list.length>1,lines=[],photos=[];
     if(o.discount)ln(o,"Discount",1,-o.discount);
     if((o.photos||[]).length)photos.push({no:o.no,ids:o.photos.slice()})}   /* the cake design photos, order by order */
   const o0=list[0],dl=[...new Set(list.filter(o=>o.delivery==="delivery").map(o=>[o.recvName&&!o.recvSame?`${o.recvName} ${o.recvPhone||""}`.trim():"",o.addr].filter(Boolean).join("\n")))];
-  return{id:"ov-"+list.map(o=>o.id).join("-"),no:list.map(o=>o.no||"—").join(" + "),brand:"mb",customer:o0.name||"",phone:o0.phone||"",channel:o0.channel?chLabel(o0):"",
+  return{id:"ov-"+list.map(o=>o.id).join("-"),orderCount:list.length,no:list.map(o=>o.no||"—").join(" + "),brand:"mb",customer:o0.name||"",phone:o0.phone||"",channel:o0.channel?chLabel(o0):"",
     date:many?todayISO():(localDay(o0.createdAt)||todayISO()),deliv:dl.length?dl.join("\n"):null,lines,
     /* when the order is for (pickup / delivery day and time), and how it goes out */
     orderFor:[...new Set(list.map(o=>[o.date?soDate(o.date):"",o.time?fmtTime(o.time):""].filter(Boolean).join(" · ")).filter(Boolean))].join(", "),
