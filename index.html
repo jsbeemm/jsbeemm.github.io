@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797522452419"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797522541660"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -11263,7 +11263,7 @@ function purHome(){$("goPur").hidden=!canPur();
 /* ---------- Inventory: the opening stock of each raw material at each location (Admins).
    Locations are a shared list (meta/invLocs), managed like the cities / gates of Goods Received.
    One record per raw material and location in the shared "inventory" collection: {iid, code, name, loc, qty, unit}. ---------- */
-var invs=[],invCol=null,invLocCur="",invQ="",invCat="",invMode="count";
+var invs=[],invCol=null,invLocCur="",invQ="",invCat="",invMode="manual";
 const PRODUCTION_LOC="Production";
 const stockLoc=loc=>loc;
 const sameStockLoc=(a,b)=>stockLoc(a)===stockLoc(b);
@@ -12460,7 +12460,7 @@ $("rdForm").addEventListener("click",async e=>{const b=e.target.closest("[data-r
   if(rdEdit){r.editedAt=now;r.editedBy=me.id||null}
   try{await saveRd(r);toast(`✓ ${product} သိမ်းပြီး`);closeRd()}catch(x){toast("သိမ်းမရပါ")}});
 
-$("goInv").addEventListener("click",()=>go("inv"));
+$("goInv").addEventListener("click",()=>{invMode="manual";go("inv")});
 $("invExport").addEventListener("click",async()=>{if(!can("admin"))return;if(!invs.length&&!inventoryStockMoves().length&&!invCounts.length){toast("ထုတ်စရာ မရှိပါ");return}
   toast("Excel ပြင်ဆင်နေသည်…",8000);
   try{await loadLib("lib/xlsx-0.18.5.full.min.js");
