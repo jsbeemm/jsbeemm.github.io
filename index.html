@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797524544584"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797524648384"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -21909,16 +21909,27 @@ setTimeout(async()=>{if(false&&mode==="loading"&&!db&&!FB_BUILD){coverConnecting
   const attemptKey="cakeAutoUpdateAttempt",retryDelay=5*60*1000;
   const page=new URL(location.href);
   const requested=Number(page.searchParams.get("b"));
+  const resumeCounting=requested<=mine&&page.searchParams.get("resume")==="counting";
   if(requested&&requested<=mine){
     page.searchParams.delete("b");
+    page.searchParams.delete("resume");
     history.replaceState(history.state,"",page);
   }
-  let lastInteraction=Date.now(),checking=false,navigating=false;
+  let lastInteraction=Date.now()-10000,checking=false,navigating=false;
+  const counting=()=>view==="inv"&&invMode==="manual";
+  if(resumeCounting){
+    const resume=setInterval(()=>{
+      if(mode==="loading"||document.body.classList.contains("locked")||$("viewHome").hidden)return;
+      clearInterval(resume);
+      if(view==="home"){invMode="manual";go("inv")}
+    },250);
+    setTimeout(()=>clearInterval(resume),60000);
+  }
   const noteInteraction=()=>{lastInteraction=Date.now()};
   for(const event of ["pointerdown","keydown","input","touchstart","wheel"])addEventListener(event,noteInteraction,{capture:true,passive:true});
   function idle(){
-    return navigator.onLine&&!document.hidden&&Date.now()-lastInteraction>=15000&&
-      view==="home"&&mode!=="loading"&&!formSaving&&!posSaving&&
+    return navigator.onLine&&!document.hidden&&Date.now()-lastInteraction>=10000&&
+      (view==="home"||counting())&&mode!=="loading"&&!formSaving&&!posSaving&&
       !document.querySelector('.editor:not([hidden]),dialog[open],#homeSaleCash:not([hidden]),#settingsPanel:not([hidden]),#notiPop:not([hidden])')&&
       !document.activeElement?.matches("input,select,textarea,[contenteditable]");
   }
@@ -21926,7 +21937,9 @@ setTimeout(async()=>{if(false&&mode==="loading"&&!db&&!FB_BUILD){coverConnecting
     if(checking||navigating||!idle())return;
     checking=true;
     try{
-      const response=await fetch("version.json",{cache:"no-store"});
+      const version=new URL("version.json",location.href);
+      version.searchParams.set("check",String(Math.floor(Date.now()/15000)));
+      const response=await fetch(version,{cache:"no-store"});
       if(!response.ok)return;
       const {build}=await response.json();
       if(!Number.isSafeInteger(build)||build<=mine)return;
@@ -21939,16 +21952,19 @@ setTimeout(async()=>{if(false&&mode==="loading"&&!db&&!FB_BUILD){coverConnecting
       if(!html.ok)return;
       const published=Number((await html.text()).match(/name="app-build" content="(\d+)"/)?.[1]);
       if(published!==build||!idle())return;
+      if(counting())target.searchParams.set("resume","counting");
       try{sessionStorage.setItem(attemptKey,JSON.stringify({build,at:Date.now()}))}catch{}
       navigating=true;
       location.replace(target);
     }catch(error){navigating=false}finally{checking=false}
   }
   navigator.serviceWorker?.addEventListener("controllerchange",check);
-  setInterval(check,30000);
+  setInterval(check,15000);
+  addEventListener("focus",check);
+  addEventListener("pageshow",check);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
   addEventListener("online",check);
-  setTimeout(check,16000);
+  setTimeout(check,3000);
 })();</script>
 
 </html>
