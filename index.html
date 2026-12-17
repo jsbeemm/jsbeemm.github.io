@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797482987105"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797483373619"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6368,13 +6368,20 @@ function sharedCupcakeStock(variants,legacy){
   if(!ids.size)return legacy;
   return ids.size===1?pds.find(product=>ids.has(String(product.id))):null;
 }
-function decorationFlavorChoices(part){
+function decorationFlavorChoices(part,linkStock=false){
+  const cupcake=isPdCupcakeSize(part.size);
   const products=pds.filter(p=>p.cakeFlavor&&(String(p.cakeSize)===String(part.size)||["cup","cupcake"].includes(part.size)&&["cup","cupcake"].includes(p.cakeSize))&&
-    (p.cakeShape?p.cakeShape===part.shape:!(p.shapeOff||[]).includes(part.shape)));
-  return FLAVORS.filter(flavor=>!flavor.off).map(flavor=>{
+    (cupcake||(p.cakeShape?p.cakeShape===part.shape:!(p.shapeOff||[]).includes(part.shape))));
+  return FLAVORS.filter(flavor=>!flavor.off).flatMap(flavor=>{
     const matches=products.filter(product=>product.cakeFlavor===flavor.k);
     const legacy=matches.length?null:legacySmallCakeStock(part,flavor);
-    const product=["cup","cupcake"].includes(part.size)?sharedCupcakeStock(matches,legacy):matches.find(p=>!p.cakeTier&&p.cakeShape===part.shape)||matches.find(p=>!p.cakeTier&&!p.cakeShape)||matches[0]||legacy;
+    if(cupcake&&linkStock)return (matches.length?matches:legacy?[legacy]:[]).flatMap(variant=>{
+      const stock=variant.cupcakeStockId?pds.find(p=>String(p.id)===String(variant.cupcakeStockId)):variant;
+      if(!stock)return [];
+      return [{key:String(variant.id),variantId:String(variant.id),flavor:flavor.k,flavorName:flavor.n,shape:part.shape,qty:part.qty,
+        pid:String(stock.id),product:stock.name}];
+    });
+    const product=cupcake?sharedCupcakeStock(matches,legacy):matches.find(p=>!p.cakeTier&&p.cakeShape===part.shape)||matches.find(p=>!p.cakeTier&&!p.cakeShape)||matches[0]||legacy;
     return {key:flavor.k,flavor:flavor.k,flavorName:flavor.n,shape:part.shape,qty:part.qty,
       ...(product?{pid:String(product.id),product:product.name}:{})};
   });
@@ -6383,7 +6390,7 @@ function selectDecorationFlavors(order,linkStock=false){
   const dialog=$("decoFlavorDlg"),form=$("decoFlavorForm");
   if(dialog.open)return Promise.resolve(null);
   const parts=decorationCakeParts(order);
-  const choiceLists=parts.map(decorationFlavorChoices);
+  const choiceLists=parts.map(part=>decorationFlavorChoices(part,linkStock));
   $("decoFlavorTitle").textContent=linkStock?"Link Production stock":"Cake flavor used";
   form.querySelector("[type=submit]").textContent=linkStock?"Link stock":"Start decorating";
   const container=$("decoFlavorLines");
@@ -6392,11 +6399,15 @@ function selectDecorationFlavors(order,linkStock=false){
   for(let i=0;i<parts.length;i++){
     const label=document.createElement("label"),select=document.createElement("select");
     label.className="prf";label.textContent=parts[i].label;
-    select.required=true;select.append(new Option("Choose cake flavor",""));
+    const chooseProduct=linkStock&&isPdCupcakeSize(parts[i].size);
+    select.required=true;select.append(new Option(chooseProduct?(choiceLists[i].length?"Choose Cupcake product":"No linked Cupcake products"):"Choose cake flavor",""));
     for(const choice of choiceLists[i]){
-      select.append(new Option(choice.flavorName,choice.key));
+      const variant=chooseProduct?pds.find(p=>String(p.id)===choice.variantId):null;
+      const optionLabel=variant?[variant.name,fmt(variant.retail),...(variant.cupcakeStockId?["Production stock: "+choice.product]:[])].join(" · "):choice.flavorName;
+      select.append(new Option(optionLabel,choice.key));
     }
-    select.value=order.decorationStock?.lines?.[i]?.flavor||parts[i].flavor||"";
+    const saved=order.decorationStock?.lines?.[i];
+    select.value=chooseProduct?(saved?.variantId||""):(saved?.flavor||parts[i].flavor||"");
     label.append(select);container.append(label);fields.push(select);
   }
   return new Promise(resolve=>{
@@ -7554,7 +7565,7 @@ const canViewRentalReturn=o=>!isDecorator()&&!o.deleted&&!o.deletedAt&&o.status!
 const rentalPaymentMethods=()=>checkoutPaymentMethods().filter(method=>pmCur(method)==="MMK");
 
 function canLinkYesterdayCake(order){
-  if(!order||order.decorationStock?.lines?.some(line=>line.pid)||order.deleted||order.deletedAt||order.status==="cancel"||isNonCake(order))return false;
+  if(!order||(order.decoType!=="cupcake"&&order.decorationStock?.lines?.some(line=>line.pid))||order.deleted||order.deletedAt||order.status==="cancel"||isNonCake(order))return false;
   if(!["mini","cupcake"].includes(order.decoType)&&!SMALL.mini.sizes.some(size=>size.k===order.size))return false;
   const yesterday=homePanelDate("yesterday");
   return (order.date===yesterday||localDay(order.deco?.endAt)===yesterday)&&
@@ -7563,14 +7574,15 @@ function canLinkYesterdayCake(order){
 async function linkYesterdayCake(order){
   if(!canLinkYesterdayCake(order))return;
   const parts=JSON.stringify(decorationCakeParts(order));
+  const previousStock=JSON.stringify(order.decorationStock||null);
   const selection=await selectDecorationFlavors(order,true);
   if(!selection)return;
   const lines=selection.map(({key,...line})=>line);
   const makePatch=current=>{
-    if(!canLinkYesterdayCake(current)||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
+    if(!canLinkYesterdayCake(current)||JSON.stringify(current.decorationStock||null)!==previousStock||JSON.stringify(decorationCakeParts(current))!==parts)throw Error("stale");
     const date=current.decorationStock?.date||localDay(current.deco?.endAt)||localDay(current.pickedUpAt)||current.date;
     return {decorationStock:{date,lines},updatedAt:new Date().toISOString(),updatedBy:me.id||null,
-      history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.flavorName).join(", ")])};
+      history:addHist(current,"edit",["Production stock linked: "+lines.map(line=>line.variantId?line.product:line.flavorName).join(", ")])};
   };
   try{
     if(col){
