@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797573326797"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797574190270"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -966,7 +966,8 @@ body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{ma
 #homeTodayOrderList .home-note-open:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 #homeTodayOrderList .home-note-status{padding:0 12px 8px;font-weight:700;font-size:12px}
 #homeTodayOrderList .home-note-status small{display:block}
-#homeTodayOrderList .home-note-unpick{display:block;margin:0 8px 4px auto;padding:6px;border:0;background:transparent;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+#homeTodayOrderList .home-note-basket{display:block;margin:0 8px 4px auto;min-width:44px;min-height:44px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:22px;cursor:pointer}
+#homeTodayOrderList .home-note-basket[aria-pressed="true"] span{opacity:.45;filter:grayscale(1)}
 
 
 .peek-badge{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:#B3261E;color:#fff;font-weight:700;font-size:15px;padding:8px 18px;border-radius:999px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
@@ -9000,7 +9001,6 @@ async function pickBoardOrder(order,unpick=false){
   }
   pickingBoardOrder=true;
   try{
-    if(!unpick&&!await askConfirm("Pick to decorate",order.no+" · "+(order.name||""),"Pick to decorate",true))return;
     const at=new Date().toISOString(),by=me.id,ref=col.doc(order.id);
     const changed=await db.runTransaction(async tx=>{
       const snap=await tx.get(ref);
@@ -9068,9 +9068,13 @@ function renderHomeNotifications(){
     const inRoom=orderInDecorationRoom(order);
     const rowClass=status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
     const label=[order.no,order.name].filter(Boolean).join(" · ")||"Order";
-    const unpick=homeOrderTab==="pending"&&canUnpickForDecoration(order)
-      ?`<button type="button" class="home-note-unpick" data-home-order="${esc(order.id)}" data-home-unpick aria-label="${esc("Unpick "+label)}">Unpick</button>`:"";
-    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}${inRoom?`<span class="home-note-watermark">${decorating?"Decorating":"Decoration Room"}</span>`:""}<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc((isDecorator()&&homeOrderTab==="all"?"Select ":"View ")+label)}"></button></article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}${unpick}</li>`;
+    const canUnpick=canUnpickForDecoration(order);
+    const canPick=canChangeDecorationRoom(order)&&!inRoom;
+    const basket=canPick||canUnpick
+      ?`<button type="button" class="home-note-basket" data-home-order="${esc(order.id)}" data-home-basket aria-pressed="${canUnpick}" aria-label="${esc("Decoration Room · "+label)}"><span aria-hidden="true">&#x1F9FA;</span></button>`:"";
+    const preview=isDecorator()&&homeOrderTab==="all"?""
+      :`<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc("View "+label)}"></button>`;
+    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}${inRoom?`<span class="home-note-watermark">${decorating?"Decorating":"Decoration Room"}</span>`:""}${preview}</article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}${basket}</li>`;
   }).join("")+"</ul>":!validRange?"<p>Select a valid date range.</p>":"<p>No matching orders.</p>";
 }
 $("homeOrderSearch").addEventListener("input",renderHomeNotifications);
@@ -9099,8 +9103,7 @@ $("homeTodayOrders").addEventListener("click",async event=>{
   const button=event.target.closest("[data-home-order]");if(!button)return;
   const order=orders.find(order=>order.id===button.dataset.homeOrder);
   if(!order)return;
-  if(button.hasAttribute("data-home-unpick")){await pickBoardOrder(order,true);return}
-  if(isDecorator()&&homeOrderTab==="all"){await pickBoardOrder(order);return}
+  if(button.hasAttribute("data-home-basket")){await pickBoardOrder(order,button.getAttribute("aria-pressed")==="true");return}
   openPreview(order,false,!!order.date&&order.date<todayISO(),true,null,false);
 });
 function canSeeHomeSaleCash(){
