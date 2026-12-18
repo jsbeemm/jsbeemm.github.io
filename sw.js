@@ -99,7 +99,7 @@ async function appFirst(req) {
   const requested = Number(new URL(req.url).searchParams.get("b"));
   const minimum = Number.isSafeInteger(requested) && requested > 0 ? requested : 0;
   const controller = new AbortController();
-  const timeout = saved ? setTimeout(() => controller.abort(), 4000) : null;
+  const timeout = saved ? setTimeout(() => controller.abort(), 90000) : null;
   try {
     let build = minimum;
     if (saved) {
