@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797595559771"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797595704039"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -866,7 +866,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .home-baking-products .ex-tbl{width:auto;min-width:min(100%,320px)}
 .home-baking-products .ex-tbl :is(th,td){text-align:left}
 .home-baking-products .ex-tbl :is(th,td):last-child{padding-inline:16px 8px;white-space:nowrap}
-.home-tier-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}.home-tier-summary svg{width:100%;max-height:200px}
+.home-tier-summary{width:min(100%,220px)}.home-tier-summary svg{width:100%;max-height:130px}
 .pr-shp.pr-shp-sz{width:calc(34px*var(--tz,1));height:calc(34px*var(--tz,1));vertical-align:middle;margin-right:5px}
 .pr-rule{border:0;border-top:.5px solid #d6d6d6;margin:5px 0}
 .pr-lbl{font-size:calc(8.5px*var(--tz,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
@@ -6557,7 +6557,7 @@ function decorationCakeParts(order){
     if(tier.dummy)return [];
     const layers=tier.layers?.length?tier.layers:[""];
     return layers.map((flavor,j)=>({size:tier.size||"",shape:shapeKey(tier.shape||order.shape),flavor,sizeLabel:tierSz(tier),
-      label:"Tier "+(i+1)+(layers.length>1?" · Layer "+(j+1):"")+" · "+tierSz(tier),qty:qty*lpOf(tier,j)}));
+      label:"Tier "+(i+1)+(layers.length>1?" · Layer "+(j+1):"")+" · "+tierSz(tier),qty:qty*lpOf(tier,j),portion:lpOf(tier,j),layer:{...tier,layers:[flavor],lp:[lpOf(tier,j)]}}));
   });
 }
 function legacySmallCakeStock(part,flavor){
@@ -9069,7 +9069,7 @@ function homeNoteHue(date){
   return Number.isFinite(day)?palette[(day%palette.length+palette.length)%palette.length]:palette[0];
 }
 function renderBakingSummary(orders){
-  const cakes=new Map(),tieredCakes=[],bakery=new Map(),notes=[];
+  const cakes=new Map(),bakery=new Map(),notes=[];
   for(const order of orders){
     if(order.status==="cancel"||isBouquet(order))continue;
     if(order.productionNote?.trim())notes.push([order.no||"—",order.productionNote]);
@@ -9083,35 +9083,34 @@ function renderBakingSummary(orders){
       }
       continue;
     }
-    if(hasTiers(ctOf(order))&&tiersOf(order).length){
-      tieredCakes.push(order);
-      continue;
-    }
     const stock=order.decorationStock?.lines||[];
     decorationCakeParts(order).forEach((part,index)=>{
       const size=isPdCupcakeSize(part.size)?"Cupcake":part.sizeLabel||part.size||"—";
       const flavor=part.flavorName||flvName(part.flavor)||stock[index]?.flavorName||"—";
       const shape=isPdCupcakeSize(part.size)?"":part.shape;
-      const key=JSON.stringify([size,flavor,shape]);
-      const group=cakes.get(key)||{size,flavor,shape,qty:0};
-      group.qty+=part.qty;
+      const portion=part.portion||1;
+      const key=JSON.stringify([size,flavor,shape,portion]);
+      const group=cakes.get(key)||{size,flavor,shape,portion,layer:portion===1?null:part.layer,qty:0};
+      group.qty+=part.qty/portion;
       cakes.set(key,group);
     });
   }
   const cakeRows=[...cakes.values()]
-    .sort((a,b)=>a.size.localeCompare(b.size,undefined,{numeric:true})||a.flavor.localeCompare(b.flavor)||a.shape.localeCompare(b.shape))
-    .map(({size,flavor,shape,qty})=>[{size,shape,flavor},poNum(qty)]);
+    .sort((a,b)=>a.size.localeCompare(b.size,undefined,{numeric:true})||a.flavor.localeCompare(b.flavor)||a.shape.localeCompare(b.shape)||b.portion-a.portion)
+    .map(({qty,...product})=>[product,poNum(qty)]);
   const renderSizeAndShape=({size,shape})=>{
     const definition=SHAPES.find(item=>item.k===shape);
     if(!definition)return esc(size);
     const fit=shapeSizeFit(shape,size);
     return `<span role="img" aria-label="${esc(size+" "+definition.n)}">${orderShapeIcon(shape,fit,"currentColor")}</span>${fit?"":esc(size)}`;
   };
-  const tierCards=tieredCakes.map(order=>`<section class="ex-card"><strong>${esc(order.no||"—")} · Qty ${poNum(Number(order.count)||1)}</strong><div class="pr-tierpic">${tiersSvg(tiersOf(order),order.shape,false)}</div></section>`).join("");
-  const renderProduct=product=>typeof product==="string"?esc(product):`${renderSizeAndShape(product)} ${esc(product.flavor)}`;
+  const renderProduct=product=>{
+    if(typeof product==="string")return esc(product);
+    if(product.layer)return `<div class="pr-tierpic home-tier-summary">${tiersSvg([product.layer],product.shape,false)}</div>`;
+    return `${renderSizeAndShape(product)} ${esc(product.flavor)}`;
+  };
   const bakeryRows=[...bakery.values()].map(({name,unit,qty})=>[name,unit?`${poNum(qty)} ${unit}`:poNum(qty)]);
   return `<div class="home-baking-products">${bakeryReportTable("Baking summary",["Products","Qty"],[...cakeRows,...bakeryRows],{0:renderProduct})}</div>`+
-    (tierCards?`<section class="ex-card"><h3>Tiered cake</h3><div class="home-tier-summary">${tierCards}</div></section>`:"")+
     (notes.length?bakeryReportTable("Production notes",["Order","Production note"],notes):"");
 }
 function renderHomeNotifications(){
