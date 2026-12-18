@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572109744"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572204609"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -945,7 +945,7 @@ label.f > span b{color:var(--accent);font-weight:500}
 .pv-shot .pr-pic img{max-height:170px}
 .live-slip .pr-bal{color:var(--accent)}
 body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{margin-top:0;padding:16px;background:#efe7df;border:1px solid #dfd1c6;border-radius:16px;color:var(--ink)}
-#homeTodayOrders h3{margin:0}.home-orders-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.home-orders-heading .chips,.distribution-plan-tabs{display:flex;flex-wrap:wrap;gap:6px}.distribution-plan-tabs{padding:8px 16px;border-bottom:1px solid var(--line)}
+#homeTodayOrders .home-board-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:#efe7df;padding:12px 16px 0;margin:-12px -16px 0;display:flow-root;border-radius:12px 12px 0 0}#homeTodayOrders h3{margin:0}.home-orders-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.home-orders-heading .chips,.distribution-plan-tabs{display:flex;flex-wrap:wrap;gap:6px}.distribution-plan-tabs{padding:8px 16px;border-bottom:1px solid var(--line)}
 #homeTodayOrders #homeOrderSearch{position:static;flex:1 1 260px;width:auto;min-width:min(100%,200px);margin:0}.home-board-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:12px}.home-board-tools label{display:grid;gap:3px;font-size:12px}.home-board-tools :is(input,select){margin:0}.home-board-tools .chip{margin:0}
 #homeTopNotices:has(#homePaymentChecks:not([hidden])){margin-bottom:10px}
 #homeTopNotices #dueBar:not([hidden]){display:block}
@@ -2412,13 +2412,13 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goPurchaseReceiving"><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b></button>
     </div>
   </section>
-  <section id="viewOrderBoard" hidden><section id="homeTodayOrders"><div class="home-board-tools">
+  <section id="viewOrderBoard" hidden><section id="homeTodayOrders"><div class="home-board-sticky"><div class="home-board-tools">
       <input type="search" id="homeOrderSearch" autocomplete="off" aria-label="Search Mr.Bee orders" placeholder="Search Mr.Bee orders">
       <label>Date <select id="homeBoardDate"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="upcoming">Upcoming Date</option><option value="selected">Selected date</option><option value="range">From–To</option></select></label>
       <label id="homeBoardFromLabel" hidden><span>Selected date</span> <input type="date" id="homeBoardFrom"></label>
       <label id="homeBoardToLabel" hidden>To <input type="date" id="homeBoardTo"></label>
       <button type="button" class="chip" id="mbProductionReport" hidden>မုန့်ဖုတ်ရန်စာရင်း</button>
-    </div><div id="homeOrderResults"></div></section></section>
+    </div><div id="homeOrderHeading"></div></div><div id="homeOrderResults"></div></section></section>
   <section id="viewMd" hidden>
     <div class="home-grid">
       <button type="button" class="home-tile" id="goProd"><span class="ht-ic" aria-hidden="true">🥐</span><b>Bakery Products</b><small id="homeProdN"></small></button>
@@ -9003,13 +9003,14 @@ function renderHomeNotifications(){
   }).sort((a,b)=>(query?b.date.localeCompare(a.date):a.date.localeCompare(b.date))||String(a.time||"").localeCompare(String(b.time||""))||String(a.no).localeCompare(String(b.no)));
   const title=query?"Search results":dateMode==="today"?"Today’s orders":dateMode==="tomorrow"?"Tomorrow’s orders":dateMode==="upcoming"?"Upcoming orders":"Orders";
   const tabs=homeOrderTabs.map(([key,label])=>`<button type="button" class="chip" data-home-order-tab="${key}" aria-pressed="${key===homeOrderTab}">${label}</button>`).join("");
-  $("homeOrderResults").innerHTML=`<div class="home-orders-heading"><h3>${title} (${results.length})</h3><div class="chips" role="group" aria-label="Order status">${tabs}</div></div>`+(results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
+  $("homeOrderHeading").innerHTML=`<div class="home-orders-heading"><h3>${title} (${results.length})</h3><div class="chips" role="group" aria-label="Order status">${tabs}</div></div>`;
+  $("homeOrderResults").innerHTML=results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
     const due=order.date===date?dueInfo(order):null,controls=due?.deli?dueDeliveryControls(order,due):"";
     const status=displayedOrderStatus(order),decorating=status!=="done"&&status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
     const rowClass=status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
     const label=[order.no,order.name].filter(Boolean).join(" · ")||"Order";
     return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}${decorating?'<span class="home-note-watermark" aria-hidden="true">Decorating</span>':""}<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc("View "+label)}"></button></article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
-  }).join("")+"</ul>":!validRange?"<p>Select a valid date range.</p>":"<p>No matching orders.</p>");
+  }).join("")+"</ul>":!validRange?"<p>Select a valid date range.</p>":"<p>No matching orders.</p>";
 }
 $("homeOrderSearch").addEventListener("input",renderHomeNotifications);
 for(const id of ["homeBoardDate","homeBoardFrom","homeBoardTo"])$(id).addEventListener("change",()=>{
