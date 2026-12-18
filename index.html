@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797526277859"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797569744130"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -944,6 +944,20 @@ label.f > span b{color:var(--accent);font-weight:500}
   --ink:#2B1D22;--line:#E8DDE1;--surface:#fff;--muted:#7A6A70;background:#fff;color:#2B1D22}
 .pv-shot .pr-pic img{max-height:170px}
 .live-slip .pr-bal{color:var(--accent)}
+#homeTodayOrders{margin-top:24px;padding:16px;background:#efe7df;border:1px solid #dfd1c6;border-radius:16px;color:var(--ink)}
+#homeTodayOrders h3{margin:0 0 12px}
+#homeTodayOrderList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:16px;align-items:start}
+#homeTodayOrderList .home-order-note{position:relative;min-width:0;border:0;border-radius:4px;background:#fff8e5;box-shadow:0 3px 8px #43291f24;overflow:hidden}
+#homeTodayOrderList .home-order-note::before{content:"";display:block;height:5px;background:#eac95d}
+#homeTodayOrderList .home-order-decorating::before,#homeTodayOrderList .home-order-requested::before{background:#75a4dc}
+#homeTodayOrderList .home-order-late::before{background:#db7773}
+#homeTodayOrderList .home-note-paper{position:relative;margin:0;border:0;border-radius:0;background:transparent;font-size:12px;overflow-wrap:anywhere}
+#homeTodayOrderList .home-note-paper .pr-pic img{opacity:1;filter:none;max-height:160px}
+#homeTodayOrderList .home-note-open{position:absolute;inset:0;border:0;background:transparent;cursor:pointer}
+#homeTodayOrderList .home-note-open:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#homeTodayOrderList .home-note-status{padding:0 12px 8px;font-weight:700;font-size:12px}
+#homeTodayOrderList .home-note-status small{display:block}
+
 
 .peek-badge{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:#B3261E;color:#fff;font-weight:700;font-size:15px;padding:8px 18px;border-radius:999px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
 .peek-badge[hidden]{display:none}
@@ -2363,9 +2377,10 @@ span.star-ic{cursor:default}
           <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
 
     </div>
+    <section id="homeTodayOrders"></section>
   </section>
 
-  <aside id="homeNotifications" aria-label="Notifications" hidden><input type="search" id="homeOrderSearch" autocomplete="off" aria-label="Search Mr.Bee orders" placeholder="Search Mr.Bee orders"><div class="home-sidebar-scroll"><div id="homeAlerts"></div><details id="homePaymentChecks" hidden><summary>ငွေစစ်ရန် <span id="homePaymentCheckCount"></span></summary><div id="homePaymentCheckRows"></div></details><section id="homeTodayOrders"></section></div><footer id="homePrintFooter"></footer></aside>
+  <aside id="homeNotifications" aria-label="Notifications" hidden><input type="search" id="homeOrderSearch" autocomplete="off" aria-label="Search Mr.Bee orders" placeholder="Search Mr.Bee orders"><div class="home-sidebar-scroll"><div id="homeAlerts"></div><details id="homePaymentChecks" hidden><summary>ငွေစစ်ရန် <span id="homePaymentCheckCount"></span></summary><div id="homePaymentCheckRows"></div></details></div><footer id="homePrintFooter"></footer></aside>
   <aside id="homeSaleCash" hidden aria-labelledby="homePaymentsTitle"><div class="home-payments-heading"><h2 id="homePaymentsTitle">Today’s activities</h2><button type="button" id="homeSaleCashClose" class="x-close" aria-label="Close activities">✕</button></div><input type="search" id="homeActivitySearch" aria-label="Search today’s activities" placeholder="Search activities" autocomplete="off"><div class="home-cash-actions" id="homeCashControls"><button type="button" class="btn sm ghost" id="openingCashEdit">Cash in</button><button type="button" class="btn sm ghost" id="homeCashOutOpen">Cash out</button></div>
 <dialog id="homeCashOutDialog" class="cfm-box" aria-labelledby="homeCashOutTitle" style="width:min(420px,calc(100% - 32px))">
 <form id="homeCashOutForm">
@@ -8932,7 +8947,6 @@ function placeOrderAlerts(){
     if(alerts[1].parentElement!==$("homePrintFooter"))$("homePrintFooter").append(alerts[1]);
   }else if(alerts[0].parentElement!==panel.parentElement)panel.parentElement.prepend(...alerts);
 }
-let homeOrdersExpanded=false;
 const homePanelDate=(day,today=todayISO())=>day==="yesterday"?offsetOrderDate(today,-1):today;
 function renderHomeNotifications(){
   const panel=$("homeNotifications"),home=view==="home"&&!document.body.classList.contains("locked");
@@ -8948,15 +8962,13 @@ function renderHomeNotifications(){
   }).sort((a,b)=>(query?String(b.date||"").localeCompare(String(a.date||"")):0)||String(a.time||"").localeCompare(String(b.time||""))||String(a.no).localeCompare(String(b.no)));
   $("homeAlerts").hidden=$("homePrintFooter").hidden=!!query;
   const title=query?"Search results":"Today’s orders";
-  const expandable=!query&&results.length>2;
-  $("homeTodayOrders").toggleAttribute("data-limited",expandable&&!homeOrdersExpanded);
   $("homeTodayOrders").innerHTML=`<h3>${title} (${results.length})</h3>`+(results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
     const due=order.date===date?dueInfo(order):null,controls=due?.deli?dueDeliveryControls(order,due):"";
     const status=displayedOrderStatus(order),decorating=status!=="done"&&status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
     const rowClass=status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
-    return `<li class="${rowClass}"><button class="home-order-open" type="button" data-home-order="${esc(order.id)}"><span class="home-order-no"><b>${esc(order.no||"—")}</b>${order.time?`<small>${esc(fmtTime(order.time))}</small>`:""}</span><span class="home-order-detail">${esc(order.name||"—")}<small>${esc([order.phone,decorating?"Decorating":status==="new"?"":statusName(status),query&&order.date?fmtDate(order.date):""].filter(Boolean).join(" · "))}</small>${due?`<small>${esc(due.text)}</small>`:""}</span></button>${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
-  }).join("")+"</ul>":query?"<p>No matching orders.</p>":"<p>No orders today.</p>")
-    +(expandable?`<button type="button" class="chip" data-home-orders-toggle aria-controls="homeTodayOrderList" aria-expanded="${homeOrdersExpanded}">${homeOrdersExpanded?"Show fewer orders":"Show all "+results.length+" orders"}</button>`:"");
+    const label=[order.no,order.name].filter(Boolean).join(" · ")||"Order";
+    return `<li class="home-order-note ${rowClass}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc("View "+label)}"></button></article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
+  }).join("")+"</ul>":query?"<p>No matching orders.</p>":"<p>No orders today.</p>");
 }
 let homeOrderSearchTimer;
 $("homeOrderSearch").addEventListener("input",()=>{
@@ -8967,12 +8979,6 @@ $("homeOrderSearch").addEventListener("input",()=>{
   },300);
 });
 $("homeTodayOrders").addEventListener("click",async event=>{
-  if(event.target.closest("[data-home-orders-toggle]")){
-    homeOrdersExpanded=!homeOrdersExpanded;
-    renderHomeNotifications();
-    $("homeTodayOrders").querySelector("[data-home-orders-toggle]")?.focus({preventScroll:true});
-    return;
-  }
   if(await handleDueDelivery(event))return;
   const button=event.target.closest("[data-home-order]");if(!button)return;
   const order=orders.find(order=>order.id===button.dataset.homeOrder);
