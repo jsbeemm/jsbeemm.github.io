@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797578894329"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797579017830"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -966,7 +966,8 @@ body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{ma
 #homeTodayOrderList .home-note-open:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 #homeTodayOrderList .home-note-status{padding:0 12px 8px;font-weight:700;font-size:12px}
 #homeTodayOrderList .home-note-status small{display:block}
-#homeTodayOrderList .home-note-basket{display:block;margin:0 8px 4px auto;min-width:44px;min-height:44px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:22px;cursor:pointer}
+#homeTodayOrderList .home-note-picked{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+#homeTodayOrderList .home-note-picked input{accent-color:var(--accent);width:18px;height:18px;margin:0}
 
 
 .peek-badge{position:fixed;z-index:70;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:#B3261E;color:#fff;font-weight:700;font-size:15px;padding:8px 18px;border-radius:999px;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
@@ -9095,11 +9096,11 @@ function renderHomeNotifications(){
     const label=[order.no,order.name].filter(Boolean).join(" · ")||"Order";
     const canUnpick=canUnpickForDecoration(order);
     const canPick=canChangeDecorationRoom(order)&&!inRoom;
-    const basket=!homeBakingOnly&&(canPick||canUnpick)
-      ?`<button type="button" class="home-note-basket" data-home-order="${esc(order.id)}" data-home-basket aria-pressed="${canUnpick}" aria-label="${esc("Decoration Room · "+label)}"><span aria-hidden="true">${canUnpick?"&#x1F9D1;&#x200D;&#x1F373; &#x1F382;":"&#x1F382;"}</span></button>`:"";
+    const pickedControl=!homeBakingOnly&&(canPick||canUnpick)
+      ?`<label class="home-note-picked"><input type="checkbox" data-home-picked="${esc(order.id)}" ${canUnpick?"checked":""}><span>ကိတ်ယူပြီး</span></label>`:"";
     const preview=homeBakingOnly||isDecorator()&&(homeOrderTab==="all"||homeOrderTab==="unfinished")?""
       :`<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc("View "+label)}"></button>`;
-    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false,homeBakingOnly)}${inRoom?`<span class="home-note-watermark">${decorating?"Decorating":"Decoration Room"}</span>`:""}${preview}</article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}${basket}</li>`;
+    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false,homeBakingOnly)}${inRoom?`<span class="home-note-watermark">${decorating?"Decorating":"Decoration Room"}</span>`:""}${preview}</article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}${pickedControl}</li>`;
   }).join("")+"</ul>":!validRange?"<p>Select a valid date range.</p>":"<p>No matching orders.</p>";
 }
 $("homeOrderSearch").addEventListener("input",renderHomeNotifications);
@@ -9116,6 +9117,17 @@ for(const id of ["homeBoardDate","homeBoardFrom","homeBoardTo"])$(id).addEventLi
   renderHomeNotifications();
   if(begin&&end&&begin<=end)loadOrderHistory(begin,end).then(renderHomeNotifications).catch(()=>toast("Could not load orders for this range."));
 });
+$("homeTodayOrders").addEventListener("change",async event=>{
+  const checkbox=event.target.closest("[data-home-picked]");
+  if(!checkbox)return;
+  const unpick=!checkbox.checked;
+  checkbox.checked=unpick;
+  const order=orders.find(order=>order.id===checkbox.dataset.homePicked);
+  if(!order)return;
+  checkbox.disabled=true;
+  try{await pickBoardOrder(order,unpick)}
+  finally{checkbox.disabled=false}
+});
 $("homeTodayOrders").addEventListener("click",async event=>{
   const tab=event.target.closest("[data-home-order-tab]");
   if(tab){
@@ -9128,7 +9140,6 @@ $("homeTodayOrders").addEventListener("click",async event=>{
   const button=event.target.closest("[data-home-order]");if(!button)return;
   const order=orders.find(order=>order.id===button.dataset.homeOrder);
   if(!order)return;
-  if(button.hasAttribute("data-home-basket")){await pickBoardOrder(order,button.getAttribute("aria-pressed")==="true");return}
   openPreview(order,false,!!order.date&&order.date<todayISO(),true,null,false);
 });
 function canSeeHomeSaleCash(){
