@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797571475340"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572012628"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -944,8 +944,8 @@ label.f > span b{color:var(--accent);font-weight:500}
   --ink:#2B1D22;--line:#E8DDE1;--surface:#fff;--muted:#7A6A70;background:#fff;color:#2B1D22}
 .pv-shot .pr-pic img{max-height:170px}
 .live-slip .pr-bal{color:var(--accent)}
-#homeTodayOrders{margin-top:24px;padding:16px;background:#efe7df;border:1px solid #dfd1c6;border-radius:16px;color:var(--ink)}
-#homeTodayOrders h3{margin:0}.home-orders-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.home-orders-heading .chips{display:flex;gap:6px}
+body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{margin-top:0;padding:16px;background:#efe7df;border:1px solid #dfd1c6;border-radius:16px;color:var(--ink)}
+#homeTodayOrders h3{margin:0}.home-orders-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.home-orders-heading .chips,.distribution-plan-tabs{display:flex;flex-wrap:wrap;gap:6px}.distribution-plan-tabs{padding:8px 16px;border-bottom:1px solid var(--line)}
 #homeTodayOrders #homeOrderSearch{position:static;flex:1 1 260px;width:auto;min-width:min(100%,200px);margin:0}.home-board-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:12px}.home-board-tools label{display:grid;gap:3px;font-size:12px}.home-board-tools :is(input,select){margin:0}.home-board-tools .chip{margin:0}
 #homeTopNotices:has(#homePaymentChecks:not([hidden])){margin-bottom:10px}
 #homeTopNotices #dueBar:not([hidden]){display:block}
@@ -2380,15 +2380,9 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goRcv" hidden><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b><small id="homeRcvN"></small></button>
       <button type="button" class="home-tile" id="goMd"><span class="ht-ic" aria-hidden="true">📚</span><b>Master Data</b><small id="homeMdN"></small></button>
           <button type="button" class="home-tile" id="goSaleRep"><span class="ht-ic" aria-hidden="true">📊</span><b id="homeSaleRepTitle">Report</b><small id="homeSaleRepN"></small></button>
+      <button type="button" class="home-tile" id="goOrderBoard"><span class="ht-ic" aria-hidden="true">📌</span><b>Order board</b></button>
 
     </div>
-    <section id="homeTodayOrders"><div class="home-board-tools">
-      <input type="search" id="homeOrderSearch" autocomplete="off" aria-label="Search Mr.Bee orders" placeholder="Search Mr.Bee orders">
-      <label>Date <select id="homeBoardDate"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="upcoming">Upcoming Date</option><option value="selected">Selected date</option><option value="range">From–To</option></select></label>
-      <label id="homeBoardFromLabel" hidden><span>Selected date</span> <input type="date" id="homeBoardFrom"></label>
-      <label id="homeBoardToLabel" hidden>To <input type="date" id="homeBoardTo"></label>
-      <button type="button" class="chip" id="mbProductionReport" hidden>မုန့်ဖုတ်ရန်စာရင်း</button>
-    </div><div id="homeOrderResults"></div></section>
   </section>
 
   <aside id="homeSaleCash" hidden aria-labelledby="homePaymentsTitle"><div class="home-payments-heading"><h2 id="homePaymentsTitle">Today’s activities</h2><button type="button" id="homeSaleCashClose" class="x-close" aria-label="Close activities">✕</button></div><input type="search" id="homeActivitySearch" aria-label="Search today’s activities" placeholder="Search activities" autocomplete="off"><div class="home-cash-actions" id="homeCashControls"><button type="button" class="btn sm ghost" id="openingCashEdit">Cash in</button><button type="button" class="btn sm ghost" id="homeCashOutOpen">Cash out</button></div>
@@ -2417,6 +2411,13 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goPurchaseReceiving"><span class="ht-ic" aria-hidden="true">📦</span><b>Goods Received</b></button>
     </div>
   </section>
+  <section id="viewOrderBoard" hidden><section id="homeTodayOrders"><div class="home-board-tools">
+      <input type="search" id="homeOrderSearch" autocomplete="off" aria-label="Search Mr.Bee orders" placeholder="Search Mr.Bee orders">
+      <label>Date <select id="homeBoardDate"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="upcoming">Upcoming Date</option><option value="selected">Selected date</option><option value="range">From–To</option></select></label>
+      <label id="homeBoardFromLabel" hidden><span>Selected date</span> <input type="date" id="homeBoardFrom"></label>
+      <label id="homeBoardToLabel" hidden>To <input type="date" id="homeBoardTo"></label>
+      <button type="button" class="chip" id="mbProductionReport" hidden>မုန့်ဖုတ်ရန်စာရင်း</button>
+    </div><div id="homeOrderResults"></div></section></section>
   <section id="viewMd" hidden>
     <div class="home-grid">
       <button type="button" class="home-tile" id="goProd"><span class="ht-ic" aria-hidden="true">🥐</span><b>Bakery Products</b><small id="homeProdN"></small></button>
@@ -2425,12 +2426,6 @@ span.star-ic{cursor:default}
       <button type="button" class="home-tile" id="goDistributionPlan"><span class="ht-ic" aria-hidden="true">🚚</span><b>Distribution Plan</b></button>
     </div>
   </section>
-
-  <dialog id="distributionPlanMenu" class="cfm-box" aria-labelledby="distributionPlanTitle">
-    <h3 id="distributionPlanTitle">Distribution Plan</h3>
-    <div class="cfm-btns" style="flex-wrap:wrap"><button type="button" class="btn ghost" id="distributionPlanQty">Distribution Qty</button><button type="button" class="btn ghost" id="distributionPlanSchedule">Distribution schedule</button><button type="button" class="btn ghost" id="distributionPlanClose">Close</button></div>
-  </dialog>
-  <style>#distributionPlanMenu:not([open]){display:none!important}#distributionPlanMenu{max-width:calc(100% - 24px);box-sizing:border-box}</style>
 
   <!-- SALE: Cake Orders · POS · Sales report -->
   <section id="viewJsPayments" hidden>
@@ -8905,7 +8900,7 @@ async function moveOwnerTodos(u){if(todosMoved||!db||!claudeId)return;todosMoved
 /* ---------- Home: Cake Orders · Purchase Requisition ---------- */
 var view="home";
 /* Home has no line under its title */
-const PAGES={mbPayments:["Payment <span>report</span>","Mr.Bee Bakery"],jsPayments:["Payments <span>report</span>",""],home:["<span>Home</span>",""],md:["Master <span>Data</span>",""],orders:["<span>Orders</span>",""],
+const PAGES={orderBoard:["Order <span>board</span>",""],mbPayments:["Payment <span>report</span>","Mr.Bee Bakery"],jsPayments:["Payments <span>report</span>",""],home:["<span>Home</span>",""],md:["Master <span>Data</span>",""],orders:["<span>Orders</span>",""],
   prod:["Bakery <span>Products</span>",""],pt:["Customers <span>&amp; Suppliers</span>",""],sale:["<span>Sale</span>",""],pos:["<span>POS</span>",""],todo:["To-do <span>list</span>",""],mytodo:["My <span>to-do list</span>",""],notes:["<span>Notes</span>",""],pr:["To Buy <span>List</span>","ဝယ်ရန် ပစ္စည်း တောင်းခံစာ"],ex:["<span>Expense</span>",""],
   biz:["Business <span>Expense</span>","Admin only"],rcv:["Goods <span>Received</span>",""],pe:["<span>Expense</span>",""],purchaseHub:["Purchase &amp; <span>Goods Received</span>",""],pur:["<span>Purchase</span>","Raw Material ဝယ်ယူမှု"],inv:["<span>Inventory</span>",""],trn:["<span>Training</span>",""],rd:["R&amp;D <span>Testing Record</span>","ထုတ်ပြီး ရက်အလိုက် စစ်ချက် · 1–5"],items:["Raw <span>Material</span>",""],so:["<span>Vouchers</span>",""]};
 function canSeeMasterData(){
@@ -8942,7 +8937,7 @@ function go(v){
   if(v!=="pos"&&posEdit){if(posSaving)return;restorePosSaleCart();$("posCartDlg").hidden=true}
   view=v;
   if(v!=="pos")document.body.classList.remove("cake-report");
-  $("viewHome").hidden=v!=="home";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewJsPayments").hidden=v!=="jsPayments";$("viewMbPayments").hidden=v!=="mbPayments";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewNotes").hidden=v!=="notes";if(v==="notes")loadShopNotes();else if(notesPage)closeShopNotes();$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewPurchaseHub").hidden=v!=="purchaseHub";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
+  $("viewHome").hidden=v!=="home";$("viewOrderBoard").hidden=v!=="orderBoard";$("viewMd").hidden=v!=="md";$("viewPE").hidden=v!=="pe";$("viewPR").hidden=v!=="pr";$("viewProd").hidden=v!=="prod";$("viewPt").hidden=v!=="pt";$("viewSale").hidden=v!=="sale";$("viewJsPayments").hidden=v!=="jsPayments";$("viewMbPayments").hidden=v!=="mbPayments";$("viewPos").hidden=v!=="pos";$("viewTodo").hidden=v!=="todo";$("viewMyTodo").hidden=v!=="mytodo";$("viewNotes").hidden=v!=="notes";if(v==="notes")loadShopNotes();else if(notesPage)closeShopNotes();$("viewRcv").hidden=v!=="rcv";$("viewItems").hidden=v!=="items";$("viewSo").hidden=v!=="so";$("viewEx").hidden=v!=="ex"&&v!=="biz";$("viewPur").hidden=v!=="pur";$("viewPurchaseHub").hidden=v!=="purchaseHub";$("viewInv").hidden=v!=="inv";$("viewRd").hidden=v!=="rd";$("viewTrn").hidden=v!=="trn";$("exFPop").hidden=true;
   /* a decorator opening Cake Orders starts on today's pending orders — the cakes to decorate now */
   if(v==="orders"&&db&&myRole()==="decoration"){dateF="today";statusF="new"}
   if(v==="orders"){showTab("list");requestListOrderHistory()}else{autoDraft();$("viewList").hidden=true;$("viewNew").hidden=true}
@@ -8987,7 +8982,7 @@ function renderHomeNotifications(){
   const panel=$("homeTopNotices"),home=view==="home"&&!document.body.classList.contains("locked");
   panel.hidden=!home;
   placeOrderAlerts();
-  if(!home)return;
+  if(view!=="orderBoard"||document.body.classList.contains("locked"))return;
   const date=todayISO(),query=$("homeOrderSearch").value.trim().toLowerCase(),phoneQuery=query.replace(/\D/g,"");
   const dateMode=$("homeBoardDate").value;
   const [from,to]=homeBoardRange(dateMode,date,$("homeBoardFrom").value,$("homeBoardTo").value);
@@ -13013,6 +13008,7 @@ $("pdQ").addEventListener("input",e=>{pdQ=e.target.value;renderPd()});
 $("pdList").addEventListener("click",e=>{if(!can("admin"))return;const c=e.target.closest("[data-pd]");if(c)openPdForm(pds.find(p=>p.id===c.dataset.pd))});
 $("pdList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-pd]"))e.target.click()});
 $("goMd").addEventListener("click",()=>go("md"));
+$("goOrderBoard").addEventListener("click",()=>go("orderBoard"));
 $("goProd").addEventListener("click",()=>go("prod"));
 $("pdNewBtn").addEventListener("click",()=>openPdForm(null));
 /* Retail prices from an Excel sheet: wherever a cell holds a product ID, the cell two to its right is the new Retail price
@@ -15349,12 +15345,28 @@ function wireDistributionSettings(dialog,customers,render){
   }
   return form;
 }
-async function openDistributionQtyMatrix(){
+function distributionPlanTabs(active){
+  return `<div class="chips distribution-plan-tabs" role="group" aria-label="Distribution Plan">${[["qty","Distribution Qty"],["schedule","Distribution schedule"]].map(([key,label])=>`<button type="button" class="chip" data-plan-tab="${key}" aria-pressed="${active===key}">${label}</button>`).join("")}</div>`;
+}
+function openDistributionPlan(tab="qty"){
+  if(!canSeeMasterData())return;
+  if(tab==="qty"){void openDistributionQtyMatrix(true);return}
+  const date=todayISO();
+  openBakeryDistribution(false,date,date,true);
+}
+function wireDistributionPlanTabs(dialog,close){
+  for(const tab of dialog.querySelectorAll("[data-plan-tab]"))tab.onclick=()=>{
+    if(tab.getAttribute("aria-pressed")==="true")return;
+    close();
+    if(!dialog.open)openDistributionPlan(tab.dataset.planTab);
+  };
+}
+async function openDistributionQtyMatrix(plan=false){
   const dialog=document.createElement("dialog"),admin=can("admin"),storageKey="cakeDistributionMenu";
   dialog.className="cfm-box mb-report mb-production-report";
   dialog.classList.add("distribution-qty-matrix");
   dialog.setAttribute("aria-label","Distribution Qty");
-  dialog.innerHTML=`<header><button type="button" class="back-btn" data-qty-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>Distribution Qty</h2>${admin?`<div data-qty-header-actions class="chips" hidden><button class="btn" data-qty-add-customer type="button" aria-expanded="false">+ Customer</button><button class="btn" data-qty-add-menu type="button" aria-expanded="false">+ Menu</button></div>`:""}</header>
+  dialog.innerHTML=`<header><button type="button" class="back-btn" data-qty-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${plan?"Distribution Plan":"Distribution Qty"}</h2>${admin?`<div data-qty-header-actions class="chips" hidden><button class="btn" data-qty-add-customer type="button" aria-expanded="false">+ Customer</button><button class="btn" data-qty-add-menu type="button" aria-expanded="false">+ Menu</button></div>`:""}</header>
     ${admin?`<div data-qty-tools hidden>
       <form class="mb-report-filters" data-qty-customer hidden><label>Mr.Bee customer <select name="customer" required></select></label><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" data-qty-customer-cancel>Cancel</button></form>
       <section class="ex-card" data-qty-product-picker hidden><div class="qty-picker-filters"><label>Search Bakery Product <input type="search" placeholder="Name or short code"></label><label>Category <select data-qty-category></select></label></div><button type="button" class="link" data-qty-unlink hidden>Unlink Bakery Product</button><div data-qty-product-results></div></section>
@@ -15533,6 +15545,8 @@ async function openDistributionQtyMatrix(){
     if(busy||scheduleForm?.inert)return;
     if(draft)cancel();else dialog.close();
   }
+  if(plan)dialog.querySelector("header").insertAdjacentHTML("afterend",distributionPlanTabs("qty"));
+  wireDistributionPlanTabs(dialog,close);
   dialog.querySelector("[data-qty-back]").onclick=close;
   dialog.addEventListener("cancel",event=>{event.preventDefault();close()});
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
@@ -15634,13 +15648,13 @@ function distributionCalendar(visits,start,end,customers,editable){
   }
   return months.join("");
 }
-function openBakeryDistribution(quantity,first,last){
+function openBakeryDistribution(quantity,first,last,plan=false){
   const dialog=document.createElement("dialog"),title=quantity?"Daily distribution production":"Distribution schedule",admin=can("admin");
   const customers=()=>pts.filter(p=>p.type==="customer").sort((a,b)=>a.name.localeCompare(b.name));
   dialog.className="cfm-box mb-report mb-production-report";
   if(!quantity)dialog.classList.add("dist-calendar-dialog");
   dialog.setAttribute("aria-label",title);
-  dialog.innerHTML=`<header><button type="button" class="back-btn" data-dist-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${title}</h2>${quantity?"":`<div class="chips" style="margin-inline-start:auto"><button type="button" class="chip" data-dist-daily>Daily production</button></div>`}</header>
+  dialog.innerHTML=`<header><button type="button" class="back-btn" data-dist-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${plan?"Distribution Plan":title}</h2>${quantity?"":`<div class="chips" style="margin-inline-start:auto"><button type="button" class="chip" data-dist-daily>Daily production</button></div>`}</header>
     ${quantity?`<div class="mb-report-filters"><label>Bake from <input type="date" data-dist-from></label><label>To <input type="date" data-dist-to></label>${admin?`<button class="chip" type="button" data-dist-add style="margin-inline-start:auto" aria-expanded="false">+ Add other customer’s production</button>`:""}</div>`:""}
     ${quantity&&admin?`<form class="ex-card" data-dist-extra hidden style="margin-top:12px">
       <div class="mb-report-filters"><label>Bake date <input name="bake" type="date" required></label><label>Mr.Bee customer <select name="customer" required></select></label><button type="submit" class="btn" style="width:auto">Add</button></div>
@@ -15845,7 +15859,10 @@ function openBakeryDistribution(quantity,first,last){
   }
   const dailyButton=dialog.querySelector("[data-dist-daily]");
   if(dailyButton)dailyButton.onclick=()=>openBakeryDistribution(true,todayISO(),todayISO()).addEventListener("close",render,{once:true});
-  dialog.querySelector("[data-dist-back]").onclick=()=>{if(!movingVisit&&!extraForm?.inert)dialog.close()};
+  const close=()=>{if(!movingVisit&&!extraForm?.inert)dialog.close()};
+  if(plan)dialog.querySelector("header").insertAdjacentHTML("afterend",distributionPlanTabs("schedule"));
+  wireDistributionPlanTabs(dialog,close);
+  dialog.querySelector("[data-dist-back]").onclick=close;
   dialog.addEventListener("cancel",event=>{if(movingVisit||extraForm?.inert)event.preventDefault()});
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   document.body.append(dialog);render();dialog.showModal();if(dialog.matches(homeScreenSelector))showScreenHome(dialog);
@@ -15946,10 +15963,7 @@ function openBakeryDailyReport(production){
   dialog.addEventListener("close",()=>dialog.remove(),{once:true});
   document.body.append(dialog);render();dialog.showModal();if(dialog.matches(homeScreenSelector))showScreenHome(dialog);
 }
-$("goDistributionPlan").onclick=()=>{if(canSeeMasterData())$("distributionPlanMenu").showModal()};
-$("distributionPlanClose").onclick=()=>$("distributionPlanMenu").close();
-$("distributionPlanQty").onclick=()=>{if(!canSeeMasterData())return;$("distributionPlanMenu").close();void openDistributionQtyMatrix()};
-$("distributionPlanSchedule").onclick=()=>{if(!canSeeMasterData())return;$("distributionPlanMenu").close();const today=todayISO();openBakeryDistribution(false,today,today)};
+$("goDistributionPlan").onclick=()=>openDistributionPlan();
 $("mbProductionReport").onclick=()=>openBakeryDailyReport(true);
 function syncSaleBrand(){$("mbProductionReport").hidden=!(can("orders.report")||can("orders.decorate")); $("bakStockBtn").hidden=saleBrand!=="mb"||!can("admin");document.querySelectorAll("#saleBrands [data-brand]").forEach(b=>b.setAttribute("aria-selected",b.dataset.brand===saleBrand));
   /* the Sale page is titled with the shop it was opened for from Home */
