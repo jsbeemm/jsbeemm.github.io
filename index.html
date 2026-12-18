@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572204609"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572315124"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -8350,6 +8350,10 @@ $("roleDel").addEventListener("click",async()=>{const k=roleEditing;if(!k||!can(
   try{await saveRoles(roleList().filter(x=>x.k!==k));$("roleDlg").hidden=true;toast("Deleted")}catch(x){toast(acFail,4000)}});
 let userNs=null, me={id:null,name:"",isOwner:false,canEdit:false}, claudeId=null, claudeName="", team={}, seen={}, names={};
 var accounts={}, signups={}, session=null, acctLoaded=false;
+let rolesLoaded=false, startupSession=null;
+const startupUrl=new URL(location.href);
+let resumeCountingOnStartup=startupUrl.searchParams.get("resume")==="counting"&&
+  Number(startupUrl.searchParams.get("b"))<=Number(document.querySelector('meta[name="app-build"]').content);
 try{session=JSON.parse(localStorage.getItem("cakeSession")||"null")}catch(e){session=null}
 /* the artifact's Owner needs no username: they are Admin through their own Claude account. Everyone else — Editors too,
    since a shop device may need Editor access just to save data — signs in with their own staff account */
@@ -8844,7 +8848,7 @@ $("authSignup").addEventListener("submit",async e=>{
   }catch(x){msg.textContent="ပို့မရပါ — ဒီ Link မှာ Contributor (သို့) Editor ခွင့် လိုပါတယ်"}
 });
 $("homeOut").addEventListener("click",()=>$("logoutBtn").click());
-$("logoutBtn").addEventListener("click",()=>{session=null;try{localStorage.removeItem("cakeSession")}catch(x){}
+$("logoutBtn").addEventListener("click",()=>{session=null;startupSession=null;try{localStorage.removeItem("cakeSession")}catch(x){}
   $("settingsPanel").hidden=true;go("home");syncAuth();setAuthTab("login")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-close-dlg]");if(b)b.closest(".editor").hidden=true});
 function openHistory(o){
@@ -8872,7 +8876,7 @@ async function initUsers(){
   if(!db)return;
   /* old per-Claude-account names stay readable for orders made before accounts existed */
   db.collection("team").onSnapshot(s=>{team={};s.docs.forEach(d=>team[d.id]=d.data());render();renderPR()},()=>{});
-  db.doc("meta/roles").onSnapshot(s=>{applyRoles(s.exists?s.data().list||null:null);syncAuth()},()=>{});
+  db.doc("meta/roles").onSnapshot(s=>{applyRoles(s.exists?s.data().list||null:null);rolesLoaded=true;syncAuth()},()=>{rolesLoaded=true;syncAuth()});
   db.collection("accounts").onSnapshot(s=>{accounts={};s.docs.forEach(d=>accounts[d.id]=d.data());acctLoaded=true;fillLogin();syncAuth()},()=>{acctLoaded=true;syncAuth()});
   db.collection("pw").onSnapshot(s=>{pwDocs={};s.docs.forEach(d=>pwDocs[d.id]=d.data());syncLoginPw();syncAuth()},()=>{});
   /* Admins (Editors) see every waiting request; everyone else reads only their own */
@@ -8892,6 +8896,11 @@ function syncAuth(){
   if(view==="notes"){if(!can("admin"))go(locked?"home":"todo");else if(notesPage?.owner!==tdMe())loadShopNotes()}
   if(locked&&!$("viewNew").hidden)showTab("list");
   initEx();initTd();initPur();initInvTasks();initTrn();if(view==="trn")renderTrn();if((view==="ex"&&!canSeeEx())||(view==="biz"&&!can("admin"))||(view==="pur"&&!canPur()))go("pe");if(view==="pt"&&isProdRole())go("home");
+  if(a&&session&&rolesLoaded&&startupSession!==session){
+    startupSession=session;
+    if(view==="home"&&!resumeCountingOnStartup&&!can("admin")&&(canSeeHomeSaleCash()||isDecorator()))go("orderBoard");
+    resumeCountingOnStartup=false;
+  }
   renderMe();render();renderPR();renderTeam();placeHome();renderHome();
 }
 /* to-dos the owner kept before linking move to the linked account, once */
