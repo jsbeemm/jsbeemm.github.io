@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797572315124"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797573008588"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -957,7 +957,11 @@ body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{ma
 #homeTodayOrderList .home-order-late::before{background:#db7773}
 #homeTodayOrderList .home-note-paper{position:relative;margin:0;border:0;border-radius:0;background:transparent;font-size:12px;overflow-wrap:anywhere}
 #homeTodayOrderList .home-note-paper .pr-pic img{opacity:1;filter:none;max-height:160px}
-#homeTodayOrderList .home-note-watermark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(34,77,139,.21);font-size:clamp(26px,3.6vw,58px);font-weight:800;transform:rotate(-18deg);white-space:nowrap}
+#homeTodayOrderList .home-note-watermark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgba(34,77,139,.21);padding-inline:10px;font-size:clamp(22px,3vw,36px);font-weight:800;line-height:1.1;text-align:center;transform:rotate(-18deg)}
+@keyframes home-decorating-pulse{from{opacity:.6}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #homeTodayOrderList .home-order-decorating .home-note-watermark{animation:home-decorating-pulse 1.4s ease-in-out infinite alternate}
+}
 #homeTodayOrderList .home-note-open{position:absolute;inset:0;border:0;background:transparent;cursor:pointer}
 #homeTodayOrderList .home-note-open:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 #homeTodayOrderList .home-note-status{padding:0 12px 8px;font-weight:700;font-size:12px}
@@ -3968,7 +3972,7 @@ function setSync(m){
   t.textContent=off?"Offline — ဖုန်းထဲမှာ သိမ်းထားပြီး Internet ပြန်ရရင် sync ပါမယ်":m==="db"?"မျှဝေထားသော ဒေတာနှင့် ချိတ်ဆက်ပြီး":m==="local"?"ဒီစက်ပေါ်တွင်သာ သိမ်းထားသည်":"ချိတ်ဆက်နေသည်…";
 }
 addEventListener("online",()=>{if(mode==="db")setSync("db")});addEventListener("offline",()=>{if(mode==="db")setSync("db")});
-const ORDER_KEEP=["reportFullTimeScore","reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","decorationStock","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","pickupPreviousStatus","cancelReason","cancelAt","cancelBy"];
+const ORDER_KEEP=["decorationRoom","reportFullTimeScore","reportKpiTargetTime","reportLateReason","reportLateNote","reportDecoratedBy","reportAdminOnly","reportKpiExcluded","deco","decorationStock","confirmed","printed","reportFinishedTime","reportCustomerComplaint","reportComplaintDeduct","reportReworkDeduct","reportDecorationQuality","reportNewDesign","reportNewTechnique","noPending","reqDeliAt","deliBy","deliPrev","pickedUpAt","pickupPreviousStatus","cancelReason","cancelAt","cancelBy"];
 /* saving an edited order writes only what the form holds: decorating, status and the other fields above are changed by
    others while the form is open (e.g. the decorator resumes), and the editor's older copy must not overwrite them.
    A form field left empty this time (in the old order, not in the new one) is removed. */
@@ -8971,11 +8975,44 @@ function placeOrderAlerts(){
 const homePanelDate=(day,today=todayISO())=>day==="yesterday"?offsetOrderDate(today,-1):today;
 const homeOrderTabs=[["all","All"],["pending","Orders in Decoration Room"],["done","Finished Order"]];
 let homeOrderTab="",homeOrderTabOwner="";
+function orderInDecorationRoom(order){
+  return !isNonCake(order)&&order.status!=="cancel"&&decoSt(order)!=="done"&&
+    !!(order.decorationRoom||order.deco?.pausedAt||decoSt(order)==="run");
+}
+function canPickForDecoration(order){
+  return isDecorator()&&can("orders.decorate")&&!isNonCake(order)&&!order.deleted&&!order.deletedAt&&
+    order.status!=="cancel"&&order.date>=todayISO()&&decoSt(order)==="pending"&&!orderInDecorationRoom(order);
+}
+let pickingBoardOrder=false;
+async function pickBoardOrder(order){
+  if(pickingBoardOrder)return;
+  if(!canPickForDecoration(order)){
+    toast(orderInDecorationRoom(order)?"Open this order from Orders in Decoration Room.":decoSt(order)==="done"&&!isNonCake(order)?"Open this order from Finished Order.":"This order is unavailable for decoration.");
+    return;
+  }
+  pickingBoardOrder=true;
+  try{
+    if(!await askConfirm("Pick to decorate",order.no+" · "+(order.name||""),"Pick to decorate",true))return;
+    const at=new Date().toISOString(),by=me.id,ref=col.doc(order.id);
+    const picked=await db.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      if(me.id!==by||!snap.exists||!canPickForDecoration(snap.data()))return false;
+      const current=snap.data();
+      tx.update(ref,{decorationRoom:{at,by},history:addHist(current,"deco",["Picked to Decoration Room"])});
+      return true;
+    });
+    toast(picked?"Picked to Decoration Room.":"This order is no longer available to pick.");
+  }catch(error){
+    toast("Could not pick this order. Please try again.");
+  }finally{
+    pickingBoardOrder=false;
+  }
+}
 function homeOrderTabMatches(order,tab){
   if(tab==="all")return true;
   if(order.status==="cancel")return false;
   const decorated=!isNonCake(order)&&decoSt(order)==="done";
-  return tab==="done"?decorated:!decorated&&!orderWasPickedUp(order);
+  return tab==="done"?decorated:orderInDecorationRoom(order);
 }
 function homeBoardRange(mode,today,from,to){
   if(mode==="today")return [today,today];
@@ -9016,9 +9053,10 @@ function renderHomeNotifications(){
   $("homeOrderResults").innerHTML=results.length?'<ul id="homeTodayOrderList">'+results.map(order=>{
     const due=order.date===date?dueInfo(order):null,controls=due?.deli?dueDeliveryControls(order,due):"";
     const status=displayedOrderStatus(order),decorating=status!=="done"&&status!=="cancel"&&!isNonCake(order)&&decoSt(order)==="run";
+    const inRoom=orderInDecorationRoom(order);
     const rowClass=status==="done"?"home-order-done":decorating?"home-order-decorating":due?(order.status==="deli_req"?"home-order-requested":due.late?"home-order-late":"home-order-attention"):"";
     const label=[order.no,order.name].filter(Boolean).join(" · ")||"Order";
-    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}${decorating?'<span class="home-note-watermark" aria-hidden="true">Decorating</span>':""}<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc("View "+label)}"></button></article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
+    return `<li class="home-order-note ${rowClass}" style="--home-note-hue:${homeNoteHue(order.date)}"><article class="home-note-paper live-slip">${slipHTML(order,true,false,false)}${inRoom?`<span class="home-note-watermark">${decorating?"Decorating":"Decoration Room"}</span>`:""}<button class="home-note-open" type="button" data-home-order="${esc(order.id)}" aria-label="${esc((isDecorator()&&homeOrderTab==="all"?"Select ":"View ")+label)}"></button></article>${status!=="new"||decorating||due?`<div class="home-note-status">${esc(decorating?"Decorating":status==="new"?"":statusName(status))}${due?`<small>${esc(due.text)}</small>`:""}</div>`:""}${controls?`<div class="home-due-actions">${controls}</div>`:""}</li>`;
   }).join("")+"</ul>":!validRange?"<p>Select a valid date range.</p>":"<p>No matching orders.</p>";
 }
 $("homeOrderSearch").addEventListener("input",renderHomeNotifications);
@@ -9046,7 +9084,9 @@ $("homeTodayOrders").addEventListener("click",async event=>{
   if(await handleDueDelivery(event))return;
   const button=event.target.closest("[data-home-order]");if(!button)return;
   const order=orders.find(order=>order.id===button.dataset.homeOrder);
-  if(order)openPreview(order,false,!!order.date&&order.date<todayISO(),true,null,false);
+  if(!order)return;
+  if(isDecorator()&&homeOrderTab==="all"){await pickBoardOrder(order);return}
+  openPreview(order,false,!!order.date&&order.date<todayISO(),true,null,false);
 });
 function canSeeHomeSaleCash(){
   const role=myRole();
