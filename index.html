@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797577862991"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797578031632"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -6545,11 +6545,11 @@ function decorationCakeParts(order){
   const qty=order.decoType==="cupcake"?(Number(order.qty)||Number(order.cupCream||0)+Number(order.cupFondant||0)||Number(order.count)||1):(Number(order.count)||1);
   const tiers=tiersOf(order);
   if(!tiers.length&&order.decoType==="cupcake"&&order.cupItems?.length)return order.cupItems.filter(line=>Number(line.qty)>0).map(line=>({size:"cup",label:cupLbl(line),shape:shapeKey(order.shape),qty:Number(line.qty),flavor:line.flavor||""}));
-  if(!tiers.length)return [{size:order.decoType==="cupcake"?"cup":order.size||"",label:order.sizeName||"Cake",shape:shapeKey(order.shape),qty}];
+  if(!tiers.length)return [{size:order.decoType==="cupcake"?"cup":order.size||"",label:order.sizeName||"Cake",shape:shapeKey(order.shape),qty,flavor:order.flavor||"",flavorName:order.flavorName||""}];
   return tiers.flatMap((tier,i)=>{
     if(tier.dummy)return [];
     const layers=tier.layers?.length?tier.layers:[""];
-    return layers.map((_,j)=>({size:tier.size||"",shape:shapeKey(tier.shape||order.shape),
+    return layers.map((flavor,j)=>({size:tier.size||"",shape:shapeKey(tier.shape||order.shape),flavor,
       label:"Tier "+(i+1)+(layers.length>1?" · Layer "+(j+1):"")+" · "+tierSz(tier),qty:qty*lpOf(tier,j)}));
   });
 }
@@ -6599,6 +6599,13 @@ function selectDecorationFlavors(order,linkStock=false){
   if(dialog.open)return Promise.resolve(null);
   const parts=decorationCakeParts(order);
   const choiceLists=parts.map(part=>decorationFlavorChoices(part,linkStock));
+  const fixedChoices=parts.map((part,i)=>{
+    if(linkStock||!part.flavor)return null;
+    const known=choiceLists[i].find(choice=>choice.flavor===part.flavor);
+    const flavorName=part.flavorName||known?.flavorName||FLAVORS.find(flavor=>flavor.k===part.flavor)?.n||part.flavor;
+    return {...(known||{key:part.flavor,flavor:part.flavor,shape:part.shape,qty:part.qty}),flavorName};
+  });
+  if(parts.length&&fixedChoices.every(Boolean))return Promise.resolve(fixedChoices);
   if(linkStock&&(!parts.length||choiceLists.some(choices=>!choices.length))){
     toast("No matching priced Bakery Product for this order. Check its Cake Orders size and flavor in Bakery Products.",6000);
     return Promise.resolve(null);
@@ -6611,6 +6618,14 @@ function selectDecorationFlavors(order,linkStock=false){
   for(let i=0;i<parts.length;i++){
     const label=document.createElement("label"),select=document.createElement("select");
     label.className="prf";label.textContent=parts[i].label;
+    if(fixedChoices[i]){
+      const flavorText=document.createElement("span");
+      flavorText.textContent=fixedChoices[i].flavorName;
+      label.append(flavorText);
+      container.append(label);
+      fields.push(null);
+      continue;
+    }
     const chooseProduct=linkStock&&isPdCupcakeSize(parts[i].size);
     select.required=true;select.append(new Option(chooseProduct?(choiceLists[i].length?"Choose Cupcake product":"No priced Cupcake products with stock links"):(linkStock&&!choiceLists[i].length?"No priced flavors for this cake":"Choose cake flavor"),""));
     for(const choice of choiceLists[i]){
@@ -6645,7 +6660,7 @@ function selectDecorationFlavors(order,linkStock=false){
     let selection=null;
     form.onsubmit=event=>{
       event.preventDefault();
-      const chosen=fields.map((select,i)=>choiceLists[i].find(option=>option.key===select.value));
+      const chosen=fields.map((select,i)=>fixedChoices[i]||choiceLists[i].find(option=>option.key===select.value));
       if(chosen.some(choice=>!choice))return;
       selection=chosen;
       dialog.close();
