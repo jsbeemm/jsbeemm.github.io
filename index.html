@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797578031632"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797578121717"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -1028,8 +1028,8 @@ body:has(#viewOrderBoard:not([hidden])) .wrap{max-width:none}#homeTodayOrders{ma
 
 /* ---------- sign in and the Accounts dialog ---------- */
 body.locked .wrap,body.locked .fab,body.locked .home-btn,body.locked .to-top{display:none!important}
-body.no-print [data-print],body.no-print .pv-print-controls:not([data-voucher-only]) #pvPrint,body.no-print .pv-print-controls:not([data-voucher-only]) #pvPrintPart,#pvPrintPart[hidden]{display:none!important}
-#preview .pv-print-controls{display:inline-flex;align-items:center;gap:8px}body.no-print #preview .pv-print-controls:not([data-voucher-only]),#preview .pv-print-controls:has(#pvPrint[hidden]){display:none}
+body.no-print [data-print],body.no-print .pv-print-controls:not([data-voucher-only]):not([data-order-paper]) #pvPrint,body.no-print .pv-print-controls:not([data-voucher-only]):not([data-order-paper]) #pvPrintPart,#pvPrintPart[hidden]{display:none!important}
+#preview .pv-print-controls{display:inline-flex;align-items:center;gap:8px}body.no-print #preview .pv-print-controls:not([data-voucher-only]):not([data-order-paper]),#preview .pv-print-controls:has(#pvPrint[hidden]){display:none}
 #pvPrintPart{width:auto;min-width:0;max-width:min(190px,44vw);margin:0;padding:6px 8px;text-overflow:ellipsis}
 .prq-by{margin-right:auto;font-size:13px;color:var(--muted)}.prq-by b{color:var(--ink);font-weight:600}
 .auth{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
@@ -5988,14 +5988,15 @@ async function openPreview(o,fromForm=false,only=false,fromHome=false,ledgerPaym
   $("pvImg").src=url;
   $("pvSave").hidden=!$("pvSaveAll").hidden;   /* "Save order & image" replaces "Save image" while the order is being written */
   $("pvSave").disabled=$("pvShare").disabled=false;$("pvSaveAll").disabled=formSaving;$("pvNote").textContent=matchMedia("(pointer:coarse)").matches?"ပုံကို ဖိထားပြီး Save to Photos / Share ကို ရွေးပါ":"";
-  /* decorators only look at the order here: no Print / Share / Save image */
-  if(isDecorator()){["pvPrint","pvShare","pvSave"].forEach(id=>$(id).hidden=true);$("pvNote").textContent=""}
+  /* Decorators can print order paper with their printed permission. */
+  if(isDecorator()){$("pvPrint").hidden=!can("orders.printed");$("pvShare").hidden=$("pvSave").hidden=true;$("pvNote").textContent=""}
   else{$("pvPrint").hidden=$("pvShare").hidden=false}
   /* an order not saved yet has no number: Print stays dimmed until "Save order & image" */
   const printPart=$("pvPrintPart");
   if(printPart.dataset.order!==String(o.id||"")){printPart.value="all";printPart.dataset.order=String(o.id||"")}
-  printPart.hidden=fromForm||isDecorator();
-  const canPrintPaper=can("orders.print"),hasDeliveryCopy=canPrintPaper&&slipTo(o);
+  const canPrintPaper=canPrintOrderPaper(),hasDeliveryCopy=canPrintPaper&&slipTo(o);
+  printPart.hidden=fromForm||(isDecorator()&&!canPrintPaper);
+  printPart.closest(".pv-print-controls").toggleAttribute("data-order-paper",canPrintPaper);
   const canPreviewVoucher=!fromForm&&!isDecorator()&&orders.some(x=>x.id===o.id);
   printPart.closest(".pv-print-controls").toggleAttribute("data-voucher-only",canPreviewVoucher&&!canPrintPaper);
   for(const option of printPart.options){
@@ -6358,7 +6359,7 @@ async function setCustomerOrderConfirmed(confirmed){
 $("orderConfirmYes").onclick=()=>setCustomerOrderConfirmed(true);
 $("orderConfirmNo").onclick=()=>setCustomerOrderConfirmed(false);
 $("pvPrinted").addEventListener("change",async()=>{const o=pvOrder&&orders.find(x=>x.id===pvOrder.id),c=$("pvPrinted");if(!o)return;
-  if(!can("orders.printed")){c.checked=!c.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}
+  if(!can("orders.printed")){c.checked=!c.checked;toast("Print & Tick ခွင့်ရှိမှ Print ပြီး ခြစ်လို့ရပါတယ်");return}
   try{await patchOrder(o.id,{printed:c.checked?{at:new Date().toISOString(),by:me.id||null}:null})}catch(x){toast("သိမ်းမရပါ")}syncPvPrinted()});
 function syncPvEdit(){const o=!pvFormMode&&pvOrder&&orders.find(x=>x.id===pvOrder.id);
   $("pvEdit").hidden=!(o&&canEditOrder(o));$("pvDel").hidden=!(o&&canDelete())}
@@ -6878,7 +6879,7 @@ $("printArea").addEventListener("click",e=>{if($("slipDlg").hidden)return;const 
 $("slipWhich").addEventListener("click",e=>{if(e.target.id==="slipAll")pickSlipPic(-1)});
 /* Print first shows the slip live; the transparency is set there, then the slip is saved as a JPEG */
 async function printOrder(o,previewPart=null){
-  if(!o)return;
+  if(!o||!canPrintOrderPaper())return;
   o=orders.find(x=>x.id===o.id)||o;
   if(!isCfm(o)||!o.no){toast("Order number ရဖို့ Customer confirmation ကို အတည်ပြုပေးပါ။",4000);return}
   const selector=$("slipPart");
@@ -7554,7 +7555,8 @@ const needConfirm=o=>needsPrintAction(o)&&!isCfm(o);
 const needPrint=o=>needsPrintAction(o)&&isCfm(o);
 const canBatchPrintOrder=o=>needPrint(o)&&!!o.no;
 /* "Print ပြီး / Print မထုတ်ရသေး": a decorator sees it only on the orders they took themselves */
-function printShown(o){return!isDecorator()||sameId(o?.createdBy,me.id)}
+function canPrintOrderPaper(){return isDecorator()?can("orders.printed"):can("orders.print")}
+function printShown(o){return!isDecorator()||can("orders.printed")||sameId(o?.createdBy,me.id)}
 /* confirmed with the customer (ticked by hand); an order already printed counts as confirmed */
 const isCfm=o=>!!(o?.confirmed||o?.printed);
 /* New orders omit printed. Clearing a previous print sets it to null. */
@@ -7849,7 +7851,7 @@ $("orders").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(
 $("orders").addEventListener("change",async e=>{
   /* "Print ပြီး": ticked by hand after the slip is printed; remembers when and by whom */
   const pc=e.target.closest("[data-printed]");
-  if(pc){if(!can("orders.printed")){pc.checked=!pc.checked;toast("Print ပြီး ကို Admin နဲ့ Sale ပဲ ခြစ်လို့ရပါတယ်");return}await patchOrder(pc.dataset.printed,{printed:pc.checked?{at:new Date().toISOString(),by:me.id||null}:null});return}
+  if(pc){if(!can("orders.printed")){pc.checked=!pc.checked;toast("Print & Tick ခွင့်ရှိမှ Print ပြီး ခြစ်လို့ရပါတယ်");return}await patchOrder(pc.dataset.printed,{printed:pc.checked?{at:new Date().toISOString(),by:me.id||null}:null});return}
   const fin=e.target.closest("[data-deco-fin]");
   if(fin){const o=orders.find(x=>x.id===fin.dataset.decoFin),f=fin.files?.[0];fin.value="";if(o&&f&&(decoMineLive(o)||helpFinish(o)))decoFinish(o,f);return}
   const s=e.target.closest("[data-status]");if(!s)return;
@@ -8312,7 +8314,7 @@ const ROLES=[{k:"admin",n:"Admin"},{k:"staff",n:"Sale"},{k:"baking",n:"Productio
    accounts are written only by the artifact's Owner/Editors (db rule), so nobody can approve themselves.
    Passwords are never stored — only a salted PBKDF2 hash; the signed-in user is remembered on this device. */
 const PERMS=[["orders.add","Add & edit orders"],["orders.pay","Record payments"],["orders.status","Change order status"],["orders.delete","Delete / cancel orders"],
-  ["orders.print","Print / Save JPEG"],["orders.printed","Tick “Print ပြီး” (printed)"],["orders.report","View order report"],["sales.report","View sales report"],["sales.closing","Approve Cash / Kpay(MML) closing"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["items.check","Raw Material Unit / ဈေး စစ်ဆေးခွင့် (✓ စစ်ပြီး)"],["inv.count","Inventory စစ်ချက် ရေးခွင့် (Count sheet)"],["pt.edit","Customers ထည့် / ပြင် (Supplier မပါ၊ ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
+  ["orders.print","Print / Save JPEG"],["orders.printed","Print & Tick “Print ပြီး”"],["orders.report","View order report"],["sales.report","View sales report"],["sales.closing","Approve Cash / Kpay(MML) closing"],["excel","Export Excel"],["orders.decorate","Decorate (start / finish with photo)"],["js.sale","JS Bakery Supply sale (Decoration role အတွက်)"],["pr.request","Make purchase requests"],["customers.add","Add customers"],["pr.buy","Tick “Purchased” (Purchaser)"],["po.add","Purchase raw material (ask Admin to pay)"],["rd.test","R&D Testing Record (ထည့် / ပြင်)"],["items.edit","Raw Material ထည့် / ပြင် (ဖျက်ခွင့် မပါ)"],["items.check","Raw Material Unit / ဈေး စစ်ဆေးခွင့် (✓ စစ်ပြီး)"],["inv.count","Inventory စစ်ချက် ရေးခွင့် (Count sheet)"],["pt.edit","Customers ထည့် / ပြင် (Supplier မပါ၊ ဖျက်ခွင့် မပါ)"],["admin","Approve accounts & set roles"]];
 const ROLE_PERMS={admin:PERMS.map(p=>p[0]),staff:["orders.add","orders.pay","orders.status","orders.print","orders.printed","orders.report","sales.report","excel","pr.request","customers.add","po.add"],
   baking:["orders.print","pr.request"],decoration:["orders.add","orders.print","orders.decorate","pr.request"],viewer:["orders.print"]};
 const permsFor=r=>Object.fromEntries(PERMS.map(([k])=>[k,(ROLE_PERMS[r]||[]).includes(k)]));
