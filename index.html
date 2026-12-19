@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797596042121"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#C8285F"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mr.Bee"><meta name="app-build" content="1797655698791"><style>.bouquet-fields{display:grid;gap:8px}.bouquet-fields .f{display:grid;grid-template-columns:min(42%,10rem) minmax(0,1fr);align-items:center;gap:10px}.bouquet-fields :is(input,select){width:100%;min-width:0}#optTiers .opt:has(input[value="custom"]:not(:checked)){display:none}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}img.fb-photo-unavailable{background:var(--sunk,#f3ebef);outline:1px dashed var(--muted,#76656d);outline-offset:-2px}[hidden]:not([hidden=until-found i]){display:none!important}.cake-report #printNag,.cake-report #dueBar{display:none}
 .cake-report .wrap{max-width:1500px}
 .cake-report-list{margin-top:10px}
 
@@ -16153,12 +16153,12 @@ function syncSaleBrand(){$("mbProductionReport").hidden=!(can("orders.report")||
   $("goOrders").hidden=saleBrand==="js";$("goSo").hidden=false;$("goJsPayments").hidden=saleBrand!=="js"||!canJsPaymentsReport();$("goMbPayments").hidden=saleBrand!=="mb"||!canMbPaymentsReport();
   {const js=saleBrand==="js",p=$("goPos"),v=$("goSo");if((p.previousElementSibling===v)!==js)js?p.before(v):p.after(v)}   /* JS: Vouchers come first; Mr.Bee: after POS */
   {const t=todayISO(),mine=vos.filter(soMine),td=mine.filter(v=>v.date===t),owed=mine.filter(v=>soBal(v)>0&&soStage(v)!=="pre").length;$("homeSoN").textContent=soLoaded?`Today ${td.length} · ${owed} unpaid`:""}
-  const n=items.filter(i=>i.price>0).length;$("homeItemsN").textContent=itLoaded?`${items.length} items · ${n} for JS sale`:"";}
+  const n=items.filter(i=>i.price>0&&!i.jsSaleClosed).length;$("homeItemsN").textContent=itLoaded?`${items.length} items · ${n} for JS sale`:"";}
 $("saleBrands").addEventListener("click",e=>{const b=e.target.closest("[data-brand]");if(b)setSaleBrand(b.dataset.brand)});
 /* the products a POS sells: Bakery Products at Mr.Bee, the JS sale items at JS (as products with one Retail price) */
 let jsPdCache=null,jsPdFrom=null;
 function jsPds(){if(jsPdFrom===items)return jsPdCache;jsPdFrom=items;
-  return jsPdCache=items.filter(i=>Number(i.price)>0).map(i=>({id:i.id,code:i.code||"",name:i.name,cat:i.cat||"Other",retail:Number(i.price),barcode:i.code||"",js:true,...(i.photo?{photo:i.photo}:{})}))}
+  return jsPdCache=items.filter(i=>Number(i.price)>0).map(i=>({id:i.id,code:i.code||"",name:i.name,cat:i.cat||"Other",retail:Number(i.price),barcode:i.code||"",js:true,jsSaleClosed:!!i.jsSaleClosed,...(i.photo?{photo:i.photo}:{})}))}
 let bakeryStock={},bakeryStockReady=false,bakeryStockRef=null,bakeryDecorationOrders=[],bakeryDecorationSource=null;
 let bakerySummaryOrder=[],bakerySummaryOrderRef=null,bakerySummaryDrag=null;
 const bakerySummaryKey="cakeBakerySummaryOrder";
@@ -17431,7 +17431,7 @@ function bakeryRawPosProducts(){
   });
 }
 const hasMrBeePosPrice=p=>p.rawCategory?Number(p.retail)>0:[p.retail,p.dist,p.panda].some(price=>Number(price)>0);
-const posP=()=>saleBrand==="js"?jsPds():[...pds,...bakeryRawPosProducts()].filter(hasMrBeePosPrice);
+const posP=()=>saleBrand==="js"?jsPds().filter(product=>posMode==="return"||!product.jsSaleClosed):[...pds,...bakeryRawPosProducts()].filter(hasMrBeePosPrice);
 const posMatchesCategory=(product,category)=>!category||product.cat===category||
   (!!product.rawCategory&&category==="raw:"+product.rawCategory);
 const posCatList=()=>saleBrand==="js"?[...new Set(jsPds().map(p=>p.cat))].sort().map(name=>({name})):pdCats();
@@ -17569,6 +17569,7 @@ const RET_WHY=["Expired","Damaged","Other"];
 /* a tapped product goes into the sold list, or into the returned list while "↩ Return" is on */
 function posAdd(p){
   if(!p)return;
+  if(saleBrand==="js"&&posMode!=="return"&&items.find(item=>item.id===p.id)?.jsSaleClosed){toast("JS Sale is off for this item.");return false}
   if(posMode!=="return"&&saleBrand==="mb"&&!posCanAddQty(p.id,(posCart.find(l=>l.pid===p.id)?.qty||0)+1)){toast("ရနိုင်တဲ့ stock မလောက်ပါ");return false}
   if(posMode==="return"){const r=retPrice(p);if(r.price==null){toast(`${tierName(posTier)} ဈေး မရှိပါ`);return}
     const l=posRet.find(x=>x.pid===p.id);if(l)l.qty++;else posRet.push({pid:p.id,code:p.code||"",name:p.name,price:r.price,qty:1,reason:"Expired",...(r.last?{last:true}:{})})}
@@ -19378,9 +19379,9 @@ function renderItems(){
     /* picture on the left; the name, and under it the Short Code with the category and details beside it; prices on the right */
     const avst=itPartStock(i),av=avst&&avst.sell!=null?Math.max(0,avst.sell):null;
     return`<div class="it-row${av!=null?" it-hasav":""}"${can("items.edit")?` data-it="${esc(i.id)}" role="button" tabindex="0" title="ဈေး ပြင်ရန်"`:""}><span class="it-pic">${i.photo?`<button type="button" class="it-photo-zoom" data-it-photo="${esc(i.photo)}" aria-label="Enlarge photo of ${esc(i.name)}"><img src="${esc(photoUrl(i.photo))}" alt="" loading="lazy"></button>`:`<span class="it-noph"></span>`}</span>
-      <span class="it-nm"><span data-t="${esc(i.name)}"></span>${i.price>0?`<span class="it-js" title="Sold at JS Bakery Supply">JS</span>`:""}${i.unitOk?`<span class="it-okb" title="Unit နဲ့ ဈေး စစ်ပြီး">✓</span>`:""}</span>
+      <span class="it-nm"><span data-t="${esc(i.name)}"></span>${i.price>0?`<span class="it-js" title="JS Bakery Supply">${i.jsSaleClosed?"JS Off":"JS"}</span>`:""}${i.unitOk?`<span class="it-okb" title="Unit နဲ့ ဈေး စစ်ပြီး">✓</span>`:""}</span>
       ${av!=null?`<span class="it-av"><small>Available stock</small><b>${fmtQ(av)}</b><small>${esc(invUnitOf(i))}</small></span>`:""}<span class="it-pr">${i.mbRental?`<span class="it-rental-badge">Mr.Bee ပစ္စည်းအငှား</span>`:""}${[[i.price,i.whPrice>0||i.mbPrice>0?"JS":""],[i.whPrice,"Wholesale"],[i.mbPrice,"Mr.Bee"]].filter(([p])=>p>0).map(([p,l])=>`${l?`<small class="it-pl">${l}</small> `:""}${fmt(p)}`).join("<br>")}</span>
-      <span class="it-meta"><code>${esc(i.code||"")}</code><small>${esc([i.cat,i.sub].filter(Boolean).join(" › "))}${i.ref?` · Ref: ${esc(i.ref)}${r&&r.code!==i.ref?"":r?` (<span data-t="${esc(r.name)}"></span>)`:""}`:""}${i.note?` · ${esc(i.note)}`:""}</small>${(i.parts||[]).length?`<small class="it-partl">📦 ${itPartLine(i,true)}</small>`:""}${itStockLine(i)}${itShareLine(i)}${ls?(x=>x?`<small class="it-last">🕒 ${esc(soDate(x.date))} · ${esc(x.no)}</small>`:`<small class="it-last">🕒 JS voucher မှာ မရောင်းရသေး</small>`)(ls.get(i.id)):""}</span></div>`}).join("");
+      <span class="it-meta"><code>${esc(i.code||"")}</code><small>${esc([i.cat,i.sub].filter(Boolean).join(" › "))}${i.ref?` · Ref: ${esc(i.ref)}${r&&r.code!==i.ref?"":r?` (<span data-t="${esc(r.name)}"></span>)`:""}`:""}${i.note?` · ${esc(i.note)}`:""}</small>${(i.parts||[]).length?`<small class="it-partl">📦 ${itPartLine(i,true)}</small>`:""}${itStockLine(i)}${itShareLine(i)}${can("items.edit")&&i.price>0?`<button type="button" class="chip" data-it-js-sale="${esc(i.id)}" aria-label="JS Sale for ${esc(i.name)}" aria-pressed="${!i.jsSaleClosed}">JS Sale ${i.jsSaleClosed?"Off":"On"}</button>`:""}${ls?(x=>x?`<small class="it-last">🕒 ${esc(soDate(x.date))} · ${esc(x.no)}</small>`:`<small class="it-last">🕒 JS voucher မှာ မရောင်းရသေး</small>`)(ls.get(i.id)):""}</span></div>`}).join("");
   $("itList").querySelectorAll("[data-t]").forEach(el=>el.textContent=el.dataset.t);
 }
 /* tapping an item (Admin) opens its photo and prices */
@@ -19771,7 +19772,27 @@ $("itMgGo").addEventListener("click",async()=>{const from=itEditing,to=mgTo,p=mg
       soDraftLocal();purLocalSave();items=items.filter(x=>x.id!==from.id);try{localStorage.setItem("cakeItems",JSON.stringify(items))}catch(x){}renderItems()}
     $("itMgDlg").hidden=true;$("itDlg").hidden=true;itEditing=null;toast(`✓ ပေါင်းပြီး · ${fresh.length} ခု ပြောင်းပြီး`,5000)}
   catch(x){toast("ပေါင်းမရပါ — ပြန်ကြိုးစားပါ",5000);$("itMgGo").disabled=false}});
+const changingJsSale=new Set();
 $("itList").addEventListener("click",async e=>{
+  const toggle=e.target.closest("[data-it-js-sale]");
+  if(toggle){
+    const item=items.find(item=>item.id===toggle.dataset.itJsSale);
+    if(!item||!can("items.edit")||changingJsSale.has(item.id))return;
+    changingJsSale.add(item.id);
+    toggle.disabled=true;
+    const patch={jsSaleClosed:!item.jsSaleClosed,updatedAt:new Date().toISOString(),updatedBy:me.id||null};
+    try{
+      if(db)await db.collection("items").doc(item.id).update(patch);
+      else{
+        const updated=items.map(existing=>existing.id===item.id?{...existing,...patch}:existing);
+        localStorage.setItem("cakeItems",JSON.stringify(updated));
+        items=updated;
+        renderItems();
+      }
+    }catch(error){toast("Could not change JS Sale. Try again.")}
+    finally{changingJsSale.delete(item.id);toggle.disabled=false}
+    return;
+  }
   const photo=e.target.closest("[data-it-photo]");
   if(photo){
     const id=photo.dataset.itPhoto,src=photoUrl(id)||await soPhoto(id);
@@ -19799,7 +19820,7 @@ $("itRef").addEventListener("blur",()=>setTimeout(()=>{$("itRefHits").hidden=tru
 $("itRef").addEventListener("keydown",e=>{if(e.key==="Escape"){$("itRefHits").hidden=true;e.stopPropagation()}});
 $("itRefHits").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-ref]");if(!b)return;e.preventDefault();
   $("itRef").value=b.dataset.ref;$("itRefHits").hidden=true;itRefName()});
-$("itList").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.closest("[data-it-photo]"))return;const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
+$("itList").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.closest("[data-it-photo],[data-it-js-sale]"))return;const r=e.target.closest("[data-it]");if(r)openItForm(items.find(x=>x.id===r.dataset.it))});
 const rawItemsReferencing=item=>{
   const code=pdNorm(item?.code);
   return code?items.filter(other=>other.id!==item.id&&pdNorm(other.ref)===code):[];
@@ -19942,7 +19963,7 @@ function chooseRawRefPrices(candidates,changes,now){
     dialog.showModal();
   });
 }
-$("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=itEditing,form=e.currentTarget;
+$("itForm").addEventListener("submit",async e=>{e.preventDefault();const i=items.find(item=>item.id===itEditing?.id)||itEditing,form=e.currentTarget;
   const allowed=()=>form.dataset.fromPos==="true"?!!i&&canEditFromBakeryPos():can("items.edit");
   if(form.inert||!allowed())return;
   const num=id=>{const v=String($(id).value).trim();return v===""?null:Math.max(0,Math.round(Number(v)))};
@@ -20841,7 +20862,7 @@ function renderHomePrices(){
     return;
   }
   const warehouse=homePriceBrand==="warehouse";
-  const products=homePriceBrand==="mb"?mbItems():warehouse?items:items.filter(i=>Number(i.price)>0);
+  const products=homePriceBrand==="mb"?mbItems():warehouse?items:items.filter(i=>Number(i.price)>0&&!i.jsSaleClosed);
   const itemCategory=i=>i.cat||"Other",selected=category.value, categories=[...new Set(products.map(itemCategory))].sort((a,b)=>a.localeCompare(b));
   category.replaceChildren(new Option("All categories",""),...categories.map(c=>new Option(c,c)));
   category.value=categories.includes(selected)?selected:"";
@@ -21245,7 +21266,7 @@ function soPer(o){const u=o.k>=0&&o.it.units?.[o.k],c=Number(u?.c);if(!(c>1&&u.o
 function soULabel(u){const n=u.u||u.n||"";if(!n)return"";return Number(u.c)>0&&u.of?`1${n}=${Number(u.c).toLocaleString("en-US")}${u.of}`:`1${n}`}
 /* a line's retail and wholesale prices: its unit's, or the item's own */
 function soPP(it,l){const u=l.u!=null&&it.units?.[l.u];return u?{r:Number(u.p)||0,w:Number(u.w)||0,f:0}:{r:Number(it.price)||0,w:Number(it.whPrice)||0,f:Number(it.fpPrice)||0}}
-function soFamMap(){const m=new Map();for(const i of soItems()){const o=soOptsOf(i);if(!o.length)continue;const k=soFamKey(i);if(!m.has(k))m.set(k,[]);m.get(k).push(...o)}
+function soFamMap(){const m=new Map();for(const i of soItems()){if(soB!=="mb"&&i.jsSaleClosed)continue;const o=soOptsOf(i);if(!o.length)continue;const k=soFamKey(i);if(!m.has(k))m.set(k,[]);m.get(k).push(...o)}
   /* one item's sizes keep the order of its unit rows (sorted by hand in the item form); items of a family go dearest first */
   for(const[k,a]of m){const top=new Map();a.forEach(o=>top.set(o.it,Math.max(top.get(o.it)||0,o.price)));const its=[...top.keys()].sort((x,y)=>top.get(y)-top.get(x));
     m.set(k,its.flatMap(it=>a.filter(o=>o.it===it).sort((x,y)=>(x.k<0?1e9:x.k)-(y.k<0?1e9:y.k))))}return m}
@@ -21263,7 +21284,7 @@ function soUnitOf(i){const m=String(i.name||"").match(SO_SIZE);if(m)return m[1].
   if(c>0&&(u==="g"||u==="gm"))return c>=1000?`${+(c/1000).toFixed(2)}kg`:`${c}g`;if(c>0&&u==="ml")return c>=1000?`${+(c/1000).toFixed(2)}L`:`${c}ml`;
   if(c>0&&u)return`${c}${u}`;return i.stockUnit||i.uom||i.purUnit||i.code||""}
 function soFamName(k,fam){return soBaseName(fam[0].it||fam[0])}
-function renderSoPick(){const q=pdNorm($("soPickQ").value),inQ=soItems().filter(i=>!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q));
+function renderSoPick(){const q=pdNorm($("soPickQ").value),inQ=soItems().filter(i=>(soB==="mb"||!i.jsSaleClosed)&&(!q||pdNorm(i.name).includes(q)||pdNorm(i.code).includes(q)));
   const cats=[...new Set(inQ.filter(i=>soOptsOf(i).length).map(i=>i.cat||"Other"))].sort();if(soPickCat&&!cats.includes(soPickCat))soPickCat="";
   $("soPickCats").innerHTML=`<button type="button" class="chip" data-sopc="" aria-pressed="${!soPickCat}">All</button>`+cats.map(c=>`<button type="button" class="chip" data-sopc="${esc(c)}" aria-pressed="${soPickCat===c}">${esc(c)}</button>`).join("");
   const m=inQ.filter(i=>soOptsOf(i).length&&(!soPickCat||(i.cat||"Other")===soPickCat)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,80);
@@ -21284,7 +21305,7 @@ $("soPickQ").addEventListener("input",renderSoPick);
 $("soPickCats").addEventListener("click",e=>{const b=e.target.closest("[data-sopc]");if(b){soPickCat=b.dataset.sopc;renderSoPick()}});
 $("soHits").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".so-one")){e.preventDefault();e.target.click()}});
 $("soHits").addEventListener("click",async e=>{const ed=e.target.closest("[data-pur-ed]");if(ed){e.stopPropagation();const it=items.find(x=>x.id===ed.dataset.purEd);if(it)openItForm(it);return}
-  const b=e.target.closest("[data-so-add]");if(!b)return;const i=soItem(b.dataset.soAdd);if(!i)return;
+  const b=e.target.closest("[data-so-add]");if(!b)return;const i=soItem(b.dataset.soAdd);if(!i||soB!=="mb"&&i.jsSaleClosed)return;
   const u=Number(b.dataset.soU??-1),o=soOptsOf(i).find(x=>x.k===u)||{it:i,k:-1,price:Number(i.price)||0};
   const l={pid:i.id,code:i.code||"",name:soOptName(o),qty:"",price:o.price,...(o.k>=0?{u:o.k}:{}),...(i.photo?{photo:i.photo}:{})};
     /* Mr.Bee: the customer's price (Wholesale / Food Panda) when the product has it */
